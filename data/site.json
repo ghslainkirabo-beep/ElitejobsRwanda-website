@@ -1,0 +1,27 @@
+{
+  "name": "Elite Jobs Rwanda",
+  "short": "EliteJobs",
+  "url": "https://elitejobsrwanda.com",
+  "tagline": "Hub of Opportunities",
+  "email": "info@mail.elitejobsrwanda.com",
+  "city": "Kigali",
+  "country": "RW",
+  "whatsapp": [
+    { "raw": "250782083132", "display": "0782 083 132" },
+    { "raw": "250782041954", "display": "0782 041 954" }
+  ],
+  "phones": [
+    { "raw": "+250792562311", "display": "+250 792 562 311" },
+    { "raw": "+250782083132", "display": "+250 782 083 132" },
+    { "raw": "+250782041954", "display": "+250 782 041 954" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com/elitejobsrwanda",
+    "tiktok": "https://tiktok.com/@elitejobsrwanda"
+  },
+  "categories": {
+    "hospitality": "Hospitality",
+    "corporate": "Office",
+    "operations": "Sales & transport"
+  }
+}

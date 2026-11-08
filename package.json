@@ -1,0 +1,8 @@
+{
+  "name": "elitejobsrwanda-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "elitejobsrwanda.com — jobs website (SPA + PWA + SEO), built from data/jobs.json",
+  "scripts": { "build": "node build.js" },
+  "engines": { "node": ">=18" }
+}

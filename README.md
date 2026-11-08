@@ -1,0 +1,32 @@
+# elitejobsrwanda.com
+
+The Elite Jobs Rwanda website: fast, installable (PWA), app-like (SPA) and readable by Google (SEO).
+
+## What's where
+| File | What it is |
+|---|---|
+| `data/jobs.json` | The open jobs. Add, edit or remove a job here (later the Hub will do it for you). Set `"open": false` to hide one. |
+| `data/site.json` | Company name, phone and WhatsApp numbers, email, social links, job areas. |
+| `public/` | Styles (`site.css`), the app layer (`app.js`), logo, icons, font. |
+| `src/sw.js` | The offline/installable engine (service worker). |
+| `build.js` | Turns the data into real pages in `dist/` (one page per job, sitemap, manifest…). |
+| `tools/make-assets.py` | Re-draws the app icons and the link-sharing picture if the logo changes. |
+
+## Build it yourself
+```
+node build.js        # creates the dist/ folder — that's the website
+```
+
+## Hosting (Cloudflare Pages)
+- Build command: `node build.js`
+- Output folder: `dist`
+- Every push to GitHub rebuilds and publishes the site in about a minute.
+- `dist/_headers` sets security and caching headers on Cloudflare.
+
+## Languages
+English is the main language. Kinyarwanda and French are in `public/app.js` (the `T` list).
+**Have a native speaker check the Kinyarwanda and French before launch.**
+
+## Coming next (step 2)
+Jobs published straight from the Elitejobs Hub, online applications with CV upload,
+application tracking, interview booking and employer requests.
