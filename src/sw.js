@@ -3,13 +3,17 @@
 // Files (styles, scripts, fonts, images): cache first, refreshed by each new build.
 const V = 'ej-__VERSION__';
 const PRECACHE = __PRECACHE__;
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
+// Cloudflare drops ".html" from addresses (a redirect); browsers refuse redirected copies
+// when offline, so a clean copy is stored instead.
+const clean = r => r.redirected ? r.blob().then(b => new Response(b, { status: 200, headers: r.headers })) : r;
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(PRECACHE.map(u => fetch(u, { cache: 'reload' }).then(clean).then(r => r.ok && c.put(u, r)).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (u.origin === location.origin && u.pathname.startsWith('/api/')) return; // live data: always from the network
   if (u.origin === location.origin && (r.mode === 'navigate' || r.headers.get('accept')?.includes('text/html'))) {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); return res; })
+    e.respondWith(fetch(r).then(res => { if (res.ok && !res.redirected) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })
       .catch(() => caches.match(r).then(m => m || caches.match('/offline.html'))));
     return;
   }

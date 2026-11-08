@@ -37,3 +37,11 @@ English is the main language. Kinyarwanda and French are in `public/app.js` (the
 ## Coming next (step 2)
 Jobs published straight from the Elitejobs Hub, online applications with CV upload,
 application tracking, interview booking and employer requests.
+
+## Urgent hiring (live from the Hub)
+`functions/api/[[path]].js` is the website's small back-end (Cloudflare Pages Functions + a D1 database):
+- Public: live urgent jobs, flyer images, and the 3-chapter application (3 photos, made smaller on the phone).
+- Hub only (secret `HUB_TOKEN`): publish/remove urgent jobs, collect applications. Once the Hub has an
+  application, it's deleted here, photos included.
+- Setup in Cloudflare: create a D1 database, bind it to this Pages project as `DB`, and add the
+  secret `HUB_TOKEN` (the same one goes into the Hub). Until then the urgent section simply stays hidden.

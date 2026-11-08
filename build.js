@@ -76,6 +76,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <header class="nav"><div class="nav-in">
   <a class="brand" href="/" aria-label="${esc(site.name)} — home"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b><small>Rwanda</small></span></a>
   <nav class="nav-links" aria-label="Main">
+    <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
     <a href="/employers/" data-i18n="nav.employers">For employers</a>
     <a href="/contact/" data-i18n="nav.contact">Contact</a>
@@ -87,7 +88,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
 </div></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
-  <a href="/" data-i18n="nav.home">Home</a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/"><span data-i18n="nav.saved">Saved jobs</span><span class="count" data-saved-count></span></a>
+  <a href="/" data-i18n="nav.home">Home</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/"><span data-i18n="nav.saved">Saved jobs</span><span class="count" data-saved-count></span></a>
   <div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
@@ -102,6 +103,44 @@ ${body}
   </nav>
 </div></footer>
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-bg" data-close></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t"></h2><div id="sheet-list"></div><button class="btn btn-g close" type="button" data-close data-i18n="close">Close</button></div></div>
+<div class="ua" id="ua" aria-hidden="true"><div class="ua-bg" data-ua-close></div>
+<form class="ua-in" role="dialog" aria-modal="true" aria-labelledby="ua-t" novalidate data-ua-form>
+  <header class="ua-head"><img data-ua-img alt="" width="96" height="120"><div><p class="muted" data-ua-left></p><h2 id="ua-t" data-ua-title></h2></div><button class="icon-btn ua-x" type="button" data-ua-close aria-label="Close">✕</button></header>
+  <ol class="ua-steps" aria-label="Steps"><li data-ua-step="0" aria-current="step"><span>1</span><b data-i18n="u.s1">You</b></li><li data-ua-step="1"><span>2</span><b data-i18n="u.s2">Experience</b></li><li data-ua-step="2"><span>3</span><b data-i18n="u.s3">Photos</b></li></ol>
+  <div class="ua-body">
+    <fieldset class="ua-ch" data-ch="0"><legend data-i18n="u.c1">About you</legend>
+      <label class="f"><span>Full name *</span><input name="name" autocomplete="name" required maxlength="60"></label>
+      <div class="f2"><label class="f"><span>Phone *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0788 123 456" required></label>
+      <label class="f"><span>WhatsApp, if different</span><input name="whatsapp" type="tel" inputmode="tel" placeholder="0788 123 456"></label></div>
+      <div class="f2"><label class="f"><span>National ID number</span><input name="idno" inputmode="numeric" maxlength="20"></label>
+      <label class="f"><span>Year you were born</span><input name="born" inputmode="numeric" maxlength="4" placeholder="1998"></label></div>
+      <label class="f"><span>Where you live (district, sector) *</span><input name="lives" placeholder="Kicukiro, Gikondo" required maxlength="80"></label>
+    </fieldset>
+    <fieldset class="ua-ch" data-ch="1" hidden><legend data-i18n="u.c2">Your experience</legend>
+      <label class="f"><span>Experience in this kind of work *</span><select name="experience" required><option value="">Choose</option><option>None yet</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>More than 5 years</option></select></label>
+      <label class="f"><span>Last place you worked</span><input name="lastJob" maxlength="80" placeholder="Business name"></label>
+      <div class="f2"><label class="f"><span>Education</span><select name="education"><option value="">Choose</option><option>Primary</option><option>Secondary</option><option>TVET or diploma</option><option>Bachelor’s degree</option><option>Other</option></select></label>
+      <label class="f"><span>When can you start? *</span><select name="start" required><option value="">Choose</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>Next week</option></select></label></div>
+      <div class="f"><span>Languages you speak</span><div class="langs" data-langs>${['Kinyarwanda', 'English', 'French', 'Swahili'].map(l => `<label><input type="checkbox" value="${l}"><span>${l}</span></label>`).join('')}</div></div>
+      <label class="f"><span>A few words about you</span><textarea name="about" rows="3" maxlength="600" placeholder="What you’re good at, the shifts you can work…"></textarea></label>
+    </fieldset>
+    <fieldset class="ua-ch" data-ch="2" hidden><legend data-i18n="u.c3">Three photos</legend>
+      <p class="muted" style="margin:0 0 14px" data-i18n="u.c3p">Clear photos taken with your phone are fine.</p>
+      <div class="shots">${['A clear photo of you', 'Your national ID (front)', 'Your CV or a certificate'].map((t, n) => `<label class="shot" data-shot="${n}"><input type="file" accept="image/*" data-file="${n}"><span class="shot-img"></span><span class="shot-t">${t}</span><span class="shot-add" aria-hidden="true">+</span></label>`).join('')}</div>
+      <label class="chk consent"><input type="checkbox" name="consent" value="yes"><span class="box" aria-hidden="true"></span><span>I agree that Elite Jobs Rwanda uses these details and photos only to place me in this job. <a href="/privacy/" target="_blank">Privacy</a></span></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </fieldset>
+    <div class="ua-done" data-ua-done hidden><div class="ua-tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><h2 data-i18n="u.ok">Application sent</h2><p data-ua-ref></p><p class="muted" data-i18n="u.okp">Our team will call you soon. Keep your phone near you.</p><button class="btn btn-p" type="button" data-ua-close data-i18n="close">Close</button></div>
+  </div>
+  <p class="ua-err" role="alert" data-ua-err></p>
+  <footer class="ua-foot" data-ua-foot>
+    <button class="btn btn-g" type="button" data-ua-back hidden data-i18n="u.back">Back</button>
+    <button class="btn btn-p" type="button" data-ua-next><span data-i18n="u.next">Next</span></button>
+    <button class="liquid" type="submit" data-ua-submit hidden><span class="goo" aria-hidden="true"><i></i><i></i><i></i></span><span class="lq-t" data-i18n="u.submit">Submit</span></button>
+  </footer>
+</form>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
+</div>
 <div class="spot" id="spot" aria-hidden="true"><div class="spot-bg" data-close></div><div class="spot-in" role="dialog" aria-modal="true" aria-label="Search">
   <label class="spot-field">${I.search}<span class="sr">Search jobs and pages</span><input type="search" id="spot-q" placeholder="Search jobs, for example cashier" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="spot-list"></label>
   <ul id="spot-list" role="listbox" aria-label="Results"></ul>
@@ -171,6 +210,8 @@ function home() {
   </div>
 </div></section>
 
+${urgentBlock()}
+
 <section class="sec" id="jobs" aria-labelledby="jobs-h"><div class="wrap">
   <div class="sec-head"><h2 id="jobs-h" data-i18n="jobs.h">Open jobs</h2><p class="muted" data-i18n="jobs.p">Every role here is open now. Tap one to see what the work involves and how to apply.</p></div>
   ${jobsTools()}
@@ -217,6 +258,35 @@ ${pathsBlock()}
 <section class="sec" aria-labelledby="c-h"><div class="wrap">${contactBlock('c-h')}</div></section>`;
   return page({ rel: 'index.html', pageId: 'home', canonical: '/', title: `${site.name} — Jobs in Kigali, Rwanda`, desc: `Open jobs in Kigali: ${jobs.slice(0, 6).map(j => j.title.toLowerCase()).join(', ')} and more. Apply in minutes on WhatsApp, by phone or by email.`, body,
     ld: [orgLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url }] });
+}
+
+// Urgent hiring: filled live from the website back-end (published from the Hub).
+// Hidden when nothing is urgent.
+function urgentBlock() {
+  return `<section class="sec urgent" id="urgent" aria-labelledby="u-h" data-urgent hidden><div class="wrap">
+  <div class="sec-head"><div><p class="live-tag"><i class="live" aria-hidden="true"></i><span data-i18n="u.tag">Hiring today</span></p><h2 id="u-h" data-i18n="u.h">Urgent hiring</h2></div><p class="muted" data-i18n="u.p">Employers need people now. Tap a job and apply in 3 short steps.</p></div>
+  <div class="stage">
+    <div class="fold" aria-label="Urgent job">
+      <div class="fold-screen">
+        <button class="pane-l" type="button" data-u-open aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"></button>
+        <span class="hinge" aria-hidden="true"></span>
+        <div class="pane-r">
+          <div class="u-meta"><span data-u-place></span><span class="u-left" data-u-left></span></div>
+          <h3 data-u-title></h3>
+          <p data-u-text></p>
+          <button class="btn btn-p liquid-sm" type="button" data-u-open><span data-i18n="u.apply">Apply now</span></button>
+          <div class="u-dots" role="tablist" aria-label="Urgent jobs" data-u-dots></div>
+        </div>
+      </div>
+      <div class="fold-base" aria-hidden="true"></div>
+    </div>
+    <div class="duo-ph" aria-label="All urgent jobs">
+      <div class="duo-s"><p class="duo-h" data-i18n="u.all">All urgent jobs</p><ul data-u-list></ul></div>
+      <span class="duo-hinge" aria-hidden="true"></span>
+      <div class="duo-s duo-2"><p class="duo-h" data-i18n="u.ends">Ends in</p><p class="duo-clock" data-u-clock>—</p><p class="duo-note" data-i18n="u.note">Urgent jobs close when the employer has enough people.</p></div>
+    </div>
+  </div>
+</div></section>`;
 }
 
 // "Where a job can lead": built from each job's "next" roles in jobs.json

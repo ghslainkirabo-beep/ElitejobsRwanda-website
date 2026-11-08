@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // Kinyarwanda and French texts should be checked by a native speaker before launch.
 const T = {
   rw: {
-    skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
+    skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto atatu', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
     'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
     'hero.h': 'Bona akazi kawe gakurikira i Kigali.', 'hero.p': 'Dushakira abantu akazi mu mahoteli, za resitora, ibiro n’ibigo by’ubwikorezi i Kigali. Hitamo umwanya, utwandikire kuri WhatsApp, ibindi tubikurikirane.',
     'hero.jobs': 'Reba imyanya ihari', 'facts.roles': 'imyanya ifunguye', 'facts.areas': 'ibice by’akazi', 'facts.where': 'n’ahandi mu Rwanda',
@@ -28,7 +28,7 @@ const T = {
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
-    skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
+    skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Trois photos', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
     'cta.wa': 'Discuter sur WhatsApp', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
     'hero.h': 'Trouvez votre prochain emploi à Kigali.', 'hero.p': 'Nous plaçons des personnes dans des hôtels, restaurants, bureaux et entreprises de transport à Kigali. Choisissez un poste, écrivez-nous sur WhatsApp, et nous nous occupons du reste.',
     'hero.jobs': 'Voir les offres', 'facts.roles': 'postes ouverts', 'facts.areas': 'domaines', 'facts.where': 'et partout au Rwanda',
@@ -264,7 +264,132 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
   }, { passive: true });
 }
 
-function initPage(root = document) { initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); syncSaved(root); applyLang(root); markNav() }
+// ---------------- urgent hiring (live from the website back-end) ----------------
+let URG = null, urgT = null, urgIdx = 0, urgTimer = null;
+const leftTxt = ms => { if (ms <= 0) return 'Closed'; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h >= 48 ? Math.floor(h / 24) + ' days' : h ? `${h} h ${m} min` : `${m} min` };
+async function loadUrgent() {
+  if (URG && Date.now() - urgT < 20000) return URG;
+  try { const r = await fetch('/api/urgent', { cache: 'no-store' }); URG = r.ok ? (await r.json()).posts || [] : [] } catch (e) { URG = URG || [] }
+  urgT = Date.now(); $$('[data-urgent-link]').forEach(a => a.hidden = !URG.length); return URG;
+}
+function showUrgent(root, i, animate) {
+  const box = $('[data-urgent]', root); if (!box || !URG.length) return;
+  urgIdx = (i + URG.length) % URG.length; const p = URG[urgIdx];
+  const fill = () => {
+    $('[data-u-img]', box).src = p.img; $('[data-u-title]', box).textContent = p.title; $('[data-u-text]', box).textContent = p.text || '';
+    $('[data-u-place]', box).textContent = [p.role, p.place].filter(Boolean).join(' in ');
+    $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
+    $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
+    tickUrgent(box);
+  };
+  animate && document.startViewTransition && !reduce ? document.startViewTransition(fill) : fill();
+}
+function tickUrgent(box) { const p = URG && URG[urgIdx]; if (!p) return; const t = leftTxt(p.expires - Date.now()); $('[data-u-left]', box).textContent = 'Ends in ' + t; $('[data-u-clock]', box).textContent = t }
+async function initUrgent(root) {
+  const box = $('[data-urgent]', root); await loadUrgent(); if (!box) return;
+  clearInterval(urgTimer);
+  if (!URG.length) { box.hidden = true; return }
+  box.hidden = false;
+  $('[data-u-dots]', box).innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join('');
+  $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}"><img src="${esc(p.img)}" alt="">${esc(p.title)}</button></li>`).join('');
+  $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); showUrgent(root, +b.dataset.uGo, true) }));
+  $$('[data-u-open]', box).forEach(b => b.addEventListener('click', () => openApply(URG[urgIdx])));
+  showUrgent(root, 0, false);
+  let paused = false; box.addEventListener('pointerenter', () => paused = true); box.addEventListener('pointerleave', () => paused = false);
+  box.addEventListener('focusin', () => paused = true); box.addEventListener('focusout', () => paused = false);
+  let n = 0;
+  urgTimer = setInterval(() => { if (!box.isConnected) return clearInterval(urgTimer); tickUrgent(box); if (++n % 6 === 0 && !paused && !reduce && URG.length > 1 && !$('#ua').classList.contains('on')) showUrgent(root, urgIdx + 1, true) }, 1000);
+  if (location.hash === '#urgent') box.scrollIntoView();
+}
+
+// the 3-chapter application
+const UA = { post: null, ch: 0, files: [null, null, null] };
+function openApply(p) {
+  if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
+  const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
+  $('[data-ua-img]').src = p.img; $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
+  $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
+  lastFocus = document.activeElement;
+  const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0) };
+  buzz(10); document.startViewTransition && !reduce ? document.startViewTransition(show) : show();
+  setTimeout(() => { const i = $('[data-ua-form] [name="name"]'); i && i.focus() }, 350);
+}
+function closeApply() {
+  const u = $('#ua'); if (!u.classList.contains('on')) return;
+  const hide = () => { u.classList.remove('on'); u.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; $('.pane-l') && ($('.pane-l').style.viewTransitionName = '') };
+  document.startViewTransition && !reduce ? document.startViewTransition(hide) : hide();
+  lastFocus && lastFocus.focus && lastFocus.focus();
+}
+function setChapter(n, back) {
+  UA.ch = n; const f = $('[data-ua-form]');
+  $$('.ua-ch', f).forEach(c => { const on = +c.dataset.ch === n; c.hidden = !on; c.classList.toggle('back', !!back) });
+  $$('[data-ua-step]', f).forEach(li => { const k = +li.dataset.uaStep; li.toggleAttribute('aria-current', k === n); if (k === n) li.setAttribute('aria-current', 'step'); li.classList.toggle('done', k < n) });
+  $('[data-ua-back]', f).hidden = n === 0; $('[data-ua-next]', f).hidden = n === 2; $('[data-ua-submit]', f).hidden = n !== 2;
+  $('[data-ua-err]').textContent = ''; $('.ua-body', f).scrollTop = 0;
+}
+function checkChapter(n) {
+  const f = $('[data-ua-form]'), v = k => (f.elements[k].value || '').trim(), mark = k => { f.elements[k].setAttribute('aria-invalid', 'true'); f.elements[k].focus() };
+  $$('[aria-invalid]', f).forEach(x => x.removeAttribute('aria-invalid'));
+  if (n === 0) {
+    if (v('name').length < 3) { mark('name'); return 'Please write your full name.' }
+    if (!/^[+0-9 ()-]{9,16}$/.test(v('phone'))) { mark('phone'); return 'Check your phone number, for example 0788 123 456.' }
+    if (v('lives').length < 2) { mark('lives'); return 'Please say where you live.' }
+  }
+  if (n === 1) {
+    if (!v('experience')) { mark('experience'); return 'Choose how much experience you have.' }
+    if (!v('start')) { mark('start'); return 'Choose when you can start.' }
+  }
+  if (n === 2) {
+    const miss = UA.files.findIndex(x => !x); if (miss >= 0) { $(`[data-file="${miss}"]`, f).focus(); return 'Please add all 3 photos.' }
+    if (!f.elements.consent.checked) return 'Please tick the box to agree, then send.';
+  }
+  return '';
+}
+// photos are made smaller on the phone before sending (faster on mobile data)
+function shrink(file) {
+  return new Promise(res => {
+    if (!/^image\//.test(file.type)) return res(null);
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => res(b), 'image/jpeg', .82) };
+    img.onerror = () => { URL.revokeObjectURL(url); res(/^image\/(jpeg|png|webp)$/.test(file.type) && file.size < 3e6 ? file : null) };
+    img.src = url;
+  });
+}
+document.addEventListener('change', async e => {
+  if (e.target.name === 'consent' && e.target.closest('[data-ua-form]')) $('[data-ua-err]').textContent = '';
+  const inp = e.target.closest && e.target.closest('[data-file]'); if (!inp || !inp.files[0]) return;
+  const n = +inp.dataset.file, blob = await shrink(inp.files[0]), slot = inp.closest('.shot');
+  if (!blob) { $('[data-ua-err]').textContent = 'That file isn’t a photo we can use. Choose a JPG or PNG picture.'; return }
+  UA.files[n] = blob; slot.classList.add('has'); $('.shot-img', slot).style.backgroundImage = `url(${URL.createObjectURL(blob)})`; buzz([8, 20, 8]); $('[data-ua-err]').textContent = '';
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-ua-close]')) return closeApply();
+  if (e.target.closest('[data-ua-next]')) { const err = checkChapter(UA.ch); if (err) { buzz([30, 40, 30]); $('[data-ua-err]').textContent = err; return } buzz(); setChapter(UA.ch + 1) }
+  if (e.target.closest('[data-ua-back]')) { buzz(); setChapter(UA.ch - 1, true) }
+});
+document.addEventListener('submit', async e => {
+  if (!e.target.matches('[data-ua-form]')) return; e.preventDefault();
+  const f = e.target, err = checkChapter(2); if (err) { buzz([30, 40, 30]); $('[data-ua-err]').textContent = err; return }
+  const btn = $('[data-ua-submit]', f); btn.disabled = true; btn.classList.add('busy'); $('.lq-t', btn).textContent = 'Sending…';
+  const fd = new FormData();
+  ['name', 'phone', 'whatsapp', 'idno', 'born', 'lives', 'experience', 'lastJob', 'education', 'start', 'about', 'website'].forEach(k => fd.append(k, (f.elements[k].value || '').trim()));
+  fd.append('languages', $$('[data-langs] input:checked', f).map(i => i.value).join(', '));
+  fd.append('consent', f.elements.consent.checked ? 'yes' : ''); fd.append('post', UA.post.id);
+  UA.files.forEach((b, n) => fd.append('p' + n, b, `photo${n + 1}.jpg`));
+  try {
+    const r = await fetch('/api/urgent/apply', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The application didn’t go through. Check your connection and try again.');
+    buzz([12, 40, 12, 40, 36]); $('[data-ua-err]').textContent = '';
+    $$('.ua-ch', f).forEach(c => c.hidden = true); $('[data-ua-foot]').hidden = true; $('[data-ua-done]').hidden = false;
+    $$('[data-ua-step]', f).forEach(li => { li.classList.add('done'); li.removeAttribute('aria-current') });
+    $('[data-ua-ref]').textContent = `Your reference: ${j.ref}`;
+  } catch (x) { buzz([30, 40, 30]); $('[data-ua-err]').textContent = x.message === 'Failed to fetch' ? 'You seem to be offline. Connect and press Submit again; your answers are still here.' : x.message }
+  finally { btn.disabled = false; btn.classList.remove('busy'); $('.lq-t', btn).textContent = lang === 'en' ? 'Submit' : t('u.submit') }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeApply() });
+
+function initPage(root = document) { initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
 function markNav() {
   const p = location.pathname;
   $$('.nav-links a').forEach(a => { const h = a.getAttribute('href'); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
