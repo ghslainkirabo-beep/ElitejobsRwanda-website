@@ -33,11 +33,15 @@ const I = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>',
   ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7C1.3 8.2 3.1 4.8 6.6 4.5c2-.2 3.6 1 5.4 3 1.8-2 3.4-3.2 5.4-3 3.5.3 5.3 3.7 3.8 6.8C19 15.6 12 20 12 20Z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
   tt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6Z"/></svg>'
 };
 
 // ---------- the page shell ----------
-function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId }) {
+function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId, noindex }) {
   const url = site.url + (canonical || '/');
   const og = image || site.url + '/img/og.png';
   return `<!doctype html>
@@ -47,7 +51,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <meta name="theme-color" content="#5B489D" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F0C1D" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -76,14 +80,15 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
     <a href="/employers/" data-i18n="nav.employers">For employers</a>
     <a href="/contact/" data-i18n="nav.contact">Contact</a>
   </nav>
+  <button class="icon-btn" type="button" data-spot aria-label="Search jobs (Ctrl K)">${I.search}</button>
   <button class="lang" type="button" data-lang-btn aria-label="Change language">EN</button>
   <button class="icon-btn" type="button" data-theme-btn aria-label="Switch light or dark">${I.moon}</button>
   <button class="btn btn-wa" type="button" data-wa aria-label="Chat on WhatsApp">${I.wa}<span class="lbl" data-i18n="cta.wa">Chat on WhatsApp</span></button>
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
 </div></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
-  <a href="/" data-i18n="nav.home">Home</a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a>
-  <div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button></div>
+  <a href="/" data-i18n="nav.home">Home</a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/"><span data-i18n="nav.saved">Saved jobs</span><span class="count" data-saved-count></span></a>
+  <div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
 ${body}
@@ -91,13 +96,18 @@ ${body}
 <footer><div class="wrap foot">
   <div>© ${new Date().getFullYear()} ${esc(site.name)}, Kigali</div>
   <nav aria-label="Footer">
-    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
+    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved jobs</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
     <a href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">Instagram</a><a href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">TikTok</a>
     <button type="button" class="install" data-install data-i18n="install">Install the app</button>
   </nav>
 </div></footer>
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-bg" data-close></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t"></h2><div id="sheet-list"></div><button class="btn btn-g close" type="button" data-close data-i18n="close">Close</button></div></div>
-<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })}</script>
+<div class="spot" id="spot" aria-hidden="true"><div class="spot-bg" data-close></div><div class="spot-in" role="dialog" aria-modal="true" aria-label="Search">
+  <label class="spot-field">${I.search}<span class="sr">Search jobs and pages</span><input type="search" id="spot-q" placeholder="Search jobs, for example cashier" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="spot-list"></label>
+  <ul id="spot-list" role="listbox" aria-label="Results"></ul>
+  <p class="spot-hint"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
+</div></div>
+<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary })))}</script>
 <script src="/app.js?v=${VERSION}" defer></script>
 </body>
 </html>`;
@@ -107,6 +117,7 @@ ${body}
 function jobCard(j, i) {
   return `<article class="job" data-cat="${j.category}" data-text="${esc((j.title + ' ' + j.summary + ' ' + catName(j.category)).toLowerCase())}">
   <div class="ph" data-letter="${esc(j.title[0])}" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
+  <button class="save" type="button" data-save="${j.id}" aria-pressed="false" aria-label="Save ${esc(j.title)}">${I.heart}</button>
   <div class="body">
     <div class="cat">${esc(catName(j.category))}</div>
     <h3><a href="/jobs/${j.id}/">${esc(j.title)}</a></h3>
@@ -180,6 +191,8 @@ function home() {
   </div>
 </div></section>
 
+${pathsBlock()}
+
 <section class="sec" aria-labelledby="how-h"><div class="wrap">
   <div class="sec-head"><h2 id="how-h" data-i18n="how.h">How applying works</h2></div>
   <div class="steps">
@@ -206,6 +219,24 @@ function home() {
     ld: [orgLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url }] });
 }
 
+// "Where a job can lead": built from each job's "next" roles in jobs.json
+function pathsBlock() {
+  const byId = Object.fromEntries(jobs.map(j => [j.id, j]));
+  const edges = jobs.flatMap(j => (j.next || []).filter(n => byId[n]).map(n => [j.id, n]));
+  const inMap = new Set(edges.flat()); if (!inMap.size) return '';
+  const lvl = {}; const depth = id => lvl[id] != null ? lvl[id] : (lvl[id] = Math.max(0, ...edges.filter(e => e[1] === id).map(e => depth(e[0]) + 1)));
+  [...inMap].forEach(depth);
+  const cols = []; [...inMap].forEach(id => (cols[lvl[id]] = cols[lvl[id]] || []).push(id));
+  const names = ['Start here', 'Build skills', 'Lead a shift', 'Run the business'], keys = ['path.c0', 'path.c1', 'path.c2', 'path.c3'];
+  return `<section class="sec" aria-labelledby="p-h"><div class="wrap">
+  <div class="sec-head"><h2 id="p-h" data-i18n="path.h">Where a job can lead</h2><p class="muted" data-i18n="path.p">Common ways people grow from one role to the next. Tap a role to see its path.</p></div>
+  <div class="paths" data-paths data-edges='${JSON.stringify(edges)}'><svg class="links" aria-hidden="true"></svg>
+    ${cols.map((c, i) => `<div class="pcol"><div class="ptitle" data-i18n="${keys[i] || ''}">${names[i] || ''}</div>${c.map(id => `<button class="node" type="button" data-node="${id}" aria-pressed="false">${esc(byId[id].title)}</button>`).join('')}</div>`).join('')}
+  </div>
+  <p class="ptrail" data-trail aria-live="polite"></p>
+</div></section>`;
+}
+
 function employersBlock(hid) {
   const t = 'Hello Elite Jobs Rwanda, our business needs staff. Role(s): ___ . How many: ___ . Start date: ___ .';
   return `<div class="employers">
@@ -217,6 +248,7 @@ function employersBlock(hid) {
       <li>${I.check}<span data-i18n="emp.3">One person or a whole team, in Kigali and across Rwanda</span></li>
     </ul>
     <div class="cta-row">
+      <a class="btn btn-p" href="/employers/#b-h" data-i18n="emp.build">Build a staff request</a>
       <button class="btn btn-wa" type="button" data-wa-text="${esc(t)}">${I.wa}<span data-i18n="emp.wa">Request staff on WhatsApp</span></button>
       <a class="btn btn-g" href="mailto:${site.email}?subject=${encodeURIComponent('Staff request')}&body=${encodeURIComponent(t)}">${I.mail}<span data-i18n="emp.mail">Email us</span></a>
     </div>
@@ -268,6 +300,10 @@ function jobPage(j) {
     <h2 data-i18n="job.what">The job</h2><p class="lead">${esc(j.description)}</p>
     <h2 data-i18n="job.need">What you need</h2>
     <ul class="reqs">${j.requirements.map(r => `<li>${I.check}<span>${esc(r)}</span></li>`).join('')}</ul>
+    ${j.day ? `<h2 data-i18n="job.day">A typical day</h2><ol class="day">${j.day.map(d => `<li><span>${esc(d)}</span></li>`).join('')}</ol>` : ''}
+    ${j.bring ? `<h2 data-i18n="job.bring">Before you apply</h2><p class="muted" style="margin-bottom:14px" data-i18n="job.bringp">Have these ready. Tick them off as you go; this list stays on your phone.</p>
+    <div class="checklist" data-checklist="${j.id}">${j.bring.map((b, k) => `<label class="chk"><input type="checkbox" data-k="${k}"><span class="box" aria-hidden="true"></span><span>${esc(b)}</span></label>`).join('')}<div class="progress" aria-hidden="true"><i></i></div></div>` : ''}
+    ${(j.next || []).filter(n => jobs.some(o => o.id === n)).length ? `<h2 data-i18n="job.next">Where it can lead</h2><div class="cta-row">${j.next.filter(n => jobs.some(o => o.id === n)).map(n => `<a class="btn btn-g" href="/jobs/${n}/">${esc(jobs.find(o => o.id === n).title)}</a>`).join('')}</div>` : ''}
     ${others.length ? `<h2 data-i18n="job.more">Similar jobs</h2><div class="grid">${others.map(jobCard).join('')}</div>` : ''}
   </div>
   <aside class="apply-card" aria-label="Apply">
@@ -276,20 +312,52 @@ function jobPage(j) {
     <button class="btn btn-wa" type="button" data-wa="${esc(j.title)}">${I.wa}<span data-i18n="cta.waapply">Apply on WhatsApp</span></button>
     <button class="btn btn-g" type="button" data-call>${I.phone}<span data-i18n="c.call">Call</span></button>
     <a class="btn btn-g" href="mailto:${site.email}?subject=${encodeURIComponent('Application: ' + j.title)}">${I.mail}<span data-i18n="c.cv">Email your CV</span></a>
+    <div class="duo"><button class="btn btn-g btn-s" type="button" data-save="${j.id}" aria-pressed="false">${I.heart}<span data-i18n="job.save">Save</span></button><button class="btn btn-g btn-s" type="button" data-share="${esc(j.title)}">${I.share}<span data-i18n="job.share">Share</span></button></div>
   </aside>
 </div>
 <div class="applybar"><button class="btn btn-wa" type="button" data-wa="${esc(j.title)}">${I.wa}<span data-i18n="cta.waapply">Apply on WhatsApp</span></button><button class="btn btn-g" type="button" data-call aria-label="Call">${I.phone}</button></div>`;
   return page({ pageId: 'job', bodyClass: 'has-applybar', canonical: `/jobs/${j.id}/`, title: `${j.title} job in ${j.location} — ${site.name}`, desc: `${j.summary} Apply on WhatsApp, by phone or by email.`, body, ld, image: img(j.image, 1200) });
 }
 
+function builderBlock() {
+  const roles = [...new Set(jobs.map(j => j.title))];
+  return `<section class="sec" aria-labelledby="b-h"><div class="wrap">
+  <div class="sec-head"><h2 id="b-h" data-i18n="b.h">Build your staff request</h2><p class="muted" data-i18n="b.p">Choose the roles and how many people you need. Your message writes itself; send it on WhatsApp or by email.</p></div>
+  <div class="builder" data-builder>
+    <div>
+      <div class="roles">${roles.map(r => `<div class="role-row"><span>${esc(r)}</span><div class="stepper"><button type="button" class="icon-btn" data-step-role="${esc(r)}" data-d="-1" aria-label="One less ${esc(r)}">${I.minus}</button><output data-count="${esc(r)}">0</output><button type="button" class="icon-btn" data-step-role="${esc(r)}" data-d="1" aria-label="One more ${esc(r)}">${I.plus}</button></div></div>`).join('')}</div>
+      <div class="fields">
+        <label><span data-i18n="b.biz">Business name</span><input name="biz" autocomplete="organization" placeholder="For example, Kigali Lodge"></label>
+        <label><span data-i18n="b.where">Where</span><input name="where" placeholder="For example, Kimihurura, Kigali"></label>
+        <label><span data-i18n="b.when">Start date</span><input name="when" type="date"></label>
+        <label class="wide"><span data-i18n="b.notes">Anything else</span><textarea name="notes" rows="3" placeholder="Shifts, languages, experience…"></textarea></label>
+      </div>
+    </div>
+    <div class="preview">
+      <div class="bubble" data-preview aria-live="polite"></div>
+      <div class="cta-row"><button class="btn btn-wa" type="button" data-send="wa" disabled>${I.wa}<span data-i18n="b.wa">Send on WhatsApp</span></button><a class="btn btn-g" data-send="mail" href="#" aria-disabled="true">${I.mail}<span data-i18n="b.mail">Send by email</span></a></div>
+      <p class="muted" style="font-size:14px" data-b-hint data-i18n="b.hint">Add at least one person to send your request.</p>
+    </div>
+  </div>
+</div></section>`;
+}
 function employersPage() {
   const body = `<section class="sec" style="padding-top:140px"><div class="wrap">${employersBlock('eh')}</div></section>
+${builderBlock()}
 <section class="sec" style="padding-top:0"><div class="wrap">${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'employers', canonical: '/employers/', title: `Hire staff in Kigali — ${site.name}`, desc: 'Need bar, restaurant, hotel, office, sales or driving staff in Kigali? Tell us who you need and we send you checked candidates.', body, ld: orgLd });
 }
 function contactPage() {
   const body = `<section class="sec" style="padding-top:140px"><div class="wrap">${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'contact', canonical: '/contact/', title: `Contact — ${site.name}`, desc: `WhatsApp ${site.whatsapp.map(n => n.display).join(' or ')}, call ${site.phones[0].display}, or email ${site.email}.`, body, ld: orgLd });
+}
+function savedPage() {
+  const body = `<section class="sec" style="padding-top:140px" aria-labelledby="sh"><div class="wrap">
+  <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved jobs</h1><p class="muted" data-i18n="saved.p">Jobs you saved on this device. Apply when you're ready.</p></div>
+  <div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div>
+  <div class="empty" data-saved-empty><p data-i18n="saved.none">Nothing saved yet. Tap the heart on any job to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
+</div></section>`;
+  return page({ pageId: 'saved', canonical: '/saved/', title: `Saved jobs — ${site.name}`, desc: 'Jobs you saved on this device.', body, noindex: true });
 }
 function privacyPage() {
   const body = `<div class="wrap"><article class="prose">
@@ -310,11 +378,11 @@ function privacyPage() {
 }
 function offlinePage() {
   const body = `<div class="wrap"><article class="prose"><h1 data-i18n="off.h">You're offline</h1><p data-i18n="off.p">Pages you opened before still work. Connect to the internet to see the latest jobs.</p><p><a class="btn btn-p" href="/" data-i18n="nav.home">Home</a></p></article></div>`;
-  return page({ pageId: 'offline', canonical: '/offline.html', title: `Offline — ${site.name}`, desc: 'You are offline.', body });
+  return page({ pageId: 'offline', canonical: '/offline.html', title: `Offline — ${site.name}`, desc: 'You are offline.', body, noindex: true });
 }
 function notFound() {
   const body = `<div class="wrap"><article class="prose"><h1>This page isn't here</h1><p>The job may have been filled, or the link is wrong. Here are the jobs that are open now.</p><p><a class="btn btn-p" href="/jobs/">See open jobs</a></p></article></div>`;
-  return page({ pageId: '404', canonical: '/404.html', title: `Page not found — ${site.name}`, desc: 'Page not found.', body });
+  return page({ pageId: '404', canonical: '/404.html', title: `Page not found — ${site.name}`, desc: 'Page not found.', body, noindex: true });
 }
 
 // ---------- build ----------
@@ -323,7 +391,7 @@ copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'offline.html': offlinePage(), '404.html': notFound()
+  'privacy/index.html': privacyPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 for (const [rel, html] of Object.entries(pages)) write(rel, html);

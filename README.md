@@ -27,6 +27,13 @@ node build.js        # creates the dist/ folder — that's the website
 English is the main language. Kinyarwanda and French are in `public/app.js` (the `T` list).
 **Have a native speaker check the Kinyarwanda and French before launch.**
 
+## Features
+- **Spotlight search**: search button, Ctrl/⌘ K or "/" searches every job and page.
+- **Saved jobs ♥**: kept on the visitor's device, listed at /saved/.
+- **Where a job can lead**: career map built from each job's `next` roles in `data/jobs.json`.
+- **Job pages**: a typical day (`day`), a tickable "Before you apply" list (`bring`), Share, Save.
+- **Employer request builder** (/employers/): roles and numbers → a ready WhatsApp or email message.
+
 ## Coming next (step 2)
 Jobs published straight from the Elitejobs Hub, online applications with CV upload,
 application tracking, interview booking and employer requests.

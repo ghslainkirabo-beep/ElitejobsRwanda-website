@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // Kinyarwanda and French texts should be checked by a native speaker before launch.
 const T = {
   rw: {
-    skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
+    skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
     'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
     'hero.h': 'Bona akazi kawe gakurikira i Kigali.', 'hero.p': 'Dushakira abantu akazi mu mahoteli, za resitora, ibiro n’ibigo by’ubwikorezi i Kigali. Hitamo umwanya, utwandikire kuri WhatsApp, ibindi tubikurikirane.',
     'hero.jobs': 'Reba imyanya ihari', 'facts.roles': 'imyanya ifunguye', 'facts.areas': 'ibice by’akazi', 'facts.where': 'n’ahandi mu Rwanda',
@@ -28,7 +28,7 @@ const T = {
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
-    skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
+    skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
     'cta.wa': 'Discuter sur WhatsApp', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
     'hero.h': 'Trouvez votre prochain emploi à Kigali.', 'hero.p': 'Nous plaçons des personnes dans des hôtels, restaurants, bureaux et entreprises de transport à Kigali. Choisissez un poste, écrivez-nous sur WhatsApp, et nous nous occupons du reste.',
     'hero.jobs': 'Voir les offres', 'facts.roles': 'postes ouverts', 'facts.areas': 'domaines', 'facts.where': 'et partout au Rwanda',
@@ -128,7 +128,143 @@ function initSteps(root) {
   steps.forEach(s => io.observe(s));
 }
 
-function initPage(root = document) { initJobs(root); initMatch(root); initSteps(root); applyLang(root); markNav() }
+// ---------------- saved jobs (kept on this device) ----------------
+const getSaved = () => { try { return JSON.parse(store.get('ej-saved') || '[]') } catch (e) { return [] } };
+function setSaved(list) { store.set('ej-saved', JSON.stringify(list)); syncSaved() }
+function syncSaved(root = document) {
+  const saved = getSaved();
+  $$('[data-save]').forEach(b => { const on = saved.includes(b.dataset.save); b.setAttribute('aria-pressed', String(on)) });
+  $$('[data-saved-count]').forEach(c => c.textContent = saved.length || '');
+  const g = $('[data-saved-grid]'); if (g) { let n = 0; $$('.job', g).forEach(c => { const id = $('h3 a', c).getAttribute('href').split('/')[2]; c.hidden = !saved.includes(id); if (!c.hidden) n++ }); $('[data-saved-empty]').hidden = n > 0 }
+}
+function toggleSave(btn) {
+  const id = btn.dataset.save, saved = getSaved(), on = !saved.includes(id);
+  buzz(on ? [10, 30, 14] : 8);
+  setSaved(on ? [id, ...saved] : saved.filter(x => x !== id));
+  btn.classList.remove('pop'); void btn.offsetWidth; if (on) btn.classList.add('pop');
+  const title = (window.JOBS || []).find(j => j.id === id);
+  toast(on ? `${title ? title.t : 'Job'} saved` : 'Removed from saved jobs');
+}
+
+// ---------------- spotlight search ----------------
+const PAGES = [{ t: 'Home', u: '/', s: 'Start page' }, { t: 'All open jobs', u: '/jobs/', s: 'Browse and filter' }, { t: 'For employers', u: '/employers/', s: 'Request staff' }, { t: 'Contact', u: '/contact/', s: 'WhatsApp, call, email' }, { t: 'Saved jobs', u: '/saved/', s: 'On this device' }, { t: 'Privacy', u: '/privacy/', s: 'How we use your information' }];
+let spotSel = 0, spotItems = [];
+const hl = (text, q) => { const s = esc(text); if (!q) return s; const i = text.toLowerCase().indexOf(q); return i < 0 ? s : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length)) };
+function spotRender() {
+  const q = $('#spot-q').value.trim().toLowerCase();
+  const jobs = (window.JOBS || []).map(j => ({ t: j.t, s: j.c + ' \u2014 ' + j.s, u: `/jobs/${j.id}/`, score: !q ? 1 : j.t.toLowerCase().startsWith(q) ? 3 : j.t.toLowerCase().includes(q) ? 2 : (j.c + ' ' + j.s).toLowerCase().includes(q) ? 1 : 0 }));
+  const pages = PAGES.map(p => ({ ...p, score: !q ? 0 : p.t.toLowerCase().includes(q) ? 2 : p.s.toLowerCase().includes(q) ? 1 : 0 }));
+  spotItems = jobs.concat(pages).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
+  spotSel = 0;
+  $('#spot-list').innerHTML = spotItems.length ? spotItems.map((x, i) => `<li role="option" id="so-${i}" aria-selected="${i === spotSel}"><a href="${x.u}"><b>${hl(x.t, q)}</b><span>${hl(x.s, q)}</span></a></li>`).join('')
+    : `<li class="none">No job called \u201c${esc(q)}\u201d yet. Message us on WhatsApp and tell us what you\u2019re looking for.</li>`;
+  $('#spot-q').setAttribute('aria-activedescendant', spotItems.length ? 'so-0' : '');
+}
+function spotMove(d) { if (!spotItems.length) return; spotSel = (spotSel + d + spotItems.length) % spotItems.length; $$('#spot-list li').forEach((li, i) => li.setAttribute('aria-selected', String(i === spotSel))); $('#spot-q').setAttribute('aria-activedescendant', 'so-' + spotSel); const el = $('#so-' + spotSel); el && el.scrollIntoView({ block: 'nearest' }) }
+function openSpot() { const s = $('#spot'); if (!s) return; lastFocus = document.activeElement; s.classList.add('on'); s.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('#spot-q').value = ''; spotRender(); setTimeout(() => $('#spot-q').focus(), 20); buzz() }
+function closeSpot() { const s = $('#spot'); if (!s || !s.classList.contains('on')) return; s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; lastFocus && lastFocus.focus && lastFocus.focus() }
+document.addEventListener('input', e => { if (e.target.id === 'spot-q') spotRender() });
+document.addEventListener('keydown', e => {
+  const spotOn = $('#spot') && $('#spot').classList.contains('on');
+  if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); spotOn ? closeSpot() : openSpot(); return }
+  if (e.key === '/' && !spotOn && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); openSpot(); return }
+  if (!spotOn) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); spotMove(1) }
+  if (e.key === 'ArrowUp') { e.preventDefault(); spotMove(-1) }
+  if (e.key === 'Enter' && spotItems[spotSel]) { e.preventDefault(); const u = spotItems[spotSel].u; closeSpot(); go(new URL(u, location.href).href) }
+});
+document.addEventListener('click', e => { if (e.target.closest('#spot-list a')) closeSpot() }, true);
+
+// ---------------- career paths map ----------------
+function initPaths(root) {
+  const box = $('[data-paths]', root); if (!box) return;
+  const edges = JSON.parse(box.dataset.edges), svg = $('.links', box), nodes = $$('[data-node]', box);
+  const name = id => { const n = $(`[data-node="${id}"]`, box); return n ? n.textContent : id };
+  const up = id => edges.filter(e => e[1] === id).flatMap(e => [e[0], ...up(e[0])]);
+  const down = id => edges.filter(e => e[0] === id).flatMap(e => [e[1], ...down(e[1])]);
+  const draw = () => {
+    const b = box.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${box.scrollWidth} ${box.scrollHeight}`); svg.style.width = box.scrollWidth + 'px'; svg.style.height = box.scrollHeight + 'px';
+    svg.innerHTML = edges.map(([a, z]) => { const A = $(`[data-node="${a}"]`, box).getBoundingClientRect(), Z = $(`[data-node="${z}"]`, box).getBoundingClientRect();
+      const x1 = A.right - b.left + box.scrollLeft, y1 = A.top + A.height / 2 - b.top, x2 = Z.left - b.left + box.scrollLeft, y2 = Z.top + Z.height / 2 - b.top, m = (x1 + x2) / 2;
+      return `<path data-e="${a}>${z}" d="M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}"/>` }).join('');
+  };
+  const pick = id => {
+    const chain = new Set([id, ...up(id), ...down(id)]);
+    nodes.forEach(n => { n.setAttribute('aria-pressed', String(n.dataset.node === id)); n.classList.toggle('lit', chain.has(n.dataset.node) && n.dataset.node !== id) });
+    $$('path', svg).forEach(p => { const [a, z] = p.dataset.e.split('>'); p.classList.toggle('on', chain.has(a) && chain.has(z)) });
+    // one clear route: the longest path back to a start, then forward to the top
+    const back = []; let c = id; while (true) { const e = edges.find(x => x[1] === c); if (!e) break; back.unshift(e[0]); c = e[0] }
+    const fwd = []; c = id; while (true) { const e = edges.find(x => x[0] === c); if (!e) break; fwd.push(e[1]); c = e[1] }
+    const route = [...back, id, ...fwd];
+    $('[data-trail]', root).innerHTML = route.map(r => `<a href="/jobs/${r}/">${esc(name(r))}</a>`).join('<span aria-hidden="true">\u2192</span>');
+  };
+  nodes.forEach(n => n.addEventListener('click', () => { buzz(); pick(n.dataset.node) }));
+  draw(); pick(nodes[0].dataset.node);
+  addEventListener('resize', draw); box.addEventListener('scroll', draw, { passive: true });
+  if (document.fonts) document.fonts.ready.then(draw);
+}
+
+// ---------------- job page: checklist + share ----------------
+function initChecklist(root) {
+  const box = $('[data-checklist]', root); if (!box) return;
+  const key = 'ej-check-' + box.dataset.checklist, inputs = $$('input', box);
+  let done = []; try { done = JSON.parse(store.get(key) || '[]') } catch (e) {}
+  const bar = () => { const n = inputs.filter(i => i.checked).length; $('.progress i', box).style.width = (n / inputs.length * 100) + '%'; return n };
+  inputs.forEach(i => { i.checked = done.includes(+i.dataset.k); i.addEventListener('change', () => {
+    buzz(i.checked ? [8, 20, 8] : 6); store.set(key, JSON.stringify(inputs.filter(x => x.checked).map(x => +x.dataset.k)));
+    if (bar() === inputs.length) toast('All set \u2014 you\u2019re ready to apply'); }) });
+  bar();
+}
+async function share(title) {
+  const data = { title: title + ' \u2014 Elite Jobs Rwanda', text: `${title} job in Kigali. Apply on WhatsApp:`, url: location.href.split('#')[0] };
+  try { if (navigator.share) { await navigator.share(data); return } } catch (e) { if (e && e.name === 'AbortError') return }
+  openSheet('Share this job', [
+    { label: 'Send on WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(data.text + ' ' + data.url)}`, ext: true, icon: WA_ICON },
+    { label: 'Copy link', href: data.url, icon: '', copy: true }
+  ]);
+  const c = $('#sheet-list a[href="' + data.url + '"]'); if (c) c.addEventListener('click', ev => { ev.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(data.url).then(() => { closeSheet(); toast('Link copied') }, () => {}) }, { once: true });
+}
+
+// ---------------- employer request builder ----------------
+function initBuilder(root) {
+  const box = $('[data-builder]', root); if (!box) return;
+  const counts = {};
+  const val = n => ($(`[name="${n}"]`, box).value || '').trim();
+  const msg = () => {
+    const roles = Object.entries(counts).filter(([, n]) => n > 0);
+    if (!roles.length) return '';
+    const when = val('when') ? new Date(val('when') + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    return ['Hello Elite Jobs Rwanda,', '', `${val('biz') || 'Our business'} needs staff:`, ...roles.map(([r, n]) => `\u2022 ${n} \u00d7 ${r}`), '',
+      val('where') ? `Location: ${val('where')}` : '', when ? `Start date: ${when}` : '', val('notes') ? `Notes: ${val('notes')}` : '', '', 'Please send us suitable candidates. Thank you.'].filter((l, i, a) => l || (a[i - 1] && a[i - 1] !== '')).join('\n').trim();
+  };
+  const render = () => {
+    const m = msg(), pv = $('[data-preview]', box), wa = $('[data-send="wa"]', box), ml = $('[data-send="mail"]', box);
+    pv.textContent = m || 'Your message will appear here as you choose roles.';
+    pv.style.opacity = m ? 1 : .6; wa.disabled = !m; ml.setAttribute('aria-disabled', String(!m));
+    ml.href = m ? `mailto:${S.email}?subject=${encodeURIComponent('Staff request' + (val('biz') ? ' \u2014 ' + val('biz') : ''))}&body=${encodeURIComponent(m)}` : '#';
+    $('[data-b-hint]', box).hidden = !!m;
+  };
+  $$('[data-step-role]', box).forEach(b => b.addEventListener('click', () => {
+    const r = b.dataset.stepRole; counts[r] = Math.max(0, Math.min(50, (counts[r] || 0) + (+b.dataset.d)));
+    $(`[data-count="${CSS.escape(r)}"]`, box).textContent = counts[r]; b.closest('.role-row').classList.toggle('on', counts[r] > 0); buzz(6); render();
+  }));
+  $$('input,textarea', box).forEach(i => i.addEventListener('input', render));
+  $('[data-send="wa"]', box).addEventListener('click', () => { const m = msg(); if (m) { buzz(10); whatsapp(m) } });
+  const d = $('[name="when"]', box); d.min = new Date().toISOString().slice(0, 10);
+  render();
+}
+
+// ---------------- depth: cards tilt toward the pointer ----------------
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest && e.target.closest('.job'); $$('.job.tilt').forEach(x => { if (x !== c) { x.classList.remove('tilt'); x.style.transform = '' } });
+    if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.classList.add('tilt'); c.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+  }, { passive: true });
+}
+
+function initPage(root = document) { initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); syncSaved(root); applyLang(root); markNav() }
 function markNav() {
   const p = location.pathname;
   $$('.nav-links a').forEach(a => { const h = a.getAttribute('href'); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
@@ -188,10 +324,13 @@ document.addEventListener('click', e => {
   if (b.matches('[data-theme-btn]')) { buzz(); return toggleTheme() }
   if (b.matches('[data-lang-btn]')) { buzz(); lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('ej-lang', lang); return applyLang() }
   if (b.matches('[data-menu]')) { const d = $('#drawer'), on = !d.classList.contains('on'); d.classList.toggle('on', on); b.setAttribute('aria-expanded', String(on)); if (on) $('a', d).focus(); return }
-  if (b.matches('[data-close]')) { closeSheet(); closeDrawer() }
+  if (b.matches('[data-close]')) { closeSheet(); closeDrawer(); closeSpot() }
   if (b.matches('[data-install]')) return install();
+  if (b.matches('[data-save]')) { e.preventDefault(); return toggleSave(b) }
+  if (b.matches('[data-share]')) return share(b.dataset.share);
+  if (b.matches('[data-spot]')) return openSpot();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeDrawer() } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeDrawer(); closeSpot() } });
 
 // ---------------- installable app (PWA) ----------------
 let deferred = null;
