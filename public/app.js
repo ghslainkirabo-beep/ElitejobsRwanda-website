@@ -598,19 +598,25 @@ const EJ_PHOTOS = {
   sales: { sales: '1560250097-0b93528c311a' },
   drive: { driver: '1449965408869-eaa3f722e40d' }
 };
-// returns up to 2 photo URLs that fit this job (title match first, then the same field)
-function ejPhotos(tpl, title) {
+// Photo URL with the size the cards need. Only Unsplash image addresses are accepted.
+const ejOkPh = u => typeof u === 'string' && /^https:\/\/images\.unsplash\.com\/[A-Za-z0-9._~\/?&=%:+-]+$/.test(u);
+const ejSized = u => u + (u.includes('?') ? '&' : '?') + (u.includes('auto=format') ? '' : 'auto=format&fit=crop&w=720&q=72');
+// returns up to 2 photos {u, by} for a job: the ones chosen in the Hub first, else the built-in set for its field
+function ejPhotos(tpl, title, m) {
+  m = m || {};
+  const own = (Array.isArray(m.photos) ? m.photos : []).filter(ejOkPh).slice(0, 2);
+  if (own.length) return own.map((u, i) => ({ u: ejSized(u), by: String((m.credit || [])[i] || '') }));
   const pool = EJ_PHOTOS[tpl]; if (!pool) return [];
-  const t = ejNorm(title), keys = Object.keys(pool), hit = keys.find(k => t.includes(k)), out = [];
-  const seen = {}; const add = k => { const u = pool[k]; if (u && !seen[u]) { seen[u] = 1; out.push(EJ_PH(u) + '?auto=format&fit=crop&w=720&q=72') } };
+  const t = ejNorm(title), keys = Object.keys(pool), hit = keys.find(k => t.includes(k)), out = [], seen = {};
+  const add = k => { const u = pool[k]; if (u && !seen[u]) { seen[u] = 1; out.push({ u: ejSized(EJ_PH(u)), by: '' }) } };
   if (hit) add(hit); keys.forEach(add); return out.slice(0, 2);
 }
 // One photo card. mini = just the first frame (small tab).
 function ejPhotoCard(p, mini) {
-  const m = p.meta || {}, id = EJ_TPL[p.tpl] ? p.tpl : 'gen', T = EJ_TPL[id], pay = ejPay(m), ph = ejPhotos(id, p.title);
-  const cat = esc((EJ_CATS.find(c => c[0] === (m.cat || id)) || [0, T.n])[1]);
+  const m = p.meta || {}, id = EJ_TPL[p.tpl] ? p.tpl : 'gen', T = EJ_TPL[id], pay = ejPay(m), ph = ejPhotos(id, p.title, m);
+  const cat = esc((EJ_CATS.find(c => c[0] === (m.cat && m.cat !== 'gen' ? m.cat : id)) || [0, T.n])[1]);
   const art = `<div class="pc-f pc-art"><span class="pc-ic" aria-hidden="true">${T.ic}</span></div>`;
-  const frames = ph.map(u => `<div class="pc-f"><img src="${esc(u)}" alt="" loading="eager" onerror="this.parentNode.classList.add('pc-art');this.remove()"></div>`);
+  const frames = ph.map(x => `<div class="pc-f"><img src="${esc(x.u)}" alt="" loading="eager" onerror="this.parentNode.classList.add('pc-art');this.remove()">${x.by && !mini ? `<span class="pc-cr">Photo: ${esc(x.by)} · Unsplash</span>` : ''}</div>`);
   while (frames.length < 2) frames.push(art);
   const fr = (mini ? frames.slice(0, 1) : frames).map((f, i) => i ? f : f.replace('class="pc-f', 'class="pc-f on')).join('');
   return `<div class="pcw${mini ? ' mini' : ''}"><div class="pc" style="--a:${T.c[0]};--b:${T.c[1]};--c:${T.c[2]}"><div class="pc-ph" data-pc-frames>${fr}${mini ? '' : '<span class="pc-pay">' + esc(pay.v) + (pay.u ? ' <small>' + esc(pay.u.split(' · ')[0]) + '</small>' : '') + '</span>'}</div>

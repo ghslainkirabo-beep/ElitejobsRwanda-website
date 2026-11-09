@@ -648,6 +648,7 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .pcw.mini .pc-ph{flex:1;aspect-ratio:1}.pcw.mini .pc-f{transition:none}
 .pcw.mini .pc-ic{font-size:34cqw}
 @media (prefers-reduced-motion:reduce){.pc-f{transition:none;transform:none}}
+.pc-cr{position:absolute;right:8px;bottom:8px;font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.45);color:rgba(255,255,255,.85)}
 /*LIQUID:END*/
 
 /* liquid cards inside the showcase */

@@ -42,7 +42,9 @@ function cleanMeta(m) {
   m = m || {}; const n = v => { v = Math.round(Number(v)); return v > 0 && v < 1e9 ? v : 0 };
   const list = (a, max, len) => (Array.isArray(a) ? a : []).map(x => clean(x, len)).filter(Boolean).slice(0, max);
   return { cat: TPLS.has(m.cat) ? m.cat : 'gen', type: clean(m.type, 30), salMin: n(m.salMin), salMax: n(m.salMax), per: SAL.has(m.per) ? m.per : 'month', neg: !!m.neg,
-    loc: clean(m.loc, 80), openings: Math.min(n(m.openings), 999) || 1, exp: clean(m.exp, 40), edu: clean(m.edu, 40), req: list(m.req, 8, 70), ben: list(m.ben, 6, 30), desc: clean(m.desc, 600) };
+    loc: clean(m.loc, 80), openings: Math.min(n(m.openings), 999) || 1, exp: clean(m.exp, 40), edu: clean(m.edu, 40), req: list(m.req, 8, 70), ben: list(m.ben, 6, 30), desc: clean(m.desc, 600),
+    photos: (Array.isArray(m.photos) ? m.photos : []).map(String).filter(u => u.length < 500 && /^https:\/\/images\.unsplash\.com\/[A-Za-z0-9._~\/?&=%:+-]+$/.test(u)).slice(0, 2),
+    credit: list(m.credit, 2, 60) };
 }
 function sameSecret(a, b) {
   if (!a || !b || a.length !== b.length) return false;
