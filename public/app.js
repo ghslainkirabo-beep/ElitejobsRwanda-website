@@ -14,7 +14,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 // Kinyarwanda and French texts should be checked by a native speaker before launch.
 const T = {
   rw: {
-    skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto atatu', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
+    skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto atatu', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
     'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
     'hero.h': 'Bona akazi kawe gakurikira i Kigali.', 'hero.p': 'Dushakira abantu akazi mu mahoteli, za resitora, ibiro n’ibigo by’ubwikorezi i Kigali. Hitamo umwanya, utwandikire kuri WhatsApp, ibindi tubikurikirane.',
     'hero.jobs': 'Reba imyanya ihari', 'facts.roles': 'imyanya ifunguye', 'facts.areas': 'ibice by’akazi', 'facts.where': 'n’ahandi mu Rwanda',
@@ -28,7 +28,7 @@ const T = {
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
-    skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Trois photos', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
+    skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Trois photos', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
     'cta.wa': 'Discuter sur WhatsApp', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
     'hero.h': 'Trouvez votre prochain emploi à Kigali.', 'hero.p': 'Nous plaçons des personnes dans des hôtels, restaurants, bureaux et entreprises de transport à Kigali. Choisissez un poste, écrivez-nous sur WhatsApp, et nous nous occupons du reste.',
     'hero.jobs': 'Voir les offres', 'facts.roles': 'postes ouverts', 'facts.areas': 'domaines', 'facts.where': 'et partout au Rwanda',
@@ -280,7 +280,7 @@ const UST_NAMES = ['Duo', 'Cinema', 'Deck', 'Poster', 'Orbit', 'Bento', 'Spotlig
 function urgPic(p) { if (!p) return ''; if (p.kind !== 'card') return p.img || ''; const ph = ejPhotos(EJ_TPL[p.tpl] ? p.tpl : 'gen', p.title, p.meta); return ph[0] ? ph[0].u : '' }
 function urgNb(p) {
   if (!p) return ''; const u = urgPic(p), T = EJ_TPL[p.tpl] || EJ_TPL.gen;
-  return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="u-nb-art" style="--a:${T.c[0]};--b:${T.c[1]}">${T.ic}</span>`;
+  return u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="u-nb-art" style="--a:${T.c[0]};--b:${T.c[1]}">${T.ic}</span>`;
 }
 // ---- the stages (one per weekday). Every stage shares the same hooks, so the same engine drives all of them ----
 const U_MEDIA = `<div class="u-media" role="button" tabindex="0" data-u-open data-mm="z" aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>`;
@@ -362,7 +362,7 @@ function urgPlan(root) {
   clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce) return;
   urgRot = setTimeout(function go() {
     const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
-    if (urgPaused || document.hidden || $('#ua').classList.contains('on')) { urgRot = setTimeout(go, 300); return }
+    if (urgPaused || document.hidden || $('#ua').classList.contains('on') || ($('#usheet') && $('#usheet').classList.contains('on'))) { urgRot = setTimeout(go, 300); return }
     showUrgent(root, urgIdx + 1, true); buzz(4);
   }, p.kind === 'card' ? 15000 : 2000);
 }
@@ -401,12 +401,59 @@ function tickUrgent(box) {
   const dt = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); $$('[data-u-date]', box).forEach(el => el.textContent = dt);
   $$('[data-u-island] .ip-la-r', box).forEach(el => el.textContent = t);
 }
+
+// ---- "View all urgent jobs": a simple list anyone can use — tap a job and it opens on the big screen ----
+function urgAllBtn(box) {
+  let b = $('[data-u-all]', box); if (!b) { const head = $('.sec-head', box); b = document.createElement('button'); b.type = 'button'; b.className = 'u-all'; b.dataset.uAll = ''; head.after(b) }
+  const th = URG.slice(0, 3).map(p => `<span class="u-all-th">${urgNb(p)}</span>`).join('');
+  b.innerHTML = `<span class="u-all-ths">${th}</span><span class="u-all-t"><b data-i18n="u.view">View all urgent jobs</b><small>${URG.length} ${URG.length === 1 ? 'job' : 'jobs'}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  applyLang(b);
+}
+function urgSheetEl() {
+  let el = $('#usheet'); if (el) return el;
+  el = document.createElement('div'); el.id = 'usheet'; el.className = 'usheet'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="usheet-bg" data-us-close></div><div class="usheet-in" role="dialog" aria-modal="true" aria-labelledby="us-t"><i class="usheet-grab" aria-hidden="true"></i><header><div><h2 id="us-t" data-i18n="u.all">All urgent jobs</h2><p class="muted" data-i18n="u.pick">Tap the job you want</p></div><button class="icon-btn" type="button" data-us-close aria-label="Close">✕</button></header><ul class="usheet-list" data-us-list></ul></div>`;
+  document.body.append(el); applyLang(el);
+  el.addEventListener('click', e => { if (e.target.closest('[data-us-close]')) { buzz(); urgSheetClose() } });
+  // drag the sheet down to close it, like a phone app
+  const inn = $('.usheet-in', el); let y0 = null, dy = 0;
+  inn.addEventListener('touchstart', e => { if ($('.usheet-list', el).scrollTop > 0 && !e.target.closest('header,.usheet-grab')) return; y0 = e.touches[0].clientY; dy = 0 }, { passive: true });
+  inn.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); inn.style.transform = `translateY(${dy}px)` }, { passive: true });
+  inn.addEventListener('touchend', () => { if (y0 === null) return; inn.style.transform = ''; if (dy > 110) urgSheetClose(); y0 = null });
+  return el;
+}
+let urgSheetRoot = null, usFocus = null;
+function urgSheetOpen(root) {
+  const el = urgSheetEl(); urgSheetRoot = root; usFocus = document.activeElement;
+  $('[data-us-list]', el).innerHTML = URG.map((p, k) => `<li><button type="button" data-us-pick="${k}"${k === urgIdx ? ' aria-current="true"' : ''}><span class="us-th">${urgNb(p)}</span><span class="us-t"><b>${esc(p.title)}</b><small>${esc([p.role, p.place || (p.meta && p.meta.loc)].filter(Boolean).join(' · '))}</small><em>Ends in ${esc(leftTxt(p.expires - Date.now()))}</em></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`).join('');
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz();
+  try { history.pushState({ usheet: 1 }, '') } catch (e) {} // the phone's Back button closes the list
+  setTimeout(() => { const c = $('[aria-current="true"]', el) || $('[data-us-pick]', el); c && c.focus({ preventScroll: true }); c && c.scrollIntoView({ block: 'nearest' }) }, 60);
+}
+function urgSheetClose(fromBack) {
+  const el = $('#usheet'); if (!el || !el.classList.contains('on')) return;
+  el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  if (!fromBack) { try { if (history.state && history.state.usheet) history.back() } catch (e) {} }
+  usFocus && usFocus.focus && usFocus.focus({ preventScroll: true });
+}
+addEventListener('popstate', () => urgSheetClose(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') urgSheetClose() });
+document.addEventListener('click', e => {
+  const all = e.target.closest('[data-u-all]'); if (all) { urgSheetOpen(document); return }
+  const pick = e.target.closest('[data-us-pick]'); if (!pick) return;
+  const k = +pick.dataset.usPick; urgSheetClose(); buzz([4, 60, 6]);
+  const box = $('[data-urgent]'); if (!box) return;
+  const target = $('.u-media', box) || $('.fold-screen', box) || box;
+  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  setTimeout(() => { if (k !== urgIdx) showUrgent(document, k, true) }, reduce ? 0 : 350);
+});
 async function initUrgent(root, force) {
   const box = $('[data-urgent]', root); await loadUrgent(force); if (!box) return;
   clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
   urgDay = urgMotion(); urgStage(box, urgDay);
+  urgAllBtn(box);
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
   $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); if (+b.dataset.uGo !== urgIdx) showUrgent(root, +b.dataset.uGo, true) }));
