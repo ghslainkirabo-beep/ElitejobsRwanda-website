@@ -355,14 +355,14 @@ function mmSwap(box, fill, glide) {
   });
 }
 function mmIn(box) { if (reduce || !box.animate) return; $$('[data-mm]', box).filter(el => el.offsetParent !== null).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1100, delay: 80 + i * 90, easing: 'cubic-bezier(.22,1.08,.36,1)', fill: 'backwards' })) }
-// the next ad comes after 2 s (flyer) or 2.5 s (Endover card), then the same again — forever
+// the next ad comes after 2 s (flyer) or 5 s (Endover card), then the same again — forever
 function urgPlan(root) {
   clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce) return;
   urgRot = setTimeout(function go() {
     const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
     if (urgPaused || document.hidden || $('#ua').classList.contains('on')) { urgRot = setTimeout(go, 300); return }
     showUrgent(root, urgIdx + 1, true); buzz(6);
-  }, p.kind === 'card' ? 2500 : 2000);
+  }, p.kind === 'card' ? 5000 : 2000);
 }
 function showUrgent(root, i, animate) {
   const box = $('[data-urgent]', root); if (!box || !URG.length) return;
@@ -379,11 +379,11 @@ function showUrgent(root, i, animate) {
     $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
     $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
     tickUrgent(box);
-    // Endover cards: photo 1 for 1 s, photo 2 for 1 s, then the next card after 2.5 s in total. Flyers change every 2 s.
-    clearTimeout(urgFr);
-    if (cardKind && !reduce) urgFr = setTimeout(() => { const c = $('[data-u-card]', box); c && ejPhotoSwap(c, 1); buzz(3) }, 1000);
+    // Endover cards: the two photos take turns every 1 s, and the next card comes after 5 s. Flyers change every 2 s.
+    clearInterval(urgFr);
+    if (cardKind && !reduce) { let f = 0; urgFr = setInterval(() => { const c = $('[data-u-card]', box); if (!c || !c.isConnected) return clearInterval(urgFr); f = 1 - f; ejPhotoSwap(c, f); buzz(3) }, 1000) }
   };
-  box.style.setProperty('--dw', (p.kind === 'card' ? 2.5 : 2) + 's');
+  box.style.setProperty('--dw', (p.kind === 'card' ? 5 : 2) + 's');
   if (animate && !reduce) {
     document.documentElement.dataset.uMotion = String(urgDay);
     const li = $$('[data-u-list] button', box)[urgIdx];
@@ -398,7 +398,7 @@ function tickUrgent(box) {
 }
 async function initUrgent(root, force) {
   const box = $('[data-urgent]', root); await loadUrgent(force); if (!box) return;
-  clearInterval(urgTimer); clearTimeout(urgRot); clearTimeout(urgFr);
+  clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
   urgDay = urgMotion(); urgStage(box, urgDay);
