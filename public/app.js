@@ -334,34 +334,34 @@ function urgStage(box, d) {
 }
 // ---- Magic Move: every piece leaves towards its own side, the new job’s pieces arrive from different places and lock together ----
 const MMV = { l: [-1, 0, 0], r: [1, 0, 0], t: [0, -1, 0], b: [0, 1, 0], z: [0, 0, 1] };
-function mmT(dir, k) { const v = MMV[dir] || MMV.b, s = 1 + v[2] * -.14 * k; return `translate(${v[0] * 70 * k}px,${v[1] * 46 * k}px) scale(${s}) rotate(${v[0] * 2.5 * k}deg)` }
+function mmT(dir, k) { const v = MMV[dir] || MMV.b, s = 1 + v[2] * -.14 * k; return `perspective(900px) translate3d(${v[0] * 56 * k}px,${v[1] * 38 * k}px,${-40 * Math.abs(k)}px) scale(${s}) rotateY(${v[0] * 6 * k}deg) rotateX(${v[1] * -4 * k}deg)` }
 function mmSwap(box, fill, glide) {
   if (reduce || !box.animate) { fill(); return }
   const vis = el => el.offsetParent !== null;
   const olds = $$('[data-mm]', box).filter(vis);
-  const outs = olds.map((el, i) => el.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: mmT(el.dataset.mm, .55), opacity: 0, filter: 'blur(5px)' }], { duration: 420, delay: i * 30, easing: 'cubic-bezier(.45,0,.75,.4)', fill: 'forwards' }));
+  const outs = olds.map((el, i) => el.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: mmT(el.dataset.mm, .5), opacity: 0, filter: 'blur(10px)' }], { duration: 700, delay: i * 45, easing: 'cubic-bezier(.55,0,.7,.35)', fill: 'forwards' }));
   // the thumbnail of the next job (in the list) flies into the big picture — the shared element of the move
   const th = glide && glide.querySelector('img,.pcw'), med = $('.u-media', box) || $('.pane-l', box);
   if (th && med && vis(th) && vis(med)) {
     const a = th.getBoundingClientRect(), b = med.getBoundingClientRect(), g = th.cloneNode(true);
     Object.assign(g.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none', borderRadius: '10px', objectFit: 'cover', overflow: 'hidden', transformOrigin: 'top left' });
     document.body.append(g);
-    g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})`, opacity: .0 }], { duration: 1000, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => g.remove();
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})`, opacity: .0 }], { duration: 1500, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => g.remove();
   }
   Promise.all(outs.map(a => a.finished.catch(() => {}))).then(() => {
     fill(); outs.forEach(a => a.cancel());
-    $$('[data-mm]', box).filter(vis).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1100, delay: 60 + i * 90, easing: 'cubic-bezier(.22,1.08,.36,1)', fill: 'backwards' }));
-    setTimeout(() => buzz([4, 80, 6]), 700); // the soft “click” when everything locks together
+    $$('[data-mm]', box).filter(vis).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(14px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1600, delay: 120 + i * 140, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    setTimeout(() => buzz([3, 120, 3, 120, 6]), 900); // the soft “click” when everything locks together
   });
 }
-function mmIn(box) { if (reduce || !box.animate) return; $$('[data-mm]', box).filter(el => el.offsetParent !== null).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1100, delay: 80 + i * 90, easing: 'cubic-bezier(.22,1.08,.36,1)', fill: 'backwards' })) }
+function mmIn(box) { if (reduce || !box.animate) return; $$('[data-mm]', box).filter(el => el.offsetParent !== null).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(14px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1600, delay: 120 + i * 140, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })) }
 // the next ad comes after 2 s (flyer) or 15 s (Endover card), then the same again — forever
 function urgPlan(root) {
   clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce) return;
   urgRot = setTimeout(function go() {
     const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
     if (urgPaused || document.hidden || $('#ua').classList.contains('on')) { urgRot = setTimeout(go, 300); return }
-    showUrgent(root, urgIdx + 1, true); buzz(6);
+    showUrgent(root, urgIdx + 1, true); buzz(4);
   }, p.kind === 'card' ? 15000 : 2000);
 }
 function showUrgent(root, i, animate) {
@@ -379,9 +379,9 @@ function showUrgent(root, i, animate) {
     $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
     $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
     tickUrgent(box);
-    // Endover cards: the two photos take turns every 1 s, and the next card comes after 15 s. Flyers change every 2 s.
+    // Endover cards: the two photos take turns every 3.5 s, and the next card comes after 15 s. Flyers change every 2 s.
     clearInterval(urgFr);
-    if (cardKind && !reduce) { let f = 0; urgFr = setInterval(() => { const c = $('[data-u-card]', box); if (!c || !c.isConnected) return clearInterval(urgFr); f = 1 - f; ejPhotoSwap(c, f); buzz(3) }, 1000) }
+    if (cardKind && !reduce) { let f = 0; urgFr = setInterval(() => { const c = $('[data-u-card]', box); if (!c || !c.isConnected) return clearInterval(urgFr); f = 1 - f; ejPhotoSwap(c, f); buzz(2) }, 3500) }
   };
   box.style.setProperty('--dw', (p.kind === 'card' ? 15 : 2) + 's');
   if (animate && !reduce) {
