@@ -379,6 +379,7 @@ function showUrgent(root, i, animate) {
     $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
     $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
     tickUrgent(box);
+    $$('[data-u-island]', box).forEach(is => { $('.ip-la-l', is).textContent = p.title; is.classList.remove('live'); void is.offsetWidth; is.classList.add('live') });
     // Endover cards: the two photos take turns every 3.5 s, and the next card comes after 15 s. Flyers change every 2 s.
     clearInterval(urgFr);
     if (cardKind && !reduce) { let f = 0; urgFr = setInterval(() => { const c = $('[data-u-card]', box); if (!c || !c.isConnected) return clearInterval(urgFr); f = 1 - f; ejPhotoSwap(c, f); buzz(2) }, 3500) }
@@ -395,6 +396,8 @@ function tickUrgent(box) {
   const p = URG && URG[urgIdx]; if (!p) return; const t = leftTxt(p.expires - Date.now());
   $$('[data-u-left]', box).forEach(el => el.textContent = 'Ends in ' + t); $$('[data-u-clock]', box).forEach(el => el.textContent = t);
   const d = new Date(), hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); $$('[data-u-time]', box).forEach(el => el.textContent = hm);
+  const dt = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); $$('[data-u-date]', box).forEach(el => el.textContent = dt);
+  $$('[data-u-island] .ip-la-r', box).forEach(el => el.textContent = t);
 }
 async function initUrgent(root, force) {
   const box = $('[data-urgent]', root); await loadUrgent(force); if (!box) return;

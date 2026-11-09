@@ -847,3 +847,42 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 @media (max-width:980px){.stage-duo{grid-template-columns:1fr}.stage-duo .duo-ph{display:none}}
 @media (max-width:700px){.stage-duo .fold-base.mb-deck{display:none}.stage-duo .mb-crease{display:none}.stage-duo .fold-screen{transform:none}}
 .pane-r .u-dots{flex-wrap:wrap;max-height:64px;overflow:hidden}
+/* ---- laptop realism: system status bar, dock above the on-screen keyboard ---- */
+.stage-duo .fold-screen{padding-top:26px}
+.mb-status{position:absolute;top:8px;left:14px;right:14px;height:18px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,.82);z-index:3;pointer-events:none}
+.mb-app{font-weight:650}
+.mb-sys{display:flex;gap:7px;align-items:center}.mb-sys svg{height:10px;width:auto;fill:currentColor}.mb-sys b{font-weight:600;font-variant-numeric:tabular-nums}
+.stage-duo .pane-l{border-radius:10px 0 0 0}.stage-duo .pane-r{border-radius:0 10px 0 0}
+.mb-dock{justify-self:center;display:flex;gap:9px;padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);backdrop-filter:blur(10px)}
+.mb-ic{width:22px;height:22px;border-radius:7px;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.mb-ic0{background:linear-gradient(135deg,#8B7CF6,#5B489D)}.mb-ic1{background:linear-gradient(135deg,#34D399,#059669)}.mb-ic2{background:linear-gradient(135deg,#60A5FA,#2563EB)}.mb-ic3{background:linear-gradient(135deg,#FBBF24,#F97316)}.mb-ic4{background:linear-gradient(135deg,#F472B6,#DB2777)}.mb-ic5{background:linear-gradient(135deg,#E5E7EB,#9CA3AF)}.mb-ic6{background:linear-gradient(135deg,#2DD4BF,#0E7490)}
+.mb-keys{background:rgba(255,255,255,.035)}
+.mb-row i{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08);color:rgba(255,255,255,.55)}
+/* ---- phone realism: Live Activity island, lock-screen clock, widget, home indicator ---- */
+.duo-ph.ip .duo-s{padding-bottom:22px}
+.ip-title{font-size:20px!important;font-weight:760!important;color:var(--ink)!important;letter-spacing:-.02em;margin:2px 4px 10px!important}
+.duo-ph.ip .duo-s ul{gap:0;background:var(--mist);border-radius:14px;overflow:hidden}
+.duo-ph.ip .duo-s li+li button{box-shadow:inset 0 .5px 0 var(--line)}
+.duo-ph.ip .duo-s li button{border-radius:0;background:transparent;padding:7px 8px}
+.duo-ph.ip .duo-s li button[aria-current="true"]{background:var(--purple);color:#fff}
+.ip-home{position:absolute;bottom:7px;left:50%;width:84px;height:4px;margin-left:-42px;border-radius:3px;background:var(--ink);opacity:.8}
+.duo-2{justify-content:flex-start!important;padding-top:44px!important}
+.ip-date{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--ink-2)}
+.ip-big{margin:0 0 12px;font-size:56px;font-weight:300;letter-spacing:-.03em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.ip-widget{border-radius:20px;padding:14px 10px;background:var(--mist);box-shadow:inset 0 0 0 .5px var(--line)}
+.ip-widget .duo-h{margin:0}
+.ip-widget .duo-clock{margin:4px 0 6px;font-size:26px}
+.ip-island{display:flex;justify-content:space-between;align-items:center;gap:6px;overflow:hidden;padding:0 9px;color:#fff;font-size:10px;font-weight:650;white-space:nowrap;transition:width .9s cubic-bezier(.2,1.1,.3,1),height .9s cubic-bezier(.2,1.1,.3,1),margin .9s cubic-bezier(.2,1.1,.3,1),border-radius .9s}
+.ip-island span{opacity:0;transition:opacity .4s}.ip-la-l{overflow:hidden;text-overflow:ellipsis;max-width:62%}.ip-la-r{color:#FF6B6B}
+.ip-island.live{animation:ipLive 4.2s cubic-bezier(.2,1.1,.3,1) both}
+.ip-island.live span{animation:ipText 4.2s ease both}
+@keyframes ipLive{0%{width:62px;margin-left:-31px;height:18px}14%,78%{width:122px;margin-left:-61px;height:30px;border-radius:16px}100%{width:62px;margin-left:-31px;height:18px}}
+@keyframes ipText{0%,12%{opacity:0}22%,72%{opacity:1}80%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ip-island.live,.ip-island.live span{animation:none}}
+.ip-big{font-size:38px;margin-bottom:10px}
+.ip-title{font-size:16px!important}
+.stage-duo{gap:72px}
+.duo-ph.ip{z-index:2}
+.stage-duo .fold-base.mb-deck{transform:perspective(1100px) rotateX(62deg) scaleX(.94);gap:6px;padding:8px 8px 6px}
+.mb-pad{height:30px;width:30%}
+.mb-row i{height:19px;line-height:19px}
