@@ -320,6 +320,9 @@ function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejCard(p, true); else im.src = p.img }
+  { const pb = $('[data-ua-posbox]'), sel = $('[data-ua-pos-sel]'), inp = $('[data-ua-pos-in]'), ps = p.positions || [], flyer = p.kind !== 'card';
+    pb.hidden = !flyer; sel.hidden = !(flyer && ps.length); inp.hidden = !(flyer && !ps.length);
+    sel.innerHTML = '<option value="">Choose the position</option>' + ps.map(x => `<option>${esc(x)}</option>`).join(''); }
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
   lastFocus = document.activeElement;
@@ -347,6 +350,7 @@ function checkChapter(n) {
     if (v('name').length < 3) { mark('name'); return 'Please write your full name.' }
     if (!/^[+0-9 ()-]{9,16}$/.test(v('phone'))) { mark('phone'); return 'Check your phone number, for example 0788 123 456.' }
     if (v('lives').length < 2) { mark('lives'); return 'Please say where you live.' }
+    if (UA.post && UA.post.kind !== 'card') { const sel = $('[data-ua-pos-sel]'), inp = $('[data-ua-pos-in]'), val = ((sel.hidden ? inp.value : sel.value) || '').trim(); if (val.length < 2) { (sel.hidden ? inp : sel).setAttribute('aria-invalid', 'true'); (sel.hidden ? inp : sel).focus(); return 'Please choose the position you are applying for.' } }
   }
   if (n === 1) {
     if (!v('experience')) { mark('experience'); return 'Choose how much experience you have.' }
@@ -387,6 +391,7 @@ document.addEventListener('submit', async e => {
   const btn = $('[data-ua-submit]', f); btn.disabled = true; btn.classList.add('busy'); $('.lq-t', btn).textContent = 'Sending…';
   const fd = new FormData();
   ['name', 'phone', 'whatsapp', 'idno', 'born', 'lives', 'experience', 'lastJob', 'education', 'start', 'about', 'website'].forEach(k => fd.append(k, (f.elements[k].value || '').trim()));
+  { const sel = $('[data-ua-pos-sel]'), inp = $('[data-ua-pos-in]'); fd.append('position', UA.post.kind === 'card' ? '' : ((sel.hidden ? inp.value : sel.value) || '').trim()) }
   fd.append('languages', $$('[data-langs] input:checked', f).map(i => i.value).join(', '));
   fd.append('consent', f.elements.consent.checked ? 'yes' : ''); fd.append('post', UA.post.id);
   UA.files.forEach((b, n) => fd.append('p' + n, b, `photo${n + 1}.jpg`));

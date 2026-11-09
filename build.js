@@ -109,6 +109,7 @@ ${body}
   <ol class="ua-steps" aria-label="Steps"><li data-ua-step="0" aria-current="step"><span>1</span><b data-i18n="u.s1">You</b></li><li data-ua-step="1"><span>2</span><b data-i18n="u.s2">Experience</b></li><li data-ua-step="2"><span>3</span><b data-i18n="u.s3">Photos</b></li></ol>
   <div class="ua-body">
     <fieldset class="ua-ch" data-ch="0"><legend data-i18n="u.c1">About you</legend>
+      <label class="f" data-ua-posbox hidden><span>Position you are applying for *</span><select name="position" data-ua-pos-sel hidden></select><input name="position_t" data-ua-pos-in placeholder="For example: waiter" maxlength="60" hidden></label>
       <label class="f"><span>Full name *</span><input name="name" autocomplete="name" required maxlength="60"></label>
       <div class="f2"><label class="f"><span>Phone *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0788 123 456" required></label>
       <label class="f"><span>WhatsApp, if different</span><input name="whatsapp" type="tel" inputmode="tel" placeholder="0788 123 456"></label></div>

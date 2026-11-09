@@ -32,7 +32,7 @@ async function setup(db) {
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT']].filter(c => !cols.includes(c[0]));
+  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT']].filter(c => !cols.includes(c[0]));
   for (const [n, t] of add) await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run();
   ready = true;
 }
@@ -60,10 +60,11 @@ export async function onRequest(ctx) {
     // ---------------- public ----------------
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
-        return json({ posts: r.results.map(({ hasimg, meta, kind, ...p }) => {
+        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
+        return json({ posts: r.results.map(({ hasimg, meta, kind, positions, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
-          return { ...p, kind: kind || 'flyer', meta: m, img: hasimg ? `/api/urgent/img/${p.id}` : null };
+          let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
+          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, img: hasimg ? `/api/urgent/img/${p.id}` : null };
         }) }, 200, { 'Cache-Control': 'public, max-age=20' });
       }
       if (parts[1] === 'img' && parts[2] && m === 'GET') {
@@ -96,8 +97,8 @@ export async function onRequest(ctx) {
         const expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5);
         if (expires <= now()) return bad('Choose when this post ends.');
         const id = clean(b.id, 40) || rid('UJ');
-        await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?)`)
-          .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null).run();
+        await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta,positions) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?)`)
+          .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null, card ? null : JSON.stringify((Array.isArray(b.positions) ? b.positions : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 12))).run();
         return json({ ok: true, id });
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {
@@ -132,14 +133,18 @@ async function apply(req, db) {
   let form; try { form = await req.formData(); } catch (e) { return bad('The form didn’t arrive. Please try again.'); }
   if (clean(form.get('website'))) return json({ ok: true, ref: 'U-OK' }); // a bot filled the hidden field
   const postId = clean(form.get('post'), 40);
-  const post = await db.prepare(`SELECT id,title FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
+  const post = await db.prepare(`SELECT id,title,kind,positions FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
   if (!post) return bad('This urgent job has just closed. Look at the other jobs on the site.', 410);
   const f = n => clean(form.get(n), n === 'about' ? 600 : 120);
   const data = {
     name: f('name'), phone: f('phone'), whatsapp: f('whatsapp'), idno: f('idno'), born: f('born'), lives: f('lives'),
     experience: f('experience'), lastJob: f('lastJob'), education: f('education'), languages: f('languages'), start: f('start'), about: f('about'),
-    consent: form.get('consent') === 'yes'
+    consent: form.get('consent') === 'yes', position: f('position')
   };
+  { let ps = []; try { ps = post.positions ? JSON.parse(post.positions) : [] } catch (e) {}
+    if (post.kind === 'card') data.position = post.title;                      // a card is one job: its title is the position
+    else if (ps.length) { const hit = ps.find(x => x.toLowerCase() === (data.position || '').toLowerCase()); if (!hit) return bad('Please choose the position you are applying for.'); data.position = hit }
+    else if (!data.position || data.position.length < 2) return bad('Please write the position you are applying for.'); }
   const need = { name: 'your full name', phone: 'your phone number', lives: 'where you live', experience: 'your experience', start: 'when you can start' };
   for (const [kk, label] of Object.entries(need)) if (!data[kk] || data[kk].length < 2) return bad(`Please add ${label}.`);
   if (!/^[+0-9 ()-]{9,16}$/.test(data.phone)) return bad('Check your phone number (for example 0788 123 456).');
