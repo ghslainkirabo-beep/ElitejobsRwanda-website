@@ -558,3 +558,81 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 @keyframes dIris{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes uInfo{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fold-screen.u-adv,.duo-ph.u-adv,.fold-screen.u-adv .pane-r>*{animation:none!important}}
+/*LIQUID:START*/
+.lqw{container-type:inline-size;width:100%}
+.lq{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:4/5;border-radius:8cqw;color:#fff;background:linear-gradient(150deg,var(--a),var(--b));
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.9,.25,1),box-shadow .5s;
+  box-shadow:0 5cqw 9cqw -4cqw color-mix(in srgb,var(--b) 70%,#000),inset 0 0 0 .35cqw rgba(255,255,255,.22);will-change:transform}
+.lq.hot{transition:transform .08s linear,box-shadow .5s}
+.lq>i{position:absolute;pointer-events:none}
+/* liquid: three soft blobs that never stop drifting and morphing */
+.lq-b1,.lq-b2,.lq-b3{border-radius:46% 54% 58% 42%/48% 44% 56% 52%;filter:blur(4.5cqw);opacity:.85;mix-blend-mode:screen}
+.lq-b1{width:70%;height:62%;left:-18%;top:-10%;background:radial-gradient(circle at 35% 35%,var(--c),transparent 68%);animation:lqA 11s ease-in-out infinite alternate}
+.lq-b2{width:66%;height:60%;right:-22%;top:28%;background:radial-gradient(circle at 60% 40%,color-mix(in srgb,var(--a) 70%,#fff),transparent 66%);animation:lqB 14s ease-in-out infinite alternate}
+.lq-b3{width:76%;height:56%;left:6%;bottom:-24%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--b) 40%,var(--c)),transparent 68%);animation:lqC 17s ease-in-out infinite alternate}
+@keyframes lqA{to{transform:translate(26%,18%) scale(1.15) rotate(40deg);border-radius:60% 40% 44% 56%/52% 58% 42% 48%}}
+@keyframes lqB{to{transform:translate(-30%,-14%) scale(.9) rotate(-50deg);border-radius:40% 60% 52% 48%/58% 42% 58% 42%}}
+@keyframes lqC{to{transform:translate(-18%,-22%) scale(1.12) rotate(30deg);border-radius:52% 48% 40% 60%/42% 56% 44% 58%}}
+/* frosted glass sheet that holds the words */
+.lq-glass{position:absolute;inset:5cqw;border-radius:5.4cqw;padding:5.4cqw;display:flex;flex-direction:column;gap:2.6cqw;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(2.4cqw) saturate(1.7);backdrop-filter:blur(2.4cqw) saturate(1.7);
+  box-shadow:inset 0 .4cqw 0 rgba(255,255,255,.5),inset 0 -.3cqw 0 rgba(255,255,255,.12),0 2cqw 5cqw -2.5cqw rgba(0,0,0,.35);z-index:1}
+.lq-top{display:flex;align-items:center;gap:2cqw;font-size:3.5cqw;font-weight:650;letter-spacing:-.005em}
+.lq-ic{width:9.4cqw;height:9.4cqw;border-radius:2.9cqw;display:grid;place-items:center;font-size:5.2cqw;background:rgba(255,255,255,.28);box-shadow:inset 0 .3cqw 0 rgba(255,255,255,.55);flex:none}
+.lq-cat{opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lq-type{margin-left:auto;padding:1cqw 2.4cqw;border-radius:99px;background:rgba(255,255,255,.22);font-size:3cqw;white-space:nowrap}
+.lq-t{margin:0;font-size:9.6cqw;line-height:1.02;font-weight:780;letter-spacing:-.04em;text-wrap:balance;text-shadow:0 .5cqw 2cqw rgba(0,0,0,.18)}
+.lq-pay{display:flex;flex-direction:column;gap:.4cqw;margin-top:.6cqw}
+.lq-pay b{font-size:6.8cqw;font-weight:740;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.lq-pay small{font-size:3.3cqw;opacity:.9;font-weight:560}
+.lq-loc{display:flex;align-items:center;gap:1.6cqw;font-size:3.7cqw;font-weight:600}
+.lq-loc svg{width:4.2cqw;height:4.2cqw;fill:none;stroke:#fff;stroke-width:2;flex:none}
+.lq-open{align-self:flex-start;font-size:3.2cqw;font-weight:700;padding:.9cqw 2.6cqw;border-radius:99px;background:#fff;color:var(--b)}
+.lq-req{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:1.6cqw}
+.lq-req li{font-size:3.2cqw;font-weight:600;padding:1.1cqw 2.7cqw;border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 .25cqw rgba(255,255,255,.35)}
+.lq-ben{display:flex;flex-wrap:wrap;gap:1.4cqw}.lq-ben span{font-size:3cqw;font-weight:650;padding:.9cqw 2.4cqw;border-radius:99px;background:rgba(0,0,0,.2)}
+.lq-dsc{margin:auto 0 0;font-size:3.5cqw;line-height:1.4;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* the light that follows your finger */
+.lq-spec{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--mx,28%) var(--my,6%),rgba(255,255,255,.42),transparent 42%);mix-blend-mode:soft-light;transition:opacity .4s}
+.lq-spec::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);animation:lqSheen 7s 1.2s ease-in-out infinite}
+@keyframes lqSheen{55%,100%{transform:translateX(120%)}}
+/* each template has its own signature motion, so no two cards feel alike */
+.lq-d{inset:0;z-index:0}
+.lq-hosp .lq-d{background:radial-gradient(circle at 18% 90%,rgba(255,255,255,.55) 0 1.4cqw,transparent 1.6cqw),radial-gradient(circle at 70% 96%,rgba(255,255,255,.45) 0 2cqw,transparent 2.2cqw),radial-gradient(circle at 44% 100%,rgba(255,255,255,.4) 0 1cqw,transparent 1.2cqw),radial-gradient(circle at 88% 100%,rgba(255,255,255,.4) 0 1.6cqw,transparent 1.8cqw);background-size:100% 100%;animation:lqBub 6s linear infinite}
+@keyframes lqBub{from{transform:translateY(8%)}to{transform:translateY(-70%)}}
+.lq-clean .lq-d{background:radial-gradient(circle at 22% 20%,#fff 0 .5cqw,transparent .7cqw),radial-gradient(circle at 80% 30%,#fff 0 .8cqw,transparent 1cqw),radial-gradient(circle at 64% 78%,#fff 0 .6cqw,transparent .8cqw),radial-gradient(circle at 12% 70%,#fff 0 .9cqw,transparent 1.1cqw);animation:lqTw 2.8s ease-in-out infinite alternate}
+@keyframes lqTw{from{opacity:.15;transform:scale(.96)}to{opacity:.95;transform:scale(1.05)}}
+.lq-secur .lq-d{background:repeating-radial-gradient(circle at 78% 22%,transparent 0 9cqw,rgba(255,255,255,.2) 9.4cqw 9.9cqw);animation:lqPulse 3.6s ease-out infinite;transform-origin:78% 22%}
+@keyframes lqPulse{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.lq-drive .lq-d{background:repeating-linear-gradient(115deg,transparent 0 9cqw,rgba(255,255,255,.28) 9cqw 11cqw);background-size:200% 200%;animation:lqRoad 1.6s linear infinite}
+@keyframes lqRoad{to{background-position:-22cqw 0}}
+.lq-tech .lq-d{background:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:7cqw 7cqw;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%);animation:lqGrid 5s linear infinite}
+@keyframes lqGrid{to{background-position:0 7cqw}}
+.lq-fin .lq-d{background:linear-gradient(to top,rgba(255,255,255,.3) 0,rgba(255,255,255,.3) 38%,transparent 38%) 12% 100%/9% 100% no-repeat,linear-gradient(to top,rgba(255,255,255,.3) 0,rgba(255,255,255,.3) 56%,transparent 56%) 28% 100%/9% 100% no-repeat,linear-gradient(to top,rgba(255,255,255,.3) 0,rgba(255,255,255,.3) 74%,transparent 74%) 44% 100%/9% 100% no-repeat,linear-gradient(to top,rgba(255,255,255,.3) 0,rgba(255,255,255,.3) 92%,transparent 92%) 60% 100%/9% 100% no-repeat;transform-origin:50% 100%;animation:lqBars 4.2s cubic-bezier(.3,1.4,.5,1) infinite alternate}
+@keyframes lqBars{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+.lq-sales .lq-d{background:repeating-radial-gradient(circle at 12% 88%,transparent 0 7cqw,rgba(255,255,255,.28) 7.4cqw 8cqw);animation:lqRip 3s ease-out infinite;transform-origin:12% 88%}
+@keyframes lqRip{from{transform:scale(.5);opacity:1}to{transform:scale(1.9);opacity:0}}
+.lq-health .lq-d{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cpath d='M0 30h58l8-18 12 38 10-20h112' fill='none' stroke='white' stroke-opacity='.55' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 78%/200% auto no-repeat;animation:lqEcg 3.4s linear infinite}
+@keyframes lqEcg{to{background-position:-100% 78%}}
+.lq-build .lq-d{background:repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 3cqw,transparent 3cqw 6cqw);-webkit-mask-image:linear-gradient(transparent 70%,#000);mask-image:linear-gradient(transparent 70%,#000);background-size:200% 100%;animation:lqStr 2.4s linear infinite}
+@keyframes lqStr{to{background-position:8.5cqw 0}}
+.lq-edu .lq-d{background:radial-gradient(circle at 80% 18%,rgba(255,255,255,.7) 0 4cqw,transparent 4.4cqw);animation:lqSun 6s ease-in-out infinite alternate}
+@keyframes lqSun{to{transform:translate(-16cqw,9cqw) scale(1.5);opacity:.5}}
+.lq-office .lq-d{background:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px) 0 0/100% 7cqw,linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px) 0 0/7cqw 100%;-webkit-mask-image:radial-gradient(circle at 50% 30%,#000,transparent 70%);mask-image:radial-gradient(circle at 50% 30%,#000,transparent 70%);animation:lqBreath 5s ease-in-out infinite alternate}
+@keyframes lqBreath{to{transform:scale(1.12);opacity:.5}}
+.lq-gen .lq-d{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28),transparent 55%);animation:lqBreath 4s ease-in-out infinite alternate}
+/* the tiny tab version (used in the stack and in lists): just the icon on liquid */
+.lqw.mini .lq{aspect-ratio:1;border-radius:24%;box-shadow:0 1px 6px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.25)}
+.lqw.mini .lq-glass{inset:10%;padding:0;border-radius:24%;align-items:center;justify-content:center}
+.lqw.mini .lq-top{display:contents}.lqw.mini .lq-cat,.lqw.mini .lq-type,.lqw.mini .lq-t{display:none}
+.lqw.mini .lq-ic{width:100%;height:100%;font-size:34cqw;background:none;box-shadow:none;border-radius:0}
+@media (prefers-reduced-motion:reduce){.lq,.lq i,.lq-spec::after{animation:none!important;transition:none!important}}
+/*LIQUID:END*/
+
+/* liquid cards inside the showcase */
+.u-card{width:100%;height:100%}.u-card .lqw{height:100%}.u-card .lq{aspect-ratio:auto;height:100%;border-radius:0;box-shadow:none;transform:none}.u-card .lq.hot{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.pane-l{cursor:pointer}.pane-l:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.pane-l[data-u-open]{display:block}
+.duo-s li button .u-th{width:40px;height:40px;display:block}
+.duo-s li button{min-width:0;grid-template-columns:40px minmax(0,1fr)}.duo-s li button{overflow-wrap:anywhere}
+.ua-mini{width:56px;flex:none;view-transition-name:urgent-flyer}.ua-mini[hidden]{display:none}

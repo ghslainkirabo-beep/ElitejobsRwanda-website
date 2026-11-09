@@ -30,7 +30,19 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS photos (app_id TEXT, n INTEGER, mime TEXT, data BLOB, PRIMARY KEY (app_id, n))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)`)
   ]);
+  // posts made before “Endover” cards existed get the new columns added in place
+  const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
+  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT']].filter(c => !cols.includes(c[0]));
+  for (const [n, t] of add) await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run();
   ready = true;
+}
+const SAL = new Set(['month', 'week', 'day', 'hour', 'job']);
+const TPLS = new Set(['hosp', 'clean', 'secur', 'drive', 'tech', 'fin', 'sales', 'health', 'build', 'edu', 'office', 'gen']);
+function cleanMeta(m) {
+  m = m || {}; const n = v => { v = Math.round(Number(v)); return v > 0 && v < 1e9 ? v : 0 };
+  const list = (a, max, len) => (Array.isArray(a) ? a : []).map(x => clean(x, len)).filter(Boolean).slice(0, max);
+  return { cat: TPLS.has(m.cat) ? m.cat : 'gen', type: clean(m.type, 30), salMin: n(m.salMin), salMax: n(m.salMax), per: SAL.has(m.per) ? m.per : 'month', neg: !!m.neg,
+    loc: clean(m.loc, 80), openings: Math.min(n(m.openings), 999) || 1, exp: clean(m.exp, 40), edu: clean(m.edu, 40), req: list(m.req, 8, 70), ben: list(m.ben, 6, 30), desc: clean(m.desc, 600) };
 }
 function sameSecret(a, b) {
   if (!a || !b || a.length !== b.length) return false;
@@ -48,8 +60,11 @@ export async function onRequest(ctx) {
     // ---------------- public ----------------
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 20`).bind(now()).all();
-        return json({ posts: r.results.map(p => ({ ...p, img: `/api/urgent/img/${p.id}` })) }, 200, { 'Cache-Control': 'public, max-age=20' });
+        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
+        return json({ posts: r.results.map(({ hasimg, meta, kind, ...p }) => {
+          let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
+          return { ...p, kind: kind || 'flyer', meta: m, img: hasimg ? `/api/urgent/img/${p.id}` : null };
+        }) }, 200, { 'Cache-Control': 'public, max-age=20' });
       }
       if (parts[1] === 'img' && parts[2] && m === 'GET') {
         const p = await db.prepare(`SELECT mime,img FROM posts WHERE id=?`).bind(parts[2]).first();
@@ -63,21 +78,26 @@ export async function onRequest(ctx) {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by FROM posts ORDER BY created DESC LIMIT 200`).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl FROM posts ORDER BY created DESC LIMIT 200`).all();
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results, waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }
       if (parts[1] === 'posts' && parts.length === 2 && m === 'POST') {
         const b = await req.json();
-        const title = clean(b.title, 80), img = b.image || {};
+        const title = clean(b.title, 80), img = b.image || {}, card = b.kind === 'card';
         if (title.length < 2) return bad('Give the job a title.');
-        if (!IMG.test(img.mime || '') || !img.b64) return bad('Add the flyer photo (JPG, PNG or WebP).');
-        const bytes = b64(img.b64); if (bytes.length > 2.5e6) return bad('The flyer is too large (2.5 MB at most).');
+        let bytes = null;
+        if (!card) {
+          if (!IMG.test(img.mime || '') || !img.b64) return bad('Add the flyer photo (JPG, PNG or WebP).');
+          bytes = b64(img.b64); if (bytes.length > 2.5e6) return bad('The flyer is too large (2.5 MB at most).');
+        }
+        const meta = card ? cleanMeta(b.meta) : null, tpl = card ? (TPLS.has(b.tpl) ? b.tpl : 'gen') : null;
+        if (card && !meta.loc) return bad('Add where the job is.');
         const expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5);
         if (expires <= now()) return bad('Choose when this post ends.');
         const id = clean(b.id, 40) || rid('UJ');
-        await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?)`)
-          .bind(id, title, clean(b.role, 60), clean(b.text, 600), clean(b.place, 80), now(), expires, img.mime, bytes, Number(img.w) || null, Number(img.h) || null, clean(b.by, 60)).run();
+        await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?)`)
+          .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null).run();
         return json({ ok: true, id });
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {

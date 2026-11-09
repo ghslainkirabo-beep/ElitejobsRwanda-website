@@ -105,7 +105,7 @@ ${body}
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-bg" data-close></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t"></h2><div id="sheet-list"></div><button class="btn btn-g close" type="button" data-close data-i18n="close">Close</button></div></div>
 <div class="ua" id="ua" aria-hidden="true"><div class="ua-bg" data-ua-close></div>
 <form class="ua-in" role="dialog" aria-modal="true" aria-labelledby="ua-t" novalidate data-ua-form>
-  <header class="ua-head"><img data-ua-img alt="" width="96" height="120"><div><p class="muted" data-ua-left></p><h2 id="ua-t" data-ua-title></h2></div><button class="icon-btn ua-x" type="button" data-ua-close aria-label="Close">✕</button></header>
+  <header class="ua-head"><img data-ua-img alt="" width="96" height="120"><span class="ua-mini" data-ua-mini hidden></span><div><p class="muted" data-ua-left></p><h2 id="ua-t" data-ua-title></h2></div><button class="icon-btn ua-x" type="button" data-ua-close aria-label="Close">✕</button></header>
   <ol class="ua-steps" aria-label="Steps"><li data-ua-step="0" aria-current="step"><span>1</span><b data-i18n="u.s1">You</b></li><li data-ua-step="1"><span>2</span><b data-i18n="u.s2">Experience</b></li><li data-ua-step="2"><span>3</span><b data-i18n="u.s3">Photos</b></li></ol>
   <div class="ua-body">
     <fieldset class="ua-ch" data-ch="0"><legend data-i18n="u.c1">About you</legend>
@@ -268,7 +268,7 @@ function urgentBlock() {
   <div class="stage">
     <div class="fold" aria-label="Urgent job">
       <div class="fold-screen">
-        <button class="pane-l" type="button" data-u-open aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"></button>
+        <div class="pane-l" role="button" tabindex="0" data-u-open aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>
         <span class="hinge" aria-hidden="true"></span>
         <div class="pane-r">
           <div class="u-meta"><span data-u-place></span><span class="u-left" data-u-left></span></div>

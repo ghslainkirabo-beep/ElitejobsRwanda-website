@@ -276,7 +276,9 @@ function showUrgent(root, i, animate) {
   const box = $('[data-urgent]', root); if (!box || !URG.length) return;
   urgIdx = (i + URG.length) % URG.length; const p = URG[urgIdx];
   const fill = () => {
-    $('[data-u-img]', box).src = p.img; $('[data-u-title]', box).textContent = p.title; $('[data-u-text]', box).textContent = p.text || '';
+    const cardKind = p.kind === 'card', im = $('[data-u-img]', box), cd = $('[data-u-card]', box);
+    im.hidden = cardKind; cd.hidden = !cardKind; if (cardKind) cd.innerHTML = ejCard(p); else im.src = p.img;
+    $('[data-u-title]', box).textContent = p.title; $('[data-u-text]', box).textContent = cardKind ? (p.meta && p.meta.desc || '') : (p.text || '');
     $('[data-u-place]', box).textContent = [p.role, p.place].filter(Boolean).join(' in ');
     $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
     $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
@@ -297,9 +299,12 @@ async function initUrgent(root) {
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
   $('[data-u-dots]', box).innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join('');
-  $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}"><img src="${esc(p.img)}" alt="">${esc(p.title)}</button></li>`).join('');
+  $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}${esc(p.title)}</button></li>`).join('');
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); showUrgent(root, +b.dataset.uGo, true) }));
-  $$('[data-u-open]', box).forEach(b => b.addEventListener('click', () => openApply(URG[urgIdx])));
+  $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => openApply(URG[urgIdx])); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openApply(URG[urgIdx]) } }) });
+  ejLiquidInit();
+  // the first time the showcase comes into view, play today's motion once so you can see it
+  if (!reduce && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv') }) } }, { threshold: .35 }); io.observe(box) }
   document.documentElement.dataset.uMotion = String(urgMotion());
     showUrgent(root, 0, false);
   let paused = false; box.addEventListener('pointerenter', () => paused = true); box.addEventListener('pointerleave', () => paused = false);
@@ -314,7 +319,8 @@ const UA = { post: null, ch: 0, files: [null, null, null] };
 function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
-  $('[data-ua-img]').src = p.img; $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
+  { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejCard(p, true); else im.src = p.img }
+  $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
   lastFocus = document.activeElement;
   const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0) };
@@ -481,4 +487,77 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 }
 
 initPage();
+/*LIQUID:START — shared by the Hub and the website: smart template choice + liquid job cards*/
+const EJ_CATS = [['hosp', 'Hospitality & food'], ['clean', 'Cleaning & housekeeping'], ['secur', 'Security'], ['drive', 'Driving & logistics'], ['tech', 'IT & technology'], ['fin', 'Finance & accounting'], ['sales', 'Sales & marketing'], ['health', 'Health & care'], ['build', 'Construction & trades'], ['edu', 'Education & childcare'], ['office', 'Office & administration'], ['gen', 'Other']];
+const EJ_TPL = {
+  hosp:  { n: 'Hospitality', ic: '☕', c: ['#FF8A3D', '#E8335A', '#FFC857'], kw: 'waiter waitress waiters server barista bartender barman barmaid chef cook kitchen restaurant hotel cafe coffee bar mucoma dishwasher steward catering food hospitality serveur serveuse cuisinier cuisine umutetsi umukarani' },
+  clean: { n: 'Cleaning', ic: '✨', c: ['#14B8A6', '#0EA5E9', '#A7F3D0'], kw: 'cleaner cleaning housekeeper housekeeping laundry janitor sweeper maid hygiene sanitation nettoyage menage umukozi isuku' },
+  secur: { n: 'Security', ic: '🛡️', c: ['#1E3A8A', '#2563EB', '#67E8F9'], kw: 'guard security watchman askari bouncer patrol cctv surveillance gardien securite' },
+  drive: { n: 'Driving & logistics', ic: '🚚', c: ['#F97316', '#374151', '#FDBA74'], kw: 'driver moto motorcycle rider delivery courier logistics warehouse loader truck transport dispatch chauffeur livreur umushoferi' },
+  tech:  { n: 'Technology', ic: '💻', c: ['#6D28D9', '#06B6D4', '#A78BFA'], kw: 'developer software programmer engineer it network helpdesk support data analyst designer web android devops technician computer developpeur informatique' },
+  fin:   { n: 'Finance', ic: '💰', c: ['#047857', '#0D9488', '#FCD34D'], kw: 'accountant accounting cashier bookkeeper finance auditor teller payroll tax budget comptable caissier umubaruramari' },
+  sales: { n: 'Sales & marketing', ic: '📣', c: ['#DB2777', '#F43F5E', '#FDA4AF'], kw: 'sales marketing promoter agent brand merchandiser representative advertising commercial vendeur commercial umucuruzi' },
+  health:{ n: 'Health & care', ic: '🩺', c: ['#0E7490', '#10B981', '#FECDD3'], kw: 'nurse doctor pharmacist caregiver lab laboratory clinic hospital midwife dentist medical health care infirmier umuforomo' },
+  build: { n: 'Construction & trades', ic: '🔧', c: ['#CA8A04', '#475569', '#FDE047'], kw: 'mason builder plumber electrician carpenter welder mechanic painter construction foreman technician tiler carreleur macon umwubatsi' },
+  edu:   { n: 'Education', ic: '🎓', c: ['#0284C7', '#F59E0B', '#7DD3FC'], kw: 'teacher tutor nanny daycare trainer instructor lecturer school childcare nursery enseignant nounou umwarimu' },
+  office:{ n: 'Office & admin', ic: '🗂️', c: ['#4338CA', '#7C3AED', '#C4B5FD'], kw: 'receptionist secretary admin administrator assistant clerk manager supervisor hr officer coordinator customer service call center callcenter data entry reception secretaire gestionnaire' },
+  gen:   { n: 'Urgent job', ic: '⚡', c: ['#6E5BB3', '#3A2C6E', '#B9A8F5'], kw: '' }
+};
+const ejNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const ejStem = w => w.length > 4 ? w.replace(/(ies|es|s)$/, m => m === 'ies' ? 'y' : '') : w;
+// Chooses the template that fits a job from its TITLE and CATEGORY only.
+// A clear word in the title (“Cleaner”) beats a loosely chosen category.
+function ejPick(title, category) {
+  const t = ejNorm(title), toks = t.split(' ').filter(Boolean).map(ejStem), score = {};
+  for (const [id, T] of Object.entries(EJ_TPL)) {
+    if (!T.kw) continue; let s = 0;
+    for (const k of T.kw.split(' ')) {
+      const ks = ejStem(k);
+      if (toks.includes(ks) || toks.includes(k)) s += 4;
+      else if (ks.length >= 5 && t.includes(ks)) s += 2.5;
+      else if (k.includes(' ') && t.includes(k)) s += 4;
+    }
+    if (id === category) s += 3;
+    score[id] = s;
+  }
+  let best = 'gen', top = 0;
+  for (const [id, s] of Object.entries(score)) if (s > top) { top = s; best = id; }
+  return top >= 2 ? best : (EJ_TPL[category] ? category : 'gen');
+}
+const ejNum = n => Number(n).toLocaleString('en-US');
+const ejPer = { month: 'month', week: 'week', day: 'day', hour: 'hour', job: 'job' };
+function ejPay(m) {
+  const a = Number(m.salMin) || 0, b = Number(m.salMax) || 0;
+  if (!a && !b) return { v: m.neg ? 'Negotiable' : 'Pay on request', u: '' };
+  const v = a && b && a !== b ? ejNum(a) + ' – ' + ejNum(b) : ejNum(a || b);
+  return { v: (a && b ? '' : a ? 'From ' : 'Up to ') + v, u: 'RWF / ' + (ejPer[m.per] || 'month') + (m.neg ? ' · negotiable' : '') };
+}
+// One liquid card. mini = tiny tab version (icon + title only).
+function ejCard(p, mini) {
+  const m = p.meta || {}, id = EJ_TPL[p.tpl] ? p.tpl : 'gen', T = EJ_TPL[id], pay = ejPay(m);
+  const req = (m.req || []).slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('');
+  const ben = (m.ben || []).slice(0, 4).map(r => `<span>${esc(r)}</span>`).join('');
+  return `<div class="lqw${mini ? ' mini' : ''}"><div class="lq lq-${id}" style="--a:${T.c[0]};--b:${T.c[1]};--c:${T.c[2]}">
+  <i class="lq-b1"></i><i class="lq-b2"></i><i class="lq-b3"></i><i class="lq-d" aria-hidden="true"></i>
+  <div class="lq-glass">
+    <div class="lq-top"><span class="lq-ic" aria-hidden="true">${T.ic}</span><span class="lq-cat">${esc((EJ_CATS.find(c => c[0] === (m.cat || id)) || [0, T.n])[1])}</span>${m.type ? `<span class="lq-type">${esc(m.type)}</span>` : ''}</div>
+    <h4 class="lq-t">${esc(p.title)}</h4>
+    ${mini ? '' : `<div class="lq-pay"><b>${esc(pay.v)}</b><small>${esc(pay.u)}</small></div>
+    ${m.loc ? `<div class="lq-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>${esc(m.loc)}</div>` : ''}
+    ${m.openings > 1 ? `<div class="lq-open">${esc(m.openings)} positions</div>` : ''}
+    ${req ? `<ul class="lq-req">${req}</ul>` : ''}
+    ${ben ? `<div class="lq-ben">${ben}</div>` : ''}
+    ${m.desc ? `<p class="lq-dsc">${esc(m.desc)}</p>` : ''}`}
+  </div><span class="lq-spec" aria-hidden="true"></span></div></div>`;
+}
+// the card reacts to your finger / pointer: it tilts and its light follows you
+function ejLiquidInit() {
+  if (window.__lqOn) return; window.__lqOn = true;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; if (calm) return;
+  const set = (el, e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%'); el.style.setProperty('--rx', ((.5 - y) * 11).toFixed(2) + 'deg'); el.style.setProperty('--ry', ((x - .5) * 13).toFixed(2) + 'deg'); el.classList.add('hot'); };
+  const off = el => { el.classList.remove('hot'); ['--mx', '--my', '--rx', '--ry'].forEach(k => el.style.removeProperty(k)); };
+  document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('.lqw:not(.mini) .lq'); if (el) set(el, e); }, { passive: true });
+  document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('.lq'); if (el && !el.contains(e.relatedTarget)) off(el); }, { passive: true });
+}
+/*LIQUID:END*/
 })();
