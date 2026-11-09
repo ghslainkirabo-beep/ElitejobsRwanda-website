@@ -339,22 +339,22 @@ function mmSwap(box, fill, glide) {
   if (reduce || !box.animate) { fill(); return }
   const vis = el => el.offsetParent !== null;
   const olds = $$('[data-mm]', box).filter(vis);
-  const outs = olds.map((el, i) => el.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: mmT(el.dataset.mm, .55), opacity: 0, filter: 'blur(5px)' }], { duration: 240, delay: i * 14, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }));
+  const outs = olds.map((el, i) => el.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: mmT(el.dataset.mm, .55), opacity: 0, filter: 'blur(5px)' }], { duration: 420, delay: i * 30, easing: 'cubic-bezier(.45,0,.75,.4)', fill: 'forwards' }));
   // the thumbnail of the next job (in the list) flies into the big picture — the shared element of the move
   const th = glide && glide.querySelector('img,.pcw'), med = $('.u-media', box) || $('.pane-l', box);
   if (th && med && vis(th) && vis(med)) {
     const a = th.getBoundingClientRect(), b = med.getBoundingClientRect(), g = th.cloneNode(true);
     Object.assign(g.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none', borderRadius: '10px', objectFit: 'cover', overflow: 'hidden', transformOrigin: 'top left' });
     document.body.append(g);
-    g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})`, opacity: .0 }], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => g.remove();
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})`, opacity: .0 }], { duration: 1000, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => g.remove();
   }
   Promise.all(outs.map(a => a.finished.catch(() => {}))).then(() => {
     fill(); outs.forEach(a => a.cancel());
-    $$('[data-mm]', box).filter(vis).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 720, delay: 40 + i * 55, easing: 'cubic-bezier(.2,1.25,.32,1)', fill: 'backwards' }));
-    setTimeout(() => buzz([4, 60, 6]), 380); // the soft “click” when everything locks together
+    $$('[data-mm]', box).filter(vis).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1100, delay: 60 + i * 90, easing: 'cubic-bezier(.22,1.08,.36,1)', fill: 'backwards' }));
+    setTimeout(() => buzz([4, 80, 6]), 700); // the soft “click” when everything locks together
   });
 }
-function mmIn(box) { if (reduce || !box.animate) return; $$('[data-mm]', box).filter(el => el.offsetParent !== null).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 760, delay: 60 + i * 70, easing: 'cubic-bezier(.2,1.25,.32,1)', fill: 'backwards' })) }
+function mmIn(box) { if (reduce || !box.animate) return; $$('[data-mm]', box).filter(el => el.offsetParent !== null).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1100, delay: 80 + i * 90, easing: 'cubic-bezier(.22,1.08,.36,1)', fill: 'backwards' })) }
 // the next ad comes after 2 s (flyer) or 2.5 s (Endover card), then the same again — forever
 function urgPlan(root) {
   clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce) return;
