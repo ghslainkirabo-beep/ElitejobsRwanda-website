@@ -649,3 +649,8 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .ua-pos-list .pr:has(input:checked) input[type=radio]{accent-color:#fff}
 .ua-pos-list .pr span{flex:1;min-width:0;text-align:left}
 .ua-pos-list .pc{top:0;padding-top:10px;margin:0}
+
+/* 2-second dynamic advertising: the active dot fills as a timer so people see the next ad coming */
+.u-dots button[aria-selected="true"]::before{background:linear-gradient(90deg,var(--purple) 50%,var(--line) 50%) right/200% 100%;animation:uTimer 2s linear forwards}
+@keyframes uTimer{to{background-position:left}}
+@media (prefers-reduced-motion:reduce){.u-dots button[aria-selected="true"]::before{animation:none;background:var(--purple)}}

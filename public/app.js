@@ -265,7 +265,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
 }
 
 // ---------------- urgent hiring (live from the website back-end) ----------------
-let URG = null, urgT = null, urgIdx = 0, urgTimer = null;
+let URG = null, urgT = null, urgIdx = 0, urgTimer = null, urgRot = null;
 const leftTxt = ms => { if (ms <= 0) return 'Closed'; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h >= 48 ? Math.floor(h / 24) + ' days' : h ? `${h} h ${m} min` : `${m} min` };
 async function loadUrgent() {
   if (URG && Date.now() - urgT < 20000) return URG;
@@ -307,10 +307,12 @@ async function initUrgent(root) {
   if (!reduce && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv') }) } }, { threshold: .35 }); io.observe(box) }
   document.documentElement.dataset.uMotion = String(urgMotion());
     showUrgent(root, 0, false);
-  let paused = false; box.addEventListener('pointerenter', () => paused = true); box.addEventListener('pointerleave', () => paused = false);
+  let paused = false; box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') paused = true }); box.addEventListener('pointerleave', () => paused = false);
   box.addEventListener('focusin', () => paused = true); box.addEventListener('focusout', () => paused = false);
-  let n = 0;
-  urgTimer = setInterval(() => { if (!box.isConnected) return clearInterval(urgTimer); tickUrgent(box); if (++n % 6 === 0 && !paused && !reduce && URG.length > 1 && !$('#ua').classList.contains('on')) showUrgent(root, urgIdx + 1, true) }, 1000);
+  // every 2 seconds the next urgent job glides in (today's motion) with a soft haptic tap; the clock ticks each second
+  clearInterval(urgRot);
+  urgTimer = setInterval(() => { if (!box.isConnected) return clearInterval(urgTimer); tickUrgent(box) }, 1000);
+  urgRot = setInterval(() => { if (!box.isConnected) return clearInterval(urgRot); if (paused || reduce || URG.length < 2 || document.hidden || $('#ua').classList.contains('on')) return; showUrgent(root, urgIdx + 1, true); buzz(6) }, 2000);
   if (location.hash === '#urgent') box.scrollIntoView();
 }
 
