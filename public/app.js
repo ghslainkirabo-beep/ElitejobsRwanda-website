@@ -388,13 +388,13 @@ function showUrgent(root, i, animate) {
     document.documentElement.dataset.uMotion = String(urgDay);
     const li = $$('[data-u-list] button', box)[urgIdx];
     mmSwap(box, fill, li);
-    if (urgDay === 0) [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv') });
   } else fill();
   urgPlan(root);
 }
 function tickUrgent(box) {
   const p = URG && URG[urgIdx]; if (!p) return; const t = leftTxt(p.expires - Date.now());
   $$('[data-u-left]', box).forEach(el => el.textContent = 'Ends in ' + t); $$('[data-u-clock]', box).forEach(el => el.textContent = t);
+  const d = new Date(), hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); $$('[data-u-time]', box).forEach(el => el.textContent = hm);
 }
 async function initUrgent(root, force) {
   const box = $('[data-urgent]', root); await loadUrgent(force); if (!box) return;

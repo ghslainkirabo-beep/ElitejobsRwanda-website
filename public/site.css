@@ -817,3 +817,33 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .u-media:focus-visible{outline:3px solid #B9A8F5}
 .u-media .pc-ph{min-height:52%}
 @media (max-width:860px){.o4-row{grid-template-columns:.3fr minmax(0,1fr) .3fr}.s6-media{margin-bottom:80px}}
+/* ===== Monday stage: folding phone on the left, foldable-screen laptop on the right ===== */
+.stage-duo{grid-template-columns:300px 1fr;gap:56px;align-items:end}
+/* laptop: one big folding OLED — the top half shows the job, the bottom half is an on-screen keyboard */
+.stage-duo .fold{perspective:1800px;padding-bottom:6px}
+.stage-duo .fold-screen{padding:8px;border-radius:20px;background:#050407;box-shadow:0 0 0 1.5px #3A3742,0 0 0 3px #17151C,0 40px 70px -40px rgba(10,8,20,.7);transform:rotateX(4deg);transform-origin:bottom center}
+.stage-duo .pane-l{border-radius:13px 0 0 0}.stage-duo .pane-r{border-radius:0 13px 0 0}
+.stage-duo .hinge{display:none}
+.mb-cam{position:absolute;top:2.5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#1E2230;box-shadow:inset 0 0 0 1px #2C3448;z-index:3}
+.mb-crease{height:5px;margin:0 2px;background:linear-gradient(#2A2732,#0B0A0F 60%,#2A2732);border-radius:2px;position:relative;z-index:2}
+.stage-duo .fold-base.mb-deck{height:auto;margin:0;padding:10px 8px 8px;border-radius:0 0 22px 22px;background:#050407;box-shadow:0 0 0 1.5px #3A3742,0 0 0 3px #17151C,0 30px 40px -20px rgba(10,8,20,.6);transform:perspective(1100px) rotateX(58deg);transform-origin:top center;display:grid;grid-template-columns:1fr;gap:8px;margin-top:-1px}
+.mb-keys{display:flex;flex-direction:column;gap:5px;padding:10px 12px 8px;border-radius:12px;background:linear-gradient(180deg,#14121C,#0F0D16)}
+.mb-row{display:flex;justify-content:center;gap:5px}
+.mb-row i{flex:0 1 7.6%;height:22px;border-radius:5px;background:linear-gradient(#25222F,#1C1A25);box-shadow:inset 0 -1px 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);font:600 9px/22px var(--font,system-ui);color:rgba(255,255,255,.5);font-style:normal;text-align:center}
+.mb-row i.mb-space{flex-basis:46%}
+.mb-pad{justify-self:center;width:36%;height:44px;border-radius:9px;background:linear-gradient(#17151F,#121019);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+:root[data-theme="light"] .stage-duo .fold-base.mb-deck,:root:not([data-theme]) .stage-duo .fold-base.mb-deck{background:#050407}
+/* phone: a folding phone with a titanium frame, Dynamic-Island-style camera, status bar and side buttons */
+.duo-ph.ip{position:relative;height:460px;padding:7px;border-radius:44px;grid-template-columns:1fr 4px 1fr;background:#0A090D;box-shadow:0 0 0 2px #8E8A96,0 0 0 3.5px #4A4752,0 0 0 4.5px #C9C6CF,0 46px 80px -34px rgba(10,8,20,.7)}
+.duo-ph.ip .duo-s{position:relative;border-radius:36px;padding:34px 12px 14px;background:var(--paper)}
+.duo-ph.ip .duo-hinge{background:linear-gradient(90deg,#0A090D,#2A2830 50%,#0A090D);margin:14px 0}
+.ip-bar{position:absolute;top:11px;left:20px;right:16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink);pointer-events:none}
+.ip-bar b{font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ip-ico{display:flex;gap:4px;align-items:center}.ip-ico svg{height:10px;width:auto;fill:currentColor}
+.duo-2 .ip-bar b{visibility:hidden}
+.ip-island{position:absolute;top:9px;left:50%;width:62px;height:18px;margin-left:-31px;border-radius:999px;background:#000;z-index:2}
+.ip-btn{position:absolute;width:3.5px;border-radius:2px;background:linear-gradient(90deg,#6F6B78,#B9B6C0);z-index:-1}
+.ip-act{left:-6px;top:86px;height:22px}.ip-vu{left:-6px;top:124px;height:44px}.ip-vd{left:-6px;top:178px;height:44px}.ip-pw{right:-6px;top:134px;height:68px}
+@media (max-width:980px){.stage-duo{grid-template-columns:1fr}.stage-duo .duo-ph{display:none}}
+@media (max-width:700px){.stage-duo .fold-base.mb-deck{display:none}.stage-duo .mb-crease{display:none}.stage-duo .fold-screen{transform:none}}
+.pane-r .u-dots{flex-wrap:wrap;max-height:64px;overflow:hidden}
