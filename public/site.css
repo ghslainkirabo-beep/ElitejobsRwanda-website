@@ -886,3 +886,18 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .stage-duo .fold-base.mb-deck{transform:perspective(1100px) rotateX(62deg) scaleX(.94);gap:6px;padding:8px 8px 6px}
 .mb-pad{height:30px;width:30%}
 .mb-row i{height:19px;line-height:19px}
+/* level devices: the phone stands beside the laptop screen, same top, same bottom */
+.stage-duo{align-items:start}
+.duo-ph.ip{height:460px;align-self:start}
+.stage-duo .fold-screen{transform:none}
+.stage-duo .pane-r{min-width:0;overflow:hidden}
+.stage-duo .pane-r h3{font-size:clamp(24px,2.6vw,40px);overflow-wrap:anywhere;hyphens:auto}
+.stage-duo .pane-r p{-webkit-line-clamp:3}
+/* Elite Jobs branding on the devices */
+.mb-app{display:flex;align-items:center;gap:5px}.mb-app img{width:12px;height:12px}
+.mb-ej{background:#fff;display:grid;place-items:center;overflow:hidden}.mb-ej img{width:16px;height:16px}
+.mb-crease{display:grid;place-items:center;height:12px}
+.mb-brand{font-size:7px;font-weight:700;letter-spacing:.42em;color:rgba(255,255,255,.38)}
+.ip-logo{display:block;margin:2px auto 0;width:22px;height:22px;opacity:.9}
+.mb-ej{background:linear-gradient(135deg,#6E5BB3,#3A2C6E)}
+.ip-logo{width:26px;height:26px;border-radius:7px}

@@ -326,6 +326,8 @@ function urgStage(box, d) {
   if (urgDuoHTML === null) urgDuoHTML = st.innerHTML;
   st.innerHTML = d === 0 || !UST[d] ? urgDuoHTML : UST[d]();
   st.dataset.ust = d; box.dataset.ust = d;
+  // Monday: the phone is exactly as tall as the laptop screen, so both stand side by side, level
+  if (d === 0 && 'ResizeObserver' in window) { const scr = $('.fold-screen', st), ph = $('.duo-ph', st); if (scr && ph) { const ro = new ResizeObserver(() => { if (!ph.isConnected) return ro.disconnect(); ph.style.height = scr.offsetHeight + 'px' }); ro.observe(scr) } }
   if (d === 0) { // Monday: tag the pieces so they magic-move too
     const tag = (s, v) => { const el = $(s, st); if (el) el.dataset.mm = v };
     tag('.pane-l', 'z'); tag('.pane-r .u-meta', 't'); tag('.pane-r h3', 'r'); tag('.pane-r p', 'b'); tag('.pane-r .btn', 'l');
