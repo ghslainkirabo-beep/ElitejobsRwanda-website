@@ -282,8 +282,14 @@ function showUrgent(root, i, animate) {
     $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
     tickUrgent(box);
   };
-  animate && document.startViewTransition && !reduce ? document.startViewTransition(fill) : fill();
+  fill();
+  if (animate && !reduce) {
+    document.documentElement.dataset.uMotion = String(urgMotion());
+    [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv'); });
+  }
 }
+// 0=Mon … 6=Sun — a different stunning motion each weekday, looping forever
+function urgMotion() { return (new Date().getDay() + 6) % 7; }
 function tickUrgent(box) { const p = URG && URG[urgIdx]; if (!p) return; const t = leftTxt(p.expires - Date.now()); $('[data-u-left]', box).textContent = 'Ends in ' + t; $('[data-u-clock]', box).textContent = t }
 async function initUrgent(root) {
   const box = $('[data-urgent]', root); await loadUrgent(); if (!box) return;
@@ -294,7 +300,8 @@ async function initUrgent(root) {
   $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}"><img src="${esc(p.img)}" alt="">${esc(p.title)}</button></li>`).join('');
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); showUrgent(root, +b.dataset.uGo, true) }));
   $$('[data-u-open]', box).forEach(b => b.addEventListener('click', () => openApply(URG[urgIdx])));
-  showUrgent(root, 0, false);
+  document.documentElement.dataset.uMotion = String(urgMotion());
+    showUrgent(root, 0, false);
   let paused = false; box.addEventListener('pointerenter', () => paused = true); box.addEventListener('pointerleave', () => paused = false);
   box.addEventListener('focusin', () => paused = true); box.addEventListener('focusout', () => paused = false);
   let n = 0;

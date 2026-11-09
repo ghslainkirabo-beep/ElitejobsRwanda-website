@@ -516,3 +516,45 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .liquid-sm{position:relative}
 
 .consent input:checked~span:last-child{text-decoration:none;color:var(--ink-2)}
+
+/* ===== Urgent showcase: a different motion each weekday (Mon→Sun, loops weekly) ===== */
+.fold-screen.u-adv{animation:.72s both var(--spring)}
+.duo-ph.u-adv{animation:.66s both var(--spring)}
+.fold-screen.u-adv .pane-r>*{animation:uInfo .6s both var(--ease);animation-delay:.08s}
+/* Mon — Glide in from the side */
+:root[data-u-motion="0"] .fold-screen.u-adv{animation-name:fGlide}
+:root[data-u-motion="0"] .duo-ph.u-adv{animation-name:dGlide}
+@keyframes fGlide{from{transform:translateX(64px) rotateX(4deg);opacity:0}to{transform:translateX(0) rotateX(4deg);opacity:1}}
+@keyframes dGlide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+/* Tue — Flip on its spine */
+:root[data-u-motion="1"] .fold-screen.u-adv{animation-name:fFlip}
+:root[data-u-motion="1"] .duo-ph.u-adv{animation-name:dFlip}
+@keyframes fFlip{from{transform:perspective(1600px) rotateY(-34deg) rotateX(4deg);opacity:0}to{transform:perspective(1600px) rotateY(0) rotateX(4deg);opacity:1}}
+@keyframes dFlip{from{transform:perspective(900px) rotateY(24deg);opacity:0}to{transform:none;opacity:1}}
+/* Wed — Zoom through the glass */
+:root[data-u-motion="2"] .fold-screen.u-adv{animation-name:fZoom}
+:root[data-u-motion="2"] .duo-ph.u-adv{animation-name:dZoom}
+@keyframes fZoom{from{transform:scale(1.14) rotateX(4deg);opacity:0;filter:blur(12px)}to{transform:scale(1) rotateX(4deg);opacity:1;filter:blur(0)}}
+@keyframes dZoom{from{transform:scale(.9);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:blur(0)}}
+/* Thu — Fold down from the top edge */
+:root[data-u-motion="3"] .fold-screen.u-adv{animation-name:fCube}
+:root[data-u-motion="3"] .duo-ph.u-adv{animation-name:dCube}
+@keyframes fCube{from{transform:rotateX(32deg);opacity:0}to{transform:rotateX(4deg);opacity:1}}
+@keyframes dCube{from{transform:perspective(900px) rotateX(-20deg);opacity:0;transform-origin:top}to{transform:none;opacity:1}}
+/* Fri — Rise through a soft blur */
+:root[data-u-motion="4"] .fold-screen.u-adv{animation-name:fRise}
+:root[data-u-motion="4"] .duo-ph.u-adv{animation-name:dRise}
+@keyframes fRise{from{transform:translateY(48px) rotateX(4deg);opacity:0;filter:blur(10px)}to{transform:translateY(0) rotateX(4deg);opacity:1;filter:blur(0)}}
+@keyframes dRise{from{transform:translateY(28px);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:blur(0)}}
+/* Sat — Swing in like a pendulum */
+:root[data-u-motion="5"] .fold-screen.u-adv{animation-name:fSwing;animation-timing-function:cubic-bezier(.34,1.56,.44,1)}
+:root[data-u-motion="5"] .duo-ph.u-adv{animation-name:dSwing;animation-timing-function:cubic-bezier(.34,1.56,.44,1)}
+@keyframes fSwing{from{transform:rotate(-7deg) translateY(14px) rotateX(4deg);opacity:0}to{transform:rotate(0) translateY(0) rotateX(4deg);opacity:1}}
+@keyframes dSwing{from{transform:rotate(6deg) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+/* Sun — Iris reveal */
+:root[data-u-motion="6"] .fold-screen.u-adv{animation-name:fIris;animation-timing-function:var(--ease)}
+:root[data-u-motion="6"] .duo-ph.u-adv{animation-name:dIris;animation-timing-function:var(--ease)}
+@keyframes fIris{from{clip-path:circle(8% at 50% 50%);opacity:.3}to{clip-path:circle(150% at 50% 50%);opacity:1}}
+@keyframes dIris{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes uInfo{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fold-screen.u-adv,.duo-ph.u-adv,.fold-screen.u-adv .pane-r>*{animation:none!important}}
