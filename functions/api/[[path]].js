@@ -5,9 +5,9 @@
 //   GET  /api/urgent/img/:id      a flyer image
 //   POST /api/urgent/apply        a 3-chapter application with 3 photos
 // Hub only (needs the secret HUB_TOKEN, set in Cloudflare):
-//   GET  /api/hub/posts           all posts, live and ended
+//   GET  /api/hub/posts           the live posts (ended or taken-down posts are deleted, no copy kept)
 //   POST /api/hub/posts           publish an urgent job (flyer + lifetime)
-//   POST /api/hub/posts/:id/remove
+//   POST /api/hub/posts/:id/remove   takes a post down for good (deleted)
 //   GET  /api/hub/apps            applications the Hub hasn't collected yet
 //   GET  /api/hub/apps/:id/photo/:n
 //   POST /api/hub/apps/:id/ack    the Hub has them: delete them here (photos included)
@@ -33,7 +33,7 @@ async function setup(db) {
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
   const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT']].filter(c => !cols.includes(c[0]));
-  for (const [n, t] of add) await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run();
+  for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   ready = true;
 }
 const SAL = new Set(['month', 'week', 'day', 'hour', 'job']);
@@ -60,6 +60,7 @@ export async function onRequest(ctx) {
     // ---------------- public ----------------
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
+        await purge(db);
         const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
         return json({ posts: r.results.map(({ hasimg, meta, kind, positions, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
@@ -79,6 +80,7 @@ export async function onRequest(ctx) {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
+        await purge(db);
         const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl FROM posts ORDER BY created DESC LIMIT 200`).all();
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results, waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
@@ -102,7 +104,7 @@ export async function onRequest(ctx) {
         return json({ ok: true, id });
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {
-        await db.prepare(`UPDATE posts SET removed=1 WHERE id=?`).bind(parts[2]).run();
+        await db.prepare(`DELETE FROM posts WHERE id=?`).bind(parts[2]).run();
         return json({ ok: true });
       }
       if (parts[1] === 'apps' && parts.length === 2 && m === 'GET') {
@@ -126,6 +128,14 @@ export async function onRequest(ctx) {
 }
 
 // ---------------- an application from the website ----------------
+// posts that ended or were taken down are deleted for good (their flyer image too) — nothing is kept
+async function purge(db) {
+  const t = now();
+  await db.prepare(`DELETE FROM posts WHERE removed=1 OR expires<=?`).bind(t).run();
+  // applications the Hub never collected are not kept forever: gone after 30 days, photos with them
+  const old = t - 30 * 864e5;
+  await db.batch([db.prepare(`DELETE FROM photos WHERE app_id IN (SELECT id FROM apps WHERE created<?)`).bind(old), db.prepare(`DELETE FROM apps WHERE created<?`).bind(old)]);
+}
 async function apply(req, db) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local', hour = Math.floor(now() / 36e5), k = `${ip}:${hour}`;
   const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -139,12 +149,11 @@ async function apply(req, db) {
   const data = {
     name: f('name'), phone: f('phone'), whatsapp: f('whatsapp'), idno: f('idno'), born: f('born'), lives: f('lives'),
     experience: f('experience'), lastJob: f('lastJob'), education: f('education'), languages: f('languages'), start: f('start'), about: f('about'),
-    consent: form.get('consent') === 'yes', position: f('position')
+    consent: form.get('consent') === 'yes', position: clean(form.get('position'), 60)
   };
-  { let ps = []; try { ps = post.positions ? JSON.parse(post.positions) : [] } catch (e) {}
-    if (post.kind === 'card') data.position = post.title;                      // a card is one job: its title is the position
-    else if (ps.length) { const hit = ps.find(x => x.toLowerCase() === (data.position || '').toLowerCase()); if (!hit) return bad('Please choose the position you are applying for.'); data.position = hit }
-    else if (!data.position || data.position.length < 2) return bad('Please write the position you are applying for.'); }
+  if (!data.position && post.kind === 'card') data.position = post.title;
+  data.job = post.title;                                            // kept so the Hub still knows the post after it is deleted
+  if (!data.position || data.position.length < 2) return bad('Please choose the position you are applying for.');
   const need = { name: 'your full name', phone: 'your phone number', lives: 'where you live', experience: 'your experience', start: 'when you can start' };
   for (const [kk, label] of Object.entries(need)) if (!data[kk] || data[kk].length < 2) return bad(`Please add ${label}.`);
   if (!/^[+0-9 ()-]{9,16}$/.test(data.phone)) return bad('Check your phone number (for example 0788 123 456).');

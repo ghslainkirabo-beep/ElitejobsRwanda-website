@@ -636,3 +636,16 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .duo-s li button .u-th{width:40px;height:40px;display:block}
 .duo-s li button{min-width:0;grid-template-columns:40px minmax(0,1fr)}.duo-s li button{overflow-wrap:anywhere}
 .ua-mini{width:56px;flex:none;view-transition-name:urgent-flyer}.ua-mini[hidden]{display:none}
+
+/* position picker (one choice only) */
+.ua-pos{display:grid;gap:8px}.ua-pos>span em{font-style:normal;color:var(--purple);font-weight:700;margin-left:6px}
+.ua-pos-list{max-height:210px;overflow:auto;border:1px solid rgba(110,91,179,.25);border-radius:14px;padding:6px;background:#fff;scrollbar-width:thin}
+.ua-pos-list .pc{position:sticky;top:-6px;background:#fff;font-size:12px;font-weight:700;color:#6b6484;padding:8px 8px 4px;z-index:1}
+.ua-pos-list .pr{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14px}
+.ua-pos-list .pr:hover{background:var(--mist,#f1eefb)}.ua-pos-list .pr:has(input:checked){background:var(--purple,#6E5BB3);color:#fff;font-weight:600}
+.ua-pos-list .pr input{accent-color:#fff}.ua-pos-list [hidden]{display:none}
+.ua-pos-o{display:grid;gap:4px;font-size:13px;color:#6b6484}
+.ua-pos-list .pr input[type=radio]{appearance:auto;-webkit-appearance:radio;width:18px;height:18px;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;flex:none;accent-color:#6E5BB3}
+.ua-pos-list .pr:has(input:checked) input[type=radio]{accent-color:#fff}
+.ua-pos-list .pr span{flex:1;min-width:0;text-align:left}
+.ua-pos-list .pc{top:0;padding-top:10px;margin:0}

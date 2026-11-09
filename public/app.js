@@ -8,7 +8,7 @@ const S = window.SITE || { whatsapp: [], phones: [], email: '' };
 const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = (p = 8) => { try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------------- languages: English first; Kinyarwanda and French ----------------
 // Kinyarwanda and French texts should be checked by a native speaker before launch.
@@ -316,13 +316,33 @@ async function initUrgent(root) {
 
 // the 3-chapter application
 const UA = { post: null, ch: 0, files: [null, null, null] };
+// ---- position picker: one position only, grouped, with search ----
+function posInit() {
+  const box = $('[data-ua-pos-list]'); if (!box || box.dataset.ready) return; box.dataset.ready = '1';
+  box.innerHTML = Object.entries(EJ_POS).map(([c, v]) => `<div class="pc" data-pc>${esc(c)}</div>` + v.split('|').sort().map(n => `<label class="pr" data-n="${esc(n.toLowerCase())}"><input type="radio" name="position" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('')).join('');
+  const q = $('[data-ua-pos-q]'), other = $('[data-ua-pos-other]'), pick = $('[data-ua-pos-pick]');
+  const show = () => { const t = q.value.trim().toLowerCase(); let any = false; let cur = null, has = false;
+    $$('.pc,.pr', box).forEach(el => { if (el.matches('.pc')) { if (cur) cur.hidden = !has; cur = el; has = false; el.hidden = false; return } const ok = !t || el.dataset.n.includes(t); el.hidden = !ok; if (ok) { has = true; any = true } });
+    if (cur) cur.hidden = !has; $('[data-ua-pos-none]').hidden = any; };
+  q.addEventListener('input', show);
+  box.addEventListener('change', e => { if (e.target.name === 'position') { other.value = ''; pick.textContent = e.target.value; buzz(8) } });
+  other.addEventListener('input', () => { if (other.value.trim()) { const r = $('input[name="position"]:checked', box); if (r) r.checked = false; pick.textContent = other.value.trim() } });
+}
+function posValue() { const r = $('[data-ua-form] input[name="position"]:checked'); return r ? r.value : ($('[data-ua-pos-other]').value || '').trim() }
+function posPreset(p) {
+  const q = $('[data-ua-pos-q]'), other = $('[data-ua-pos-other]'), pick = $('[data-ua-pos-pick]'); q.value = ''; other.value = ''; pick.textContent = ''; $$('[data-ua-pos-list] [hidden]').forEach(x => x.hidden = false); $('[data-ua-pos-none]').hidden = true;
+  $$('[data-ua-pos-list] input').forEach(i => i.checked = false);
+  if (p.kind === 'card') { // a job card is one job: choose the matching position for the person (they can change it)
+    const t = ejNorm(p.title).split(' ').map(ejStem); let best = null;
+    EJ_POS_ALL.forEach(x => { const w = ejNorm(x.n).split(' ').map(ejStem); if (w.every(k => t.includes(k)) && (!best || w.length > best.w)) best = { n: x.n, w: w.length } });
+    if (best) { const r = $$('[data-ua-pos-list] input').find(i => i.value === best.n); if (r) { r.checked = true; pick.textContent = best.n } }
+  }
+}
 function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejCard(p, true); else im.src = p.img }
-  { const pb = $('[data-ua-posbox]'), sel = $('[data-ua-pos-sel]'), inp = $('[data-ua-pos-in]'), ps = p.positions || [], flyer = p.kind !== 'card';
-    pb.hidden = !flyer; sel.hidden = !(flyer && ps.length); inp.hidden = !(flyer && !ps.length);
-    sel.innerHTML = '<option value="">Choose the position</option>' + ps.map(x => `<option>${esc(x)}</option>`).join(''); }
+  posInit(); posPreset(p);
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
   lastFocus = document.activeElement;
@@ -350,7 +370,7 @@ function checkChapter(n) {
     if (v('name').length < 3) { mark('name'); return 'Please write your full name.' }
     if (!/^[+0-9 ()-]{9,16}$/.test(v('phone'))) { mark('phone'); return 'Check your phone number, for example 0788 123 456.' }
     if (v('lives').length < 2) { mark('lives'); return 'Please say where you live.' }
-    if (UA.post && UA.post.kind !== 'card') { const sel = $('[data-ua-pos-sel]'), inp = $('[data-ua-pos-in]'), val = ((sel.hidden ? inp.value : sel.value) || '').trim(); if (val.length < 2) { (sel.hidden ? inp : sel).setAttribute('aria-invalid', 'true'); (sel.hidden ? inp : sel).focus(); return 'Please choose the position you are applying for.' } }
+    if (posValue().length < 2) { $('[data-ua-pos-q]').focus(); return 'Please choose the position you are applying for.' }
   }
   if (n === 1) {
     if (!v('experience')) { mark('experience'); return 'Choose how much experience you have.' }
@@ -391,7 +411,7 @@ document.addEventListener('submit', async e => {
   const btn = $('[data-ua-submit]', f); btn.disabled = true; btn.classList.add('busy'); $('.lq-t', btn).textContent = 'Sending…';
   const fd = new FormData();
   ['name', 'phone', 'whatsapp', 'idno', 'born', 'lives', 'experience', 'lastJob', 'education', 'start', 'about', 'website'].forEach(k => fd.append(k, (f.elements[k].value || '').trim()));
-  { const sel = $('[data-ua-pos-sel]'), inp = $('[data-ua-pos-in]'); fd.append('position', UA.post.kind === 'card' ? '' : ((sel.hidden ? inp.value : sel.value) || '').trim()) }
+  fd.append('position', posValue());
   fd.append('languages', $$('[data-langs] input:checked', f).map(i => i.value).join(', '));
   fd.append('consent', f.elements.consent.checked ? 'yes' : ''); fd.append('post', UA.post.id);
   UA.files.forEach((b, n) => fd.append('p' + n, b, `photo${n + 1}.jpg`));
@@ -564,5 +584,28 @@ function ejLiquidInit() {
   document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('.lqw:not(.mini) .lq'); if (el) set(el, e); }, { passive: true });
   document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('.lq'); if (el && !el.contains(e.relatedTarget)) off(el); }, { passive: true });
 }
+// Position catalog: broad, grouped, A–Z. “Other” lets a person type a position that isn’t listed.
+const EJ_POS = {
+  'Hospitality & food': 'Waiter|Waitress|Barman|Barmaid|Bartender|Barista|Chef|Head chef|Sous chef|Cook|Kitchen assistant|Kitchen porter|Dishwasher|Host / Hostess|Restaurant manager|Catering assistant|Caterer|Baker|Pastry chef|Butcher|Room attendant|Hotel receptionist|Front desk agent|Concierge|Bellboy|Banquet server|Food runner|Cafe attendant|Juice maker|Pizza maker|Grill cook|Mixologist|Sommelier|Hotel manager|Lodge manager|Food and beverage manager|Night auditor|Laundry attendant (hotel)',
+  'Cleaning & household': 'Cleaner|Janitor|Housekeeper|Housekeeping supervisor|Laundry attendant|Ironing attendant|Window cleaner|Cleaning supervisor|Gardener|Groundskeeper|Pest control technician|Waste collector|Domestic worker|Houseboy|Housegirl|Home cook|Home caretaker|Nanny|Babysitter|Elderly caregiver|Car washer|Carpet cleaner',
+  'Security': 'Security guard|Night guard|Day guard|Security supervisor|Security manager|Bouncer|CCTV operator|Bodyguard|Watchman|Gatekeeper|Patrol officer|Store detective|Alarm technician|Fire safety officer|Event security',
+  'Driving & logistics': 'Driver|Truck driver|Bus driver|Taxi driver|Moto rider|Delivery rider|Courier|Chauffeur|Van driver|Forklift operator|Warehouse keeper|Storekeeper|Loader|Dispatcher|Logistics officer|Fleet manager|Turn boy|Bus conductor|Heavy equipment operator|Excavator operator|Crane operator|Tractor driver|Ambulance driver|Pilot|Cabin crew|Ground handler|Customs clerk|Clearing agent|Supply chain officer|Procurement officer|Inventory clerk|Mechanic assistant|Tyre fitter|Car mechanic|Driving school instructor',
+  'IT & technology': 'Software developer|Web developer|Mobile app developer|Frontend developer|Backend developer|Full-stack developer|UI/UX designer|Graphic designer|Data analyst|Data scientist|Database administrator|Network engineer|System administrator|IT support|Helpdesk agent|Cybersecurity analyst|DevOps engineer|Cloud engineer|QA tester|Product manager|Scrum master|IT manager|Computer technician|Digital marketer|SEO specialist|Social media manager|Video editor|Photographer|Videographer|Animator|Content creator|Copywriter|Website administrator|ICT officer|Software engineer|Machine learning engineer|AI engineer|Phone repair technician|Electronics technician|Telecom technician',
+  'Finance & accounting': 'Accountant|Senior accountant|Accounts assistant|Bookkeeper|Cashier|Bank teller|Auditor|Tax officer|Payroll officer|Finance manager|Financial analyst|Credit officer|Loan officer|Banker|Insurance agent|Underwriter|Microfinance officer|Mobile money agent|Treasury officer|Budget officer|Cost accountant|Revenue officer|Bank manager|Investment analyst|Actuary|Compliance officer|Risk officer|Finance officer|Procurement assistant',
+  'Sales & marketing': 'Sales representative|Sales executive|Sales manager|Shop attendant|Shop assistant|Retail assistant|Merchandiser|Promoter|Brand ambassador|Marketing officer|Marketing manager|Business development officer|Account manager|Telesales agent|Customer service agent|Call center agent|Customer care officer|Field agent|Distributor|Market researcher|Public relations officer|Communications officer|Event planner|Event staff|Usher|Supermarket attendant|Fashion consultant|Pharmacy sales assistant|Shopkeeper|Stock clerk|Shelf stacker|Market vendor|Street vendor|Airtime seller|Phone seller|Fishmonger|Greengrocer',
+  'Health & care': 'Nurse|Midwife|Doctor|General practitioner|Surgeon|Dentist|Pharmacist|Pharmacy assistant|Pharmacy technician|Laboratory technician|Laboratory scientist|Radiographer|Physiotherapist|Clinical officer|Community health worker|Caregiver|Nursing assistant|Paramedic|Veterinarian|Veterinary assistant|Optician|Nutritionist|Psychologist|Counsellor|Social worker|Hospital administrator|Medical receptionist|Medical records clerk|Health inspector|Dental assistant|Anaesthetist|Pediatrician|Gynaecologist|Traditional healer assistant',
+  'Construction & trades': 'Mason|Bricklayer|Carpenter|Plumber|Electrician|Welder|Painter|Tiler|Plasterer|Steel fixer|Roofer|Foreman|Site supervisor|Site engineer|Civil engineer|Architect|Quantity surveyor|Land surveyor|Draughtsman|Mechanic|Auto electrician|Panel beater|Motorcycle mechanic|Technician|HVAC technician|Solar technician|Machine operator|Scaffolder|Glazier|Handyman|Labourer|Mine worker|Tailor|Seamstress|Cobbler|Furniture maker|Upholsterer|Fabricator|Interior designer|Landscaper|Water technician',
+  'Education & childcare': 'Teacher|Primary school teacher|Secondary school teacher|Nursery teacher|Teaching assistant|Tutor|Lecturer|Head teacher|School administrator|School librarian|Librarian|Trainer|Instructor|Driving instructor|Music teacher|Language teacher|Daycare attendant|School bus attendant|Education officer|Researcher|Early childhood educator|Special needs teacher|Principal',
+  'Office & administration': 'Receptionist|Secretary|Personal assistant|Executive assistant|Office assistant|Office manager|Administrative assistant|Data entry clerk|Clerk|Records officer|Filing clerk|HR officer|HR manager|Recruiter|Talent acquisition officer|Operations manager|Manager|General manager|Project manager|Supervisor|Team leader|Coordinator|Programme officer|Monitoring and evaluation officer|Legal officer|Lawyer|Paralegal|Notary|Translator|Interpreter|Office cleaner|Messenger|Executive director|Business analyst|Chief executive|Director',
+  'Agriculture & environment': 'Farm worker|Farm manager|Agronomist|Agricultural extension officer|Livestock keeper|Dairy farmer|Poultry attendant|Fish farmer|Irrigation technician|Greenhouse worker|Tea picker|Coffee processor|Forestry officer|Environmental officer|Park ranger|Beekeeper|Food processor|Quality controller|Horticulturist|Veterinary officer|Cooperative officer',
+  'Manufacturing & production': 'Production worker|Factory worker|Production supervisor|Quality control inspector|Packer|Packaging operator|Assembler|Line leader|Plant manager|Maintenance technician|Industrial engineer|Printer|Print operator|Textile worker|Brewery operator|Bottling operator|Cement worker|Recycling worker|Machine technician|Welder (factory)',
+  'Tourism, beauty & media': 'Tour guide|Travel agent|Reservation agent|Ticketing agent|Safari guide|Driver guide|Journalist|Reporter|Presenter|Radio presenter|TV producer|Camera operator|Sound engineer|DJ|MC|Musician|Dancer|Actor|Artist|Sculptor|Makeup artist|Hairdresser|Barber|Beautician|Nail technician|Masseuse|Spa therapist|Fashion designer|Model|Stylist|Florist|Event decorator|Editor|Producer|Voice-over artist',
+  'NGO & public service': 'Project officer|Programme manager|Field officer|Community mobilizer|Protection officer|Humanitarian officer|Policy analyst|Grants officer|Fundraiser|Volunteer coordinator|Local government officer|Customs officer|Immigration officer|Census enumerator|Survey enumerator|Data collector|Research assistant|Livelihoods officer|Gender officer',
+  'Energy, mining & utilities': 'Electrical engineer|Mechanical engineer|Power technician|Lineman|Solar installer|Meter reader|Gas station attendant|Fuel attendant|Petroleum engineer|Geologist|Miner|Drill operator|Safety officer|HSE officer|Environmental engineer|Water engineer|Biogas technician',
+  'Property': 'Real estate agent|Property manager|Caretaker|Estate manager|Building supervisor|Leasing agent|Valuer|Facility manager|House broker|Landlord assistant',
+  'Sports & fitness': 'Football coach|Gym instructor|Personal trainer|Referee|Lifeguard|Sports manager|Swimming instructor|Yoga instructor|Sports analyst|Groundsman',
+  'Other': 'Intern|Volunteer|Apprentice|Casual worker|Any available job'
+};
+const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.entries(EJ_POS)) for (const n of v.split('|')) { const k = n.toLowerCase(); if (!m.has(k)) m.set(k, { n, c }); } return [...m.values()].sort((a, b) => a.n.localeCompare(b.n)); })();
 /*LIQUID:END*/
 })();
