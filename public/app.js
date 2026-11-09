@@ -272,12 +272,22 @@ async function loadUrgent() {
   try { const r = await fetch('/api/urgent', { cache: 'no-store' }); URG = r.ok ? (await r.json()).posts || [] : [] } catch (e) { URG = URG || [] }
   urgT = Date.now(); $$('[data-urgent-link]').forEach(a => a.hidden = !URG.length); return URG;
 }
+let urgFr = null, urgPaused = false;
+// the next ad comes after 2 s (flyer) or 2.5 s (Endover card), then the same again — forever
+function urgPlan(root) {
+  clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce) return;
+  urgRot = setTimeout(function go() {
+    const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
+    if (urgPaused || document.hidden || $('#ua').classList.contains('on')) { urgRot = setTimeout(go, 400); return }
+    showUrgent(root, urgIdx + 1, true); buzz(6);
+  }, p.kind === 'card' ? 2500 : 2000);
+}
 function showUrgent(root, i, animate) {
   const box = $('[data-urgent]', root); if (!box || !URG.length) return;
   urgIdx = (i + URG.length) % URG.length; const p = URG[urgIdx];
   const fill = () => {
     const cardKind = p.kind === 'card', im = $('[data-u-img]', box), cd = $('[data-u-card]', box);
-    im.hidden = cardKind; cd.hidden = !cardKind; if (cardKind) cd.innerHTML = ejCard(p); else im.src = p.img;
+    im.hidden = cardKind; cd.hidden = !cardKind; if (cardKind) cd.innerHTML = ejPhotoCard(p); else im.src = p.img;
     $('[data-u-title]', box).textContent = p.title; $('[data-u-text]', box).textContent = cardKind ? (p.meta && p.meta.desc || '') : (p.text || '');
     $('[data-u-place]', box).textContent = [p.role, p.place].filter(Boolean).join(' in ');
     $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
@@ -285,6 +295,10 @@ function showUrgent(root, i, animate) {
     tickUrgent(box);
   };
   fill();
+  // Endover cards: photo 1 for 1 s, photo 2 for 1 s, then the next card after 2.5 s in total. Flyers change every 2 s.
+  clearTimeout(urgFr); box.style.setProperty('--dw', (p.kind === 'card' ? 2.5 : 2) + 's');
+  if (p.kind === 'card' && !reduce) urgFr = setTimeout(() => { const c = $('[data-u-card]', box); c && ejPhotoSwap(c, 1); buzz(3) }, 1000);
+  urgPlan(root);
   if (animate && !reduce) {
     document.documentElement.dataset.uMotion = String(urgMotion());
     [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv'); });
@@ -299,20 +313,17 @@ async function initUrgent(root) {
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
   $('[data-u-dots]', box).innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join('');
-  $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}${esc(p.title)}</button></li>`).join('');
+  $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}${esc(p.title)}</button></li>`).join('');
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); showUrgent(root, +b.dataset.uGo, true) }));
   $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => openApply(URG[urgIdx])); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openApply(URG[urgIdx]) } }) });
   ejLiquidInit();
   // the first time the showcase comes into view, play today's motion once so you can see it
   if (!reduce && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv') }) } }, { threshold: .35 }); io.observe(box) }
   document.documentElement.dataset.uMotion = String(urgMotion());
-    showUrgent(root, 0, false);
-  let paused = false; box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') paused = true }); box.addEventListener('pointerleave', () => paused = false);
-  box.addEventListener('focusin', () => paused = true); box.addEventListener('focusout', () => paused = false);
-  // every 2 seconds the next urgent job glides in (today's motion) with a soft haptic tap; the clock ticks each second
-  clearInterval(urgRot);
+  showUrgent(root, 0, false);
+  urgPaused = false; box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') urgPaused = true }); box.addEventListener('pointerleave', () => urgPaused = false);
+  box.addEventListener('focusin', () => urgPaused = true); box.addEventListener('focusout', () => urgPaused = false);
   urgTimer = setInterval(() => { if (!box.isConnected) return clearInterval(urgTimer); tickUrgent(box) }, 1000);
-  urgRot = setInterval(() => { if (!box.isConnected) return clearInterval(urgRot); if (paused || reduce || URG.length < 2 || document.hidden || $('#ua').classList.contains('on')) return; showUrgent(root, urgIdx + 1, true); buzz(6) }, 2000);
   if (location.hash === '#urgent') box.scrollIntoView();
 }
 
@@ -344,7 +355,7 @@ function posPreset(p) {
 function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
-  { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejCard(p, true); else im.src = p.img }
+  { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.img }
   posInit(); posPreset(p); $('[data-ua-memno]').hidden = true;
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
@@ -578,6 +589,35 @@ function ejCard(p, mini) {
     ${m.desc ? `<p class="lq-dsc">${esc(m.desc)}</p>` : ''}`}
   </div><span class="lq-spec" aria-hidden="true"></span></div></div>`;
 }
+// ---- photo cards (Endover): two photos that swap, like the job cards on the Jobs page ----
+const EJ_PH = (u => 'https://images.unsplash.com/photo-' + u)
+const EJ_PHOTOS = {
+  hosp: { bartender: '1574096079513-d8259312b785', barman: '1514933651103-005eec06c04b', waiter: '1581579438747-1dc8d17bbce4', waitress: '1565299585323-38d6b0865b47', counter: '1528605248644-14dd04022da1' },
+  fin: { cashier: '1556742049-0a67daf4005a', accountant: '1556742049-0a67daf4005a' },
+  office: { receptionist: '1573496359142-b8d87734a5a2', manager: '1531482615713-2afd69097998', supervisor: '1573497019940-1c28c88b4f3e' },
+  sales: { sales: '1560250097-0b93528c311a' },
+  drive: { driver: '1449965408869-eaa3f722e40d' }
+};
+// returns up to 2 photo URLs that fit this job (title match first, then the same field)
+function ejPhotos(tpl, title) {
+  const pool = EJ_PHOTOS[tpl]; if (!pool) return [];
+  const t = ejNorm(title), keys = Object.keys(pool), hit = keys.find(k => t.includes(k)), out = [];
+  const seen = {}; const add = k => { const u = pool[k]; if (u && !seen[u]) { seen[u] = 1; out.push(EJ_PH(u) + '?auto=format&fit=crop&w=720&q=72') } };
+  if (hit) add(hit); keys.forEach(add); return out.slice(0, 2);
+}
+// One photo card. mini = just the first frame (small tab).
+function ejPhotoCard(p, mini) {
+  const m = p.meta || {}, id = EJ_TPL[p.tpl] ? p.tpl : 'gen', T = EJ_TPL[id], pay = ejPay(m), ph = ejPhotos(id, p.title);
+  const cat = esc((EJ_CATS.find(c => c[0] === (m.cat || id)) || [0, T.n])[1]);
+  const art = `<div class="pc-f pc-art"><span class="pc-ic" aria-hidden="true">${T.ic}</span></div>`;
+  const frames = ph.map(u => `<div class="pc-f"><img src="${esc(u)}" alt="" loading="eager" onerror="this.parentNode.classList.add('pc-art');this.remove()"></div>`);
+  while (frames.length < 2) frames.push(art);
+  const fr = (mini ? frames.slice(0, 1) : frames).map((f, i) => i ? f : f.replace('class="pc-f', 'class="pc-f on')).join('');
+  return `<div class="pcw${mini ? ' mini' : ''}"><div class="pc" style="--a:${T.c[0]};--b:${T.c[1]};--c:${T.c[2]}"><div class="pc-ph" data-pc-frames>${fr}${mini ? '' : '<span class="pc-pay">' + esc(pay.v) + (pay.u ? ' <small>' + esc(pay.u.split(' · ')[0]) + '</small>' : '') + '</span>'}</div>
+  ${mini ? '' : `<div class="pc-body"><span class="pc-cat">${cat}</span><h4 class="pc-t">${esc(p.title)}</h4>${m.desc ? `<p class="pc-d">${esc(m.desc)}</p>` : ''}<div class="pc-foot">${m.loc ? `<span class="pc-loc">${esc(m.loc)}</span>` : '<span></span>'}${m.openings > 1 ? `<span class="pc-n">${esc(m.openings)} positions</span>` : ''}</div></div>`}</div></div>`;
+}
+// swaps the photo of a card: frame 0 now, frame 1 after `ms`
+function ejPhotoSwap(root, i) { const fs = root.querySelectorAll('.pc-f'); fs.forEach((f, k) => f.classList.toggle('on', k === i)); }
 // the card reacts to your finger / pointer: it tilts and its light follows you
 function ejLiquidInit() {
   if (window.__lqOn) return; window.__lqOn = true;
