@@ -265,66 +265,166 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
 }
 
 // ---------------- urgent hiring (live from the website back-end) ----------------
-let URG = null, urgT = null, urgIdx = 0, urgTimer = null, urgRot = null;
+let URG = null, urgT = null, urgIdx = 0, urgTimer = null, urgRot = null, urgFr = null, urgPaused = false, urgDay = -1;
 const leftTxt = ms => { if (ms <= 0) return 'Closed'; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h >= 48 ? Math.floor(h / 24) + ' days' : h ? `${h} h ${m} min` : `${m} min` };
-async function loadUrgent() {
-  if (URG && Date.now() - urgT < 20000) return URG;
+async function loadUrgent(force) {
+  if (!force && URG && Date.now() - urgT < 20000) return URG;
   try { const r = await fetch('/api/urgent', { cache: 'no-store' }); URG = r.ok ? (await r.json()).posts || [] : [] } catch (e) { URG = URG || [] }
   urgT = Date.now(); $$('[data-urgent-link]').forEach(a => a.hidden = !URG.length); return URG;
 }
-let urgFr = null, urgPaused = false;
+// 0 = Monday … 6 = Sunday. Each day has its own way of advertising; it changes by itself at 00:00 and loops every week.
+// ?stage=0…6 in the address previews another day.
+function urgMotion() { const q = new URLSearchParams(location.search).get('stage'); return q !== null && /^[0-6]$/.test(q) ? +q : (new Date().getDay() + 6) % 7 }
+const UST_NAMES = ['Duo', 'Cinema', 'Deck', 'Poster', 'Orbit', 'Bento', 'Spotlight'];
+// the picture of a post, for backgrounds and the cards beside the main one
+function urgPic(p) { if (!p) return ''; if (p.kind !== 'card') return p.img || ''; const ph = ejPhotos(EJ_TPL[p.tpl] ? p.tpl : 'gen', p.title, p.meta); return ph[0] ? ph[0].u : '' }
+function urgNb(p) {
+  if (!p) return ''; const u = urgPic(p), T = EJ_TPL[p.tpl] || EJ_TPL.gen;
+  return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="u-nb-art" style="--a:${T.c[0]};--b:${T.c[1]}">${T.ic}</span>`;
+}
+// ---- the stages (one per weekday). Every stage shares the same hooks, so the same engine drives all of them ----
+const U_MEDIA = `<div class="u-media" role="button" tabindex="0" data-u-open data-mm="z" aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>`;
+const U_META = mm => `<div class="u-meta" data-mm="${mm}"><span data-u-place></span><span class="u-left" data-u-left></span></div>`;
+const U_TITLE = (mm, c = '') => `<h3 class="${c}" data-u-title data-mm="${mm}"></h3>`;
+const U_TEXT = mm => `<p data-u-text data-mm="${mm}"></p>`;
+const U_APPLY = mm => `<button class="btn btn-p liquid-sm" type="button" data-u-open data-mm="${mm}"><span data-i18n="u.apply">Apply now</span></button>`;
+const U_DOTS = `<div class="u-dots" role="tablist" aria-label="Urgent jobs" data-u-dots></div>`;
+const U_CLOCK = mm => `<div class="u-clk" data-mm="${mm}"><small data-i18n="u.ends">Ends in</small><b data-u-clock>—</b></div>`;
+const UST = [
+  null, // Monday: the laptop + folding phone, written in the page itself
+  // Tuesday — Cinema: a wide screen with the job’s own picture as a soft backdrop and a film strip of the other jobs
+  () => `<div class="ust ust-1"><div class="u-bg" data-u-bg aria-hidden="true"></div>
+    <div class="c1-media">${U_MEDIA}</div>
+    <div class="c1-info"><span class="u-idx" data-u-idx data-mm="l"></span>${U_META('t')}${U_TITLE('r')}${U_TEXT('b')}<div class="c1-row">${U_APPLY('l')}${U_CLOCK('r')}</div>${U_DOTS}</div>
+    <ul class="c1-strip" data-u-list aria-label="All urgent jobs"></ul></div>`,
+  // Wednesday — Deck: a hand of job cards; the top one flies away and the next steps up
+  () => `<div class="ust ust-2"><div class="d2-deck"><div class="d2-c d2-c3" data-u-nb="2" aria-hidden="true"></div><div class="d2-c d2-c2" data-u-nb="1" aria-hidden="true"></div><div class="d2-c d2-c1">${U_MEDIA}</div></div>
+    <div class="d2-info"><span class="u-idx" data-u-idx data-mm="t"></span>${U_META('l')}${U_TITLE('r')}${U_TEXT('b')}<div class="c1-row">${U_APPLY('b')}${U_CLOCK('r')}</div>${U_DOTS}</div>
+    <ul class="d2-list" data-u-list aria-label="All urgent jobs"></ul></div>`,
+  // Thursday — Poster: a magazine cover, a huge title and a big running number
+  () => `<div class="ust ust-3"><div class="p3-left">${U_MEDIA}<span class="p3-num" data-u-idx data-mm="t" aria-hidden="true"></span></div>
+    <div class="p3-right">${U_META('l')}${U_TITLE('r', 'p3-title')}${U_TEXT('b')}<div class="c1-row">${U_APPLY('l')}${U_CLOCK('r')}</div>${U_DOTS}
+    <ol class="p3-list" data-u-list aria-label="All urgent jobs"></ol></div></div>`,
+  // Friday — Orbit: the job in the middle, the one before and after turned in 3D at its sides
+  () => `<div class="ust ust-4"><div class="o4-row"><div class="o4-side o4-l" data-u-nb="-1" data-mm="l" aria-hidden="true"></div><div class="o4-main">${U_MEDIA}</div><div class="o4-side o4-r" data-u-nb="1" data-mm="r" aria-hidden="true"></div></div>
+    <div class="o4-info">${U_META('t')}${U_TITLE('b')}${U_TEXT('b')}<div class="c1-row">${U_APPLY('l')}${U_CLOCK('r')}</div>${U_DOTS}</div><ul data-u-list hidden></ul></div>`,
+  // Saturday — Bento: tiles that fly in from every side and click together
+  () => `<div class="ust ust-5"><div class="b5-media">${U_MEDIA}</div>
+    <div class="b5-t b5-title" data-mm="r"><span class="u-idx" data-u-idx></span><h3 data-u-title></h3></div>
+    <div class="b5-t b5-text" data-mm="b"><div class="u-meta"><span data-u-place></span><span class="u-left" data-u-left></span></div><p data-u-text></p>${U_APPLY('')}${U_DOTS}</div>
+    <div class="b5-t b5-clock" data-mm="t"><small data-i18n="u.ends">Ends in</small><b data-u-clock>—</b></div>
+    <div class="b5-t b5-list" data-mm="l"><ul data-u-list aria-label="All urgent jobs"></ul></div></div>`,
+  // Sunday — Spotlight: a dark stage, one light, the job floating with its reflection
+  () => `<div class="ust ust-6"><div class="s6-light" aria-hidden="true"></div>
+    <div class="s6-top">${U_META('t')}${U_TITLE('t', 's6-title')}</div><div class="s6-media">${U_MEDIA}</div>
+    <div class="s6-bottom">${U_TEXT('b')}<div class="c1-row">${U_APPLY('l')}${U_CLOCK('r')}</div>${U_DOTS}</div>
+    <ul class="s6-ring" data-u-list aria-label="All urgent jobs"></ul></div>`
+];
+let urgDuoHTML = null;
+function urgStage(box, d) {
+  const st = $('.stage', box); if (!st) return;
+  if (urgDuoHTML === null) urgDuoHTML = st.innerHTML;
+  st.innerHTML = d === 0 || !UST[d] ? urgDuoHTML : UST[d]();
+  st.dataset.ust = d; box.dataset.ust = d;
+  if (d === 0) { // Monday: tag the pieces so they magic-move too
+    const tag = (s, v) => { const el = $(s, st); if (el) el.dataset.mm = v };
+    tag('.pane-l', 'z'); tag('.pane-r .u-meta', 't'); tag('.pane-r h3', 'r'); tag('.pane-r p', 'b'); tag('.pane-r .btn', 'l');
+  }
+  applyLang(st);
+}
+// ---- Magic Move: every piece leaves towards its own side, the new job’s pieces arrive from different places and lock together ----
+const MMV = { l: [-1, 0, 0], r: [1, 0, 0], t: [0, -1, 0], b: [0, 1, 0], z: [0, 0, 1] };
+function mmT(dir, k) { const v = MMV[dir] || MMV.b, s = 1 + v[2] * -.14 * k; return `translate(${v[0] * 70 * k}px,${v[1] * 46 * k}px) scale(${s}) rotate(${v[0] * 2.5 * k}deg)` }
+function mmSwap(box, fill, glide) {
+  if (reduce || !box.animate) { fill(); return }
+  const vis = el => el.offsetParent !== null;
+  const olds = $$('[data-mm]', box).filter(vis);
+  const outs = olds.map((el, i) => el.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: mmT(el.dataset.mm, .55), opacity: 0, filter: 'blur(5px)' }], { duration: 240, delay: i * 14, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }));
+  // the thumbnail of the next job (in the list) flies into the big picture — the shared element of the move
+  const th = glide && glide.querySelector('img,.pcw'), med = $('.u-media', box) || $('.pane-l', box);
+  if (th && med && vis(th) && vis(med)) {
+    const a = th.getBoundingClientRect(), b = med.getBoundingClientRect(), g = th.cloneNode(true);
+    Object.assign(g.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none', borderRadius: '10px', objectFit: 'cover', overflow: 'hidden', transformOrigin: 'top left' });
+    document.body.append(g);
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})`, opacity: .0 }], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => g.remove();
+  }
+  Promise.all(outs.map(a => a.finished.catch(() => {}))).then(() => {
+    fill(); outs.forEach(a => a.cancel());
+    $$('[data-mm]', box).filter(vis).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 720, delay: 40 + i * 55, easing: 'cubic-bezier(.2,1.25,.32,1)', fill: 'backwards' }));
+    setTimeout(() => buzz([4, 60, 6]), 380); // the soft “click” when everything locks together
+  });
+}
+function mmIn(box) { if (reduce || !box.animate) return; $$('[data-mm]', box).filter(el => el.offsetParent !== null).forEach((el, i) => el.animate([{ transform: mmT(el.dataset.mm, -1), opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 760, delay: 60 + i * 70, easing: 'cubic-bezier(.2,1.25,.32,1)', fill: 'backwards' })) }
 // the next ad comes after 2 s (flyer) or 2.5 s (Endover card), then the same again — forever
 function urgPlan(root) {
   clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce) return;
   urgRot = setTimeout(function go() {
     const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
-    if (urgPaused || document.hidden || $('#ua').classList.contains('on')) { urgRot = setTimeout(go, 400); return }
+    if (urgPaused || document.hidden || $('#ua').classList.contains('on')) { urgRot = setTimeout(go, 300); return }
     showUrgent(root, urgIdx + 1, true); buzz(6);
   }, p.kind === 'card' ? 2500 : 2000);
 }
 function showUrgent(root, i, animate) {
   const box = $('[data-urgent]', root); if (!box || !URG.length) return;
-  urgIdx = (i + URG.length) % URG.length; const p = URG[urgIdx];
+  urgIdx = (i + URG.length) % URG.length; const p = URG[urgIdx], n = URG.length;
   const fill = () => {
     const cardKind = p.kind === 'card', im = $('[data-u-img]', box), cd = $('[data-u-card]', box);
-    im.hidden = cardKind; cd.hidden = !cardKind; if (cardKind) cd.innerHTML = ejPhotoCard(p); else im.src = p.img;
-    $('[data-u-title]', box).textContent = p.title; $('[data-u-text]', box).textContent = cardKind ? (p.meta && p.meta.desc || '') : (p.text || '');
-    $('[data-u-place]', box).textContent = [p.role, p.place].filter(Boolean).join(' in ');
+    if (im && cd) { im.hidden = cardKind; cd.hidden = !cardKind; if (cardKind) cd.innerHTML = ejPhotoCard(p); else im.src = p.img }
+    const set = (s, v) => $$(s, box).forEach(el => el.textContent = v);
+    set('[data-u-title]', p.title); set('[data-u-text]', cardKind ? (p.meta && p.meta.desc || '') : (p.text || ''));
+    set('[data-u-place]', [p.role, p.place].filter(Boolean).join(' in ') || (cardKind && p.meta ? p.meta.loc || '' : ''));
+    set('[data-u-idx]', String(urgIdx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'));
+    $$('[data-u-nb]', box).forEach(el => { el.innerHTML = urgNb(URG[(urgIdx + +el.dataset.uNb + n * 2) % n]) });
+    const bg = $('[data-u-bg]', box); if (bg) { const u = urgPic(p); bg.style.backgroundImage = u ? `url("${u.replace(/"/g, '%22')}")` : '' }
     $$('[data-u-dots] button', box).forEach((b, k) => b.setAttribute('aria-selected', String(k === urgIdx)));
     $$('[data-u-list] button', box).forEach((b, k) => b.setAttribute('aria-current', String(k === urgIdx)));
     tickUrgent(box);
+    // Endover cards: photo 1 for 1 s, photo 2 for 1 s, then the next card after 2.5 s in total. Flyers change every 2 s.
+    clearTimeout(urgFr);
+    if (cardKind && !reduce) urgFr = setTimeout(() => { const c = $('[data-u-card]', box); c && ejPhotoSwap(c, 1); buzz(3) }, 1000);
   };
-  fill();
-  // Endover cards: photo 1 for 1 s, photo 2 for 1 s, then the next card after 2.5 s in total. Flyers change every 2 s.
-  clearTimeout(urgFr); box.style.setProperty('--dw', (p.kind === 'card' ? 2.5 : 2) + 's');
-  if (p.kind === 'card' && !reduce) urgFr = setTimeout(() => { const c = $('[data-u-card]', box); c && ejPhotoSwap(c, 1); buzz(3) }, 1000);
-  urgPlan(root);
+  box.style.setProperty('--dw', (p.kind === 'card' ? 2.5 : 2) + 's');
   if (animate && !reduce) {
-    document.documentElement.dataset.uMotion = String(urgMotion());
-    [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv'); });
-  }
+    document.documentElement.dataset.uMotion = String(urgDay);
+    const li = $$('[data-u-list] button', box)[urgIdx];
+    mmSwap(box, fill, li);
+    if (urgDay === 0) [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv') });
+  } else fill();
+  urgPlan(root);
 }
-// 0=Mon … 6=Sun — a different stunning motion each weekday, looping forever
-function urgMotion() { return (new Date().getDay() + 6) % 7; }
-function tickUrgent(box) { const p = URG && URG[urgIdx]; if (!p) return; const t = leftTxt(p.expires - Date.now()); $('[data-u-left]', box).textContent = 'Ends in ' + t; $('[data-u-clock]', box).textContent = t }
-async function initUrgent(root) {
-  const box = $('[data-urgent]', root); await loadUrgent(); if (!box) return;
-  clearInterval(urgTimer);
+function tickUrgent(box) {
+  const p = URG && URG[urgIdx]; if (!p) return; const t = leftTxt(p.expires - Date.now());
+  $$('[data-u-left]', box).forEach(el => el.textContent = 'Ends in ' + t); $$('[data-u-clock]', box).forEach(el => el.textContent = t);
+}
+async function initUrgent(root, force) {
+  const box = $('[data-urgent]', root); await loadUrgent(force); if (!box) return;
+  clearInterval(urgTimer); clearTimeout(urgRot); clearTimeout(urgFr);
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
-  $('[data-u-dots]', box).innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join('');
-  $('[data-u-list]', box).innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}${esc(p.title)}</button></li>`).join('');
-  $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); showUrgent(root, +b.dataset.uGo, true) }));
+  urgDay = urgMotion(); urgStage(box, urgDay);
+  $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
+  $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
+  $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); if (+b.dataset.uGo !== urgIdx) showUrgent(root, +b.dataset.uGo, true) }));
   $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => openApply(URG[urgIdx])); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openApply(URG[urgIdx]) } }) });
   ejLiquidInit();
-  // the first time the showcase comes into view, play today's motion once so you can see it
-  if (!reduce && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); [$('.fold-screen', box), $('.duo-ph', box)].forEach(el => { if (!el) return; el.classList.remove('u-adv'); void el.offsetWidth; el.classList.add('u-adv') }) } }, { threshold: .35 }); io.observe(box) }
-  document.documentElement.dataset.uMotion = String(urgMotion());
-  showUrgent(root, 0, false);
-  urgPaused = false; box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') urgPaused = true }); box.addEventListener('pointerleave', () => urgPaused = false);
-  box.addEventListener('focusin', () => urgPaused = true); box.addEventListener('focusout', () => urgPaused = false);
-  urgTimer = setInterval(() => { if (!box.isConnected) return clearInterval(urgTimer); tickUrgent(box) }, 1000);
-  if (location.hash === '#urgent') box.scrollIntoView();
+  if (!box.__urgBound) {
+    box.__urgBound = true;
+    // a mouse resting on the ad pauses it; moving away lets it carry on by itself. Keyboard focus pauses it too.
+    box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') urgPaused = true });
+    box.addEventListener('pointerleave', () => { urgPaused = false });
+    box.addEventListener('focusin', e => { try { if (e.target.matches(':focus-visible')) urgPaused = true } catch (x) {} });
+    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) urgPaused = false });
+    box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') urgPaused = false });
+    if (!reduce && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); mmIn(box) } }, { threshold: .35 }); io.observe(box) }
+  }
+  document.documentElement.dataset.uMotion = String(urgDay);
+  showUrgent(root, Math.min(urgIdx, URG.length - 1), false);
+  urgTimer = setInterval(() => {
+    if (!box.isConnected) return clearInterval(urgTimer);
+    tickUrgent(box);
+    if (urgMotion() !== urgDay) initUrgent(root, true); // 00:00 — the next day’s way of advertising starts by itself
+  }, 1000);
+  if (location.hash === '#urgent' && !box.__urgScrolled) { box.__urgScrolled = true; box.scrollIntoView() }
 }
 
 // the 3-chapter application
