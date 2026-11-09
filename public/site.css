@@ -984,3 +984,25 @@ h1,h2,h3{overflow-wrap:break-word}
 .u-pinbar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:420px;margin:16px auto 0;padding:8px 8px 8px 16px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 .5px var(--line);font-size:14px;color:var(--ink-2)}
 .u-pinbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u-pinbar b{color:var(--ink)}
 .u-pinbar button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:var(--purple);color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+/* ===================== Flagship-grade visual fidelity ===================== */
+/* crisp text: proper kerning and ligatures, steady numbers for clocks and pay */
+body{font-kerning:normal;font-optical-sizing:auto;font-feature-settings:"kern","liga","calt";-moz-osx-font-smoothing:grayscale;text-size-adjust:100%}
+.duo-clock,.u-clk b,.b5-clock b,.ip-big,.us-time,.u-left,[data-u-left],[data-u-clock],.lq-pay,.pc-pay{font-variant-numeric:tabular-nums}
+/* touch feels instant on phones: no grey flash, no tap delay */
+a,button,[role="button"],label,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* images: sharp, never squashed, smooth while they load */
+img{image-rendering:auto;max-width:100%}
+img[decoding]{background-color:color-mix(in srgb,var(--purple) 10%,transparent)}
+/* hairline borders on high-density screens (Retina / AMOLED): one real pixel, not two */
+@media (min-resolution:2dppx){.job,.u-all,.us-n,.ip-widget,.b5-t{--hair:.5px}}
+/* wide-colour screens (iPhone, iPad, Pixel, Galaxy, MateBook): richer purple, red and green within the P3 range */
+@media (color-gamut:p3){
+  :root{--purple:color(display-p3 .345 .28 .63);--purple-hi:color(display-p3 .43 .36 .72)}
+  .u-left,.live-tag,.duo-clock,.us-t em,.ust .u-left{color:color(display-p3 .78 .2 .23)}
+  .btn-wa,.wa{background-color:color(display-p3 .1 .62 .33)}
+  .live{background:color(display-p3 .92 .2 .24)}
+}
+/* gentle page scrolling, unless the person asked for less motion */
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* text selection in the brand colour */
+::selection{background:color-mix(in srgb,var(--purple) 26%,transparent)}

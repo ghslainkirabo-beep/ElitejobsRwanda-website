@@ -161,7 +161,7 @@ ${body}
 // ---------- pieces ----------
 function jobCard(j, i) {
   return `<article class="job" data-cat="${j.category}" data-text="${esc((j.title + ' ' + j.summary + ' ' + catName(j.category)).toLowerCase())}">
-  <div class="ph" data-letter="${esc(j.title[0])}" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
+  <div class="ph" data-letter="${esc(j.title[0])}" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}" srcset="${img(j.image, 640)} 1x, ${img(j.image, 1280)} 2x" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
   <button class="save" type="button" data-save="${j.id}" aria-pressed="false" aria-label="Save ${esc(j.title)}">${I.heart}</button>
   <div class="body">
     <div class="cat">${esc(catName(j.category))}</div>
@@ -369,7 +369,7 @@ function jobPage(j) {
   if (j.employmentType) ld.employmentType = j.employmentType;
   const body = `<div class="wrap jhero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><span aria-hidden="true">/</span><span>${esc(j.title)}</span></nav>
-  <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}" alt="" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}" srcset="${img(j.image, 900)} 900w, ${img(j.image, 1600)} 1600w, ${img(j.image, 2400)} 2400w" sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
     <div class="t"><div class="cat">${esc(catName(j.category))} in ${esc(j.location)}</div><h1>${esc(j.title)}</h1></div></div>
 </div>
 <div class="wrap jbody">
