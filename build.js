@@ -119,6 +119,8 @@ ${body}
       <div class="f2"><label class="f"><span>National ID number</span><input name="idno" inputmode="numeric" maxlength="20"></label>
       <label class="f"><span>Year you were born</span><input name="born" inputmode="numeric" maxlength="4" placeholder="1998"></label></div>
       <label class="f"><span>Where you live (district, sector) *</span><input name="lives" placeholder="Kicukiro, Gikondo" required maxlength="80"></label>
+      <label class="chk member"><input type="checkbox" name="member" value="yes"><span class="box" aria-hidden="true"></span><span>I am already a member of Elite Jobs Rwanda</span></label>
+      <label class="f" data-ua-memno hidden><span>Member number, if you know it</span><input name="memberNo" maxlength="30" autocomplete="off"></label>
     </fieldset>
     <fieldset class="ua-ch" data-ch="1" hidden><legend data-i18n="u.c2">Your experience</legend>
       <label class="f"><span>Experience in this kind of work *</span><select name="experience" required><option value="">Choose</option><option>None yet</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>More than 5 years</option></select></label>

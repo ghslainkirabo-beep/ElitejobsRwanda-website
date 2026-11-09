@@ -149,7 +149,8 @@ async function apply(req, db) {
   const data = {
     name: f('name'), phone: f('phone'), whatsapp: f('whatsapp'), idno: f('idno'), born: f('born'), lives: f('lives'),
     experience: f('experience'), lastJob: f('lastJob'), education: f('education'), languages: f('languages'), start: f('start'), about: f('about'),
-    consent: form.get('consent') === 'yes', position: clean(form.get('position'), 60)
+    consent: form.get('consent') === 'yes', position: clean(form.get('position'), 60),
+    member: form.get('member') === 'yes', memberNo: form.get('member') === 'yes' ? clean(form.get('memberNo'), 30) : ''
   };
   if (!data.position && post.kind === 'card') data.position = post.title;
   data.job = post.title;                                            // kept so the Hub still knows the post after it is deleted

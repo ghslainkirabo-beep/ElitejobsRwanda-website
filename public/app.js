@@ -328,6 +328,7 @@ function posInit() {
   box.addEventListener('change', e => { if (e.target.name === 'position') { other.value = ''; pick.textContent = e.target.value; buzz(8) } });
   other.addEventListener('input', () => { if (other.value.trim()) { const r = $('input[name="position"]:checked', box); if (r) r.checked = false; pick.textContent = other.value.trim() } });
 }
+document.addEventListener('change', e => { if (e.target && e.target.name === 'member') { const b = $('[data-ua-memno]'); if (b) b.hidden = !e.target.checked } });
 function posValue() { const r = $('[data-ua-form] input[name="position"]:checked'); return r ? r.value : ($('[data-ua-pos-other]').value || '').trim() }
 function posPreset(p) {
   const q = $('[data-ua-pos-q]'), other = $('[data-ua-pos-other]'), pick = $('[data-ua-pos-pick]'); q.value = ''; other.value = ''; pick.textContent = ''; $$('[data-ua-pos-list] [hidden]').forEach(x => x.hidden = false); $('[data-ua-pos-none]').hidden = true;
@@ -342,7 +343,7 @@ function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejCard(p, true); else im.src = p.img }
-  posInit(); posPreset(p);
+  posInit(); posPreset(p); $('[data-ua-memno]').hidden = true;
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
   lastFocus = document.activeElement;
@@ -411,7 +412,7 @@ document.addEventListener('submit', async e => {
   const btn = $('[data-ua-submit]', f); btn.disabled = true; btn.classList.add('busy'); $('.lq-t', btn).textContent = 'Sending…';
   const fd = new FormData();
   ['name', 'phone', 'whatsapp', 'idno', 'born', 'lives', 'experience', 'lastJob', 'education', 'start', 'about', 'website'].forEach(k => fd.append(k, (f.elements[k].value || '').trim()));
-  fd.append('position', posValue());
+  fd.append('position', posValue()); fd.append('member', f.elements.member.checked ? 'yes' : ''); fd.append('memberNo', f.elements.member.checked ? (f.elements.memberNo.value || '').trim() : '');
   fd.append('languages', $$('[data-langs] input:checked', f).map(i => i.value).join(', '));
   fd.append('consent', f.elements.consent.checked ? 'yes' : ''); fd.append('post', UA.post.id);
   UA.files.forEach((b, n) => fd.append('p' + n, b, `photo${n + 1}.jpg`));
