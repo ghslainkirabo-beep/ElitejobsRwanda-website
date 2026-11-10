@@ -652,6 +652,8 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .pcw.mini .pc-ic{font-size:34cqw}
 @media (prefers-reduced-motion:reduce){.pc-f{transition:none;transform:none;filter:none}.pc-f.on img{animation:none}}
 .pc-cr{position:absolute;right:8px;bottom:8px;font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.45);color:rgba(255,255,255,.85)}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle;overflow:visible}
+.pc-ic .ico,.lq-ic .ico{color:#fff;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
 /*LIQUID:END*/
 
 /* liquid cards inside the showcase */
@@ -1191,3 +1193,18 @@ img[decoding]{background-color:color-mix(in srgb,var(--purple) 10%,transparent)}
 @media (prefers-reduced-motion:reduce){.st-scene{height:auto}.st-pin{position:static;height:auto;padding:60px 0}.st-text span{opacity:1}.gx-scene{height:auto!important}.gx-pin{position:static;height:auto;padding:40px 0}.gx-track{overflow-x:auto;transform:none!important;scroll-snap-type:x mandatory}.gx-item,.gx-more{scroll-snap-align:start}.sk-card{position:relative;top:0;transform:none;filter:none}}
 @media (max-width:699px){.gx-pin{justify-content:flex-start;padding-top:96px;gap:18px}.gx-head{gap:4px}.gx-head .h2{font-size:34px}}
 @media (max-height:700px) and (min-width:700px){.gx-pin{justify-content:flex-start;padding-top:90px}}
+/* ===================== Icons (line glyphs, app-icon tiles) ===================== */
+.ct-ic .ico,.sk-ic .ico,.cf-ic .ico{color:#fff;stroke-width:1.5;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28))}
+.ct-ic{font-size:40px}.ctile.big .ct-ic{font-size:60px}
+.sk-ic{font-size:clamp(54px,6.5vw,84px)}
+.cf-ic .ico{font-size:clamp(48px,7vw,84px);stroke-width:1.4}
+.u-nb-art .ico{color:#fff;font-size:42px}
+/* guides: glass app-icon tiles */
+.gc-ic,.gp-ic{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;font-size:30px;color:#fff;
+  background:radial-gradient(120% 90% at 30% 0%,color-mix(in srgb,var(--purple) 55%,#fff 45%),transparent 60%),linear-gradient(160deg,var(--purple),#2A1F55);
+  box-shadow:0 12px 22px -12px var(--purple),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.18)}
+.gc-ic .ico,.gp-ic .ico{stroke-width:1.7;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
+.gp-ic{width:72px;height:72px;border-radius:22px;font-size:38px;margin-bottom:14px}
+.cf-guides a>span:first-child{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:18px;color:#fff;background:linear-gradient(160deg,var(--purple),#2A1F55)}
+.gp-next b .ico,.cf-nav b .ico{font-size:1.1em;margin-right:4px;vertical-align:-3px}
+.msg-file{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:3px 9px;border-radius:9px;background:rgba(0,0,0,.08);font-size:.9em;font-weight:600}.msg-file .ico{font-size:1.1em}

@@ -15,6 +15,8 @@ const jobs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jobs.json'), 'utf8
 const TODAY = new Date().toISOString().slice(0, 10);
 const careers = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/careers.json'), 'utf8'));
 const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/guides.json'), 'utf8'));
+const ICONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/icons.json'), 'utf8'));
+const icon = (n, c) => `<svg class="ico${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.compass}</svg>`;
 // the same position catalogue the urgent apply form uses (shared with the Hub)
 const EJ_POS = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const EJ_POS = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();
 const posOf = c => (EJ_POS[c.name] || '').split('|').filter(Boolean);
@@ -265,7 +267,7 @@ ${pathsBlock()}
 <section class="sec sk-sec" aria-labelledby="cx-hh"><div class="wrap">
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
   <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="--a:${c.c[0]};--b:${c.c[1]};--k:${i}">
-    <div class="sk-l"><span class="sk-ic" aria-hidden="true">${c.ic}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
+    <div class="sk-l"><span class="sk-ic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
     <div class="sk-r" aria-hidden="true">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></a>`).join('')}</div>
   <div class="cta-row" style="margin-top:28px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
 </div></section>
@@ -287,7 +289,7 @@ ${pathsBlock()}
       <div class="msgs">
         <div class="msg me" data-m="0">Hello Elite Jobs Rwanda, I would like to apply for the Waiter position.</div>
         <div class="msg them" data-m="1">Hello! Thanks for reaching out. Please send us your CV here or by email.</div>
-        <div class="msg me" data-m="2">Here is my CV 📄</div>
+        <div class="msg me" data-m="2">Here is my CV <span class="msg-file">${icon('doc')}CV.pdf</span></div>
         <div class="msg them" data-m="2">Received. Can you come for an interview on Tuesday at 10:00?</div>
       </div>
     </div></div>
@@ -498,10 +500,10 @@ function careersIndex() {
   const tiles = careers.map((c, i) => {
     const n = posOf(c).length, open = careerJobs(c).length;
     return `<a class="ctile${i < 2 ? ' big' : ''}" href="/careers/${c.slug}/" style="${tileStyle(c)};view-transition-name:ct-${c.slug}">
-      <span class="ct-ic" aria-hidden="true">${c.ic}</span><span class="ct-n">${esc(c.name)}</span>
+      <span class="ct-ic" aria-hidden="true">${icon(c.ic)}</span><span class="ct-n">${esc(c.name)}</span>
       <span class="ct-m">${n} positions${open ? ` · <b>${open} open now</b>` : ''}</span>
       <span class="ct-p" aria-hidden="true">${posOf(c).slice(0, 4).map(esc).join(' · ')}</span></a>`;
-  }).join('') + `<button type="button" class="ctile ct-ask" data-wa-text="${esc('Hello Elite Jobs Rwanda, I am looking for work as ___ . I live in ___ .')}"><span class="ct-ic" aria-hidden="true">💬</span><span class="ct-n">Can't find your work?</span><span class="ct-m">Tell us on WhatsApp what you do — we match people to new roles every week.</span></button>`;
+  }).join('') + `<button type="button" class="ctile ct-ask" data-wa-text="${esc('Hello Elite Jobs Rwanda, I am looking for work as ___ . I live in ___ .')}"><span class="ct-ic" aria-hidden="true">${icon('chat')}</span><span class="ct-n">Can't find your work?</span><span class="ct-m">Tell us on WhatsApp what you do — we match people to new roles every week.</span></button>`;
   const body = `<section class="sec cx-hero" aria-labelledby="cx-h"><div class="wrap">
   <p class="eyebrow-live"><i class="live" aria-hidden="true"></i><span>${totalPos} positions in ${careers.length} fields</span></p>
   <h1 id="cx-h" class="display cx-title" data-i18n="cx.h">Explore careers in Rwanda.</h1>
@@ -522,7 +524,7 @@ function careerPage(c, i) {
   const ask = p => `Hello Elite Jobs Rwanda, I am looking for work as ${p}. Can you help me?`;
   const body = `<div class="wrap cf-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="/careers/" data-i18n="nav.careers">Careers</a><span aria-hidden="true">/</span><span>${esc(c.name)}</span></nav></div>
 <section class="cf-hero" style="${tileStyle(c)}"><div class="wrap cf-hero-in">
-  <div class="cf-ic" aria-hidden="true" style="view-transition-name:ct-${c.slug}">${c.ic}</div>
+  <div class="cf-ic" aria-hidden="true" style="view-transition-name:ct-${c.slug}">${icon(c.ic)}</div>
   <div><h1 class="cf-title">${esc(c.name)}</h1><p class="cf-intro">${esc(c.intro)}</p>
   <p class="cf-stats"><span><b>${pos.length}</b> positions</span>${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><a href="/#urgent">Urgent jobs →</a></span></p></div>
 </div></section>
@@ -541,17 +543,17 @@ function careerPage(c, i) {
     <div class="apply-card"><h2 class="h3" style="margin:0 0 6px">Looking for ${esc(c.name.toLowerCase())} work?</h2><p class="muted" style="font-size:15px;margin-bottom:8px">Tell us what you want and where you live. We'll call you when something fits.</p>
       <button class="btn btn-wa" type="button" data-wa-text="${esc(`Hello Elite Jobs Rwanda, I am looking for work in ${c.name}. My name is ___ and I live in ___.`)}">${I.wa}<span data-i18n="cta.wa">Chat on WhatsApp</span></button>
       <a class="btn btn-g" href="/jobs/">See all open jobs</a></div>
-    <div class="cf-guides"><h3>Read before you apply</h3>${guides.slice(0, 3).map(g => `<a href="/guides/${g.slug}/"><span aria-hidden="true">${g.ic}</span><span>${esc(g.title)}</span></a>`).join('')}</div>
+    <div class="cf-guides"><h3>Read before you apply</h3>${guides.slice(0, 3).map(g => `<a href="/guides/${g.slug}/"><span aria-hidden="true">${icon(g.ic)}</span><span>${esc(g.title)}</span></a>`).join('')}</div>
   </aside>
 </div>
-<nav class="wrap cf-nav" aria-label="Other fields"><a href="/careers/${prev.slug}/" style="${tileStyle(prev)}"><small>← Previous field</small><b>${prev.ic} ${esc(prev.name)}</b></a><a href="/careers/${next.slug}/" style="${tileStyle(next)}"><small>Next field →</small><b>${next.ic} ${esc(next.name)}</b></a></nav>`;
+<nav class="wrap cf-nav" aria-label="Other fields"><a href="/careers/${prev.slug}/" style="${tileStyle(prev)}"><small>← Previous field</small><b>${icon(prev.ic)} ${esc(prev.name)}</b></a><a href="/careers/${next.slug}/" style="${tileStyle(next)}"><small>Next field →</small><b>${icon(next.ic)} ${esc(next.name)}</b></a></nav>`;
   return page({ pageId: 'career', canonical: `/careers/${c.slug}/`, title: `${c.name} jobs in Rwanda — ${pos.length} positions — ${site.name}`, desc: `${c.intro.split('. ')[0]}. ${pos.length} positions, from ${pos.slice(0, 3).join(', ')} to ${pos.slice(-1)[0]}.`, body,
     ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Careers', item: site.url + '/careers/' }, { '@type': 'ListItem', position: 2, name: c.name, item: `${site.url}/careers/${c.slug}/` }] } });
 }
 // ---------- guides ----------
 function guidesStrip(hid) {
   return `<div class="sec-head"><h2 id="${hid}" data-i18n="gd.h">Guides for job seekers</h2><p class="muted" data-i18n="gd.p">Short, practical reads: CVs, interviews, your first week and staying safe.</p></div>
-  <div class="gcards">${guides.map(g => `<a class="gcard" href="/guides/${g.slug}/"><span class="gc-ic" aria-hidden="true">${g.ic}</span><b>${esc(g.title)}</b><span class="muted">${esc(g.sum)}</span><small>${g.mins} min read</small></a>`).join('')}</div>`;
+  <div class="gcards">${guides.map(g => `<a class="gcard" href="/guides/${g.slug}/"><span class="gc-ic" aria-hidden="true">${icon(g.ic)}</span><b>${esc(g.title)}</b><span class="muted">${esc(g.sum)}</span><small>${g.mins} min read</small></a>`).join('')}</div>`;
 }
 function guidesIndex() {
   const body = `<section class="sec" style="padding-top:140px" aria-labelledby="gi-h"><div class="wrap">${guidesStrip('gi-h').replace('<h2 id="gi-h"', '<h1 id="gi-h"').replace('</h2><p class="muted" data-i18n="gd.p"', '</h1><p class="muted" data-i18n="gd.p"')}</div></section>
@@ -563,12 +565,12 @@ function guidePage(g, i) {
   const id = k => 'g' + k;
   const body = `<div class="wrap gp-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="/guides/" data-i18n="nav.guides">Guides</a><span aria-hidden="true">/</span><span>${esc(g.title)}</span></nav></div>
 <article class="wrap gp" aria-labelledby="gp-h">
-  <header class="gp-head"><span class="gp-ic" aria-hidden="true">${g.ic}</span><h1 id="gp-h" class="h2">${esc(g.title)}</h1><p class="lead">${esc(g.sum)}</p><p class="muted">${g.mins} min read</p><div class="gp-bar" aria-hidden="true"><i data-gp-progress></i></div></header>
+  <header class="gp-head"><span class="gp-ic" aria-hidden="true">${icon(g.ic)}</span><h1 id="gp-h" class="h2">${esc(g.title)}</h1><p class="lead">${esc(g.sum)}</p><p class="muted">${g.mins} min read</p><div class="gp-bar" aria-hidden="true"><i data-gp-progress></i></div></header>
   <div class="gp-grid">
     <nav class="gp-toc" aria-label="In this guide"><b>In this guide</b>${g.parts.map((p, k) => `<a href="#${id(k)}" data-gp-link="${id(k)}">${esc(p.h)}</a>`).join('')}</nav>
     <div class="gp-body">${g.parts.map((p, k) => `<section id="${id(k)}" data-gp-sec><h2>${esc(p.h)}</h2>${p.p ? `<p>${esc(p.p)}</p>` : ''}${p.l ? `<ul class="reqs">${p.l.map(x => `<li>${I.check}<span>${esc(x)}</span></li>`).join('')}</ul>` : ''}</section>`).join('')}
       <div class="apply-card gp-cta"><h2 class="h3" style="margin:0">Ready to apply?</h2><p class="muted" style="margin:6px 0 12px">Choose a job, or tell us what you're looking for.</p><div class="cta-row"><a class="btn btn-p" href="/jobs/">See open jobs</a><button class="btn btn-wa" type="button" data-wa>${I.wa}<span data-i18n="cta.wa">Chat on WhatsApp</span></button></div></div>
-      <a class="gp-next" href="/guides/${next.slug}/"><small>Next guide</small><b>${next.ic} ${esc(next.title)}</b><span class="muted">${esc(next.sum)}</span></a>
+      <a class="gp-next" href="/guides/${next.slug}/"><small>Next guide</small><b>${icon(next.ic)} ${esc(next.title)}</b><span class="muted">${esc(next.sum)}</span></a>
     </div>
   </div>
 </article>`;

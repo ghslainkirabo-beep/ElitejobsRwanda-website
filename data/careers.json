@@ -2,7 +2,7 @@
  {
   "name": "Hospitality & food",
   "slug": "hospitality",
-  "ic": "☕",
+  "ic": "cup",
   "c": [
    "#C9693F",
    "#7A2E1F"
@@ -25,7 +25,7 @@
  {
   "name": "Cleaning & household",
   "slug": "cleaning",
-  "ic": "✨",
+  "ic": "sparkle",
   "c": [
    "#2E9C8A",
    "#155E57"
@@ -42,7 +42,7 @@
  {
   "name": "Security",
   "slug": "security",
-  "ic": "🛡️",
+  "ic": "shield",
   "c": [
    "#3B4A6B",
    "#1C2438"
@@ -59,7 +59,7 @@
  {
   "name": "Driving & logistics",
   "slug": "driving-logistics",
-  "ic": "🚚",
+  "ic": "truck",
   "c": [
    "#D08A1E",
    "#7A4A0B"
@@ -78,7 +78,7 @@
  {
   "name": "IT & technology",
   "slug": "it-technology",
-  "ic": "💻",
+  "ic": "laptop",
   "c": [
    "#4C6FE0",
    "#1E2F7A"
@@ -95,7 +95,7 @@
  {
   "name": "Finance & accounting",
   "slug": "finance",
-  "ic": "💰",
+  "ic": "note",
   "c": [
    "#2F8F55",
    "#145233"
@@ -114,7 +114,7 @@
  {
   "name": "Sales & marketing",
   "slug": "sales-marketing",
-  "ic": "📣",
+  "ic": "megaphone",
   "c": [
    "#C2417A",
    "#6B1A40"
@@ -133,7 +133,7 @@
  {
   "name": "Health & care",
   "slug": "health-care",
-  "ic": "🩺",
+  "ic": "pulse",
   "c": [
    "#D0505A",
    "#6E1E26"
@@ -150,7 +150,7 @@
  {
   "name": "Construction & trades",
   "slug": "construction-trades",
-  "ic": "🔧",
+  "ic": "hardhat",
   "c": [
    "#B5651D",
    "#5E300A"
@@ -167,7 +167,7 @@
  {
   "name": "Education & childcare",
   "slug": "education-childcare",
-  "ic": "🎓",
+  "ic": "cap",
   "c": [
    "#5B6CC9",
    "#262F6B"
@@ -184,7 +184,7 @@
  {
   "name": "Office & administration",
   "slug": "office-admin",
-  "ic": "🗂️",
+  "ic": "folder",
   "c": [
    "#5B489D",
    "#2A1F55"
@@ -206,7 +206,7 @@
  {
   "name": "Agriculture & environment",
   "slug": "agriculture-environment",
-  "ic": "🌱",
+  "ic": "leaf",
   "c": [
    "#4E8F2E",
    "#22451A"
@@ -223,7 +223,7 @@
  {
   "name": "Manufacturing & production",
   "slug": "manufacturing",
-  "ic": "🏭",
+  "ic": "factory",
   "c": [
    "#6B6F7A",
    "#2E3038"
@@ -240,7 +240,7 @@
  {
   "name": "Tourism, beauty & media",
   "slug": "tourism-beauty-media",
-  "ic": "🎨",
+  "ic": "camera",
   "c": [
    "#C25BB0",
    "#5E2156"
@@ -257,7 +257,7 @@
  {
   "name": "NGO & public service",
   "slug": "ngo-public",
-  "ic": "🤝",
+  "ic": "hands",
   "c": [
    "#2D7FA6",
    "#103B52"
@@ -274,7 +274,7 @@
  {
   "name": "Energy, mining & utilities",
   "slug": "energy-mining",
-  "ic": "⚡",
+  "ic": "bolt",
   "c": [
    "#D9A21B",
    "#6B4E06"
@@ -291,7 +291,7 @@
  {
   "name": "Property",
   "slug": "property",
-  "ic": "🏠",
+  "ic": "house",
   "c": [
    "#8A6D3B",
    "#3F311A"
@@ -308,7 +308,7 @@
  {
   "name": "Sports & fitness",
   "slug": "sports-fitness",
-  "ic": "🏋️",
+  "ic": "dumbbell",
   "c": [
    "#E0563B",
    "#6E2112"
@@ -325,7 +325,7 @@
  {
   "name": "Other",
   "slug": "other",
-  "ic": "🧭",
+  "ic": "compass",
   "c": [
    "#5E6472",
    "#262A33"
