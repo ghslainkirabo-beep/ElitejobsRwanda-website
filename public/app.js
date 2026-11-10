@@ -14,7 +14,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 // Kinyarwanda and French texts should be checked by a native speaker before launch.
 const T = {
   rw: {
-    'gx.p': 'Komeza umanure — iyi myanya yose irafunguye ubu.', 'gx.all': 'Reba imyanya yose ifunguye', 'nav.careers': 'Imyuga', 'nav.guides': 'Inama', 'cx.h': 'Menya imyuga yo mu Rwanda.', 'cx.p': 'Imirimo yose dushyiramo abantu: uko imeze, ibyo abakoresha basaba, n’uko watangira. Bona uwawe, hanyuma utubwire kuri WhatsApp.', 'gd.h': 'Inama ku bashaka akazi', 'gd.p': 'Ibisomwa bigufi kandi bifatika: CV, ikiganiro cy’akazi, icyumweru cya mbere no kwirinda uburiganya.', skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.see': 'Reba yose', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto atatu', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
+    'gx.p': 'Komeza umanure — iyi myanya yose irafunguye ubu.', 'gx.all': 'Reba imyanya yose ifunguye', 'nav.careers': 'Imyuga', 'nav.guides': 'Inama', 'cx.h': 'Menya imyuga yo mu Rwanda.', 'cx.p': 'Imirimo yose dushyiramo abantu: uko imeze, ibyo abakoresha basaba, n’uko watangira. Bona uwawe, hanyuma utubwire kuri WhatsApp.', 'gd.h': 'Inama ku bashaka akazi', 'gd.p': 'Ibisomwa bigufi kandi bifatika: CV, ikiganiro cy’akazi, icyumweru cya mbere no kwirinda uburiganya.', skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.see': 'Reba yose', 'u.share': 'Sangiza', 'sh.h': 'Sangiza abandi aka kazi', 'sh.copy': 'Koporora umurongo', 'sh.save': 'Bika ifoto y’akazi', 'sh.saveP': 'Ifoto yo gushyira kuri status cyangwa story', 'sh.more': 'Izindi porogaramu', 'sh.moreP': 'Instagram, Snapchat n’izindi', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto atatu', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
     'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
     'hero.h': 'Bona akazi kawe gakurikira i Kigali.', 'hero.p': 'Dushakira abantu akazi mu mahoteli, za resitora, ibiro n’ibigo by’ubwikorezi i Kigali. Hitamo umwanya, utwandikire kuri WhatsApp, ibindi tubikurikirane.',
     'hero.jobs': 'Reba imyanya ihari', 'facts.roles': 'imyanya ifunguye', 'facts.areas': 'ibice by’akazi', 'facts.where': 'n’ahandi mu Rwanda',
@@ -28,7 +28,7 @@ const T = {
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
-    'gx.p': 'Continuez à défiler — tous ces postes sont ouverts maintenant.', 'gx.all': 'Voir toutes les offres, avec filtres', 'nav.careers': 'Métiers', 'nav.guides': 'Guides', 'cx.h': 'Découvrez les métiers au Rwanda.', 'cx.p': 'Tous les métiers pour lesquels nous plaçons des personnes : en quoi consiste le travail, ce que demandent les employeurs et comment commencer. Trouvez le vôtre, puis écrivez-nous sur WhatsApp.', 'gd.h': 'Guides pour chercheurs d’emploi', 'gd.p': 'Des lectures courtes et pratiques : CV, entretiens, première semaine et sécurité.', skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.see': 'Tout voir', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Trois photos', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
+    'gx.p': 'Continuez à défiler — tous ces postes sont ouverts maintenant.', 'gx.all': 'Voir toutes les offres, avec filtres', 'nav.careers': 'Métiers', 'nav.guides': 'Guides', 'cx.h': 'Découvrez les métiers au Rwanda.', 'cx.p': 'Tous les métiers pour lesquels nous plaçons des personnes : en quoi consiste le travail, ce que demandent les employeurs et comment commencer. Trouvez le vôtre, puis écrivez-nous sur WhatsApp.', 'gd.h': 'Guides pour chercheurs d’emploi', 'gd.p': 'Des lectures courtes et pratiques : CV, entretiens, première semaine et sécurité.', skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.see': 'Tout voir', 'u.share': 'Partager', 'sh.h': 'Partager cette offre', 'sh.copy': 'Copier le lien', 'sh.save': 'Enregistrer la carte', 'sh.saveP': 'Une image pour votre statut ou story', 'sh.more': 'Autres applications', 'sh.moreP': 'Instagram, Snapchat et les autres', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Trois photos', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
     'cta.wa': 'Discuter sur WhatsApp', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
     'hero.h': 'Trouvez votre prochain emploi à Kigali.', 'hero.p': 'Nous plaçons des personnes dans des hôtels, restaurants, bureaux et entreprises de transport à Kigali. Choisissez un poste, écrivez-nous sur WhatsApp, et nous nous occupons du reste.',
     'hero.jobs': 'Voir les offres', 'facts.roles': 'postes ouverts', 'facts.areas': 'domaines', 'facts.where': 'et partout au Rwanda',
@@ -365,7 +365,7 @@ function urgPlan(root) {
   clearTimeout(urgRot); const p = URG && URG[urgIdx]; if (!p || URG.length < 2 || reduce || urgPinned) return;
   urgRot = setTimeout(function go() {
     const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
-    if (urgPaused || document.hidden || $('#ua').classList.contains('on') || ($('#usheet') && $('#usheet').classList.contains('on'))) { urgRot = setTimeout(go, 300); return }
+    if (urgPaused || document.hidden || $('#ua').classList.contains('on') || ($('#usheet') && $('#usheet').classList.contains('on')) || ($('#ushare') && $('#ushare').classList.contains('on'))) { urgRot = setTimeout(go, 300); return }
     showUrgent(root, urgIdx + 1, true); buzz(4);
   }, p.kind === 'card' ? 15000 : 2000);
 }
@@ -470,11 +470,197 @@ function urgPinBar(box) {
   let b = $('[data-u-pinbar]', box);
   if (!urgPinned) { b && b.remove(); return }
   if (!b) { b = document.createElement('div'); b.className = 'u-pinbar'; b.dataset.uPinbar = ''; $('.stage', box).after(b) }
-  b.innerHTML = `<span>Showing only <b>${esc(URG[urgIdx].title)}</b></span><button type="button" data-u-unpin>▶ Show all jobs</button>`;
+  b.innerHTML = `<span>Showing only <b>${esc(URG[urgIdx].title)}</b></span><button type="button" data-u-share aria-label="Share this urgent job">${SH_ICO.share}<span data-i18n="u.share">Share</span></button><button type="button" data-u-unpin>▶ Show all jobs</button>`; applyLang(b);
 }
 let usBack = false;
 addEventListener('popstate', () => { const el = $('#usheet'); if (usBack || (el && el.classList.contains('on'))) window.__usPop = true; usBack = false; urgSheetClose(true) });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') urgSheetClose() });
+
+// ---------------- share one urgent job ----------------
+// Every urgent job has its own link (/j/ID). Pasted anywhere it shows the job's picture, title, place and pay,
+// and opens the site on that job. The card picture (1080×1350) is drawn here on the device, for statuses and stories.
+const shEnc = encodeURIComponent;
+const SH_G = {
+  fb: '<path fill="#fff" d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.7v3h2.6V21z"/>',
+  x: '<path fill="#fff" d="M17.8 3.5h3l-6.6 7.5 7.8 9.5h-6.1l-4.8-6-5.5 6H2.6l7-8L2.2 3.5h6.2l4.3 5.5zm-1 15.3h1.7L7.3 5.1H5.5z"/>',
+  in: '<path fill="#fff" d="M6.9 8.8H3.8V20h3.1zM5.3 3.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM20.2 13.6c0-3-1.6-5-4.3-5-1.4 0-2.4.8-2.8 1.5V8.8H10V20h3.1v-5.8c0-1.5.6-2.6 2-2.6s1.9 1.1 1.9 2.6V20h3.2z"/>',
+  tg: '<path fill="#fff" d="M20.6 4.2 3.4 10.8c-1.1.5-1.1 1.1-.2 1.4l4.4 1.4 1.7 5.2c.2.6.4.8.8.8s.6-.2.9-.5l2.1-2 4.4 3.2c.8.5 1.4.2 1.6-.8l2.9-13.6c.3-1.2-.4-1.7-1.4-1.3zM9 13.3l9.3-5.9c.4-.3.8-.1.5.2l-7.7 7-.3 3.2z"/>',
+  sms: '<path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.5c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2h-6.5L7 20v-3.5H6c-1.1 0-2-.9-2-2z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M8.5 10.5h0M12 10.5h0M15.5 10.5h0"/>',
+  ml: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const SH_APPS = [
+  ['wa', 'WhatsApp', '#25D366', (u, t) => `https://wa.me/?text=${shEnc(t + '\n' + u)}`],
+  ['fb', 'Facebook', '#1877F2', u => `https://www.facebook.com/sharer/sharer.php?u=${shEnc(u)}`],
+  ['x', 'X', '#111', (u, t) => `https://x.com/intent/post?text=${shEnc(t)}&url=${shEnc(u)}`],
+  ['in', 'LinkedIn', '#0A66C2', u => `https://www.linkedin.com/sharing/share-offsite/?url=${shEnc(u)}`],
+  ['tg', 'Telegram', '#229ED9', (u, t) => `https://t.me/share/url?url=${shEnc(u)}&text=${shEnc(t)}`],
+  ['sms', 'SMS', '#34B35A', (u, t) => `sms:?&body=${shEnc(t + ' ' + u)}`],
+  ['ml', 'Email', '#6E5BB3', (u, t, s) => `mailto:?subject=${shEnc(s)}&body=${shEnc(t + '\n\n' + u)}`]
+];
+const SH_ICO = {
+  share: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M8 7.2l4-3.7 4 3.7"/><path d="M8.5 10H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg>',
+  link: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.2 1.2"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.2-1.2"/></svg>',
+  save: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.2l4.5-4.4"/><path d="M4.5 16.5v1.8c0 1.2 1 2.2 2.2 2.2h10.6c1.2 0 2.2-1 2.2-2.2v-1.8"/></svg>',
+  more: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>'
+};
+const shUrl = p => location.origin + '/j/' + shEnc(p.id);
+const shPlace = p => [p.role, p.place || (p.meta && p.meta.loc)].filter(Boolean).join(' in ');
+function shText(p) {
+  const pay = p.kind === 'card' && p.meta ? ejPay(p.meta) : null, pl = shPlace(p);
+  return `Urgent job: ${p.title}${pl ? ' — ' + pl : ''}${pay && pay.u ? '. ' + pay.v + ' ' + pay.u.split(' · ')[0] : ''}. Apply before it closes:`;
+}
+// ---- the card picture ----
+const SH_BLOB = {};
+function shImg(u) {
+  return new Promise(res => { if (!u) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async'; let done = false;
+    const end = v => { if (!done) { done = true; res(v) } }; i.onload = () => end(i); i.onerror = () => end(null); setTimeout(() => end(null), 9000); i.src = u });
+}
+let shLogo = null;
+async function shLogoImg() {
+  if (shLogo) return shLogo;
+  try { const t = await (await fetch('/img/logo-mark.svg')).text(); shLogo = await shImg('data:image/svg+xml;charset=utf-8,' + shEnc(t.replace('<svg ', '<svg width="300" height="300" '))) } catch (e) { shLogo = null }
+  return shLogo;
+}
+function shCover(x, im, X, Y, W, H) { const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s; x.drawImage(im, X + (W - w) / 2, Y + (H - h) / 2, w, h) }
+function shRR(x, X, Y, W, H, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, W, H, r); else { x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r) } x.closePath() }
+function shWrap(x, s, max, lines) {
+  const out = []; let cur = '';
+  for (const w of String(s).split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width <= max || !cur) cur = t; else { out.push(cur); cur = w } }
+  if (cur) out.push(cur);
+  if (out.length > lines) { out.length = lines; let l = out[lines - 1]; while (l && x.measureText(l + '…').width > max) l = l.slice(0, -1); out[lines - 1] = l.trim() + '…' }
+  return out;
+}
+async function shCard(p) {
+  if (SH_BLOB[p.id]) return SH_BLOB[p.id];
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  try { await Promise.all([document.fonts.load('800 80px Geist'), document.fonts.load('600 40px Geist')]) } catch (e) {}
+  const F = (w, s) => `${w} ${s}px Geist, system-ui, -apple-system, sans-serif`;
+  const card = p.kind === 'card', m = p.meta || {}, id = EJ_TPL[p.tpl] ? p.tpl : 'gen', T = EJ_TPL[id];
+  const ph = card ? (ejPhotos(id, p.title, m)[0] || {}).u : p.img;
+  const [im, logo] = await Promise.all([shImg(ph ? (card ? ph.replace(/([?&])w=\d+/, '$1w=1080').replace(/([?&])q=\d+/, '$1q=82') : ph) : ''), shLogoImg()]);
+  x.fillStyle = '#120E26'; x.fillRect(0, 0, W, H);
+  let y;
+  if (card) {
+    const PH = 860;
+    if (im) shCover(x, im, 0, 0, W, PH);
+    else { const g = x.createLinearGradient(0, 0, W, PH); g.addColorStop(0, T.c[0]); g.addColorStop(1, T.c[1]); x.fillStyle = g; x.fillRect(0, 0, W, PH);
+      const gi = await shImg('data:image/svg+xml;charset=utf-8,' + shEnc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="360" height="360" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${EJ_GLYPH[T.g] || EJ_GLYPH.bolt}</svg>`));
+      if (gi) x.drawImage(gi, (W - 360) / 2, 230, 360, 360) }
+    let g = x.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(10,8,22,.62)'); g.addColorStop(1, 'rgba(10,8,22,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 260);
+    g = x.createLinearGradient(0, PH - 420, 0, PH); g.addColorStop(0, 'rgba(18,14,38,0)'); g.addColorStop(1, '#120E26'); x.fillStyle = g; x.fillRect(0, PH - 420, W, 420);
+    g = x.createRadialGradient(0, H, 0, 0, H, 900); g.addColorStop(0, T.c[0] + '55'); g.addColorStop(1, T.c[0] + '00'); x.fillStyle = g; x.fillRect(0, PH - 300, W, H);
+    y = 700;
+    // field chip
+    x.font = F(600, 30); const cat = (EJ_CATS.find(k => k[0] === (m.cat && m.cat !== 'gen' ? m.cat : id)) || [0, T.n])[1];
+    const cw = x.measureText(cat).width + 48; shRR(x, 64, y, cw, 54, 27); x.fillStyle = 'rgba(255,255,255,.16)'; x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(cat, 88, y + 28); y += 96;
+    x.font = F(800, 88); x.textBaseline = 'alphabetic'; let ls = shWrap(x, p.title, W - 128, 3);
+    if (ls.length > 2) { x.font = F(800, 72); ls = shWrap(x, p.title, W - 128, 3) }
+    const lh = ls.length > 2 ? 78 : 92; x.fillStyle = '#fff'; ls.forEach((l, i) => x.fillText(l, 64, y + 64 + i * lh)); y += 64 + (ls.length - 1) * lh + 30;
+    const pl = shPlace(p); if (pl) { x.font = F(500, 38); x.fillStyle = 'rgba(255,255,255,.78)'; x.fillText(shWrap(x, pl, W - 128, 1)[0], 64, y + 40); y += 64 }
+    const pay = ejPay(m); x.font = F(700, 50); x.fillStyle = '#fff'; x.fillText(pay.v, 64, y + 56);
+    if (pay.u) { const pw = x.measureText(pay.v).width; x.font = F(500, 32); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText(pay.u.split(' · ')[0], 64 + pw + 16, y + 56) }
+  } else {
+    if (im) { x.save(); x.filter = 'blur(48px) brightness(.5) saturate(1.2)'; shCover(x, im, -80, -80, W + 160, H + 160); x.restore();
+      const bw = W - 160, bh = H - 470, s = Math.min(bw / im.width, bh / im.height), w = im.width * s, h = im.height * s, X = (W - w) / 2, Y = 170 + (bh - h) / 2;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 60; x.shadowOffsetY = 24; shRR(x, X, Y, w, h, 36); x.fillStyle = '#000'; x.fill(); x.restore();
+      x.save(); shRR(x, X, Y, w, h, 36); x.clip(); x.drawImage(im, X, Y, w, h); x.restore() }
+    x.font = F(800, 62); x.fillStyle = '#fff'; const ls = shWrap(x, p.title, W - 128, 2); ls.forEach((l, i) => x.fillText(l, 64, H - 236 + i * 66 - (ls.length - 1) * 66));
+    y = 0;
+  }
+  // urgent pill, top left; brand, top right
+  const left = leftTxt(p.expires - Date.now()), pillT = `Urgent · ends in ${left}`;
+  x.font = F(600, 32); x.textBaseline = 'middle'; const pw = x.measureText(pillT).width + 86;
+  shRR(x, 64, 64, pw, 68, 34); x.fillStyle = 'rgba(14,10,30,.62)'; x.fill();
+  x.beginPath(); x.arc(64 + 38, 98, 9, 0, 7); x.fillStyle = '#FF4D4D'; x.fill(); x.beginPath(); x.arc(64 + 38, 98, 17, 0, 7); x.fillStyle = 'rgba(255,77,77,.28)'; x.fill();
+  x.fillStyle = '#fff'; x.fillText(pillT, 64 + 64, 99);
+  // footer: the link to apply
+  const fy = H - 140; shRR(x, 48, fy, W - 96, 96, 48); x.fillStyle = 'rgba(255,255,255,.1)'; x.fill();
+  if (logo) x.drawImage(logo, 76, fy + 22, 52, 52);
+  x.font = F(700, 32); x.fillStyle = '#fff'; x.fillText('Elite Jobs Rwanda', 144, fy + 49);
+  const link = location.host.replace(/^www\./, '') + '/j/' + p.id; x.font = F(600, 28); const lw = x.measureText(link).width;
+  shRR(x, W - 76 - lw - 44, fy + 18, lw + 44, 60, 30); x.fillStyle = '#fff'; x.fill(); x.fillStyle = '#3A2C6E'; x.fillText(link, W - 76 - lw - 22, fy + 49);
+  let blob = null; try { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)) } catch (e) { blob = null }
+  return (SH_BLOB[p.id] = blob);
+}
+// ---- the share panel ----
+let shFocus = null, shPost = null;
+function shEl() {
+  let el = $('#ushare'); if (el) return el;
+  el = document.createElement('div'); el.id = 'ushare'; el.className = 'ushare'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="ush-bg" data-sh-close></div><div class="ush-in" role="dialog" aria-modal="true" aria-labelledby="ush-t"><i class="ush-grab" aria-hidden="true"></i>
+    <button class="ush-x" type="button" data-sh-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <div class="ush-prev" data-sh-prev aria-hidden="true"><i class="ush-load"></i></div>
+    <div class="ush-side"><h2 id="ush-t" data-i18n="sh.h">Share this job</h2><p class="ush-job" data-sh-job></p>
+    <div class="ush-apps" data-sh-apps></div>
+    <div class="ush-acts"><button type="button" class="ush-a" data-sh-copy>${SH_ICO.link}<span data-i18n="sh.copy">Copy link</span><small data-sh-url></small></button>
+    <button type="button" class="ush-a" data-sh-save>${SH_ICO.save}<span data-i18n="sh.save">Save the job card</span><small data-i18n="sh.saveP">A picture for your status or story</small></button>
+    <button type="button" class="ush-a" data-sh-more hidden>${SH_ICO.more}<span data-i18n="sh.more">More apps</span><small data-i18n="sh.moreP">Instagram, Snapchat and the rest</small></button></div></div></div>`;
+  document.body.append(el); applyLang(el);
+  el.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('[data-sh-close]')) { buzz(); return shClose() }
+    if (t.closest('[data-sh-copy]')) return shCopy();
+    if (t.closest('[data-sh-save]')) return shSave();
+    if (t.closest('[data-sh-more]') || t.closest('[data-sh-prev]')) return shNative();
+    const a = t.closest('[data-sh-app]'); if (a) { buzz(4); setTimeout(shClose, 300) }
+  });
+  const inn = $('.ush-in', el); let y0 = null, dy = 0;
+  inn.addEventListener('touchstart', e => { if (!e.target.closest('.ush-grab,.ush-prev,h2')) { y0 = null; return } y0 = e.touches[0].clientY; dy = 0 }, { passive: true });
+  inn.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); inn.style.transform = `translateY(${dy}px)` }, { passive: true });
+  inn.addEventListener('touchend', () => { if (y0 === null) return; inn.style.transform = ''; if (dy > 100) shClose(); y0 = null });
+  return el;
+}
+function urgShare(p) {
+  if (!p) return; shPost = p; const el = shEl(), u = shUrl(p), t = shText(p), s = p.title + ' — urgent job · Elite Jobs Rwanda';
+  shFocus = document.activeElement;
+  $('[data-sh-job]', el).textContent = p.title + (shPlace(p) ? ' · ' + shPlace(p) : '');
+  $('[data-sh-url]', el).textContent = u.replace(/^https?:\/\/(www\.)?/, '');
+  $('[data-sh-apps]', el).innerHTML = SH_APPS.map(([k, n, c, f]) => `<a class="ush-app" data-sh-app="${k}" href="${esc(f(u, t, s))}" ${k === 'sms' || k === 'ml' ? '' : 'target="_blank" rel="noopener"'}><span class="ush-ic" style="--c:${c}">${k === 'wa' ? WA_ICON.replace(/fill="[^"]*"/, 'fill="#fff"') : `<svg viewBox="0 0 24 24" aria-hidden="true">${SH_G[k]}</svg>`}</span><span>${n}</span></a>`).join('');
+  $('[data-sh-more]', el).hidden = !navigator.share;
+  const pv = $('[data-sh-prev]', el); pv.innerHTML = '<i class="ush-load"></i>'; pv.classList.toggle('tap', !!navigator.share);
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
+  try { history.pushState({ ushare: 1 }, '') } catch (e) {}
+  setTimeout(() => { const f = $('.ush-app', el); f && f.focus({ preventScroll: true }) }, 60);
+  shCard(p).then(b => { if (shPost !== p || !b) { if (!b) pv.innerHTML = urgNb(p); return } const im = new Image(); im.alt = ''; im.src = URL.createObjectURL(b); pv.innerHTML = ''; pv.append(im) });
+}
+let shBack = false;
+function shClose(fromBack) {
+  const el = $('#ushare'); if (!el || !el.classList.contains('on')) return;
+  el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); if (!$('#usheet.on')) document.body.style.overflow = '';
+  if (!fromBack) { try { if (history.state && history.state.ushare) { shBack = true; history.back() } } catch (e) {} }
+  shFocus && shFocus.focus && shFocus.focus({ preventScroll: true });
+}
+const SH_MSG = { copied: { en: 'Link copied', rw: 'Umurongo wakoporowe', fr: 'Lien copié' }, saved: { en: 'Job card saved', rw: 'Ifoto y’akazi yabitswe', fr: 'Carte enregistrée' }, wait: { en: 'The card is still being made — try again in a moment', rw: 'Ifoto iracyategurwa — ongera ugerageze', fr: 'La carte est en préparation — réessayez' }, closed: { en: 'That urgent job has closed. Here are the ones open now.', rw: 'Ako kazi kihutirwa karafunze. Dore akandi gafunguye ubu.', fr: 'Cette offre urgente est fermée. Voici celles ouvertes maintenant.' } };
+const shSay = k => toast((SH_MSG[k] || {})[lang] || SH_MSG[k].en);
+async function shCopy() {
+  const u = shUrl(shPost); buzz([6, 30, 6]);
+  try { await navigator.clipboard.writeText(u) } catch (e) { const i = document.createElement('textarea'); i.value = u; document.body.append(i); i.select(); try { document.execCommand('copy') } catch (x) {} i.remove() }
+  const b = $('[data-sh-copy]'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1600); shSay('copied');
+}
+async function shSave() {
+  const b = SH_BLOB[shPost.id] || await shCard(shPost); if (!b) return shSay('wait');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'elitejobs-' + String(shPost.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.jpg';
+  document.body.append(a); a.click(); a.remove(); buzz([6, 30, 6]); shSay('saved');
+}
+// the phone's own share sheet: with the card picture when the phone can take files, else the link
+async function shNative() {
+  if (!navigator.share) return; const p = shPost, u = shUrl(p), t = shText(p), b = SH_BLOB[p.id];
+  const f = b && typeof File === 'function' ? new File([b], 'elitejobs-urgent-job.jpg', { type: 'image/jpeg' }) : null;
+  try {
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: t + '\n' + u, title: p.title });
+    else await navigator.share({ title: p.title, text: t, url: u });
+    shClose();
+  } catch (e) { if (e && e.name !== 'AbortError') { try { await navigator.share({ title: p.title, text: t, url: u }); shClose() } catch (x) {} } }
+}
+addEventListener('popstate', () => { const el = $('#ushare'); if (shBack || (el && el.classList.contains('on'))) window.__usPop = true; shBack = false; shClose(true) });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') shClose() });
+document.addEventListener('click', e => { const b = e.target.closest('[data-u-share]'); if (!b) return; e.preventDefault(); buzz(); urgShare(URG[urgIdx]) });
+// a share button next to every "Apply now" in the urgent section
+function urgShareBtns(box) {
+  $$('.btn[data-u-open]', box).forEach(a => { if (a.nextElementSibling && a.nextElementSibling.matches('[data-u-share]')) return;
+    const s = document.createElement('button'); s.type = 'button'; s.className = 'btn btn-g liquid-sm u-share'; s.dataset.uShare = ''; if (a.dataset.mm) s.dataset.mm = a.dataset.mm;
+    s.innerHTML = SH_ICO.share + '<span data-i18n="u.share">Share</span>'; s.setAttribute('aria-label', 'Share this urgent job'); a.after(s); applyLang(s) });
+}
 document.addEventListener('click', e => {
   if (e.target.closest('[data-u-all]')) { urgSheetOpen(); return }
   if (e.target.closest('[data-u-unpin]')) { urgPinned = false; buzz(); const box = $('[data-urgent]'); urgPinBar(box); showUrgent(document, urgIdx + 1, true); return }
@@ -488,7 +674,7 @@ async function initUrgent(root, force) {
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
   urgDay = urgMotion(); urgStage(box, urgDay);
-  urgAllBtn(box); urgPinned = false; urgPinBar(box);
+  urgAllBtn(box); urgShareBtns(box); urgPinned = false; urgPinBar(box);
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
   $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); if (+b.dataset.uGo !== urgIdx) showUrgent(root, +b.dataset.uGo, true) }));
@@ -511,6 +697,11 @@ async function initUrgent(root, force) {
     tickUrgent(box);
     if (urgMotion() !== urgDay) initUrgent(root, true); // 00:00 — the next day’s way of advertising starts by itself
   }, 1000);
+  // a shared link (/j/ID → /?job=ID#urgent): the advertising phone shows only that job
+  const want = new URLSearchParams(location.search).get('job');
+  if (want && !box.__jobDone) { box.__jobDone = box.__urgScrolled = true; const k = URG.findIndex(p => p.id === want);
+    if (k >= 0) setTimeout(() => urgPin(k), 350); else { box.scrollIntoView(); setTimeout(() => shSay('closed'), 400) }
+    try { history.replaceState(history.state, '', location.pathname + '#urgent') } catch (e) {} }
   if (location.hash === '#urgent' && !box.__urgScrolled) { box.__urgScrolled = true; box.scrollIntoView() }
 }
 
