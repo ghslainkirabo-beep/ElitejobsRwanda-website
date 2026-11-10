@@ -18,13 +18,13 @@ const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/guides.json'), '
 // the same position catalogue the urgent apply form uses (shared with the Hub)
 const EJ_POS = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const EJ_POS = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();
 const posOf = c => (EJ_POS[c.name] || '').split('|').filter(Boolean);
-const careerJobs = c => jobs.filter(j => c.jobs.includes(j.id));
+const careerJobs = c => jobs.filter(j => c.jobs.includes(j.id) || j.category === c.slug);
 const totalPos = careers.reduce((n, c) => n + posOf(c).length, 0);
 
 // ---------- helpers ----------
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (u, w) => u ? `${u}${u.includes('?') ? '&' : '?'}auto=format&fit=crop&w=${w}&q=72` : '';
-const catName = c => site.categories[c] || c;
+const catName = c => site.categories[c] || (careers.find(x => x.slug === c) || {}).name || c;
 const waLink = (n, text) => `https://wa.me/${n.raw}?text=${encodeURIComponent(text)}`;
 const applyText = j => `Hello Elite Jobs Rwanda, I would like to apply for the ${j.title} position.`;
 function write(rel, html) { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); }
