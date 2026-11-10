@@ -43,7 +43,7 @@ export async function onRequestGet({ request, env, params }) {
     let m = {}; try { m = p.meta ? JSON.parse(p.meta) || {} : {} } catch (e) {}
     const place = [p.role, p.place || m.loc].filter(Boolean).join(' in ');
     const n = Number(m.openings) || 0;
-    title = 'Urgent: ' + p.title;
+    title = 'Urgent hiring: ' + p.title;
     desc = [place, pay(m), n > 1 ? n + ' people needed' : '', 'Ends in ' + left(p.expires - Date.now())].filter(Boolean).join(' · ') + '. Apply in 3 short steps on Elite Jobs Rwanda.';
     img = image(origin, p, m);
   } else {

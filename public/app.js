@@ -507,7 +507,7 @@ const shUrl = p => location.origin + '/j/' + shEnc(p.id);
 const shPlace = p => [p.role, p.place || (p.meta && p.meta.loc)].filter(Boolean).join(' in ');
 function shText(p) {
   const pay = p.kind === 'card' && p.meta ? ejPay(p.meta) : null, pl = shPlace(p);
-  return `Urgent job: ${p.title}${pl ? ' — ' + pl : ''}${pay && pay.u ? '. ' + pay.v + ' ' + pay.u.split(' · ')[0] : ''}. Apply before it closes:`;
+  return `Urgent hiring: ${p.title}${pl ? ' — ' + pl : ''}${pay && pay.u ? '. ' + pay.v + ' ' + pay.u.split(' · ')[0] : ''}. Apply before it closes:`;
 }
 // ---- the card picture ----
 const SH_BLOB = {};
@@ -568,7 +568,7 @@ async function shCard(p) {
     y = 0;
   }
   // urgent pill, top left; brand, top right
-  const left = leftTxt(p.expires - Date.now()), pillT = `Urgent · ends in ${left}`;
+  const left = leftTxt(p.expires - Date.now()), pillT = `Urgent hiring · ends in ${left}`;
   x.font = F(600, 32); x.textBaseline = 'middle'; const pw = x.measureText(pillT).width + 86;
   shRR(x, 64, 64, pw, 68, 34); x.fillStyle = 'rgba(14,10,30,.62)'; x.fill();
   x.beginPath(); x.arc(64 + 38, 98, 9, 0, 7); x.fillStyle = '#FF4D4D'; x.fill(); x.beginPath(); x.arc(64 + 38, 98, 17, 0, 7); x.fillStyle = 'rgba(255,77,77,.28)'; x.fill();
