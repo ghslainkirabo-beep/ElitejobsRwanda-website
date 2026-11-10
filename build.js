@@ -20,6 +20,7 @@ const EJ_POS = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js
 const posOf = c => (EJ_POS[c.name] || '').split('|').filter(Boolean);
 const careerJobs = c => jobs.filter(j => c.jobs.includes(j.id) || j.category === c.slug);
 const totalPos = careers.reduce((n, c) => n + posOf(c).length, 0);
+const STATEMENT = `${totalPos} kinds of work. ${careers.length} fields. One message on WhatsApp is all it takes to start — and we take it from there.`;
 
 // ---------- helpers ----------
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -234,11 +235,16 @@ function home() {
 
 ${urgentBlock()}
 
-<section class="sec" id="jobs" aria-labelledby="jobs-h"><div class="wrap">
-  <div class="sec-head"><h2 id="jobs-h" data-i18n="jobs.h">Open jobs</h2><p class="muted" data-i18n="jobs.p">Every role here is open now. Tap one to see what the work involves and how to apply.</p></div>
-  ${jobsTools()}
-  <div class="grid" data-grid>${jobs.map(jobCard).join('')}</div>
-  <div class="empty" data-empty hidden data-i18n="jobs.none">No job matches that search. Try another word, or message us on WhatsApp and tell us what you're looking for.</div>
+<section class="scene st-scene" data-scene aria-labelledby="st-h"><div class="st-pin"><div class="wrap">
+  <h2 id="st-h" class="sr">Elite Jobs Rwanda in one sentence</h2>
+  <p class="st-text" aria-hidden="true" style="--n:${STATEMENT.split(' ').length}">${STATEMENT.split(' ').map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
+  <p class="sr">${esc(STATEMENT)}</p>
+</div></div></section>
+
+<section class="scene gx-scene" id="jobs" data-scene data-hscroll aria-labelledby="jobs-h"><div class="gx-pin">
+  <div class="wrap gx-head"><h2 id="jobs-h" class="h2" data-i18n="jobs.h">Open jobs</h2><p class="muted"><span data-i18n="gx.p">Keep scrolling — every role here is open now.</span></p></div>
+  <div class="gx-track" data-track>${jobs.map((j, i) => `<div class="gx-item">${jobCard(j, i)}</div>`).join('')}<a class="gx-more" href="/jobs/"><b>${jobs.length}</b><span data-i18n="gx.all">See every open job, with filters</span><i aria-hidden="true">→</i></a></div>
+  <div class="wrap gx-bar" aria-hidden="true"><i data-gx-bar></i></div>
 </div></section>
 
 <section class="sec" aria-labelledby="m-h"><div class="wrap">
@@ -256,10 +262,15 @@ ${urgentBlock()}
 
 ${pathsBlock()}
 
-<section class="sec" aria-labelledby="cx-hh"><div class="wrap">
+<section class="sec sk-sec" aria-labelledby="cx-hh"><div class="wrap">
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
-  <div class="ctiles">${careers.slice(0, 8).map((c, i) => `<a class="ctile${i < 2 ? ' big' : ''}" href="/careers/${c.slug}/" style="--a:${c.c[0]};--b:${c.c[1]};view-transition-name:ct-${c.slug}"><span class="ct-ic" aria-hidden="true">${c.ic}</span><span class="ct-n">${esc(c.name)}</span><span class="ct-m">${posOf(c).length} positions</span></a>`).join('')}</div>
-  <div class="cta-row" style="margin-top:22px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
+  <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="--a:${c.c[0]};--b:${c.c[1]};--k:${i}">
+    <div class="sk-l"><span class="sk-ic" aria-hidden="true">${c.ic}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
+    <div class="sk-r" aria-hidden="true">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></a>`).join('')}</div>
+  <div class="cta-row" style="margin-top:28px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
+</div></section>
+<section class="sec nm-sec" aria-label="Elite Jobs in numbers"><div class="wrap nm">
+  ${[[jobs.length, 'open jobs right now', '/jobs/'], [totalPos, 'kinds of work we place', '/careers/'], [careers.length, 'career fields', '/careers/'], [guides.length, 'free guides', '/guides/']].map(([n, l, u]) => `<a class="nm-i" href="${u}"><b data-count="${n}">${n}</b><span>${esc(l)}</span></a>`).join('')}
 </div></section>
 <section class="sec" aria-labelledby="g-hh"><div class="wrap">${guidesStrip('g-hh')}</div></section>
 
