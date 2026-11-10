@@ -1148,3 +1148,5 @@ img[decoding]{background-color:color-mix(in srgb,var(--purple) 10%,transparent)}
   .nav-title,:root[data-os="android"] .nav-title{left:54px;transform:translateY(6px);max-width:calc(100% - 200px);text-align:left}
   .title-small .nav-title,:root[data-os="android"].title-small .nav-title{transform:none}
 }
+@media (max-width:699px){.tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}.tabbar a{min-width:0}}
+@media (max-width:360px){:root[data-os="android"] .tabbar svg{padding:4px 12px}}
