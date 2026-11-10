@@ -677,6 +677,34 @@ async function fetchPage(url) {
   const p = fetch(url, { credentials: 'same-origin' }).then(r => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.text() });
   cache.set(url, p); p.catch(() => cache.delete(url)); return p;
 }
+
+// ---------- the website feels native on every device ----------
+// html[data-os] = ios | android | mac | win | other (set in <head> before the first paint).
+const OS = document.documentElement.dataset.os || 'other';
+const TABS = { home: 'home', jobs: 'jobs', job: 'jobs', careers: 'careers', career: 'careers', guides: 'careers', guide: 'careers', saved: 'saved' };
+function shellUpdate() {
+  const m = $('main'), pg = m && m.dataset.page, cur = TABS[pg] || (location.hash === '#urgent' ? 'urgent' : '');
+  $$('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === cur ? 'page' : 'false'));
+  // large title → small title in the bar once you scroll past it (iOS), app-bar title (Android)
+  const h = m && $('h1', m), t = $('.nav-title');
+  if (t) t.textContent = h ? h.textContent.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
+  if (shellIO) shellIO.disconnect();
+  document.documentElement.classList.remove('title-small');
+  if (h && 'IntersectionObserver' in window) { shellIO = new IntersectionObserver(es => document.documentElement.classList.toggle('title-small', !es[0].isIntersecting && es[0].boundingClientRect.top < 0), { rootMargin: '-70px 0px 0px 0px' }); shellIO.observe(h) }
+}
+let shellIO = null;
+document.addEventListener('click', e => { const a = e.target.closest('.tabbar a'); if (a) { buzz(8); if (a.getAttribute('aria-current') === 'page' && a.dataset.tab !== 'urgent') { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) } } }, true);
+// Android: the touch ripple
+if (OS === 'android') document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.btn,.tabbar a,.ctile,.gcard,.cf-chip,.pick,.us-n,.icon-btn,.cx-r,.chip a,.gp-next,.cf-nav a'); if (!el || reduce) return;
+  const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.classList.add('rp-host'); sp.className = 'rp';
+  Object.assign(sp.style, { width: d + 'px', height: d + 'px', left: e.clientX - r.left - d / 2 + 'px', top: e.clientY - r.top - d / 2 + 'px' });
+  el.append(sp); setTimeout(() => sp.remove(), 650);
+}, { passive: true });
+// going back slides the other way (iOS) / fades through (Android)
+addEventListener('popstate', () => { document.documentElement.dataset.dir = 'back'; setTimeout(() => delete document.documentElement.dataset.dir, 900) });
 async function go(url, push = true) {
   let html;
   try { html = await fetchPage(url) } catch (e) { location.href = url; return }
@@ -693,7 +721,7 @@ async function go(url, push = true) {
     if (push) history.pushState({}, '', url);
     const h = new URL(url, location.href).hash;
     if (h && $(h)) $(h).scrollIntoView(); else window.scrollTo(0, 0);
-    initPage($('main'));
+    initPage($('main')); shellUpdate();
   };
   closeDrawer();
   if (document.startViewTransition && !reduce) await document.startViewTransition(swap).finished.catch(() => {}); else swap();
@@ -747,7 +775,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
   addEventListener('offline', () => toast(lang === 'en' ? 'You’re offline. Pages you opened still work.' : t('off.h')));
 }
 
-initPage();
+initPage(); shellUpdate();
 /*LIQUID:START — shared by the Hub and the website: smart template choice + liquid job cards*/
 const EJ_CATS = [['hosp', 'Hospitality & food'], ['clean', 'Cleaning & housekeeping'], ['secur', 'Security'], ['drive', 'Driving & logistics'], ['tech', 'IT & technology'], ['fin', 'Finance & accounting'], ['sales', 'Sales & marketing'], ['health', 'Health & care'], ['build', 'Construction & trades'], ['edu', 'Education & childcare'], ['office', 'Office & administration'], ['gen', 'Other']];
 const EJ_TPL = {

@@ -1085,3 +1085,66 @@ img[decoding]{background-color:color-mix(in srgb,var(--purple) 10%,transparent)}
 @media (prefers-reduced-motion:reduce){.ctile,.gcard,.cf-chip,.cf-nav a,.gp-next,.cx-r{transition:none;animation:none}}
 .ctile.ct-ask{grid-column:span 3;border:0;cursor:pointer;font:inherit;text-align:left;--a:#25D366;--b:#0E7A43}
 @media (max-width:1000px){.ctile.ct-ask{grid-column:span 1}}
+/* ===================== Native feel on every device ===================== */
+/* --- bottom tab bar (phones) --- */
+.tabbar{display:none}
+.nav-title{display:none}
+@media (max-width:699px){
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;padding:6px 6px max(6px,env(safe-area-inset-bottom));view-transition-name:tabbar}
+  .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 3px;color:var(--ink-3);text-decoration:none;font-size:10.5px;font-weight:600;letter-spacing:.01em;-webkit-tap-highlight-color:transparent}
+  .tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .tabbar a[aria-current="page"]{color:var(--purple)}
+  .tabbar a[aria-current="page"] svg{fill:currentColor;fill-opacity:.18;stroke-width:2}
+  .tabbar a:active svg{transform:scale(.86)}
+  .tabbar .live{position:absolute;top:4px;left:calc(50% + 7px);width:7px;height:7px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .applybar{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  .has-applybar footer{padding-bottom:180px}
+  .nav{view-transition-name:topnav}
+  /* small title once the big one scrolls away */
+  .nav-title{display:block;position:absolute;left:50%;transform:translateX(-50%) translateY(6px);max-width:52%;font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1)}
+  .nav-in{position:relative}
+  .brand span{transition:opacity .25s}
+  .title-small .nav-title{opacity:1;transform:translateX(-50%)}
+  .title-small .brand span{opacity:0}
+}
+/* iOS: frosted glass, hairlines, SF-like proportions */
+:root[data-os="ios"] .tabbar{background:color-mix(in srgb,var(--paper) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:inset 0 .5px 0 var(--line)}
+:root[data-os="ios"] .tabbar a{font-size:10px;font-weight:600}
+/* Android (Pixel/Galaxy): Material — tonal surface, pill indicator, left-aligned app-bar title */
+:root[data-os="android"] .tabbar{background:color-mix(in srgb,var(--purple) 7%,var(--paper));padding-top:10px;box-shadow:0 -1px 0 color-mix(in srgb,var(--purple) 10%,transparent)}
+:root[data-os="android"] .tabbar a{font-size:12px;font-weight:600;gap:4px}
+:root[data-os="android"] .tabbar svg{width:24px;height:24px;padding:4px 20px;box-sizing:content-box;border-radius:999px;transition:background .3s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+:root[data-os="android"] .tabbar a[aria-current="page"]{color:var(--ink)}
+:root[data-os="android"] .tabbar a[aria-current="page"] svg{background:color-mix(in srgb,var(--purple) 22%,transparent);fill-opacity:.0}
+:root[data-os="android"] .tabbar .live{top:8px;left:calc(50% + 9px)}
+@media (max-width:699px){:root[data-os="android"] .nav-title{left:58px;transform:translateY(6px);max-width:55%;font-size:18px;font-weight:500}:root[data-os="android"].title-small .nav-title{transform:none}}
+/* touch ripple (Android) */
+.rp-host{overflow:hidden;isolation:isolate}
+.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);pointer-events:none;animation:rp .6s cubic-bezier(.2,.8,.2,1) forwards;z-index:0}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+/* --- page changes: iOS push/pop, Material fade-through, desktop soft cross-fade --- */
+@media (prefers-reduced-motion:no-preference){
+  :root[data-os="ios"]::view-transition-old(root){animation:iosOut .5s cubic-bezier(.32,.72,0,1) both}
+  :root[data-os="ios"]::view-transition-new(root){animation:iosIn .5s cubic-bezier(.32,.72,0,1) both}
+  :root[data-os="ios"][data-dir="back"]::view-transition-old(root){animation:iosBackOut .5s cubic-bezier(.32,.72,0,1) both}
+  :root[data-os="ios"][data-dir="back"]::view-transition-new(root){animation:iosBackIn .5s cubic-bezier(.32,.72,0,1) both}
+  :root[data-os="android"]::view-transition-old(root){animation:mdOut .2s cubic-bezier(.4,0,1,1) both}
+  :root[data-os="android"]::view-transition-new(root){animation:mdIn .32s cubic-bezier(0,0,.2,1) .06s both}
+}
+@keyframes iosIn{from{transform:translateX(100%);box-shadow:-20px 0 40px rgba(0,0,0,.12)}}
+@keyframes iosOut{to{transform:translateX(-30%);filter:brightness(.92)}}
+@keyframes iosBackIn{from{transform:translateX(-30%);filter:brightness(.92)}}
+@keyframes iosBackOut{to{transform:translateX(100%)}}
+@keyframes mdIn{from{opacity:0;transform:scale(.94)}}
+@keyframes mdOut{to{opacity:0}}
+/* desktop (Mac / Windows / MateBook): crisp glass bar, gentle hover depth */
+@media (hover:hover) and (pointer:fine){
+  .btn,.icon-btn{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,background .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active,.icon-btn:active{transform:scale(.97)}
+}
+@media (max-width:699px){
+  .nav-title,:root[data-os="android"] .nav-title{left:54px;transform:translateY(6px);max-width:calc(100% - 200px);text-align:left}
+  .title-small .nav-title,:root[data-os="android"].title-small .nav-title{transform:none}
+}

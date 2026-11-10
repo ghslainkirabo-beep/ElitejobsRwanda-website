@@ -75,13 +75,13 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta name="apple-mobile-web-app-title" content="EliteJobs">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${VERSION}">
-<script>try{var t=localStorage.getItem('ej-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('ej-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other'})()</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body class="${bodyClass || ''}">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="/" aria-label="${esc(site.name)} — home"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b><small>Rwanda</small></span></a>
+  <a class="brand" href="/" aria-label="${esc(site.name)} — home"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b><small>Rwanda</small></span></a><span class="nav-title" aria-hidden="true"></span>
   <nav class="nav-links" aria-label="Main">
     <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
@@ -103,6 +103,13 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <main id="main" data-page="${pageId}">
 ${body}
 </main>
+<nav class="tabbar" aria-label="Sections">
+  <a href="/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav.home">Home</span></a>
+  <a href="/jobs/" data-tab="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/></svg><span data-i18n="nav.jobs">Jobs</span></a>
+  <a href="/#urgent" data-tab="urgent" class="tb-urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5 13.2h6l-1 8 8.5-10.4h-6z"/></svg><span data-i18n="nav.urgent">Urgent</span><i class="live" data-urgent-link hidden aria-hidden="true"></i></a>
+  <a href="/careers/" data-tab="careers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span data-i18n="nav.careers">Careers</span></a>
+  <a href="/saved/" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.3C19.5 15.4 12 20 12 20z"/></svg><span data-i18n="nav.saved">Saved</span></a>
+</nav>
 <footer><div class="wrap foot">
   <div>© ${new Date().getFullYear()} ${esc(site.name)}, Kigali</div>
   <nav aria-label="Footer">
