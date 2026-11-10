@@ -1,0 +1,44 @@
+[
+ {"slug":"write-a-cv","ic":"📄","title":"Write a CV that gets you called","sum":"One clear page that shows an employer you can do the job.","mins":4,
+  "parts":[
+   {"h":"Keep it to one page","p":"Most employers in Kigali look at a CV for less than a minute. One clean page with your best information first works better than three pages of everything."},
+   {"h":"What to put on it","l":["Your full name, phone number (with WhatsApp) and where you live","The job you want, in one line at the top","Your last jobs: business name, your role, dates, and two things you did there","Your education and any certificates (TVET, driving licence, food hygiene, computer courses)","Languages you speak: Kinyarwanda, English, French, Swahili"]},
+   {"h":"Write what you did, not just your title","p":"“Waiter” says little. “Served 40 tables a night and handled cash at closing” shows an employer you are trusted and busy. Use short lines that start with a verb: served, managed, sold, drove, organised."},
+   {"h":"Check before you send","l":["Your phone number is correct and switched on","No spelling mistakes in your name or the employer's name","Save it as a PDF named like “Aline-Uwase-CV.pdf”","A clear photo of a printed CV is fine if you don't have a computer"]}
+  ]},
+ {"slug":"interview-tips","ic":"🗣️","title":"Get ready for your interview","sum":"What to bring, what they ask, and how to leave a good impression.","mins":5,
+  "parts":[
+   {"h":"The day before","l":["Confirm the time and place, and how long it takes to get there","Prepare your national ID, CV and certificates in a folder","Choose clean, simple clothes that suit the job","Charge your phone and keep some money for transport"]},
+   {"h":"Questions you will probably hear","l":["Tell us about yourself — answer in one minute: who you are, your experience, why this job","Why did you leave your last job? — be honest and positive","When can you start? — know your answer","What shifts can you work? — be clear about evenings and weekends"]},
+   {"h":"During the interview","p":"Arrive 10–15 minutes early. Greet everyone politely, switch your phone to silent, and listen fully before answering. It is fine to ask about the shifts, the pay day and what a normal day looks like."},
+   {"h":"After the interview","p":"Thank them, and if you applied through us, send us a short WhatsApp message saying how it went. We follow up with the employer for you."}
+  ]},
+ {"slug":"first-week","ic":"🌅","title":"Your first week at a new job","sum":"Small habits that make a new employer trust you quickly.","mins":3,
+  "parts":[
+   {"h":"Be early, every day","p":"Arriving early in the first weeks is the strongest signal you can send. Know your route and leave time for traffic."},
+   {"h":"Learn names and ask questions","p":"Write down the names of your supervisor and colleagues. Asking how something is done is better than guessing and making mistakes."},
+   {"h":"Keep a small notebook","l":["Your shifts and break times","Prices, menu items or procedures you must remember","Who to call if you are sick or late"]},
+   {"h":"Keep your documents safe","p":"Keep a copy of your contract or offer, and note your start date and agreed pay. If something is unclear, ask your supervisor early and politely."}
+  ]},
+ {"slug":"hospitality-skills","ic":"🍽️","title":"Skills that get you hired in hotels and restaurants","sum":"What managers in Kigali's hospitality businesses watch for.","mins":4,
+  "parts":[
+   {"h":"Customer care comes first","p":"A smile, eye contact and a calm voice when it's busy matter more than anything you can write on a CV. Managers often decide in the first minutes of a trial shift."},
+   {"h":"Hygiene and appearance","l":["Clean uniform, short clean nails, hair tied back","Washing hands often and handling food and glasses correctly","A food hygiene certificate helps for kitchen and bar roles"]},
+   {"h":"Know the basics","l":["How to carry plates and trays safely","Taking orders without mistakes and repeating them back","Handling cash and mobile money correctly","Basic English and French phrases for guests"]},
+   {"h":"Grow from there","p":"Many supervisors and restaurant managers started as waiters or barmen. Show you are reliable for a few months, learn every station, and ask to be trained as a shift leader."}
+  ]},
+ {"slug":"stay-safe-job-search","ic":"🔒","title":"Stay safe while looking for work","sum":"How to spot fake job offers and protect your documents.","mins":3,
+  "parts":[
+   {"h":"Warning signs","l":["A job offer from someone who can't tell you the business name or address","Pressure to decide or pay immediately","Very high pay for little work or experience","Interviews in private homes or at night"]},
+   {"h":"Protect your documents","p":"Never leave your original national ID or certificates with anyone. Give copies, and only to businesses you can verify. When you send photos of documents, send them only to numbers you know."},
+   {"h":"Check before you go","p":"Look up the business, ask for the exact address, and tell a family member or friend where you're going. Meet in a business location during working hours."},
+   {"h":"If something feels wrong","p":"Stop and ask someone you trust. You can always message us on WhatsApp to ask about an offer that came through Elite Jobs Rwanda."}
+  ]},
+ {"slug":"grow-your-career","ic":"📈","title":"From first job to manager","sum":"How people in Kigali grow from entry roles to leading teams.","mins":4,
+  "parts":[
+   {"h":"Your first role is a starting point","p":"Waiter, cashier, receptionist, sales assistant or driver — each of these can lead somewhere bigger. What moves people up is reliability, learning the business and being trusted with more."},
+   {"h":"Learn one level up","l":["Watch how your supervisor plans shifts and handles problems","Offer to help with stock counts, cash-up or training new staff","Learn the computer systems the business uses"]},
+   {"h":"Build proof","p":"Keep certificates, references and a short list of achievements: “trained 4 new staff”, “no cash shortages in 12 months”. These make a CV for a supervisor role believable."},
+   {"h":"Ask for the next step","p":"After six months to a year of good work, ask your manager what you need to do to become a supervisor. Or tell us — we regularly fill supervisor and manager roles."}
+  ]}
+]

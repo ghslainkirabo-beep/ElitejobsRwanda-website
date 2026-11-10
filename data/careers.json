@@ -1,0 +1,342 @@
+[
+ {
+  "name": "Hospitality & food",
+  "slug": "hospitality",
+  "ic": "☕",
+  "c": [
+   "#C9693F",
+   "#7A2E1F"
+  ],
+  "jobs": [
+   "bartender",
+   "barman",
+   "waiter",
+   "waitress",
+   "counterlady"
+  ],
+  "intro": "Hotels, restaurants, bars and cafés are among the biggest employers in Kigali. The work is fast, social and often in shifts, and many people start here and grow into supervisors and managers.",
+  "asks": [
+   "A friendly, calm manner with customers",
+   "Clean appearance and good hygiene",
+   "Able to work evenings, weekends and on your feet"
+  ],
+  "start": "Waiter, waitress, barman or counter roles are the usual first step. Basic English helps a lot in hotels."
+ },
+ {
+  "name": "Cleaning & household",
+  "slug": "cleaning",
+  "ic": "✨",
+  "c": [
+   "#2E9C8A",
+   "#155E57"
+  ],
+  "jobs": [],
+  "intro": "Offices, hotels, hospitals and homes all need people who keep spaces clean, safe and in order. It is steady work, often with early starts.",
+  "asks": [
+   "Reliable and on time",
+   "Careful with equipment and cleaning products",
+   "Trustworthy in homes and offices"
+  ],
+  "start": "Cleaner and housekeeping roles need little experience; employers mostly look for honesty and care."
+ },
+ {
+  "name": "Security",
+  "slug": "security",
+  "ic": "🛡️",
+  "c": [
+   "#3B4A6B",
+   "#1C2438"
+  ],
+  "jobs": [],
+  "intro": "Security staff protect buildings, events, banks and homes, day and night. Companies value discipline, alertness and a clean record.",
+  "asks": [
+   "Alert, disciplined and physically fit",
+   "Able to work night shifts",
+   "A clean record; some roles ask for training certificates"
+  ],
+  "start": "Guard roles are the entry point; supervisors and control-room operators come with experience."
+ },
+ {
+  "name": "Driving & logistics",
+  "slug": "driving-logistics",
+  "ic": "🚚",
+  "c": [
+   "#D08A1E",
+   "#7A4A0B"
+  ],
+  "jobs": [
+   "driver"
+  ],
+  "intro": "Moving people and goods keeps Rwanda running — company drivers, delivery riders, warehouse and stores staff. A valid licence and a clean driving record open most doors.",
+  "asks": [
+   "A valid driving licence for the vehicle category",
+   "Knows Kigali's roads and areas well",
+   "Careful, punctual and responsible with vehicles"
+  ],
+  "start": "Moto and delivery riders can start quickly; company drivers usually need a few years of driving experience."
+ },
+ {
+  "name": "IT & technology",
+  "slug": "it-technology",
+  "ic": "💻",
+  "c": [
+   "#4C6FE0",
+   "#1E2F7A"
+  ],
+  "jobs": [],
+  "intro": "Rwanda is growing its tech sector, from software and IT support to data and networks. Skills you can show — projects, certificates, a portfolio — matter as much as degrees.",
+  "asks": [
+   "Practical skills you can demonstrate",
+   "Problem solving and patience with users",
+   "English for documentation and tools"
+  ],
+  "start": "IT support and data entry roles are a good way in while you build bigger skills."
+ },
+ {
+  "name": "Finance & accounting",
+  "slug": "finance",
+  "ic": "💰",
+  "c": [
+   "#2F8F55",
+   "#145233"
+  ],
+  "jobs": [
+   "cashier"
+  ],
+  "intro": "Every business needs people who handle money and records accurately — cashiers, accountants, credit and banking staff. Trust and precision are the core of this work.",
+  "asks": [
+   "Accurate with numbers and cash",
+   "Comfortable with computers and spreadsheets",
+   "Honest; references are often checked"
+  ],
+  "start": "Cashier roles are a common first job; accounting roles usually need a diploma or degree."
+ },
+ {
+  "name": "Sales & marketing",
+  "slug": "sales-marketing",
+  "ic": "📣",
+  "c": [
+   "#C2417A",
+   "#6B1A40"
+  ],
+  "jobs": [
+   "sales-officer"
+  ],
+  "intro": "Sales people bring the money in, from shop floors to field sales across the country. If you like talking to people and reaching targets, this field rewards effort quickly.",
+  "asks": [
+   "Confident speaking with strangers",
+   "Comfortable with targets and commission",
+   "Kinyarwanda plus English or French"
+  ],
+  "start": "Shop attendant and field sales roles welcome beginners with energy."
+ },
+ {
+  "name": "Health & care",
+  "slug": "health-care",
+  "ic": "🩺",
+  "c": [
+   "#D0505A",
+   "#6E1E26"
+  ],
+  "jobs": [],
+  "intro": "Clinics, pharmacies, hospitals and home care need qualified and caring people. Many roles require registration or a recognised qualification.",
+  "asks": [
+   "The required qualification or licence for the role",
+   "Patience and care with patients",
+   "Able to work shifts"
+  ],
+  "start": "Care assistant and pharmacy assistant roles can be entry points; nursing and clinical roles need registration."
+ },
+ {
+  "name": "Construction & trades",
+  "slug": "construction-trades",
+  "ic": "🔧",
+  "c": [
+   "#B5651D",
+   "#5E300A"
+  ],
+  "jobs": [],
+  "intro": "Kigali keeps building. Masons, electricians, plumbers, carpenters and site staff are needed across the country, and skilled trades are well respected.",
+  "asks": [
+   "Skills in a trade (TVET training helps)",
+   "Safety awareness on site",
+   "Physically fit and reliable"
+  ],
+  "start": "Helper roles on site lead to apprenticeships and skilled trade work."
+ },
+ {
+  "name": "Education & childcare",
+  "slug": "education-childcare",
+  "ic": "🎓",
+  "c": [
+   "#5B6CC9",
+   "#262F6B"
+  ],
+  "jobs": [],
+  "intro": "Schools, nurseries and families look for teachers, tutors and child minders they can trust. Patience and clear communication come first.",
+  "asks": [
+   "Patience and a love of working with children",
+   "Teaching qualification for school roles",
+   "References from families or schools"
+  ],
+  "start": "Nanny, tutor and teaching assistant roles are common starting points."
+ },
+ {
+  "name": "Office & administration",
+  "slug": "office-admin",
+  "ic": "🗂️",
+  "c": [
+   "#5B489D",
+   "#2A1F55"
+  ],
+  "jobs": [
+   "receptionist",
+   "manager",
+   "supervisor",
+   "data-entry"
+  ],
+  "intro": "Receptionists, assistants, secretaries and managers keep organisations working smoothly. Good organisation, clear communication and computer skills are the foundation.",
+  "asks": [
+   "Organised and good with people",
+   "Comfortable with email, Word and Excel",
+   "Professional appearance and manner"
+  ],
+  "start": "Receptionist and data entry roles are good first steps into an office career."
+ },
+ {
+  "name": "Agriculture & environment",
+  "slug": "agriculture-environment",
+  "ic": "🌱",
+  "c": [
+   "#4E8F2E",
+   "#22451A"
+  ],
+  "jobs": [],
+  "intro": "Farming, tea and coffee, agronomy and conservation employ many people across Rwanda. Field roles mean outdoor work and often travel outside Kigali.",
+  "asks": [
+   "Comfortable working outdoors",
+   "Knowledge of crops or animals for skilled roles",
+   "Willing to work outside Kigali"
+  ],
+  "start": "Farm and plantation workers can start with little experience; agronomists need training."
+ },
+ {
+  "name": "Manufacturing & production",
+  "slug": "manufacturing",
+  "ic": "🏭",
+  "c": [
+   "#6B6F7A",
+   "#2E3038"
+  ],
+  "jobs": [],
+  "intro": "Factories and workshops — food, drinks, building materials, textiles — need machine operators, packers and quality staff. Shift work and safety rules are part of the job.",
+  "asks": [
+   "Careful with machines and safety rules",
+   "Able to work shifts",
+   "Attention to detail for quality roles"
+  ],
+  "start": "Packers and production helpers can start quickly and learn machines on the job."
+ },
+ {
+  "name": "Tourism, beauty & media",
+  "slug": "tourism-beauty-media",
+  "ic": "🎨",
+  "c": [
+   "#C25BB0",
+   "#5E2156"
+  ],
+  "jobs": [],
+  "intro": "Tour guides, hairdressers, beauticians, photographers and content creators turn creativity and people skills into income. A portfolio shows employers what you can do.",
+  "asks": [
+   "A portfolio or examples of your work",
+   "Excellent people skills",
+   "Languages for tourism roles"
+  ],
+  "start": "Assistant roles in salons, studios and tour companies are good ways to learn the trade."
+ },
+ {
+  "name": "NGO & public service",
+  "slug": "ngo-public",
+  "ic": "🤝",
+  "c": [
+   "#2D7FA6",
+   "#103B52"
+  ],
+  "jobs": [],
+  "intro": "NGOs and public programmes work in health, education, development and community services. Roles range from drivers and assistants to project officers.",
+  "asks": [
+   "Commitment to the community",
+   "Reporting and writing skills for officer roles",
+   "Willing to travel to districts"
+  ],
+  "start": "Field assistant and community roles are common ways in."
+ },
+ {
+  "name": "Energy, mining & utilities",
+  "slug": "energy-mining",
+  "ic": "⚡",
+  "c": [
+   "#D9A21B",
+   "#6B4E06"
+  ],
+  "jobs": [],
+  "intro": "Electricity, solar, water and mining need technicians and operators who respect safety. Technical training opens most roles.",
+  "asks": [
+   "Technical training or certificates",
+   "Strict about safety",
+   "Able to work on sites outside Kigali"
+  ],
+  "start": "Technician assistants and solar installers are good entry points."
+ },
+ {
+  "name": "Property",
+  "slug": "property",
+  "ic": "🏠",
+  "c": [
+   "#8A6D3B",
+   "#3F311A"
+  ],
+  "jobs": [],
+  "intro": "Real estate agents, property managers and caretakers look after buildings and help people rent and buy homes and offices.",
+  "asks": [
+   "Good with people and negotiation",
+   "Knows Kigali's neighbourhoods",
+   "Honest and organised"
+  ],
+  "start": "Caretaker and assistant agent roles help you learn the market."
+ },
+ {
+  "name": "Sports & fitness",
+  "slug": "sports-fitness",
+  "ic": "🏋️",
+  "c": [
+   "#E0563B",
+   "#6E2112"
+  ],
+  "jobs": [],
+  "intro": "Gyms, hotels, schools and clubs need trainers, coaches and lifeguards. Fitness, energy and certificates where needed are what employers look for.",
+  "asks": [
+   "Fitness and energy",
+   "Certificates for trainer or lifeguard roles",
+   "Motivating with people"
+  ],
+  "start": "Gym assistant and junior coach roles are common first steps."
+ },
+ {
+  "name": "Other",
+  "slug": "other",
+  "ic": "🧭",
+  "c": [
+   "#5E6472",
+   "#262A33"
+  ],
+  "jobs": [],
+  "intro": "Not every job fits a box. If you're open to any available work, or you have a skill that isn't listed, tell us — we match people to roles every week.",
+  "asks": [
+   "Willing to learn",
+   "Reliable and on time",
+   "Clear about the work you want"
+  ],
+  "start": "Message us on WhatsApp with the kind of work you're looking for."
+ }
+]
