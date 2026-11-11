@@ -1855,3 +1855,5 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
   .orbit .ring{inset:calc(50% - 36.2cqw)}.orbit .ring.r2{inset:calc(50% - 25.4cqw)}
   .hub{inset:37.5%!important}.glow{inset:31%}
 }
+/* light mode, about 15% less white: softer page, softer surfaces, softer glass */
+:root:not([data-theme="dark"]){--ink-3:#5F5F64;--mist:#E8E8EB;--paper:#F3F3F5;--line:#D6D6DC;--lg:rgba(246,246,248,.5);--lg-strong:rgba(244,244,246,.68);--lg-sheen:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.06) 48%,rgba(255,255,255,0) 52%,rgba(255,255,255,.1));--glass:rgba(243,243,245,.72)}
