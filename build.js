@@ -462,8 +462,40 @@ ${builderBlock()}
   return page({ pageId: 'employers', canonical: '/employers/', title: `Hire staff in Kigali — ${site.name}`, desc: 'Need bar, restaurant, hotel, office, sales or driving staff in Kigali? Tell us who you need and we send you checked candidates.', body, ld: orgLd });
 }
 function contactPage() {
-  const body = `<section class="sec" style="padding-top:108px"><div class="wrap">${contactBlock('ch')}</div></section>`;
-  return page({ pageId: 'contact', canonical: '/contact/', title: `Contact — ${site.name}`, desc: `WhatsApp ${site.whatsapp.map(n => n.display).join(' or ')}, call ${site.phones[0].display}, or email ${site.email}.`, body, ld: orgLd });
+  // a confident page with a point of view: why we exist, then the one right door for each visitor
+  const door = (n, title, p, action) => `<article class="cn-door"><span class="cn-door-n" aria-hidden="true">${icon(["compass","hands","chat"][n - 1])}</span><h3 data-i18n="cn.d${n}">${title}</h3><p class="muted" data-i18n="cn.d${n}p">${p}</p><div class="cn-door-a">${action}</div></article>`;
+  const body = `<section class="cn-hero" aria-labelledby="cn-h"><div class="wrap">
+  <h1 id="cn-h" class="cn-h" data-i18n="cn.h">Every great career starts with one honest conversation.</h1>
+  <p class="lead cn-lead" data-i18n="cn.p">${esc(site.name)} exists for that conversation. Tell us who you are and what you can do — we will tell you where you belong. Kigali, Monday to Saturday.</p>
+</div></section>
+<section class="sec cn-doors-s" aria-label="How to reach us"><div class="wrap"><div class="cn-doors">
+  ${door(1, "I'm looking for work", 'Leave your name and number. A real person from our team calls you back — not a bot, not a form that disappears.', `<button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button><a class="btn btn-g" href="/jobs/" data-i18n="hero.jobs">See open jobs</a>`)}
+  ${door(2, "I'm hiring", 'Tell us the roles and how many people. We find them, check them and bring you a shortlist you can actually use.', `<a class="btn btn-p" href="/employers/" data-i18n="cn.hire">Request staff</a><a class="btn btn-g" href="tel:${site.phones[0].raw}">${I.phone}<span>${site.phones[0].display}</span></a>`)}
+  ${door(3, 'I have a question', 'Partnerships, press, a CV to send, or something we haven’t thought of yet. Write to us — every email is read by a person.', `<a class="btn btn-p cn-mail" href="mailto:${site.email}?subject=${encodeURIComponent('Hello Elite Jobs Rwanda')}">${I.mail}<span data-i18n="c.email">Email us</span></a>`)}
+</div></div></section>
+<section class="sec cn-lines-s" aria-labelledby="cn-l"><div class="wrap cn-lines">
+  <div><h2 id="cn-l" class="h3" data-i18n="cn.l">Direct lines</h2><p class="muted" data-i18n="cn.lp">Monday to Saturday, during working hours. If we miss your call, we call back.</p></div>
+  <div class="cn-list">
+    ${site.phones.map(n => `<a class="cn-row" href="tel:${n.raw}"><span class="cn-ic">${I.phone}</span><span><b>${n.display}</b><small data-i18n="c.call">Call</small></span></a>`).join('')}
+    <a class="cn-row" href="mailto:${site.email}"><span class="cn-ic">${I.mail}</span><span><b class="cn-break">${site.email}</b><small data-i18n="c.email">Email</small></span></a>
+    ${site.whatsapp.map(n => `<a class="cn-row" href="${waLink(n, 'Hello Elite Jobs Rwanda, I am contacting you about hiring staff.')}" target="_blank" rel="noopener"><span class="cn-ic cn-wa">${I.wa}</span><span><b>${n.display}</b><small data-i18n="cn.wa">WhatsApp — for employers and partners</small></span></a>`).join('')}
+    <div class="cn-row cn-soc"><a class="icon-btn" href="${site.social.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" target="_blank" rel="noopener" aria-label="TikTok">${I.tt}</a><span class="muted">@elitejobsrwanda</span></div>
+  </div>
+</div></section>
+<section class="sec cn-believe-s" aria-labelledby="cn-b"><div class="wrap">
+  <h2 id="cn-b" class="h2 cn-bh" data-i18n="cn.b">What we believe</h2>
+  <div class="cn-believe">
+    <figure><blockquote data-i18n="cn.b1">Talent is everywhere. Access isn’t.</blockquote><figcaption class="muted" data-i18n="cn.b1p">Most people are one introduction away from the work they were made for. We are that introduction.</figcaption></figure>
+    <figure><blockquote data-i18n="cn.b2">A CV is a summary. A person is a story.</blockquote><figcaption class="muted" data-i18n="cn.b2p">That is why we pick up the phone instead of filtering you out.</figcaption></figure>
+    <figure><blockquote data-i18n="cn.b3">The right job doesn’t only pay you. It changes who you become.</blockquote><figcaption class="muted" data-i18n="cn.b3p">So we don’t just fill positions. We place people where they grow.</figcaption></figure>
+  </div>
+</div></section>
+<section class="sec cn-end" aria-labelledby="cn-e"><div class="wrap">
+  <p id="cn-e" class="cn-q" data-i18n="cn.q">The question isn’t whether you are ready for work. It’s whether the work is ready for you.</p>
+  <div class="cta-row"><button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button><a class="btn btn-g" href="/careers/" data-i18n="cn.explore">Explore careers</a></div>
+  <p class="muted cn-promise" data-i18n="cn.promise">Your number is used to talk to you about work — never sold, never shared without your yes.</p>
+</div></section>`;
+  return page({ pageId: 'contact', canonical: '/contact/', title: `Contact — ${site.name}`, desc: `Every great career starts with one honest conversation. Call ${site.phones[0].display}, email ${site.email}, or leave your number and we call you back.`, body, ld: orgLd });
 }
 function savedPage() {
   const body = `<section class="sec" style="padding-top:108px" aria-labelledby="sh"><div class="wrap">
