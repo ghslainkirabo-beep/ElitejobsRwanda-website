@@ -11,6 +11,9 @@
 //   GET  /api/hub/apps            applications the Hub hasn't collected yet
 //   GET  /api/hub/apps/:id/photo/:n
 //   POST /api/hub/apps/:id/ack    the Hub has them: delete them here (photos included)
+//   GET  /api/hub/inquiries       "Message us" requests (name + phone) the Hub hasn't collected yet
+//   POST /api/hub/inquiries/ack   the Hub has them: delete them here
+// Public: POST /api/inquire       a job seeker leaves their name and phone about an open job (replaces WhatsApp)
 //
 // The office Hub is never exposed to the internet: it calls this API, never the other way round.
 
@@ -30,7 +33,11 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS photos (app_id TEXT, n INTEGER, mime TEXT, data BLOB, PRIMARY KEY (app_id, n))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)`),
     // one row per person per job: a one-way fingerprint of the phone / ID number, never the number itself
-    db.prepare(`CREATE TABLE IF NOT EXISTS applied (k TEXT PRIMARY KEY, post_id TEXT, t INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS applied (k TEXT PRIMARY KEY, post_id TEXT, t INTEGER)`),
+    // "Message us" on open jobs: kept only until the Hub collects them
+    db.prepare(`CREATE TABLE IF NOT EXISTS inquiries (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
+    // one message per phone per job for 14 days: a one-way fingerprint, never the number itself
+    db.prepare(`CREATE TABLE IF NOT EXISTS inq_seen (k TEXT PRIMARY KEY, t INTEGER)`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
@@ -79,6 +86,7 @@ export async function onRequest(ctx) {
       }
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
+    if (parts[0] === 'inquire' && parts.length === 1 && m === 'POST') return inquire(req, db);
     // ---------------- Hub only ----------------
     if (parts[0] === 'hub') {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -120,6 +128,15 @@ export async function onRequest(ctx) {
         if (!p) return bad('Not found', 404);
         return new Response(new Uint8Array(p.data), { headers: { 'Content-Type': p.mime, 'Cache-Control': 'no-store' } });
       }
+      if (parts[1] === 'inquiries' && parts.length === 2 && m === 'GET') {
+        const r = await db.prepare(`SELECT id,created,data FROM inquiries ORDER BY created ASC LIMIT 200`).all();
+        return json({ inquiries: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}') })) });
+      }
+      if (parts[1] === 'inquiries' && parts[2] === 'ack' && m === 'POST') {
+        const b = await req.json().catch(() => ({})), ids = (Array.isArray(b.ids) ? b.ids : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 200);
+        if (ids.length) await db.batch(ids.map(id => db.prepare(`DELETE FROM inquiries WHERE id=?`).bind(id)));
+        return json({ ok: true, n: ids.length });
+      }
       if (parts[1] === 'apps' && parts[3] === 'ack' && m === 'POST') {
         await db.batch([db.prepare(`DELETE FROM photos WHERE app_id=?`).bind(parts[2]), db.prepare(`DELETE FROM apps WHERE id=?`).bind(parts[2])]);
         return json({ ok: true });
@@ -152,6 +169,37 @@ async function prints(postId, position, d) {
     out.push([...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''));
   }
   return out;
+}
+// ---------------- "Message us" about an open job: just a name and a phone number ----------------
+// Rwandan numbers only (07x xxx xxxx, +250 7x…); the Hub answers by SMS or a call — no WhatsApp.
+function rwPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.startsWith('250')) d = d.slice(3); if (d.startsWith('0')) d = d.slice(1);
+  return /^7[2389]\d{7}$/.test(d) ? '+250' + d : null;
+}
+async function inquire(req, db) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'local', hour = Math.floor(now() / 36e5), k = `inq:${ip}:${hour}`;
+  const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
+  if (h && h.n >= 12) return bad('Too many messages from this connection. Please try again in an hour.', 429);
+  const b = await req.json().catch(() => null); if (!b) return bad('The message didn’t arrive. Please try again.');
+  if (clean(b.website)) return json({ ok: true });                     // a bot filled the hidden field
+  const name = clean(b.name, 60), phone = rwPhone(b.phone);
+  if (name.length < 2) return bad('Write your name.');
+  if (!phone) return bad('Write a Rwandan phone number, like 0788 123 456.');
+  const kind = ['job', 'position', 'general'].includes(b.kind) ? b.kind : 'general';
+  const title = clean(b.title, 80) || 'General message';
+  const img = /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(b.img || '')) ? String(b.img).slice(0, 300) : '';
+  const fp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(title.toLowerCase() + '|' + phone)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const seen = await db.prepare(`SELECT t FROM inq_seen WHERE k=? AND t>?`).bind(fp, now() - 14 * 864e5).first();
+  if (seen) return json({ ok: true, again: true });                    // already have it: don't flood the Hub
+  const id = rid('IQ');
+  await db.batch([
+    db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify({ kind, job: clean(b.job, 60), title, cat: clean(b.cat, 60), loc: clean(b.loc, 60), img, name, phone, member: b.member === true, lang: ['en', 'rw', 'fr'].includes(b.lang) ? b.lang : 'en' })),
+    db.prepare(`INSERT OR REPLACE INTO inq_seen (k,t) VALUES (?,?)`).bind(fp, now()),
+    db.prepare(`DELETE FROM inq_seen WHERE t<?`).bind(now() - 14 * 864e5),
+    db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now())
+  ]);
+  return json({ ok: true, id });
 }
 async function apply(req, db) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local', hour = Math.floor(now() / 36e5), k = `${ip}:${hour}`;
