@@ -15,7 +15,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const T = {
   rw: {
     'gx.p': 'Komeza umanure — iyi myanya yose irafunguye ubu.', 'gx.all': 'Reba imyanya yose ifunguye', 'nav.careers': 'Imyuga', 'nav.guides': 'Inama', 'cx.h': 'Menya imyuga yo mu Rwanda.', 'cx.p': 'Imirimo yose dushyiramo abantu: uko imeze, ibyo abakoresha basaba, n’uko watangira. Bona uwawe, hanyuma udusigire nimero yawe.', 'gd.h': 'Inama ku bashaka akazi', 'gd.p': 'Ibisomwa bigufi kandi bifatika: CV, ikiganiro cy’akazi, icyumweru cya mbere no kwirinda uburiganya.', skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Imyanya wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.see': 'Reba yose', 'u.share': 'Sangiza', 'cn.h': 'Umwuga mwiza wose utangirira ku kiganiro kimwe cy’ukuri.', 'cn.p': 'Elite Jobs Rwanda ibereyeho icyo kiganiro. Tubwire uwo uri we n’ibyo ushoboye — tuzakubwira aho ukwiye. I Kigali, kuva ku wa Mbere kugeza ku wa Gatandatu.', 'cn.d1': 'Ndashaka akazi', 'cn.d1p': 'Dusigire izina na nimero yawe. Umuntu nyawe wo mu ikipe yacu araguhamagara — si imashini.', 'cn.d2': 'Ndashaka abakozi', 'cn.d2p': 'Tubwire imyanya n’umubare w’abantu. Turabashaka, tukabagenzura, tukabaha urutonde rw’abakwiye.', 'cn.d3': 'Mfite ikibazo', 'cn.d3p': 'Ubufatanye, itangazamakuru, CV yo kohereza, cyangwa ikindi. Twandikire — buri email isomwa n’umuntu.', 'cn.hire': 'Saba abakozi', 'cn.l': 'Imirongo itaziguye', 'cn.lp': 'Kuva ku wa Mbere kugeza ku wa Gatandatu, mu masaha y’akazi. Nituticyakira, turaguhamagara.', 'cn.wa': 'WhatsApp — ku bakoresha n’abafatanyabikorwa', 'cn.b': 'Ibyo twemera', 'cn.b1': 'Impano ziri hose. Amahirwe si ko ari hose.', 'cn.b1p': 'Abantu benshi basigaje gusa kumenyekanishwa ku kazi bagenewe. Ni twe tubamenyekanisha.', 'cn.b2': 'CV ni incamake. Umuntu ni inkuru.', 'cn.b2p': 'Niyo mpamvu tuguhamagara aho kugukuramo.', 'cn.b3': 'Akazi gakwiye ntikaguhemba gusa. Gahindura uwo uba we.', 'cn.b3p': 'Ntituzuza imyanya gusa. Dushyira abantu aho bakurira.', 'cn.q': 'Ikibazo si ukumenya niba witeguye akazi. Ni ukumenya niba akazi kakwiteguye.', 'cn.explore': 'Menya imyuga', 'cn.promise': 'Nimero yawe ikoreshwa gusa kukuvugisha ku kazi — ntigurishwa, ntisangizwa utabyemeye.', 'sh.h': 'Sangiza abandi aka kazi', 'sh.copy': 'Koporora umurongo', 'sh.save': 'Bika ifoto y’akazi', 'sh.saveP': 'Ifoto yo gushyira kuri status cyangwa story', 'sh.more': 'Izindi porogaramu', 'sh.moreP': 'Instagram, Snapchat n’izindi', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto atatu', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Imyanya wabitse', 'saved.p': 'Imyanya wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta mwanya urabika. Kanda ku mutima ku mwanya uwo ari wo wose kugira ngo uwubike hano.', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga',
-    'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.msg': 'Twandikire', 'cta.msgapply': 'Saba — dusigire nimero yawe', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
+    'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.msg': 'Twandikire', 'cta.msgapply': 'Saba ubu', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
     'hero.h': 'Bona akazi kawe gakurikira i Kigali.', 'hero.p': 'Dushakira abantu akazi mu mahoteli, za resitora, ibiro n’ibigo by’ubwikorezi i Kigali. Hitamo umwanya, udusigire izina na nimero yawe, ibindi tubikurikirane.',
     'hero.jobs': 'Reba imyanya ihari', 'facts.roles': 'imyanya ifunguye', 'facts.areas': 'ibice by’akazi', 'facts.where': 'n’ahandi mu Rwanda',
     'jobs.h': 'Imyanya ifunguye', 'jobs.p': 'Imyanya yose iri hano irakinguye ubu. Kanda ku mwanya urebe ibyo usabwa n’uko wasaba.', 'jobs.none': 'Nta mwanya uhuye n’ibyo washakishije. Gerageza irindi jambo, cyangwa utwandikire utubwire icyo ushaka.',
@@ -23,13 +23,13 @@ const T = {
     'how.h': 'Uko gusaba bikorwa', 'how.1': 'Hitamo umwanya', 'how.1p': 'Reba imyanya ifunguye uhitemo ukubereye.', 'how.2': 'Twandikire', 'how.2p': 'Kanda “Saba” udusigire izina na nimero ya telefoni. Ushobora no kuduhamagara.', 'how.3': 'Ohereza CV utangire', 'how.3p': 'Tugusaba CV, tugategura ikiganiro cy’akazi, tukaguhuza n’umukoresha.',
     'emp.h': 'Mukeneye abakozi? Tubwire abo mushaka.', 'emp.1': 'Abakozi bo mu tubari, resitora, amahoteli, ibiro, abacuruzi n’abashoferi', 'emp.2': 'Dushaka abakandida, tukabagenzura, tukaboherereza abatoranyijwe', 'emp.3': 'Umuntu umwe cyangwa itsinda ryose, i Kigali no mu Rwanda hose', 'emp.wa': 'Saba abakozi kuri WhatsApp', 'emp.mail': 'Twandikire kuri email',
     'c.h': 'Tuvugane', 'c.p': 'Twandikire, uduhamagare cyangwa utwoherereze email. Dusubiza mu masaha y’akazi, kuva ku wa mbere kugeza ku wa gatandatu.', 'c.call': 'Hamagara', 'c.email': 'Ohereza CV kuri email', 'c.cv': 'Ohereza CV kuri email',
-    'job.what': 'Akazi', 'job.need': 'Ibyo usabwa', 'job.more': 'Indi myanya isa nawo', 'job.apply': 'Saba uyu mwanya', 'job.applyp': 'Dusigire izina na nimero ya telefoni. Tugusubiza kuri SMS cyangwa tukaguhamagara — nta WhatsApp ikenewe.',
+    'job.what': 'Akazi', 'job.need': 'Ibyo usabwa', 'job.more': 'Indi myanya isa nawo', 'job.apply': 'Saba uyu mwanya', 'job.applyp': 'Saba mu bice 4 bigufi. Turaguhamagara — nta WhatsApp ikenewe.',
     'off.h': 'Nta interineti ufite', 'off.p': 'Impapuro wafunguye mbere ziracyakora. Jya kuri interineti urebe imyanya mishya.',
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
     'gx.p': 'Continuez à défiler — tous ces postes sont ouverts maintenant.', 'gx.all': 'Voir toutes les offres, avec filtres', 'nav.careers': 'Métiers', 'nav.guides': 'Guides', 'cx.h': 'Découvrez les métiers au Rwanda.', 'cx.p': 'Tous les métiers pour lesquels nous plaçons des personnes : en quoi consiste le travail, ce que demandent les employeurs et comment commencer. Trouvez le vôtre, puis écrivez-nous par message.', 'gd.h': 'Guides pour chercheurs d’emploi', 'gd.p': 'Des lectures courtes et pratiques : CV, entretiens, première semaine et sécurité.', skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Offres enregistrées', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.see': 'Tout voir', 'u.share': 'Partager', 'cn.h': 'Toute grande carrière commence par une conversation honnête.', 'cn.p': 'Elite Jobs Rwanda existe pour cette conversation. Dites-nous qui vous êtes et ce que vous savez faire — nous vous dirons où est votre place. Kigali, du lundi au samedi.', 'cn.d1': 'Je cherche du travail', 'cn.d1p': 'Laissez votre nom et votre numéro. Une vraie personne de notre équipe vous rappelle — pas un robot.', 'cn.d2': 'Je recrute', 'cn.d2p': 'Dites-nous les postes et le nombre de personnes. Nous les trouvons, les vérifions et vous présentons une sélection utile.', 'cn.d3': 'J’ai une question', 'cn.d3p': 'Partenariats, presse, un CV à envoyer, ou autre chose. Écrivez-nous — chaque e-mail est lu par une personne.', 'cn.hire': 'Demander du personnel', 'cn.l': 'Lignes directes', 'cn.lp': 'Du lundi au samedi, aux heures de bureau. Si nous manquons votre appel, nous rappelons.', 'cn.wa': 'WhatsApp — pour les employeurs et partenaires', 'cn.b': 'Ce que nous croyons', 'cn.b1': 'Le talent est partout. L’accès, non.', 'cn.b1p': 'La plupart des gens sont à une présentation du travail fait pour eux. Cette présentation, c’est nous.', 'cn.b2': 'Un CV est un résumé. Une personne est une histoire.', 'cn.b2p': 'C’est pourquoi nous décrochons le téléphone au lieu de vous filtrer.', 'cn.b3': 'Le bon emploi ne fait pas que payer. Il change qui vous devenez.', 'cn.b3p': 'Nous ne remplissons pas des postes. Nous plaçons des personnes là où elles grandissent.', 'cn.q': 'La question n’est pas de savoir si vous êtes prêt pour le travail. C’est de savoir si le travail est prêt pour vous.', 'cn.explore': 'Explorer les métiers', 'cn.promise': 'Votre numéro sert à vous parler de travail — jamais vendu, jamais partagé sans votre accord.', 'sh.h': 'Partager cette offre', 'sh.copy': 'Copier le lien', 'sh.save': 'Enregistrer la carte', 'sh.saveP': 'Une image pour votre statut ou story', 'sh.more': 'Autres applications', 'sh.moreP': 'Instagram, Snapchat et les autres', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Trois photos', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Offres enregistrées', 'saved.p': 'Les offres enregistrées sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre pour la garder ici.', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité',
-    'cta.wa': 'Discuter sur WhatsApp', 'cta.msg': 'Écrivez-nous', 'cta.msgapply': 'Postuler — laissez votre numéro', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
+    'cta.wa': 'Discuter sur WhatsApp', 'cta.msg': 'Écrivez-nous', 'cta.msgapply': 'Postuler maintenant', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
     'hero.h': 'Trouvez votre prochain emploi à Kigali.', 'hero.p': 'Nous plaçons des personnes dans des hôtels, restaurants, bureaux et entreprises de transport à Kigali. Choisissez un poste, laissez votre nom et votre numéro, et nous nous occupons du reste.',
     'hero.jobs': 'Voir les offres', 'facts.roles': 'postes ouverts', 'facts.areas': 'domaines', 'facts.where': 'et partout au Rwanda',
     'jobs.h': 'Offres d’emploi', 'jobs.p': 'Tous ces postes sont ouverts maintenant. Touchez-en un pour voir le travail et comment postuler.', 'jobs.none': 'Aucune offre ne correspond. Essayez un autre mot, ou écrivez-nous pour nous dire ce que vous cherchez.',
@@ -37,7 +37,7 @@ const T = {
     'how.h': 'Comment postuler', 'how.1': 'Choisissez un poste', 'how.1p': 'Parcourez les offres et choisissez celle qui vous convient.', 'how.2': 'Écrivez-nous', 'how.2p': 'Touchez Postuler et laissez votre nom et votre numéro. Vous pouvez aussi nous appeler.', 'how.3': 'Envoyez votre CV et commencez', 'how.3p': 'Nous vous demandons votre CV, organisons un entretien et vous mettons en contact avec l’employeur.',
     'emp.h': 'Besoin de personnel ? Dites-nous qui vous cherchez.', 'emp.1': 'Personnel de bar, restaurant, hôtel, bureau, vente et chauffeurs', 'emp.2': 'Nous trouvons et vérifions les candidats, puis vous envoyons une sélection', 'emp.3': 'Une personne ou une équipe entière, à Kigali et dans tout le Rwanda', 'emp.wa': 'Demander du personnel sur WhatsApp', 'emp.mail': 'Nous écrire',
     'c.h': 'Parlons-en', 'c.p': 'Écrivez, appelez ou envoyez un e-mail. Nous répondons aux heures de bureau, du lundi au samedi.', 'c.call': 'Appeler', 'c.email': 'Envoyer votre CV', 'c.cv': 'Envoyer votre CV',
-    'job.what': 'Le poste', 'job.need': 'Ce qu’il faut', 'job.more': 'Postes similaires', 'job.apply': 'Postuler à ce poste', 'job.applyp': 'Laissez votre nom et votre numéro. Nous répondons par SMS ou par appel — pas besoin de WhatsApp.',
+    'job.what': 'Le poste', 'job.need': 'Ce qu’il faut', 'job.more': 'Postes similaires', 'job.apply': 'Postuler à ce poste', 'job.applyp': 'Postulez en 4 courtes étapes. Nous vous rappelons — pas besoin de WhatsApp.',
     'off.h': 'Vous êtes hors ligne', 'off.p': 'Les pages déjà ouvertes fonctionnent. Connectez-vous pour voir les dernières offres.',
     'sheet.wa': 'Choisissez un numéro WhatsApp', 'sheet.call': 'Choisissez un numéro à appeler'
   }
@@ -975,82 +975,302 @@ document.addEventListener('pointerover', pre, { passive: true });
 document.addEventListener('touchstart', pre, { passive: true });
 
 
-// ---------------- "Message us": name + phone instead of WhatsApp ----------------
-// The message goes to the Hub's "Open jobs inquiry" rooms; the team answers by SMS or calls. Nothing opens WhatsApp.
-const INQ_T = {
-  en: { h: 'Message us', hj: 'Apply for this job', p: 'Leave your name and phone number. We reply by SMS or call you — no WhatsApp needed.', n: 'Your full name', ph: 'Phone number', send: 'Send', sending: 'Sending…', ok: 'Sent', okp: n => `We’ll text or call you on ${n}. Keep your phone near you.`, again: 'We already have your number for this — we’ll reach you soon.', note: 'We use your number only to contact you about work.', m: 'I’m a member of Elite Jobs Rwanda', mp: 'Optional — tick it if you already joined us.', close: 'Close', err: 'It didn’t send. Check your connection and try again.' },
-  rw: { h: 'Twandikire', hj: 'Saba aka kazi', p: 'Dusigire izina na nimero ya telefoni. Tugusubiza kuri SMS cyangwa tukaguhamagara — nta WhatsApp ikenewe.', n: 'Amazina yawe yose', ph: 'Nimero ya telefoni', send: 'Ohereza', sending: 'Birimo koherezwa…', ok: 'Byoherejwe', okp: n => `Tuzakwandikira cyangwa tuguhamagare kuri ${n}. Gumana telefoni yawe hafi.`, again: 'Nimero yawe twarayibonye — tuzakuvugisha vuba.', note: 'Nimero yawe tuyikoresha gusa tukuvugisha ku kazi.', m: 'Ndi umunyamuryango wa Elite Jobs Rwanda', mp: 'Si itegeko — kanda niba usanzwe uri umunyamuryango.', close: 'Funga', err: 'Ntibyagenze. Reba interineti wongere ugerageze.' },
-  fr: { h: 'Écrivez-nous', hj: 'Postuler à ce poste', p: 'Laissez votre nom et votre numéro. Nous répondons par SMS ou par appel — pas besoin de WhatsApp.', n: 'Votre nom complet', ph: 'Numéro de téléphone', send: 'Envoyer', sending: 'Envoi…', ok: 'Envoyé', okp: n => `Nous vous écrirons ou vous appellerons au ${n}. Gardez votre téléphone près de vous.`, again: 'Nous avons déjà votre numéro pour ceci — nous vous contactons bientôt.', note: 'Votre numéro sert uniquement à vous contacter pour du travail.', m: 'Je suis membre d’Elite Jobs Rwanda', mp: 'Facultatif — cochez si vous êtes déjà membre.', close: 'Fermer', err: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.' }
+// ---------------- Apply for an open job: 4 chapters (replaces WhatsApp) ----------------
+// 1 You · 2 Where & when · 3 Background · 4 Documents. Everything is checked here for speed and again on the server.
+// The application goes to the Hub's "Open jobs inquiry" rooms; the team calls the person back.
+const OA_T = {
+  en: { ch: ['You', 'Where & when', 'Background', 'Documents'], h: 'Apply', hg: 'Send us your application', first: 'First name', last: 'Last name', phone: 'Phone number', hasWa: 'This number has WhatsApp', wa: 'WhatsApp number', email: 'Email', gender: 'Gender', f: 'Female', m: 'Male', born: 'Date of birth', age: n => `Age ${n}`, id: 'National ID number', member: 'I’m a member of Elite Jobs Rwanda', memberP: 'Optional — tick it if you already joined us.',
+    live: 'Where do you live?', work: 'Where do you want to work?', district: 'District', sector: 'Sector', anySector: 'Any sector in this district', shift: 'Shift — choose one', shifts: { day: 'Day', night: 'Night', full: 'Full-time', contract: 'Contract' }, avail: 'When are you available?', avails: { now: 'Right away', week: 'Within a week', weekdays: 'Weekdays', weekends: 'Weekends', nights: 'Nights', anytime: 'Anytime' }, salary: 'Salary you expect (RWF per month)', neg: 'Negotiable',
+    edu: 'Education', edus: { none: 'No formal school', primary: 'Primary', olevel: 'O-Level (S3)', alevel: 'A-Level (S6)', tvet: 'TVET certificate', diploma: 'Diploma (A1)', bachelor: 'Bachelor’s (A0)', master: 'Master’s or higher' }, school: 'School or field (optional)', exp: 'Work experience', expP: 'Your last jobs, newest first — up to 3.', at: 'Workplace', role: 'Your role', from: 'From', to: 'Until', still: 'I still work here', addJob: 'Add another job', noexp: 'No work experience yet', remove: 'Remove',
+    photos: '3 photos of you', photosP: 'Real photos only: your face clear, no filters, no screenshots, no ID cards or documents. Taking them now with the camera is best.', take: 'Take photo', pick: 'Choose', cv: 'Your CV', cvP: 'PDF, Word or a photo — up to 1.9 MB.', cert: 'Certificate or diploma', certP: 'Optional and private — only our reviewers can open it.', file: 'Choose file', consent: 'This is true, and Elite Jobs Rwanda may use it to find me work.',
+    next: 'Continue', back: 'Back', send: 'Send application', sending: 'Sending…', ok: 'Application sent', okp: n => `We’ll call you on ${n}. Keep your phone near you.`, again: 'We already have your application for this — we’ll call you soon.', close: 'Close', err: 'It didn’t send. Check your connection and try again.',
+    women: 'Women only — the employer’s requirement', men: 'Men only — the employer’s requirement' },
+  rw: { ch: ['Wowe', 'Aho n’igihe', 'Amashuri n’akazi', 'Inyandiko'], h: 'Saba', hg: 'Twoherereze ubusabe bwawe', first: 'Izina', last: 'Irindi zina', phone: 'Nimero ya telefoni', hasWa: 'Iyi nimero ifite WhatsApp', wa: 'Nimero ya WhatsApp', email: 'Email', gender: 'Igitsina', f: 'Gore', m: 'Gabo', born: 'Itariki y’amavuko', age: n => `Imyaka ${n}`, id: 'Nimero y’indangamuntu', member: 'Ndi umunyamuryango wa Elite Jobs Rwanda', memberP: 'Si itegeko — kanda niba usanzwe uri umunyamuryango.',
+    live: 'Utuye he?', work: 'Wifuza gukorera he?', district: 'Akarere', sector: 'Umurenge', anySector: 'Umurenge uwo ari wo wose', shift: 'Igihe cy’akazi — hitamo kimwe', shifts: { day: 'Ku manywa', night: 'Nijoro', full: 'Igihe cyose', contract: 'Amasezerano' }, avail: 'Uboneka ryari?', avails: { now: 'Ako kanya', week: 'Mu cyumweru', weekdays: 'Iminsi y’akazi', weekends: 'Impera z’icyumweru', nights: 'Nijoro', anytime: 'Igihe cyose' }, salary: 'Umushahara wifuza (RWF ku kwezi)', neg: 'Tuzabiganiraho',
+    edu: 'Amashuri', edus: { none: 'Nta mashuri', primary: 'Abanza', olevel: 'O-Level (S3)', alevel: 'A-Level (S6)', tvet: 'Impamyabumenyi ya TVET', diploma: 'Diploma (A1)', bachelor: 'Licence (A0)', master: 'Master cyangwa hejuru' }, school: 'Ishuri cyangwa ibyo wize (si itegeko)', exp: 'Uburambe mu kazi', expP: 'Akazi wakoze, uhereye ku gaheruka — kugeza kuri 3.', at: 'Aho wakoraga', role: 'Icyo wakoraga', from: 'Kuva', to: 'Kugeza', still: 'Ndacyahakora', addJob: 'Ongeraho akandi kazi', noexp: 'Nta burambe ndafite', remove: 'Kuraho',
+    photos: 'Amafoto 3 yawe', photosP: 'Amafoto nyayo gusa: isura igaragara neza, nta filters, nta screenshot, nta ndangamuntu. Byiza ni ukwifotora ubu.', take: 'Ifotore', pick: 'Hitamo', cv: 'CV yawe', cvP: 'PDF, Word cyangwa ifoto — kugeza kuri 1.9 MB.', cert: 'Impamyabumenyi', certP: 'Si itegeko kandi ni ibanga — abasuzuma bacu bonyine ni bo bayifungura.', file: 'Hitamo dosiye', consent: 'Ibi ni ukuri, kandi Elite Jobs Rwanda ishobora kubikoresha inshakira akazi.',
+    next: 'Komeza', back: 'Subira inyuma', send: 'Ohereza ubusabe', sending: 'Birimo koherezwa…', ok: 'Ubusabe bwoherejwe', okp: n => `Tuzaguhamagara kuri ${n}. Gumana telefoni yawe hafi.`, again: 'Ubusabe bwawe twarabubonye — tuzaguhamagara vuba.', close: 'Funga', err: 'Ntibyagenze. Reba interineti wongere ugerageze.',
+    women: 'Abagore gusa — ni icyifuzo cy’umukoresha', men: 'Abagabo gusa — ni icyifuzo cy’umukoresha' },
+  fr: { ch: ['Vous', 'Lieu et horaires', 'Parcours', 'Documents'], h: 'Postuler', hg: 'Envoyez-nous votre candidature', first: 'Prénom', last: 'Nom', phone: 'Numéro de téléphone', hasWa: 'Ce numéro a WhatsApp', wa: 'Numéro WhatsApp', email: 'E-mail', gender: 'Genre', f: 'Femme', m: 'Homme', born: 'Date de naissance', age: n => `${n} ans`, id: 'Numéro de carte d’identité', member: 'Je suis membre d’Elite Jobs Rwanda', memberP: 'Facultatif — cochez si vous êtes déjà membre.',
+    live: 'Où habitez-vous ?', work: 'Où voulez-vous travailler ?', district: 'District', sector: 'Secteur', anySector: 'N’importe quel secteur du district', shift: 'Horaire — un seul choix', shifts: { day: 'Jour', night: 'Nuit', full: 'Temps plein', contract: 'Contrat' }, avail: 'Quand êtes-vous disponible ?', avails: { now: 'Tout de suite', week: 'Dans la semaine', weekdays: 'En semaine', weekends: 'Le week-end', nights: 'La nuit', anytime: 'À tout moment' }, salary: 'Salaire souhaité (RWF par mois)', neg: 'Négociable',
+    edu: 'Études', edus: { none: 'Pas d’école', primary: 'Primaire', olevel: 'O-Level (S3)', alevel: 'A-Level (S6)', tvet: 'Certificat TVET', diploma: 'Diplôme (A1)', bachelor: 'Licence (A0)', master: 'Master ou plus' }, school: 'École ou domaine (facultatif)', exp: 'Expérience', expP: 'Vos derniers emplois, le plus récent d’abord — jusqu’à 3.', at: 'Employeur', role: 'Votre poste', from: 'Du', to: 'Au', still: 'J’y travaille encore', addJob: 'Ajouter un emploi', noexp: 'Pas encore d’expérience', remove: 'Retirer',
+    photos: '3 photos de vous', photosP: 'De vraies photos seulement : visage net, sans filtre, sans capture d’écran, sans pièce d’identité. Le mieux : les prendre maintenant.', take: 'Prendre', pick: 'Choisir', cv: 'Votre CV', cvP: 'PDF, Word ou photo — jusqu’à 1,9 Mo.', cert: 'Certificat ou diplôme', certP: 'Facultatif et privé — seuls nos recruteurs peuvent l’ouvrir.', file: 'Choisir un fichier', consent: 'C’est exact, et Elite Jobs Rwanda peut l’utiliser pour me trouver du travail.',
+    next: 'Continuer', back: 'Retour', send: 'Envoyer la candidature', sending: 'Envoi…', ok: 'Candidature envoyée', okp: n => `Nous vous appellerons au ${n}. Gardez votre téléphone près de vous.`, again: 'Nous avons déjà votre candidature — nous vous appelons bientôt.', close: 'Fermer', err: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.',
+    women: 'Femmes uniquement — exigence de l’employeur', men: 'Hommes uniquement — exigence de l’employeur' }
 };
-const iq = k => (INQ_T[lang] || INQ_T.en)[k];
-let inqCtx = null, inqFocus = null;
-function inqEl() {
-  let el = $('#inq'); if (el) return el;
-  el = document.createElement('div'); el.id = 'inq'; el.className = 'inq'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<div class="inq-bg" data-inq-close></div><form class="inq-in" role="dialog" aria-modal="true" aria-labelledby="inq-t" novalidate>
-    <i class="inq-grab" aria-hidden="true"></i><button class="inq-x" type="button" data-inq-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-    <div class="inq-form"><header class="inq-head"><span class="inq-art" data-inq-art aria-hidden="true"></span><div><small data-inq-kicker></small><h2 id="inq-t" data-inq-title></h2></div></header>
-    <p class="inq-p" data-inq-p></p>
-    <label class="inq-f"><span data-inq-ln></span><input name="name" autocomplete="name" maxlength="60" required></label>
-    <label class="inq-f"><span data-inq-lp></span><span class="inq-tel"><b>+250</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="788 123 456" required></span></label>
-    <label class="inq-mem"><input type="checkbox" name="member"><span class="inq-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b data-inq-lm></b><small data-inq-lmp></small></span></label>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="inq-err" data-inq-err role="alert"></p>
-    <button class="btn btn-p inq-send" type="submit"></button><small class="inq-note" data-inq-note></small></div>
-    <div class="inq-done" hidden><span class="inq-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2 data-inq-ok></h2><p data-inq-okp></p><button class="btn btn-g" type="button" data-inq-close></button></div></form>`;
+const oT = () => OA_T[lang] || OA_T.en;
+const OA_ERR = {
+  names: { en: 'Write your first name and your last name.', rw: 'Andika izina n’irindi zina.', fr: 'Écrivez votre prénom et votre nom.' },
+  phone: { en: 'Write a Rwandan phone number, like 0788 123 456.', rw: 'Andika nimero yo mu Rwanda, nka 0788 123 456.', fr: 'Écrivez un numéro rwandais, comme 0788 123 456.' },
+  wa: { en: 'Your WhatsApp number isn’t a Rwandan number.', rw: 'Nimero ya WhatsApp si iyo mu Rwanda.', fr: 'Le numéro WhatsApp n’est pas rwandais.' },
+  email: { en: 'Write a full email address, like name@gmail.com.', rw: 'Andika email yuzuye, nka izina@gmail.com.', fr: 'Écrivez un e-mail complet, comme nom@gmail.com.' },
+  emailDomain: { en: 'That email address can’t receive mail. Check the part after @.', rw: 'Iyi email ntishobora kwakira ubutumwa. Reba igice kiri nyuma ya @.', fr: 'Cette adresse ne peut pas recevoir d’e-mails. Vérifiez la partie après @.' },
+  emailTemp: { en: 'Use your own email address, not a temporary one.', rw: 'Koresha email yawe bwite, si iy’igihe gito.', fr: 'Utilisez votre propre e-mail, pas une adresse temporaire.' },
+  gender: { en: 'Choose your gender.', rw: 'Hitamo igitsina.', fr: 'Choisissez votre genre.' },
+  genderJob: { en: g => `This job is for ${g === 'f' ? 'women' : 'men'} only — that is the employer’s requirement. Look at the other open jobs.`, rw: g => `Aka kazi ni ak’${g === 'f' ? 'abagore' : 'abagabo'} gusa — ni icyifuzo cy’umukoresha. Reba indi myanya ifunguye.`, fr: g => `Ce poste est réservé aux ${g === 'f' ? 'femmes' : 'hommes'} — exigence de l’employeur. Regardez les autres offres.` },
+  born: { en: 'Check your date of birth — you need to be between 16 and 70.', rw: 'Reba itariki y’amavuko — ugomba kuba ufite imyaka hagati ya 16 na 70.', fr: 'Vérifiez votre date de naissance — entre 16 et 70 ans.' },
+  id: { en: 'Your national ID number has 16 digits.', rw: 'Nimero y’indangamuntu igira imibare 16.', fr: 'Le numéro d’identité a 16 chiffres.' },
+  live: { en: 'Choose the district and sector where you live.', rw: 'Hitamo akarere n’umurenge utuyemo.', fr: 'Choisissez le district et le secteur où vous habitez.' },
+  work: { en: 'Choose the district and sector where you want to work.', rw: 'Hitamo akarere n’umurenge wifuza gukoreramo.', fr: 'Choisissez le district et le secteur où vous voulez travailler.' },
+  shift: { en: 'Choose one shift.', rw: 'Hitamo igihe kimwe cy’akazi.', fr: 'Choisissez un horaire.' },
+  avail: { en: 'Tick when you are available.', rw: 'Kanda igihe uboneka.', fr: 'Cochez quand vous êtes disponible.' },
+  salary: { en: 'Write the monthly salary you expect in RWF, or tick “Negotiable”.', rw: 'Andika umushahara wifuza ku kwezi, cyangwa ukande “Tuzabiganiraho”.', fr: 'Indiquez le salaire mensuel souhaité, ou cochez « Négociable ».' },
+  edu: { en: 'Choose your education level.', rw: 'Hitamo amashuri wize.', fr: 'Choisissez votre niveau d’études.' },
+  exp: { en: 'Add where you worked, or tick “No work experience yet”.', rw: 'Ongeraho aho wakoze, cyangwa ukande “Nta burambe ndafite”.', fr: 'Ajoutez où vous avez travaillé, ou cochez « Pas encore d’expérience ».' },
+  expBad: { en: 'Check the workplace, role and dates for each job you listed.', rw: 'Reba aho wakoze, icyo wakoraga n’amatariki.', fr: 'Vérifiez l’employeur, le poste et les dates.' },
+  photos: { en: 'Add 3 real photos of yourself.', rw: 'Ongeraho amafoto 3 nyayo yawe.', fr: 'Ajoutez 3 vraies photos de vous.' },
+  cv: { en: 'Add your CV.', rw: 'Ongeraho CV yawe.', fr: 'Ajoutez votre CV.' },
+  consent: { en: 'Tick the box to confirm, then send.', rw: 'Kanda akazu wemeze, hanyuma wohereze.', fr: 'Cochez la case pour confirmer, puis envoyez.' }
+};
+const oE = (k, ...a) => { const v = (OA_ERR[k] || {})[lang] || OA_ERR[k].en; return typeof v === 'function' ? v(...a) : v };
+
+// ---- genuine photos: images only; screenshots, AI-made and filter-app photos are refused ----
+// Read from the file itself before it is made smaller: EXIF camera details, editing software, C2PA / IPTC "made by AI" labels.
+// Honest limit: no check can catch every edited or generated picture. Photos without camera details are allowed but marked for the reviewer.
+const AI_RX = /trainedAlgorithmicMedia|compositeSynthetic|algorithmicMedia|midjourney|dall[-·.\s]?e|stable[\s_-]?diffusion|adobe firefly|firefly|imagen|openai|chatgpt|leonardo\.ai|ideogram|nightcafe|novelai|comfyui|automatic1111|flux\.1|bing image creator|meta ai|grok/i;
+const FILTER_RX = /faceapp|facetune|meitu|beautyplus|beautycam|snapseed|picsart|snapchat|b612|\bsnow\b|vsco|lightroom|photoshop|remini|youcam|airbrush|lensa|prequel|perfect365|retrica|faceu|ulike|picsart|canva|fotor|pixlr/i;
+const latin = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return s };
+function exifTags(u) {
+  // a small EXIF reader: IFD0 Make/Model/Software and the Exif sub-IFD DateTimeOriginal
+  const out = {}; let i = 2;
+  if (u[0] !== 0xFF || u[1] !== 0xD8) return out;
+  while (i < u.length - 4) {
+    if (u[i] !== 0xFF) break; const mk = u[i + 1], len = (u[i + 2] << 8) | u[i + 3];
+    if (mk === 0xE1 && u[i + 4] === 0x45 && u[i + 5] === 0x78 && u[i + 6] === 0x69 && u[i + 7] === 0x66) {
+      const t = i + 10, le = u[t] === 0x49, r16 = o => le ? u[t + o] | (u[t + o + 1] << 8) : (u[t + o] << 8) | u[t + o + 1], r32 = o => le ? (u[t + o] | (u[t + o + 1] << 8) | (u[t + o + 2] << 16) | (u[t + o + 3] << 24)) >>> 0 : ((u[t + o] << 24) | (u[t + o + 1] << 16) | (u[t + o + 2] << 8) | u[t + o + 3]) >>> 0;
+      const str = (o, n) => { let s = ''; for (let k = 0; k < n - 1 && t + o + k < u.length; k++) { const c = u[t + o + k]; if (!c) break; s += String.fromCharCode(c) } return s.trim() };
+      const ifd = (o, want) => { const n = r16(o); for (let k = 0; k < n && k < 300; k++) { const e = o + 2 + k * 12, tag = r16(e), cnt = r32(e + 4), val = cnt > 4 ? r32(e + 8) : e + 8; if (want[tag]) out[want[tag]] = tag === 0x8769 ? r32(e + 8) : str(val, cnt) } };
+      try { ifd(r32(4), { 0x010F: 'make', 0x0110: 'model', 0x0131: 'software', 0x8769: 'exif' }); if (out.exif) ifd(out.exif, { 0x9003: 'taken' }); } catch (e) {}
+      return out;
+    }
+    if (mk === 0xDA) break; i += 2 + len;
+  }
+  return out;
+}
+async function photoCheck(file, seen) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')) return { ok: false, why: 'type' };
+  if (/screen ?shot|screenshot|screen_shot|capture d.?écran/i.test(file.name || '')) return { ok: false, why: 'screenshot' };
+  const head = new Uint8Array(await file.slice(0, Math.min(file.size, 600e3)).arrayBuffer()), tail = file.size > 600e3 ? new Uint8Array(await file.slice(-150e3).arrayBuffer()) : new Uint8Array(0);
+  const txt = latin(head) + latin(tail);
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', head.subarray(0, 200e3)))).slice(0, 12).join('.');
+  if (seen.includes(hash)) return { ok: false, why: 'same' };
+  if (AI_RX.test(txt) || /tEXtparameters[\s\S]{0,400}(Steps|Sampler|CFG scale)/.test(txt)) return { ok: false, why: 'ai' };
+  if (/screenshot|screen capture|iOS Screenshot/i.test(txt)) return { ok: false, why: 'screenshot' };
+  const ex = exifTags(head), soft = (ex.software || '') + ' ' + txt.slice(0, 4000);
+  if (FILTER_RX.test(ex.software || '') || /<xmp:CreatorTool>[^<]*(faceapp|facetune|meitu|snapseed|picsart|snapchat|lightroom|photoshop|remini|lensa)/i.test(txt)) return { ok: false, why: 'filter' };
+  const camera = [ex.make, ex.model].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 60);
+  let w = 0, h = 0; try { const b = await createImageBitmap(file); w = b.width; h = b.height; b.close && b.close() } catch (e) { return { ok: false, why: 'read' } }
+  if (Math.min(w, h) < 480) return { ok: false, why: 'small' };
+  if (!camera && /^image\/(png|webp)$/i.test(file.type)) return { ok: false, why: 'screenshot' };  // camera photos are JPEG/HEIC with camera details
+  void soft;
+  return { ok: true, hash, camera, taken: (ex.taken || '').slice(0, 16), flags: camera ? [] : ['no-camera'] };
+}
+const PH_WHY = {
+  type: { en: 'That isn’t a photo. Use a JPG photo of yourself.', rw: 'Iyo si ifoto. Koresha ifoto yawe ya JPG.', fr: 'Ce n’est pas une photo. Utilisez une photo JPG de vous.' },
+  screenshot: { en: 'This looks like a screenshot or a saved picture. Take a real photo with the camera.', rw: 'Iyi isa na screenshot cyangwa ifoto yabitswe. Ifotore ukoresheje kamera.', fr: 'Ça ressemble à une capture d’écran. Prenez une vraie photo avec l’appareil.' },
+  ai: { en: 'This picture is marked as made by AI. Use a real photo of yourself.', rw: 'Iyi foto yakozwe na AI. Koresha ifoto nyayo yawe.', fr: 'Cette image est marquée comme créée par IA. Utilisez une vraie photo.' },
+  filter: { en: 'This photo was changed with a filter or editing app. Use the photo straight from the camera.', rw: 'Iyi foto yahinduwe na filter cyangwa porogaramu. Koresha ifoto uko kamera yayifashe.', fr: 'Cette photo a été retouchée. Utilisez la photo telle que l’appareil l’a prise.' },
+  small: { en: 'This photo is too small. Use a clearer photo.', rw: 'Iyi foto ni nto cyane. Koresha ifoto igaragara neza.', fr: 'Photo trop petite. Utilisez une photo plus nette.' },
+  same: { en: 'You already added this photo. Use 3 different photos.', rw: 'Iyi foto wayishyizemo. Koresha amafoto 3 atandukanye.', fr: 'Photo déjà ajoutée. Utilisez 3 photos différentes.' },
+  read: { en: 'This photo couldn’t be opened. Try another one, or take a new photo.', rw: 'Iyi foto ntiyafunguka. Gerageza indi.', fr: 'Impossible d’ouvrir cette photo. Essayez-en une autre.' }
+};
+const phWhy = k => (PH_WHY[k] || PH_WHY.read)[lang] || PH_WHY[k].en;
+
+let OA = null, oaFocus = null, RWGEO = null;
+const oaGeo = () => RWGEO ? Promise.resolve(RWGEO) : fetch('/rw.json').then(r => r.json()).then(d => (RWGEO = d));
+function oaDistricts(sel) { return `<option value="">—</option>` + (RWGEO || []).map(p => `<optgroup label="${esc(p.p)}">${p.d.map(d => `<option ${d.n === sel ? 'selected' : ''}>${esc(d.n)}</option>`).join('')}</optgroup>`).join('') }
+function oaSectors(d, sel, any) { const x = (RWGEO || []).flatMap(p => p.d).find(y => y.n === d); return `<option value="">—</option>${any ? `<option value="any" ${sel === 'any' ? 'selected' : ''}>${esc(oT().anySector)}</option>` : ''}` + (x ? x.s.map(s => `<option ${s === sel ? 'selected' : ''}>${esc(s)}</option>`).join('') : '') }
+function oaEl() {
+  let el = $('#oa'); if (el) return el;
+  el = document.createElement('div'); el.id = 'oa'; el.className = 'oa'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="oa-bg" data-oa-close></div><form class="oa-in" role="dialog" aria-modal="true" aria-labelledby="oa-t" novalidate><i class="inq-grab" aria-hidden="true"></i></form>`;
   document.body.append(el);
-  el.addEventListener('click', e => { if (e.target.closest('[data-inq-close]')) { buzz(); inqClose() } });
-  $('form', el).addEventListener('submit', inqSend);
-  $('form', el).addEventListener('input', () => { $('[data-inq-err]', el).textContent = '' });
+  el.addEventListener('click', oaClick); el.addEventListener('change', oaChange); el.addEventListener('input', oaInput);
+  $('form', el).addEventListener('submit', e => { e.preventDefault(); oaNext() });
   return el;
 }
-function openInq(title, kind) {
-  const el = inqEl(), f = $('form', el), job = title && (window.JOBS || []).find(j => j.t === title);
-  inqCtx = job ? { kind: 'job', job: job.id, title: job.t, cat: job.c, loc: job.l || 'Kigali', img: job.i || '' } : title ? { kind: kind || 'position', title } : { kind: 'general', title: 'General message' };
-  inqFocus = document.activeElement;
-  $('[data-inq-kicker]', el).textContent = job ? [job.c, job.l].filter(Boolean).join(' · ') : title ? (lang === 'rw' ? 'Umwanya' : lang === 'fr' ? 'Poste' : 'Position') : 'Elite Jobs Rwanda';
-  $('[data-inq-title]', el).textContent = job ? job.t : title || iq('h');
-  const art = $('[data-inq-art]', el); art.innerHTML = job && job.i ? `<img alt="" src="${esc(job.i)}?auto=format&fit=crop&w=160&h=200&q=70" onerror="this.remove()">` : `<svg class="ico" viewBox="0 0 24 24"><path d="M4 6.5c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2h-6.5L7 20v-3.5H6c-1.1 0-2-.9-2-2z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>`;
-  $('[data-inq-p]', el).textContent = iq('p'); $('[data-inq-lm]', el).textContent = iq('m'); $('[data-inq-lmp]', el).textContent = iq('mp'); $('[data-inq-ln]', el).textContent = iq('n'); $('[data-inq-lp]', el).textContent = iq('ph');
-  $('.inq-send', f).textContent = iq('send'); $('[data-inq-note]', el).textContent = iq('note'); $('.inq-done .btn', el).textContent = iq('close');
-  $('[data-inq-err]', el).textContent = ''; $('.inq-form', el).hidden = false; $('.inq-done', el).hidden = true;
-  try { const m = JSON.parse(localStorage.getItem('ej-me') || '{}'); if (m.n && !f.name.value) f.name.value = m.n; if (m.p && !f.phone.value) f.phone.value = m.p; if (m.m) f.member.checked = true } catch (e) {}
+function openInq(title, kind) { return openApp(title, kind) }
+function openApp(title, kind) {
+  const el = oaEl(), job = title && (window.JOBS || []).find(j => j.t === title);
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('ej-me2') || '{}') } catch (e) {}
+  OA = { step: 0, ctx: job ? { kind: 'job', job: job.id, title: job.t, cat: job.c, loc: job.l || 'Kigali', img: job.i || '', g: job.g || '' } : title ? { kind: kind || 'position', title } : { kind: 'general', title: 'General application' },
+    v: Object.assign({ hasWa: true, exp: [{}], avail: [] }, saved), photos: [null, null, null], checks: [null, null, null], cv: null, cert: null, busy: false, done: null };
+  oaFocus = document.activeElement;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
-  try { history.pushState({ inq: 1 }, '') } catch (e) {}
-  setTimeout(() => (f.name.value ? f.phone : f.name).focus({ preventScroll: true }), 80);
+  try { history.pushState({ oa: 1 }, '') } catch (e) {}
+  oaGeo().catch(() => {}).finally(() => { oaRender(); setTimeout(() => { const f = $('#oa input:not([type=hidden]),#oa select'); f && f.focus({ preventScroll: true }) }, 80) });
+  oaRender();
 }
-let inqBack = false;
-function inqClose(fromBack) {
-  const el = $('#inq'); if (!el || !el.classList.contains('on')) return;
-  el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
-  if (!fromBack) { try { if (history.state && history.state.inq) { inqBack = true; history.back() } } catch (e) {} }
-  inqFocus && inqFocus.focus && inqFocus.focus({ preventScroll: true });
+let oaBack = false;
+function oaClose(fromBack) {
+  const el = $('#oa'); if (!el || !el.classList.contains('on')) return;
+  oaKeep(); el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  if (!fromBack) { try { if (history.state && history.state.oa) { oaBack = true; history.back() } } catch (e) {} }
+  oaFocus && oaFocus.focus && oaFocus.focus({ preventScroll: true });
 }
-async function inqSend(e) {
-  e.preventDefault(); const f = e.target, el = $('#inq'), err = $('[data-inq-err]', el), b = $('.inq-send', f);
-  const name = f.name.value.trim(), phone = f.phone.value.trim(); err.textContent = '';
-  const d = phone.replace(/\D/g, '').replace(/^250/, '').replace(/^0/, '');
-  if (name.length < 2) { err.textContent = lang === 'rw' ? 'Andika izina ryawe.' : lang === 'fr' ? 'Écrivez votre nom.' : 'Write your name.'; buzz([10, 40, 10]); return f.name.focus() }
-  if (!/^7[2389]\d{7}$/.test(d)) { err.textContent = lang === 'rw' ? 'Andika nimero yo mu Rwanda, nka 0788 123 456.' : lang === 'fr' ? 'Écrivez un numéro rwandais, comme 0788 123 456.' : 'Write a Rwandan phone number, like 0788 123 456.'; buzz([10, 40, 10]); return f.phone.focus() }
-  b.disabled = true; b.textContent = iq('sending');
+// remember the easy fields on this phone (never the ID number, files or photos)
+function oaKeep() { if (!OA) return; const v = OA.v; try { localStorage.setItem('ej-me2', JSON.stringify({ first: v.first, last: v.last, phone: v.phone, hasWa: v.hasWa, wa: v.wa, email: v.email, gender: v.gender, born: v.born, member: v.member, live_d: v.live_d, live_s: v.live_s, edu: v.edu, school: v.school })) } catch (e) {} }
+const oaAge = b => { if (!/^\d{4}-\d{2}-\d{2}$/.test(b || '')) return 0; return Math.floor((Date.now() - Date.parse(b)) / 31557600000) };
+function oaRender() {
+  const el = $('#oa'); if (!el || !OA) return; const T = oT(), v = OA.v, c = OA.ctx, f = $('form', el), s = OA.step;
+  if (OA.done) { f.innerHTML = `<i class="inq-grab" aria-hidden="true"></i><div class="inq-done"><span class="inq-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${esc(OA.done.again ? '✓' : T.ok)}</h2><p>${esc(OA.done.again ? T.again : T.okp(OA.done.nice))}</p><button class="btn btn-g" type="button" data-oa-close>${esc(T.close)}</button></div>`; return }
+  const seg = (name, opts, cur) => `<div class="oa-seg" role="radiogroup">${opts.map(([k, l]) => `<label class="${cur === k ? 'on' : ''}"><input type="radio" name="${name}" value="${k}" ${cur === k ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>`;
+  const gReq = c.g ? `<p class="oa-req">${esc(c.g === 'f' ? T.women : T.men)}</p>` : '';
+  const ch = [
+    () => `<div class="oa-2"><label class="inq-f"><span>${T.first}</span><input name="first" autocomplete="given-name" maxlength="40" value="${esc(v.first || '')}"></label><label class="inq-f"><span>${T.last}</span><input name="last" autocomplete="family-name" maxlength="40" value="${esc(v.last || '')}"></label></div>
+      <label class="inq-f"><span>${T.phone}</span><span class="inq-tel"><b>+250</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="788 123 456" value="${esc(v.phone || '')}"></span></label>
+      <label class="oa-tog"><input type="checkbox" name="hasWa" ${v.hasWa ? 'checked' : ''}><i aria-hidden="true"></i><span>${T.hasWa}</span></label>
+      ${v.hasWa ? '' : `<label class="inq-f"><span>${T.wa}</span><span class="inq-tel"><b>+250</b><input name="wa" type="tel" inputmode="tel" maxlength="16" placeholder="788 123 456" value="${esc(v.wa || '')}"></span></label>`}
+      <label class="inq-f"><span>${T.email}</span><span class="oa-em"><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com" value="${esc(v.email || '')}"><i class="oa-emst ${OA.emOk === true ? 'ok' : OA.emOk === false ? 'no' : ''}" aria-hidden="true"></i></span></label>
+      <div class="inq-f"><span>${T.gender}</span>${seg('gender', [['f', T.f], ['m', T.m]], v.gender)}${gReq}</div>
+      <div class="oa-2"><label class="inq-f"><span>${T.born} ${oaAge(v.born) ? `<small class="oa-age">${T.age(oaAge(v.born))}</small>` : ''}</span><input name="born" type="date" max="${new Date(Date.now() - 16 * 31557600000).toISOString().slice(0, 10)}" min="${new Date(Date.now() - 71 * 31557600000).toISOString().slice(0, 10)}" value="${esc(v.born || '')}"></label>
+      <label class="inq-f"><span>${T.id}</span><input name="idno" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="1 1998 8 0012345 0 12" value="${esc(v.idno || '')}"></label></div>
+      <p class="oa-warn" data-oa-idw hidden></p>
+      <label class="inq-mem"><input type="checkbox" name="member" ${v.member ? 'checked' : ''}><span class="inq-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${T.member}</b><small>${T.memberP}</small></span></label>`,
+    () => `<fieldset class="oa-place"><legend>${T.live}</legend><div class="oa-2"><label class="inq-f"><span>${T.district}</span><select name="live_d">${oaDistricts(v.live_d)}</select></label><label class="inq-f"><span>${T.sector}</span><select name="live_s" ${v.live_d ? '' : 'disabled'}>${oaSectors(v.live_d, v.live_s)}</select></label></div></fieldset>
+      <fieldset class="oa-place"><legend>${T.work}</legend><div class="oa-2"><label class="inq-f"><span>${T.district}</span><select name="work_d">${oaDistricts(v.work_d)}</select></label><label class="inq-f"><span>${T.sector}</span><select name="work_s" ${v.work_d ? '' : 'disabled'}>${oaSectors(v.work_d, v.work_s, true)}</select></label></div></fieldset>
+      <div class="inq-f"><span>${T.shift}</span>${seg('shift', Object.entries(T.shifts), v.shift)}</div>
+      <div class="inq-f"><span>${T.avail}</span><div class="oa-chips">${Object.entries(T.avails).map(([k, l]) => `<label class="${v.avail.includes(k) ? 'on' : ''}"><input type="checkbox" name="avail" value="${k}" ${v.avail.includes(k) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div></div>
+      <label class="inq-f"><span>${T.salary}</span><span class="oa-sal"><input name="salary" inputmode="numeric" maxlength="12" placeholder="150 000" value="${esc(v.salary || '')}" ${v.salneg ? 'disabled' : ''}><label class="oa-tog sm"><input type="checkbox" name="salneg" ${v.salneg ? 'checked' : ''}><i aria-hidden="true"></i><span>${T.neg}</span></label></span></label>`,
+    () => `<div class="oa-2"><label class="inq-f"><span>${T.edu}</span><select name="edu"><option value="">—</option>${Object.entries(T.edus).map(([k, l]) => `<option value="${k}" ${v.edu === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="inq-f"><span>${T.school}</span><input name="school" maxlength="100" value="${esc(v.school || '')}"></label></div>
+      <div class="inq-f"><span>${T.exp}</span><small class="oa-help">${T.expP}</small></div>
+      ${v.noexp ? '' : v.exp.map((x, i) => `<div class="oa-job" data-i="${i}"><div class="oa-2"><label class="inq-f"><span>${T.at}</span><input name="at" maxlength="80" value="${esc(x.at || '')}"></label><label class="inq-f"><span>${T.role}</span><input name="role" maxlength="60" value="${esc(x.role || '')}"></label></div>
+        <div class="oa-2"><label class="inq-f"><span>${T.from}</span><input name="from" type="month" max="${new Date().toISOString().slice(0, 7)}" value="${esc(x.from || '')}"></label><label class="inq-f"><span>${T.to}</span><input name="to" type="month" max="${new Date().toISOString().slice(0, 7)}" value="${esc(x.to || '')}" ${x.now ? 'disabled' : ''}></label></div>
+        <div class="oa-jrow"><label class="oa-tog sm"><input type="checkbox" name="now" ${x.now ? 'checked' : ''}><i aria-hidden="true"></i><span>${T.still}</span></label>${v.exp.length > 1 ? `<button type="button" class="oa-link" data-oa-rm="${i}">${T.remove}</button>` : ''}</div></div>`).join('')}
+      ${!v.noexp && v.exp.length < 3 ? `<button type="button" class="btn btn-g oa-add" data-oa-add>+ ${T.addJob}</button>` : ''}
+      <label class="oa-tog"><input type="checkbox" name="noexp" ${v.noexp ? 'checked' : ''}><i aria-hidden="true"></i><span>${T.noexp}</span></label>`,
+    () => `<div class="inq-f"><span>${T.photos}</span><small class="oa-help">${T.photosP}</small></div>
+      <div class="oa-shots">${[0, 1, 2].map(i => { const p = OA.photos[i], ck = OA.checks[i]; return `<div class="oa-shot ${p ? 'has' : ''} ${ck && ck.err ? 'bad' : ''}">${p ? `<img alt="" src="${p.url}">` : `<span class="oa-shot-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8.5c0-1.1.9-2 2-2h1.6l1.4-2h6l1.4 2H18c1.1 0 2 .9 2 2V17c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></svg></span>`}
+        <div class="oa-shot-a"><label class="oa-mini"><input type="file" accept="image/*" capture="user" data-oa-photo="${i}">${T.take}</label><label class="oa-mini"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-oa-photo="${i}">${T.pick}</label></div>
+        ${ck ? `<small class="oa-ck ${ck.err ? 'no' : ck.flags && ck.flags.length ? 'warn' : 'ok'}">${ck.busy ? '…' : ck.err ? esc(ck.err) : ck.camera ? '✓ ' + esc(ck.camera) : '✓ ' + (lang === 'rw' ? 'Ifoto' : 'Photo')}</small>` : ''}</div>` }).join('')}</div>
+      <div class="oa-docs"><label class="oa-doc ${OA.cv ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" data-oa-doc="cv"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 15.5h4"/></svg></span><span><b>${T.cv} *</b><small>${OA.cv ? esc(OA.cv.name) : T.cvP}</small></span></label>
+      <label class="oa-doc ${OA.cert ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,image/jpeg,image/png" data-oa-doc="cert"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.6"/><path d="M12 8.6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/><path d="M10.6 14.4 10 19l2-1.2 2 1.2-.6-4.6"/></svg></span><span><b>${T.cert} 🔒</b><small>${OA.cert ? esc(OA.cert.name) : T.certP}</small></span></label></div>
+      <label class="inq-mem"><input type="checkbox" name="consent" ${v.consent ? 'checked' : ''}><span class="inq-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${T.consent}</b></span></label>`
+  ];
+  const art = c.img ? `<img alt="" src="${esc(c.img)}?auto=format&fit=crop&w=160&h=200&q=70" onerror="this.remove()">` : `<svg class="ico" viewBox="0 0 24 24"><path d="M4 6.5c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2h-6.5L7 20v-3.5H6c-1.1 0-2-.9-2-2z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>`;
+  f.innerHTML = `<i class="inq-grab" aria-hidden="true"></i><button class="inq-x" type="button" data-oa-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <header class="inq-head"><span class="inq-art" aria-hidden="true">${art}</span><div><small>${esc(c.kind === 'job' ? [c.cat, c.loc].filter(Boolean).join(' · ') : c.kind === 'position' ? (lang === 'rw' ? 'Umwanya' : lang === 'fr' ? 'Poste' : 'Position') : 'Elite Jobs Rwanda')}</small><h2 id="oa-t">${esc(c.kind === 'general' ? T.hg : c.title)}</h2></div></header>
+    <ol class="oa-steps" aria-label="Chapters">${T.ch.map((n, i) => `<li class="${i < s ? 'done' : ''}" ${i === s ? 'aria-current="step"' : ''}><span>${i < s ? '✓' : i + 1}</span><b>${esc(n)}</b></li>`).join('')}</ol>
+    <div class="oa-body" data-oa-body>${ch[s]()}</div>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="inq-err" data-oa-err role="alert">${esc(OA.err || '')}</p>
+    <div class="oa-foot">${s ? `<button type="button" class="btn btn-g" data-oa-back>${T.back}</button>` : '<span></span>'}<button type="submit" class="btn btn-p" ${OA.busy ? 'disabled' : ''}>${OA.busy ? T.sending : s < 3 ? T.next : T.send}</button></div>`;
+  if (s === 0) oaIdWarn();
+}
+function oaIdWarn() {
+  const w = $('[data-oa-idw]'); if (!w || !OA) return; const v = OA.v, d = String(v.idno || '').replace(/\D/g, ''), msgs = [];
+  if (d.length === 16 && /^\d{4}/.test(v.born || '') && d.slice(1, 5) !== v.born.slice(0, 4)) msgs.push(lang === 'rw' ? 'Umwaka uri ku ndangamuntu ntuhuye n’itariki y’amavuko.' : lang === 'fr' ? 'L’année sur la carte ne correspond pas à la date de naissance.' : 'The year in your ID number doesn’t match your date of birth.');
+  if (d.length === 16 && v.gender && /[78]/.test(d[5]) && (d[5] === '7') !== (v.gender === 'f')) msgs.push(lang === 'rw' ? 'Indangamuntu yerekana ikindi gitsina — reba neza.' : lang === 'fr' ? 'Le numéro d’identité indique un autre genre — vérifiez.' : 'Your ID number shows a different gender — please check.');
+  w.hidden = !msgs.length; w.textContent = msgs.join(' ');
+}
+function oaRead() {
+  // copy what is on screen into OA.v (each chapter only has its own fields)
+  const f = $('#oa form'); if (!f || !OA) return; const v = OA.v, val = n => f.elements[n] ? f.elements[n].value.trim() : undefined;
+  ['first', 'last', 'phone', 'wa', 'email', 'born', 'idno', 'live_d', 'live_s', 'work_d', 'work_s', 'salary', 'edu', 'school'].forEach(n => { const x = val(n); if (x !== undefined) v[n] = x });
+  ['hasWa', 'member', 'salneg', 'noexp', 'consent'].forEach(n => { if (f.elements[n] && f.elements[n].type === 'checkbox') v[n] = f.elements[n].checked });
+  const r = $$('input[name=gender]', f).find(x => x.checked); if (r) v.gender = r.value;
+  const sh = $$('input[name=shift]', f).find(x => x.checked); if (sh) v.shift = sh.value;
+  if ($('input[name=avail]', f)) v.avail = $$('input[name=avail]', f).filter(x => x.checked).map(x => x.value);
+  $$('.oa-job', f).forEach(j => { const i = +j.dataset.i, x = v.exp[i] = v.exp[i] || {}; ['at', 'role', 'from', 'to'].forEach(n => { x[n] = $(`[name=${n}]`, j).value.trim() }); x.now = $('[name=now]', j).checked });
+}
+const oaDigits = p => String(p || '').replace(/\D/g, '').replace(/^250/, '').replace(/^0/, '');
+async function oaValidate(s) {
+  const v = OA.v, okP = p => /^7[2389]\d{7}$/.test(oaDigits(p));
+  if (s === 0) {
+    if ((v.first || '').length < 2 || (v.last || '').length < 2) return oE('names');
+    if (!okP(v.phone)) return oE('phone');
+    if (!v.hasWa && !okP(v.wa)) return oE('wa');
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.email || '')) return oE('email');
+    const em = await oaEmail(v.email); if (em && !em.ok) return oE(em.why === 'disposable' ? 'emailTemp' : em.why === 'domain' ? 'emailDomain' : 'email');
+    if (!v.gender) return oE('gender');
+    if (OA.ctx.g && OA.ctx.g !== v.gender) return oE('genderJob', OA.ctx.g);
+    const a = oaAge(v.born); if (a < 16 || a > 70) return oE('born');
+    if (!/^[1-3]\d{15}$/.test(String(v.idno || '').replace(/\D/g, ''))) return oE('id');
+  }
+  if (s === 1) {
+    if (!v.live_d || !v.live_s) return oE('live');
+    if (!v.work_d || !v.work_s) return oE('work');
+    if (!v.shift) return oE('shift');
+    if (!v.avail.length) return oE('avail');
+    const n = Number(String(v.salary || '').replace(/\D/g, '')); if (!v.salneg && (n < 10000 || n > 10000000)) return oE('salary');
+  }
+  if (s === 2) {
+    if (!v.edu) return oE('edu');
+    if (!v.noexp) { const e = v.exp.filter(x => x.at || x.role || x.from); if (!e.length) return oE('exp'); if (e.some(x => !x.at || !x.role || !x.from || (!x.now && (!x.to || x.to < x.from)))) return oE('expBad') }
+  }
+  if (s === 3) {
+    if (OA.photos.some(p => !p) || OA.checks.some(c => !c || c.err || c.busy)) return oE('photos');
+    if (!OA.cv) return oE('cv');
+    if (!v.consent) return oE('consent');
+  }
+  return '';
+}
+const OA_EM = {};
+function oaEmail(e) { e = String(e || '').trim().toLowerCase(); if (OA_EM[e]) return OA_EM[e]; return (OA_EM[e] = fetch('/api/email-check?e=' + encodeURIComponent(e)).then(r => r.json()).catch(() => ({ ok: true })).then(x => { if (OA && OA.v.email && OA.v.email.toLowerCase() === e) { OA.emOk = !!x.ok; const i = $('.oa-emst'); if (i) i.className = 'oa-emst ' + (x.ok ? 'ok' : 'no') } return x })) }
+async function oaNext() {
+  if (OA.busy) return; oaRead(); OA.err = '';
+  const m = await oaValidate(OA.step);
+  if (m) { OA.err = m; buzz([10, 40, 10]); const e = $('[data-oa-err]'); if (e) e.textContent = m; return }
+  if (OA.step < 3) { OA.step++; oaKeep(); buzz(6); oaSwap(); return }
+  oaSend();
+}
+function oaSwap() { const go = () => { oaRender(); const b = $('#oa .oa-in'); if (b) b.scrollTop = 0; const f = $('#oa [data-oa-body] input:not([type=hidden]):not([type=file]), #oa [data-oa-body] select'); f && f.focus({ preventScroll: true }) };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const t = document.startViewTransition(go); [t.ready, t.finished, t.updateCallbackDone].forEach(x => x && x.catch(() => {})) } else go() }
+async function oaSend() {
+  const v = OA.v, T = oT(), fd = new FormData(), c = OA.ctx;
+  ['kind', 'job', 'title', 'cat', 'loc', 'img'].forEach(k => fd.append(k, c[k] || ''));
+  fd.append('first', v.first); fd.append('last', v.last); fd.append('phone', '0' + oaDigits(v.phone)); fd.append('wa', v.hasWa ? '' : '0' + oaDigits(v.wa));
+  fd.append('email', v.email); fd.append('gender', v.gender); fd.append('born', v.born); fd.append('idno', String(v.idno).replace(/\D/g, '')); fd.append('member', v.member ? 'yes' : '');
+  fd.append('live_d', v.live_d); fd.append('live_s', v.live_s); fd.append('work_d', v.work_d); fd.append('work_s', v.work_s); fd.append('shift', v.shift); fd.append('avail', v.avail.join(','));
+  fd.append('salary', String(v.salary || '').replace(/\D/g, '')); fd.append('salneg', v.salneg ? 'yes' : ''); fd.append('edu', v.edu); fd.append('school', v.school || '');
+  fd.append('exp', JSON.stringify(v.noexp ? [] : v.exp.filter(x => x.at))); fd.append('noexp', v.noexp ? 'yes' : '');
+  OA.photos.forEach((p, i) => fd.append('p' + i, p.blob, 'photo' + (i + 1) + '.jpg'));
+  fd.append('checks', JSON.stringify(OA.checks.map(x => ({ camera: x.camera || '', taken: x.taken || '', flags: x.flags || [] }))));
+  fd.append('cv', OA.cv.blob, OA.cv.name); if (OA.cert) fd.append('cert', OA.cert.blob, OA.cert.name);
+  fd.append('website', ($('#oa [name=website]') || {}).value || ''); fd.append('lang', lang);
+  OA.busy = true; oaRender();
   try {
-    const r = await fetch('/api/inquire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...inqCtx, name, phone: '0' + d, member: f.member.checked, website: f.website.value, lang }) });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || iq('err'));
-    try { localStorage.setItem('ej-me', JSON.stringify({ n: name, p: '0' + d, m: f.member.checked })) } catch (x) {}
-    const nice = '0' + d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6);
-    $('[data-inq-ok]', el).textContent = j.again ? '✓' : iq('ok'); $('[data-inq-okp]', el).textContent = j.again ? iq('again') : iq('okp')(nice);
-    $('.inq-form', el).hidden = true; $('.inq-done', el).hidden = false; buzz([6, 30, 6, 30, 14]); setTimeout(() => $('.inq-done .btn', el).focus(), 60);
-  } catch (x) { err.textContent = x.message || iq('err'); buzz([10, 40, 10]) }
-  finally { b.disabled = false; b.textContent = iq('send') }
+    const r = await fetch('/api/inquire', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || T.err);
+    const d = oaDigits(v.phone); OA.done = { again: !!j.again, nice: '0' + d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) }; OA.busy = false; oaKeep(); buzz([6, 30, 6, 30, 14]); oaSwap();
+  } catch (x) { OA.busy = false; OA.err = x.message || T.err; oaRender(); buzz([10, 40, 10]) }
 }
-addEventListener('popstate', () => { const el = $('#inq'); if (inqBack || (el && el.classList.contains('on'))) window.__usPop = true; inqBack = false; inqClose(true) });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') inqClose() });
+function oaClick(e) {
+  const t = e.target;
+  if (t.closest('[data-oa-close]')) { buzz(); return oaClose() }
+  if (t.closest('[data-oa-back]')) { oaRead(); OA.err = ''; OA.step = Math.max(0, OA.step - 1); buzz(6); return oaSwap() }
+  if (t.closest('[data-oa-add]')) { oaRead(); if (OA.v.exp.length < 3) OA.v.exp.push({}); buzz(6); oaRender(); const j = $$('#oa .oa-job'); const l = j[j.length - 1]; l && $('input', l).focus(); return }
+  const rm = t.closest('[data-oa-rm]'); if (rm) { oaRead(); OA.v.exp.splice(+rm.dataset.oaRm, 1); buzz(6); return oaRender() }
+}
+function oaInput(e) { if (!OA) return; const n = e.target.name; if (n === 'idno' || n === 'born') { oaRead(); oaIdWarn() } if (OA.err) { OA.err = ''; const x = $('[data-oa-err]'); if (x) x.textContent = '' } if (n === 'email') { OA.emOk = null; const i = $('.oa-emst'); if (i) i.className = 'oa-emst' } }
+async function oaChange(e) {
+  const t = e.target; if (!OA) return;
+  if (t.name === 'email' && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.value.trim())) oaEmail(t.value);
+  if (['hasWa', 'salneg', 'noexp', 'now', 'live_d', 'work_d', 'gender', 'shift', 'avail', 'born'].includes(t.name)) { oaRead(); if (t.name === 'live_d') OA.v.live_s = ''; if (t.name === 'work_d') OA.v.work_s = ''; if (t.name === 'noexp' && !OA.v.noexp && !OA.v.exp.length) OA.v.exp = [{}]; buzz(4); oaRender(); return }
+  if (t.dataset.oaPhoto !== undefined && t.files[0]) {
+    const i = +t.dataset.oaPhoto, file = t.files[0]; OA.checks[i] = { busy: true }; oaRender();
+    const seen = OA.checks.filter((c, k) => k !== i && c && c.hash).map(c => c.hash), ck = await photoCheck(file, seen);
+    if (!ck.ok) { OA.photos[i] = null; OA.checks[i] = { err: phWhy(ck.why) }; buzz([10, 40, 10]); return oaRender() }
+    const blob = await shrink(file); if (!blob) { OA.checks[i] = { err: phWhy('read') }; return oaRender() }
+    if (OA.photos[i]) URL.revokeObjectURL(OA.photos[i].url);
+    OA.photos[i] = { blob, url: URL.createObjectURL(blob) }; OA.checks[i] = ck; buzz([6, 20, 6]); return oaRender();
+  }
+  if (t.dataset.oaDoc && t.files[0]) {
+    let file = t.files[0], k = t.dataset.oaDoc;
+    if (/^image\//.test(file.type) && file.size > 1.8e6) { const b = await shrink(file); if (b) file = new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) }
+    if (!/^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(jpeg|png|webp))$/.test(file.type) || file.size > 1.9e6) { OA.err = lang === 'rw' ? 'Koresha PDF, Word cyangwa ifoto itarenze 1.9 MB.' : lang === 'fr' ? 'Utilisez un PDF, Word ou une photo de 1,9 Mo maximum.' : 'Use a PDF, Word file or photo up to 1.9 MB.'; buzz([10, 40, 10]); return oaRender() }
+    OA[k] = { blob: file, name: file.name.slice(0, 80) }; OA.err = ''; buzz(6); return oaRender();
+  }
+}
+addEventListener('popstate', () => { const el = $('#oa'); if (oaBack || (el && el.classList.contains('on'))) window.__usPop = true; oaBack = false; oaClose(true) });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') oaClose() });
+
 
 // ---------------- global buttons ----------------
 function closeDrawer() { const d = $('#drawer'); if (d && d.classList.contains('on')) { d.classList.remove('on'); const m = $('[data-menu]'); m && m.setAttribute('aria-expanded', 'false') } }
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-close]'); if (!b) return;
-  if (b.matches('[data-inq]')) { buzz(10); return openInq(b.dataset.inq, b.dataset.inqKind) }
+  if (b.matches('[data-inq]')) { buzz(10); return openApp(b.dataset.inq, b.dataset.inqKind) }
   if (b.matches('[data-wa]')) { buzz(10); return whatsapp(waText(b.dataset.wa)) }
   if (b.matches('[data-wa-text]')) { buzz(10); return whatsapp(b.dataset.waText) }
   if (b.matches('[data-call]')) { buzz(); return call() }

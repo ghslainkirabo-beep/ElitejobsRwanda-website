@@ -172,7 +172,7 @@ ${body}
   <ul id="spot-list" role="listbox" aria-label="Results"></ul>
   <p class="spot-hint"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
 </div></div>
-<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "" })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
+<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "" })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
 <script src="/app.js?v=${VERSION}" defer></script>
 </body>
 </html>`;
@@ -185,7 +185,7 @@ function jobCard(j, i) {
   <button class="save" type="button" data-save="${j.id}" aria-pressed="false" aria-label="Save ${esc(j.title)}">${I.heart}</button>
   <div class="body">
     <div class="cat">${esc(catName(j.category))}</div>
-    <h3><a href="/jobs/${j.id}/">${esc(j.title)}</a></h3>
+    <h3><a href="/jobs/${j.id}/">${esc(j.title)}</a></h3>${j.gender ? `<span class="job-g">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</span>` : ''}
     <p>${esc(j.summary)}</p>
     <div class="row"><span>${esc(j.location)}</span><button class="btn btn-p btn-s go" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="apply">Apply</span></button></div>
   </div>
@@ -422,14 +422,15 @@ function jobPage(j) {
   </div>
   <aside class="apply-card" aria-label="Apply">
     <h2 class="h3" style="margin:0 0 4px" data-i18n="job.apply">Apply for this job</h2>
-    <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Leave your name and phone number. We reply by SMS or call you — no WhatsApp needed.</p>
-    <button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply — send your number</span></button>
+    ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</p>` : ''}
+    <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Apply in 4 short chapters. We call you back — no WhatsApp needed.</p>
+    <button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
     <button class="btn btn-g" type="button" data-call>${I.phone}<span data-i18n="c.call">Call</span></button>
     <a class="btn btn-g" href="mailto:${site.email}?subject=${encodeURIComponent('Application: ' + j.title)}">${I.mail}<span data-i18n="c.cv">Email your CV</span></a>
     <div class="duo"><button class="btn btn-g btn-s" type="button" data-save="${j.id}" aria-pressed="false">${I.heart}<span data-i18n="job.save">Save</span></button><button class="btn btn-g btn-s" type="button" data-share="${esc(j.title)}">${I.share}<span data-i18n="job.share">Share</span></button></div>
   </aside>
 </div>
-<div class="applybar"><button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply — send your number</span></button><button class="btn btn-g" type="button" data-call aria-label="Call">${I.phone}</button></div>`;
+<div class="applybar"><button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button><button class="btn btn-g" type="button" data-call aria-label="Call">${I.phone}</button></div>`;
   return page({ pageId: 'job', bodyClass: 'has-applybar', canonical: `/jobs/${j.id}/`, title: `${j.title} job in ${j.location} — ${site.name}`, desc: `${j.summary} Apply with your name and number, by phone or by email.`, body, ld, image: img(j.image, 1200) });
 }
 

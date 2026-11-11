@@ -13,9 +13,14 @@
 //   POST /api/hub/apps/:id/ack    the Hub has them: delete them here (photos included)
 //   GET  /api/hub/inquiries       "Message us" requests (name + phone) the Hub hasn't collected yet
 //   POST /api/hub/inquiries/ack   the Hub has them: delete them here
-// Public: POST /api/inquire       a job seeker leaves their name and phone about an open job (replaces WhatsApp)
+//   GET  /api/hub/inquiries/:id/file/:k   one file of an application (photo p0-p2, cv, cert)
+// Public: POST /api/inquire       the 4-chapter application for an open job (replaces WhatsApp): you, where & when, background, documents
+//         GET  /api/email-check   is this email address real enough to write to? (format, domain can receive mail, not disposable)
 //
 // The office Hub is never exposed to the internet: it calls this API, never the other way round.
+
+import JOBS from '../../data/jobs.json';
+import RW from '../../public/rw.json';
 
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
 const bad = (msg, s = 400) => json({ error: msg }, s);
@@ -37,7 +42,8 @@ async function setup(db) {
     // "Message us" on open jobs: kept only until the Hub collects them
     db.prepare(`CREATE TABLE IF NOT EXISTS inquiries (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
     // one message per phone per job for 14 days: a one-way fingerprint, never the number itself
-    db.prepare(`CREATE TABLE IF NOT EXISTS inq_seen (k TEXT PRIMARY KEY, t INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS inq_seen (k TEXT PRIMARY KEY, t INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS inq_files (inq_id TEXT, k TEXT, mime TEXT, name TEXT, size INTEGER, data BLOB, PRIMARY KEY (inq_id, k))`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
@@ -87,6 +93,13 @@ export async function onRequest(ctx) {
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
     if (parts[0] === 'inquire' && parts.length === 1 && m === 'POST') return inquire(req, db);
+    if (parts[0] === 'email-check' && m === 'GET') {
+      const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `em:${ip}:${Math.floor(now() / 36e5)}`;
+      const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
+      if (h && h.n >= 40) return bad('Too many checks. Try again later.', 429);
+      await db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()).run();
+      return json(await emailCheck(new URL(req.url).searchParams.get('e')));
+    }
     // ---------------- Hub only ----------------
     if (parts[0] === 'hub') {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -130,11 +143,17 @@ export async function onRequest(ctx) {
       }
       if (parts[1] === 'inquiries' && parts.length === 2 && m === 'GET') {
         const r = await db.prepare(`SELECT id,created,data FROM inquiries ORDER BY created ASC LIMIT 200`).all();
-        return json({ inquiries: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}') })) });
+        const f = await db.prepare(`SELECT inq_id,k,mime,name,size FROM inq_files`).all();
+        return json({ inquiries: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}'), files: f.results.filter(y => y.inq_id === x.id).map(({ inq_id, ...y }) => y) })) });
+      }
+      if (parts[1] === 'inquiries' && parts[3] === 'file' && m === 'GET') {
+        const f = await db.prepare(`SELECT mime,data FROM inq_files WHERE inq_id=? AND k=?`).bind(parts[2], parts[4]).first();
+        if (!f) return bad('Not found', 404);
+        return new Response(new Uint8Array(f.data), { headers: { 'Content-Type': f.mime, 'Cache-Control': 'no-store' } });
       }
       if (parts[1] === 'inquiries' && parts[2] === 'ack' && m === 'POST') {
         const b = await req.json().catch(() => ({})), ids = (Array.isArray(b.ids) ? b.ids : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 200);
-        if (ids.length) await db.batch(ids.map(id => db.prepare(`DELETE FROM inquiries WHERE id=?`).bind(id)));
+        if (ids.length) await db.batch(ids.flatMap(id => [db.prepare(`DELETE FROM inq_files WHERE inq_id=?`).bind(id), db.prepare(`DELETE FROM inquiries WHERE id=?`).bind(id)]));
         return json({ ok: true, n: ids.length });
       }
       if (parts[1] === 'apps' && parts[3] === 'ack' && m === 'POST') {
@@ -177,24 +196,75 @@ function rwPhone(v) {
   if (d.startsWith('250')) d = d.slice(3); if (d.startsWith('0')) d = d.slice(1);
   return /^7[2389]\d{7}$/.test(d) ? '+250' + d : null;
 }
+// ---------------- the open-job application: 4 chapters, checked here again (the browser checks are only a convenience) ----------------
+const DISPOSABLE = /(^|\.)(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|getnada|sharklasers|dispostable|maildrop|throwawaymail|fakeinbox|mintemail|moakt|emailondeck|mohmal)\./i;
+async function emailCheck(e) {
+  e = String(e || '').trim().toLowerCase();
+  if (!/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e) || e.length > 120) return { ok: false, why: 'format' };
+  const dom = e.split('@')[1];
+  if (DISPOSABLE.test(dom + '.')) return { ok: false, why: 'disposable' };
+  if (/^(gmail|yahoo|outlook|hotmail|icloud|live|proton|protonmail|aol|gmx|zoho|yandex)\.(com|fr|co\.uk|me)$/.test(dom)) return { ok: true };
+  try {
+    const q = t => fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(dom)}&type=${t}`, { headers: { accept: 'application/dns-json' } }).then(r => r.json());
+    const mx = await q('MX'); if (mx.Status === 3) return { ok: false, why: 'domain' };
+    if ((mx.Answer || []).some(a => a.type === 15 && !/^0\s+\.$/.test(a.data))) return { ok: true };
+    const a = await q('A'); return (a.Answer || []).length ? { ok: true } : { ok: false, why: 'domain' };
+  } catch (x) { return { ok: true, unchecked: true } }   // the check itself failed: don't punish the applicant
+}
+const SECTORS = new Map(RW.flatMap(p => p.d.map(d => [d.n, new Set(d.s)])));
+const SHIFTS = ['day', 'night', 'full', 'contract'], AVAIL = ['now', 'week', 'weekdays', 'weekends', 'nights', 'anytime'];
+const EDU = ['none', 'primary', 'olevel', 'alevel', 'tvet', 'diploma', 'bachelor', 'master'];
+const DOC = /^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(jpeg|png|webp))$/;
 async function inquire(req, db) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local', hour = Math.floor(now() / 36e5), k = `inq:${ip}:${hour}`;
   const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
-  if (h && h.n >= 12) return bad('Too many messages from this connection. Please try again in an hour.', 429);
-  const b = await req.json().catch(() => null); if (!b) return bad('The message didn’t arrive. Please try again.');
-  if (clean(b.website)) return json({ ok: true });                     // a bot filled the hidden field
-  const name = clean(b.name, 60), phone = rwPhone(b.phone);
-  if (name.length < 2) return bad('Write your name.');
+  if (h && h.n >= 8) return bad('Too many applications from this connection. Please try again in an hour.', 429);
+  let f; try { f = await req.formData(); } catch (e) { return bad('The application didn’t arrive. Please try again.'); }
+  if (clean(f.get('website'))) return json({ ok: true });                 // a bot filled the hidden field
+  const g = (n, max = 80) => clean(f.get(n), max);
+  const first = g('first', 40), last = g('last', 40), phone = rwPhone(f.get('phone')), waRaw = g('wa', 20), wa = waRaw ? rwPhone(waRaw) : phone;
+  if (first.length < 2 || last.length < 2) return bad('Write your first name and your last name.');
   if (!phone) return bad('Write a Rwandan phone number, like 0788 123 456.');
-  const kind = ['job', 'position', 'general'].includes(b.kind) ? b.kind : 'general';
-  const title = clean(b.title, 80) || 'General message';
-  const img = /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(b.img || '')) ? String(b.img).slice(0, 300) : '';
+  if (waRaw && !wa) return bad('Your WhatsApp number isn’t a Rwandan number.');
+  const email = g('email', 120).toLowerCase(), em = await emailCheck(email);
+  if (!em.ok) return bad(em.why === 'disposable' ? 'Use your own email address, not a temporary one.' : em.why === 'domain' ? 'That email address can’t receive mail. Check the part after @.' : 'Write a full email address, like name@gmail.com.');
+  const gender = g('gender', 2); if (!['f', 'm'].includes(gender)) return bad('Choose your gender.');
+  const born = g('born', 10), age = /^\d{4}-\d{2}-\d{2}$/.test(born) ? Math.floor((now() - Date.parse(born)) / 31557600000) : 0;
+  if (age < 16 || age > 70) return bad('Check your date of birth — you need to be between 16 and 70.');
+  const idno = g('idno', 20).replace(/\s/g, ''); if (!/^[1-3]\d{15}$/.test(idno)) return bad('Your national ID number has 16 digits.');
+  const place = (d, sct, what) => { const ss = SECTORS.get(d); if (!ss) return `Choose the district where you ${what}.`; if (sct !== 'any' && !ss.has(sct)) return `Choose the sector where you ${what}.`; return ''; };
+  const ld = g('live_d', 40), ls = g('live_s', 40), wd = g('work_d', 40), ws = g('work_s', 40);
+  const pe = place(ld, ls === 'any' ? '' : ls, 'live') || place(wd, ws, 'want to work'); if (pe) return bad(pe);
+  const shift = g('shift', 10); if (!SHIFTS.includes(shift)) return bad('Choose one shift.');
+  const avail = g('avail', 80).split(',').filter(x => AVAIL.includes(x)); if (!avail.length) return bad('Tick when you are available.');
+  const salary = Math.round(Number(g('salary', 12)) || 0), salneg = f.get('salneg') === 'yes';
+  if (!salneg && (salary < 10000 || salary > 10000000)) return bad('Write the monthly salary you expect in RWF, or tick “Negotiable”.');
+  const edu = g('edu', 10); if (!EDU.includes(edu)) return bad('Choose your education level.');
+  let exp = []; try { exp = JSON.parse(g('exp', 3000)) } catch (e) {}
+  exp = (Array.isArray(exp) ? exp : []).slice(0, 3).map(x => ({ at: clean(x.at, 80), role: clean(x.role, 60), from: clean(x.from, 7), to: x.now ? '' : clean(x.to, 7), now: !!x.now })).filter(x => x.at);
+  const noexp = f.get('noexp') === 'yes';
+  if (!noexp && !exp.length) return bad('Add where you worked, or tick “No work experience yet”.');
+  if (exp.some(x => !x.role || !/^\d{4}-\d{2}$/.test(x.from) || (!x.now && !/^\d{4}-\d{2}$/.test(x.to)) || (!x.now && x.to < x.from))) return bad('Check the dates and role for each job you listed.');
+  // the job: the gender requirement is the employer's, set on the job in the Hub
+  const kind = ['job', 'position', 'general'].includes(g('kind', 10)) ? g('kind', 10) : 'general', jobId = g('job', 60), job = kind === 'job' ? JOBS.find(j => j.id === jobId) : null;
+  if (job && job.gender && job.gender !== gender) return bad(`This job is for ${job.gender === 'f' ? 'women' : 'men'} only — that is the employer’s requirement. Look at the other open jobs.`, 409);
+  // files: 3 photos (made smaller on the phone), CV required, certificate optional
+  const files = [];
+  for (const n of [0, 1, 2]) { const p = f.get('p' + n); if (!p || typeof p === 'string' || !IMG.test(p.type) || p.size < 15e3 || p.size > 1.6e6) return bad('Add 3 clear photos of yourself.'); files.push(['p' + n, p]); }
+  const cv = f.get('cv'); if (!cv || typeof cv === 'string' || !DOC.test(cv.type) || cv.size > 1.9e6) return bad('Add your CV (PDF, Word or a photo, up to 1.9 MB).'); files.push(['cv', cv]);
+  const cert = f.get('cert'); if (cert && typeof cert !== 'string' && cert.size) { if (!DOC.test(cert.type) || cert.size > 1.9e6) return bad('The certificate must be a PDF, Word file or photo, up to 1.9 MB.'); files.push(['cert', cert]); }
+  let checks = []; try { checks = JSON.parse(g('checks', 2000)) } catch (e) {}
+  const title = g('title', 80) || 'General application';
   const fp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(title.toLowerCase() + '|' + phone)))].map(x => x.toString(16).padStart(2, '0')).join('');
   const seen = await db.prepare(`SELECT t FROM inq_seen WHERE k=? AND t>?`).bind(fp, now() - 14 * 864e5).first();
-  if (seen) return json({ ok: true, again: true });                    // already have it: don't flood the Hub
+  if (seen) return json({ ok: true, again: true });
   const id = rid('IQ');
+  const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
+    name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, salary: salneg ? 0 : salary, salneg, edu, school: g('school', 100), exp, noexp,
+    checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
   await db.batch([
-    db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify({ kind, job: clean(b.job, 60), title, cat: clean(b.cat, 60), loc: clean(b.loc, 60), img, name, phone, member: b.member === true, lang: ['en', 'rw', 'fr'].includes(b.lang) ? b.lang : 'en' })),
+    db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),
+    ...await Promise.all(files.map(async ([key, file]) => db.prepare(`INSERT INTO inq_files (inq_id,k,mime,name,size,data) VALUES (?,?,?,?,?,?)`).bind(id, key, file.type, clean(file.name, 80), file.size, new Uint8Array(await file.arrayBuffer())))),
     db.prepare(`INSERT OR REPLACE INTO inq_seen (k,t) VALUES (?,?)`).bind(fp, now()),
     db.prepare(`DELETE FROM inq_seen WHERE t<?`).bind(now() - 14 * 864e5),
     db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now())
