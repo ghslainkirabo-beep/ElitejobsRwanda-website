@@ -1498,7 +1498,7 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 /* ---------- open jobs: living field cards ---------- */
 .kc-head{max-width:760px}
 .kc-search{margin:10px 0 22px}
-.kc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:clamp(12px,1.6vw,18px)}
+.kc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:clamp(12px,1.6vw,18px)}
 .kc{position:relative;display:block;aspect-ratio:4/5;border-radius:28px;overflow:hidden;isolation:isolate;color:#fff;text-decoration:none;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--a) 55%,#fff 0%),transparent 60%),linear-gradient(155deg,color-mix(in srgb,var(--a) 85%,#000 15%),color-mix(in srgb,var(--b) 80%,#000 20%));box-shadow:0 24px 50px -32px color-mix(in srgb,var(--b) 70%,#000 30%),inset 0 0 0 .5px rgba(255,255,255,.18);transition:transform .6s cubic-bezier(.16,1,.3,1),box-shadow .6s;-webkit-tap-highlight-color:transparent}
 .kc:hover{transform:translateY(-4px)}
 .kc:active{transform:scale(.975)}
@@ -1720,8 +1720,7 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 :root[data-theme="dark"]{--ink:#F5F5F7;--ink-2:#C7C7CC;--ink-3:#8E8E93;--mist:#000000;--paper:#111113;--line:#26262A;--glass:rgba(17,17,19,.74)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#F5F5F7;--ink-2:#C7C7CC;--ink-3:#8E8E93;--mist:#000000;--paper:#111113;--line:#26262A;--glass:rgba(17,17,19,.74)}}
 /* photos: black and white, colour comes in when you point at them or tap */
-.job .ph img,.kc-ph img,.kc-ph2 img,.kf-photos img,.gp img,.cf-hero img,.sk-card img{filter:grayscale(1) contrast(1.06);transition:filter .7s cubic-bezier(.16,1,.3,1),opacity .6s}
-.job:hover .ph img,.job:focus-within .ph img,.kc:hover img,.kc:focus-visible img,.kf-photos img:hover{filter:none}
+.job .ph img,.kc-ph img,.kc-ph2 img,.kf-photos img{transition:opacity .6s}
 .job .ph{background:linear-gradient(135deg,#3A3A3C,#0B0B0C)}
 .job .cat{color:var(--ink-3)}
 /* fewer boxes: cards sit on hairlines, no floating shadows */
@@ -1767,7 +1766,6 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 /* job page: the Apply panel is as tall as its content and stays in view */
 .apply-card{align-self:start;align-content:start}
 .jhero .ph,.jhero [class*="ph"]{background:linear-gradient(135deg,#3A3A3C,#0B0B0C)}
-.jhero img{filter:grayscale(1) contrast(1.06);transition:filter .8s cubic-bezier(.16,1,.3,1)}.jhero:hover img{filter:none}
 .ctile.ct-ask{--a:#2C2C2E;--b:#000}
 .cn-ic{color:var(--ink);box-shadow:none}
 /* the film has no frame: edge to edge, and its top and bottom dissolve into the page */
@@ -1809,3 +1807,12 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 .cn-row{background:none;border:0;border-radius:0;border-bottom:.5px solid var(--line);padding:14px 0}
 .cn-row:first-child{border-top:.5px solid var(--line)}
 .cn-row:hover{background:none;transform:translateX(4px)}
+
+.kc-all{margin:22px 0 0;display:flex;justify-content:center}
+/* field card text scales with the card, so long job names always fit */
+.kc{container-type:inline-size}
+.kc-job b{font-size:clamp(11px,5cqi,16px)}
+.kc-num b{font-size:clamp(20px,11cqi,30px)}
+.kc-name h3{font-size:clamp(18px,10cqi,30px)}
+@media (min-width:381px) and (max-width:560px){.kc-list{grid-column:2;font-size:clamp(10px,6.2cqi,12px)}.kc-ph2{grid-column:1}}
+.kc-list{font-size:clamp(10px,5.2cqi,13px)}

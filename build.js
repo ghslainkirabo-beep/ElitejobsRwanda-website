@@ -274,10 +274,10 @@ ${urgentBlock()}
   <p class="sr">${esc(STATEMENT)}</p>
 </div></div></section>
 
-<section class="scene gx-scene" id="jobs" data-scene data-hscroll aria-labelledby="jobs-h"><div class="gx-pin">
-  <div class="wrap gx-head"><h2 id="jobs-h" class="h2" data-i18n="jobs.h">Open jobs</h2><p class="muted"><span data-i18n="gx.p">Keep scrolling — every role here is open now.</span></p></div>
-  <div class="gx-track" data-track>${jobs.map((j, i) => `<div class="gx-item">${jobCard(j, i)}</div>`).join('')}<a class="gx-more" href="/jobs/"><b>${jobs.length}</b><span data-i18n="gx.all">See every open job, with filters</span><i aria-hidden="true">→</i></a></div>
-  <div class="wrap gx-bar" aria-hidden="true"><i data-gx-bar></i></div>
+<section class="sec kc-sec" id="jobs" aria-labelledby="jobs-h"><div class="wrap">
+  <div class="sec-head"><h2 id="jobs-h" class="h2" data-i18n="jobs.h">Open jobs</h2><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>.</p></div>
+  <div class="kc-grid">${careers.slice(0, 8).map(fieldCard).join('')}</div>
+  <p class="kc-all"><a class="btn btn-p" href="/jobs/"><span data-i18n="kc.all">See all fields</span> (${careers.length})</a></p>
 </div></section>
 
 <section class="sec" aria-labelledby="m-h"><div class="wrap">
