@@ -1816,3 +1816,42 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 .kc-name h3{font-size:clamp(18px,10cqi,30px)}
 @media (min-width:381px) and (max-width:560px){.kc-list{grid-column:2;font-size:clamp(10px,6.2cqi,12px)}.kc-ph2{grid-column:1}}
 .kc-list{font-size:clamp(10px,5.2cqi,13px)}
+/* ===== Liquid glass: one material for every control (bars, buttons, fields, chips, sheets) =====
+   clear frosted glass, a light edge on top, a soft shadow below, and a springy press. Urgent adverts keep their own look. */
+:root{--lg:rgba(255,255,255,.58);--lg-strong:rgba(255,255,255,.78);--lg-sheen:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 52%,rgba(255,255,255,.12));--lg-edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.7),0 0 0 .5px rgba(0,0,0,.07);--lg-drop:0 10px 28px -14px rgba(0,0,0,.28);--lg-blur:blur(22px) saturate(185%) brightness(1.04);--lg-spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme="dark"]{--lg:rgba(44,44,48,.52);--lg-strong:rgba(38,38,42,.78);--lg-sheen:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 48%,rgba(255,255,255,0) 52%,rgba(255,255,255,.05));--lg-edge:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(255,255,255,.16),0 0 0 .5px rgba(0,0,0,.6);--lg-drop:0 12px 30px -14px rgba(0,0,0,.8);--lg-blur:blur(22px) saturate(170%) brightness(.95)}
+/* the bars */
+.nav-in{background:var(--lg-sheen),var(--lg);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:0;box-shadow:var(--lg-edge),var(--lg-drop)}
+.nav-links a{transition:background .35s,box-shadow .35s,color .2s}
+.nav-links a:hover,.nav-links a[aria-current="page"]{background:var(--lg-sheen),var(--lg-strong);box-shadow:var(--lg-edge);color:var(--ink)}
+@media (max-width:899px){
+  .tabbar{left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));padding:6px;border-radius:30px;background:var(--lg-sheen),var(--lg);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),0 16px 40px -16px rgba(0,0,0,.35);border:0}
+  .tabbar a{border-radius:24px;transition:background .35s,box-shadow .35s,transform .45s var(--lg-spring)}
+  .tabbar a[aria-current="page"]{color:var(--ink);background:var(--lg-sheen),var(--lg-strong);box-shadow:var(--lg-edge)}
+  .tabbar a:active{transform:scale(.9)}
+}
+/* buttons */
+:is(.btn,.icon-btn,.chip a,.fact,.cf-chip,.kc-all .btn):not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *){transition:transform .5s var(--lg-spring),box-shadow .35s,background .35s,filter .3s}
+.btn-g:not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *),.fact,.chip a,.cf-chip{background:var(--lg-sheen),var(--lg);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),var(--lg-drop);border:0}
+.btn-g:not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *):hover{box-shadow:var(--lg-edge),0 14px 32px -14px rgba(0,0,0,.34);filter:brightness(1.03)}
+.btn-p:not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *){background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 50%,rgba(0,0,0,0) 52%,rgba(255,255,255,.1)),var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.25),0 12px 28px -12px var(--brand)}
+.btn-p:not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *):hover{filter:brightness(1.08)}
+:is(.btn,.chip a,.fact,.cf-chip):not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *):active{transform:scale(.94);transition-duration:.15s}
+.icon-btn:not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *):hover{background:var(--lg-sheen),var(--lg-strong);box-shadow:var(--lg-edge);color:var(--ink)}
+.icon-btn:not(:where(.urgent,.ua,.usheet,.ushare,.u-all,.u-pinbar) *):active{transform:scale(.88);transition-duration:.15s}
+/* fields */
+.cx-search,.ejf-go{background:var(--lg-sheen),var(--lg-strong);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),var(--lg-drop)}
+.cx-search:focus-within{box-shadow:var(--lg-edge),0 0 0 3px color-mix(in srgb,var(--ink) 14%,transparent),var(--lg-drop)}
+/* sheets and messages float as thick glass */
+.inq-in,.oa-in{background:var(--lg-sheen),var(--lg-strong);-webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);box-shadow:var(--lg-edge),0 40px 100px -20px rgba(0,0,0,.45)}
+.toast{background:var(--lg-sheen),var(--lg-strong);color:var(--ink);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),var(--lg-drop)}
+/* glass on the dark field heroes */
+.cf-stats span,.sk-r span{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+@media (prefers-reduced-transparency:reduce){.nav-in,.tabbar,.btn-g,.fact,.chip a,.cf-chip,.cx-search,.inq-in,.oa-in,.toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--paper)}}
+/* hero orbit on phones: the rings pull in so every role stays on screen as it turns */
+@media (max-width:599px){
+  .chip{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--d) * -.77)) rotate(calc(var(--a) * -1))}
+  .chip a{font-size:12.5px;min-height:34px;padding:0 10px;gap:6px}
+  .orbit .ring{inset:calc(50% - 36.2cqw)}.orbit .ring.r2{inset:calc(50% - 25.4cqw)}
+  .hub{inset:37.5%!important}.glow{inset:31%}
+}
