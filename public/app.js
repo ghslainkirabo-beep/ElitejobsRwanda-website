@@ -1017,21 +1017,21 @@ document.addEventListener('touchstart', pre, { passive: true });
 // The application goes to the Hub's "Open jobs inquiry" rooms; the team calls the person back.
 const OA_T = {
   en: { ch: ['You', 'Where & when', 'Background', 'Documents'], h: 'Apply', hg: 'Send us your application', first: 'First name', last: 'Last name', phone: 'Phone number', hasWa: 'This number has WhatsApp', wa: 'WhatsApp number', email: 'Email', gender: 'Gender', f: 'Female', m: 'Male', born: 'Date of birth', age: n => `Age ${n}`, id: 'National ID number', member: 'I’m a member of Elite Jobs Rwanda', memberP: 'Optional — tick it if you already joined us.',
-    live: 'Where do you live?', work: 'Where do you want to work?', district: 'District', sector: 'Sector', anySector: 'Any sector in this district', shift: 'Shift — choose one', shifts: { day: 'Day', night: 'Night', full: 'Full-time', contract: 'Contract' }, avail: 'When are you available?', avails: { now: 'Right away', week: 'Within a week', weekdays: 'Weekdays', weekends: 'Weekends', nights: 'Nights', anytime: 'Anytime' }, salary: 'Salary you expect (RWF per month)', neg: 'Negotiable',
+    live: 'Where do you live?', work: 'Where do you want to work?', district: 'District', sector: 'Sector', anySector: 'Any sector in this district', shift: 'Shift — choose one', shifts: { day: 'Day', night: 'Night', full: 'Full-time', contract: 'Contract' }, avail: 'When are you available?', avails: { today: 'Today', d2: 'In 2 days', w1: 'After a week', w2: 'After 2 weeks', m1: 'After a month', anytime: 'Anytime' }, salary: 'Salary you expect (RWF per month)', salPick: 'Choose a range', salNote: 'Ranges for this kind of job.',
     edu: 'Education', edus: { none: 'No formal school', primary: 'Primary', olevel: 'O-Level (S3)', alevel: 'A-Level (S6)', tvet: 'TVET certificate', diploma: 'Diploma (A1)', bachelor: 'Bachelor’s (A0)', master: 'Master’s or higher' }, school: 'School or field (optional)', exp: 'Work experience', expP: 'Your last jobs, newest first — up to 3.', at: 'Workplace', role: 'Your role', from: 'From', to: 'Until', still: 'I still work here', addJob: 'Add another job', noexp: 'No work experience yet', remove: 'Remove',
-    photos: '3 photos of you', photosP: 'Real photos only: your face clear, no filters, no screenshots, no ID cards or documents. Taking them now with the camera is best.', take: 'Take photo', pick: 'Choose', cv: 'Your CV', cvP: 'PDF, Word or a photo — up to 1.9 MB.', cert: 'Certificate or diploma', certP: 'Optional and private — only our reviewers can open it.', file: 'Choose file', consent: 'This is true, and Elite Jobs Rwanda may use it to find me work.',
+    photos: '3 photos of you', photosP: 'Real photos only: your face clear, no filters, no screenshots, no ID cards or documents. Taking them now with the camera is best.', take: 'Take photo', pick: 'Choose', cv: 'Your CV', cvP: 'Optional — PDF, Word or a photo, up to 1.9 MB.', cert: 'Certificate or diploma', certP: 'Optional and private — only our reviewers can open it.', file: 'Choose file', consent: 'This is true, and Elite Jobs Rwanda may use it to find me work.',
     next: 'Continue', back: 'Back', send: 'Send application', sending: 'Sending…', ok: 'Application sent', okp: n => `We’ll call you on ${n}. Keep your phone near you.`, again: 'We already have your application for this — we’ll call you soon.', close: 'Close', err: 'It didn’t send. Check your connection and try again.',
     women: 'Women only — the employer’s requirement', men: 'Men only — the employer’s requirement' },
   rw: { ch: ['Wowe', 'Aho n’igihe', 'Amashuri n’akazi', 'Inyandiko'], h: 'Saba', hg: 'Twoherereze ubusabe bwawe', first: 'Izina', last: 'Irindi zina', phone: 'Nimero ya telefoni', hasWa: 'Iyi nimero ifite WhatsApp', wa: 'Nimero ya WhatsApp', email: 'Email', gender: 'Igitsina', f: 'Gore', m: 'Gabo', born: 'Itariki y’amavuko', age: n => `Imyaka ${n}`, id: 'Nimero y’indangamuntu', member: 'Ndi umunyamuryango wa Elite Jobs Rwanda', memberP: 'Si itegeko — kanda niba usanzwe uri umunyamuryango.',
-    live: 'Utuye he?', work: 'Wifuza gukorera he?', district: 'Akarere', sector: 'Umurenge', anySector: 'Umurenge uwo ari wo wose', shift: 'Igihe cy’akazi — hitamo kimwe', shifts: { day: 'Ku manywa', night: 'Nijoro', full: 'Igihe cyose', contract: 'Amasezerano' }, avail: 'Uboneka ryari?', avails: { now: 'Ako kanya', week: 'Mu cyumweru', weekdays: 'Iminsi y’akazi', weekends: 'Impera z’icyumweru', nights: 'Nijoro', anytime: 'Igihe cyose' }, salary: 'Umushahara wifuza (RWF ku kwezi)', neg: 'Tuzabiganiraho',
+    live: 'Utuye he?', work: 'Wifuza gukorera he?', district: 'Akarere', sector: 'Umurenge', anySector: 'Umurenge uwo ari wo wose', shift: 'Igihe cy’akazi — hitamo kimwe', shifts: { day: 'Ku manywa', night: 'Nijoro', full: 'Igihe cyose', contract: 'Amasezerano' }, avail: 'Uboneka ryari?', avails: { today: 'Uyu munsi', d2: 'Mu minsi 2', w1: 'Nyuma y’icyumweru', w2: 'Nyuma y’ibyumweru 2', m1: 'Nyuma y’ukwezi', anytime: 'Igihe cyose' }, salary: 'Umushahara wifuza (RWF ku kwezi)', salPick: 'Hitamo ingano', salNote: 'Ingano zijyanye n’aka kazi.',
     edu: 'Amashuri', edus: { none: 'Nta mashuri', primary: 'Abanza', olevel: 'O-Level (S3)', alevel: 'A-Level (S6)', tvet: 'Impamyabumenyi ya TVET', diploma: 'Diploma (A1)', bachelor: 'Licence (A0)', master: 'Master cyangwa hejuru' }, school: 'Ishuri cyangwa ibyo wize (si itegeko)', exp: 'Uburambe mu kazi', expP: 'Akazi wakoze, uhereye ku gaheruka — kugeza kuri 3.', at: 'Aho wakoraga', role: 'Icyo wakoraga', from: 'Kuva', to: 'Kugeza', still: 'Ndacyahakora', addJob: 'Ongeraho akandi kazi', noexp: 'Nta burambe ndafite', remove: 'Kuraho',
-    photos: 'Amafoto 3 yawe', photosP: 'Amafoto nyayo gusa: isura igaragara neza, nta filters, nta screenshot, nta ndangamuntu. Byiza ni ukwifotora ubu.', take: 'Ifotore', pick: 'Hitamo', cv: 'CV yawe', cvP: 'PDF, Word cyangwa ifoto — kugeza kuri 1.9 MB.', cert: 'Impamyabumenyi', certP: 'Si itegeko kandi ni ibanga — abasuzuma bacu bonyine ni bo bayifungura.', file: 'Hitamo dosiye', consent: 'Ibi ni ukuri, kandi Elite Jobs Rwanda ishobora kubikoresha inshakira akazi.',
+    photos: 'Amafoto 3 yawe', photosP: 'Amafoto nyayo gusa: isura igaragara neza, nta filters, nta screenshot, nta ndangamuntu. Byiza ni ukwifotora ubu.', take: 'Ifotore', pick: 'Hitamo', cv: 'CV yawe', cvP: 'Si itegeko — PDF, Word cyangwa ifoto, kugeza kuri 1.9 MB.', cert: 'Impamyabumenyi', certP: 'Si itegeko kandi ni ibanga — abasuzuma bacu bonyine ni bo bayifungura.', file: 'Hitamo dosiye', consent: 'Ibi ni ukuri, kandi Elite Jobs Rwanda ishobora kubikoresha inshakira akazi.',
     next: 'Komeza', back: 'Subira inyuma', send: 'Ohereza ubusabe', sending: 'Birimo koherezwa…', ok: 'Ubusabe bwoherejwe', okp: n => `Tuzaguhamagara kuri ${n}. Gumana telefoni yawe hafi.`, again: 'Ubusabe bwawe twarabubonye — tuzaguhamagara vuba.', close: 'Funga', err: 'Ntibyagenze. Reba interineti wongere ugerageze.',
     women: 'Abagore gusa — ni icyifuzo cy’umukoresha', men: 'Abagabo gusa — ni icyifuzo cy’umukoresha' },
   fr: { ch: ['Vous', 'Lieu et horaires', 'Parcours', 'Documents'], h: 'Postuler', hg: 'Envoyez-nous votre candidature', first: 'Prénom', last: 'Nom', phone: 'Numéro de téléphone', hasWa: 'Ce numéro a WhatsApp', wa: 'Numéro WhatsApp', email: 'E-mail', gender: 'Genre', f: 'Femme', m: 'Homme', born: 'Date de naissance', age: n => `${n} ans`, id: 'Numéro de carte d’identité', member: 'Je suis membre d’Elite Jobs Rwanda', memberP: 'Facultatif — cochez si vous êtes déjà membre.',
-    live: 'Où habitez-vous ?', work: 'Où voulez-vous travailler ?', district: 'District', sector: 'Secteur', anySector: 'N’importe quel secteur du district', shift: 'Horaire — un seul choix', shifts: { day: 'Jour', night: 'Nuit', full: 'Temps plein', contract: 'Contrat' }, avail: 'Quand êtes-vous disponible ?', avails: { now: 'Tout de suite', week: 'Dans la semaine', weekdays: 'En semaine', weekends: 'Le week-end', nights: 'La nuit', anytime: 'À tout moment' }, salary: 'Salaire souhaité (RWF par mois)', neg: 'Négociable',
+    live: 'Où habitez-vous ?', work: 'Où voulez-vous travailler ?', district: 'District', sector: 'Secteur', anySector: 'N’importe quel secteur du district', shift: 'Horaire — un seul choix', shifts: { day: 'Jour', night: 'Nuit', full: 'Temps plein', contract: 'Contrat' }, avail: 'Quand êtes-vous disponible ?', avails: { today: 'Aujourd’hui', d2: 'Dans 2 jours', w1: 'Dans une semaine', w2: 'Dans 2 semaines', m1: 'Dans un mois', anytime: 'À tout moment' }, salary: 'Salaire souhaité (RWF par mois)', salPick: 'Choisir une fourchette', salNote: 'Fourchettes pour ce type de poste.',
     edu: 'Études', edus: { none: 'Pas d’école', primary: 'Primaire', olevel: 'O-Level (S3)', alevel: 'A-Level (S6)', tvet: 'Certificat TVET', diploma: 'Diplôme (A1)', bachelor: 'Licence (A0)', master: 'Master ou plus' }, school: 'École ou domaine (facultatif)', exp: 'Expérience', expP: 'Vos derniers emplois, le plus récent d’abord — jusqu’à 3.', at: 'Employeur', role: 'Votre poste', from: 'Du', to: 'Au', still: 'J’y travaille encore', addJob: 'Ajouter un emploi', noexp: 'Pas encore d’expérience', remove: 'Retirer',
-    photos: '3 photos de vous', photosP: 'De vraies photos seulement : visage net, sans filtre, sans capture d’écran, sans pièce d’identité. Le mieux : les prendre maintenant.', take: 'Prendre', pick: 'Choisir', cv: 'Votre CV', cvP: 'PDF, Word ou photo — jusqu’à 1,9 Mo.', cert: 'Certificat ou diplôme', certP: 'Facultatif et privé — seuls nos recruteurs peuvent l’ouvrir.', file: 'Choisir un fichier', consent: 'C’est exact, et Elite Jobs Rwanda peut l’utiliser pour me trouver du travail.',
+    photos: '3 photos de vous', photosP: 'De vraies photos seulement : visage net, sans filtre, sans capture d’écran, sans pièce d’identité. Le mieux : les prendre maintenant.', take: 'Prendre', pick: 'Choisir', cv: 'Votre CV', cvP: 'Facultatif — PDF, Word ou photo, jusqu’à 1,9 Mo.', cert: 'Certificat ou diplôme', certP: 'Facultatif et privé — seuls nos recruteurs peuvent l’ouvrir.', file: 'Choisir un fichier', consent: 'C’est exact, et Elite Jobs Rwanda peut l’utiliser pour me trouver du travail.',
     next: 'Continuer', back: 'Retour', send: 'Envoyer la candidature', sending: 'Envoi…', ok: 'Candidature envoyée', okp: n => `Nous vous appellerons au ${n}. Gardez votre téléphone près de vous.`, again: 'Nous avons déjà votre candidature — nous vous appelons bientôt.', close: 'Fermer', err: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.',
     women: 'Femmes uniquement — exigence de l’employeur', men: 'Hommes uniquement — exigence de l’employeur' }
 };
@@ -1051,7 +1051,7 @@ const OA_ERR = {
   work: { en: 'Choose the district and sector where you want to work.', rw: 'Hitamo akarere n’umurenge wifuza gukoreramo.', fr: 'Choisissez le district et le secteur où vous voulez travailler.' },
   shift: { en: 'Choose one shift.', rw: 'Hitamo igihe kimwe cy’akazi.', fr: 'Choisissez un horaire.' },
   avail: { en: 'Tick when you are available.', rw: 'Kanda igihe uboneka.', fr: 'Cochez quand vous êtes disponible.' },
-  salary: { en: 'Write the monthly salary you expect in RWF, or tick “Negotiable”.', rw: 'Andika umushahara wifuza ku kwezi, cyangwa ukande “Tuzabiganiraho”.', fr: 'Indiquez le salaire mensuel souhaité, ou cochez « Négociable ».' },
+  salary: { en: 'Choose the salary range you expect.', rw: 'Hitamo ingano y’umushahara wifuza.', fr: 'Choisissez la fourchette de salaire souhaitée.' },
   edu: { en: 'Choose your education level.', rw: 'Hitamo amashuri wize.', fr: 'Choisissez votre niveau d’études.' },
   exp: { en: 'Add where you worked, or tick “No work experience yet”.', rw: 'Ongeraho aho wakoze, cyangwa ukande “Nta burambe ndafite”.', fr: 'Ajoutez où vous avez travaillé, ou cochez « Pas encore d’expérience ».' },
   expBad: { en: 'Check the workplace, role and dates for each job you listed.', rw: 'Reba aho wakoze, icyo wakoraga n’amatariki.', fr: 'Vérifiez l’employeur, le poste et les dates.' },
@@ -1113,6 +1113,20 @@ const PH_WHY = {
 };
 const phWhy = k => (PH_WHY[k] || PH_WHY.read)[lang] || PH_WHY[k].en;
 
+// salary ranges (RWF per month). Each job shows only the ranges that make sense for it:
+// cleaning up to 120,000; hospitality (waiter, waitress, cashier, counter, bar…) up to 250,000; managers, supervisors, office: all.
+// Admin can set a job's highest range in the Hub (Website jobs → Highest salary range).
+const SAL = [[0, 50000], [40000, 100000], [70000, 120000], [100000, 150000], [150000, 200000], [180000, 250000], [250000, 0]];
+const salLabel = r => r[1] ? `${r[0].toLocaleString('en-US')} – ${r[1].toLocaleString('en-US')}` : `${r[0].toLocaleString('en-US')} ${lang === 'rw' ? 'no hejuru' : lang === 'fr' ? 'et plus' : 'and above'}`;
+function salCap(c) {
+  if (c.salmax !== undefined && c.salmax !== '') return Number(c.salmax) || 0;      // set by Admin on the job (0 = no limit)
+  const t = String(c.title || '').toLowerCase(), cat = String(c.catId || c.cat || '').toLowerCase();
+  if (/manager|supervisor|head |chef|accountant|engineer|developer|officer|administrator|coordinator/.test(t)) return 0;
+  if (/clean|housekeep|maid|laundry|gardener|nanny|house ?help|cleaning/.test(t + ' ' + cat)) return 120000;
+  if (/waiter|waitress|bar(man|maid|tender)?|cashier|counter|reception|cook|kitchen|server|host|hospitality/.test(t + ' ' + cat)) return 250000;
+  return 0;
+}
+const salAllowed = c => { const cap = salCap(c); return SAL.map((r, i) => [r, i]).filter(([r]) => !cap || (r[1] && r[1] <= cap)) };
 let OA = null, oaFocus = null, RWGEO = null;
 const oaGeo = () => RWGEO ? Promise.resolve(RWGEO) : fetch('/rw.json').then(r => r.json()).then(d => (RWGEO = d));
 function oaDistricts(sel) { return `<option value="">—</option>` + (RWGEO || []).map(p => `<optgroup label="${esc(p.p)}">${p.d.map(d => `<option ${d.n === sel ? 'selected' : ''}>${esc(d.n)}</option>`).join('')}</optgroup>`).join('') }
@@ -1130,7 +1144,7 @@ function openInq(title, kind) { return openApp(title, kind) }
 function openApp(title, kind) {
   const el = oaEl(), job = title && (window.JOBS || []).find(j => j.t === title);
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('ej-me2') || '{}') } catch (e) {}
-  OA = { step: 0, ctx: job ? { kind: 'job', job: job.id, title: job.t, cat: job.c, loc: job.l || 'Kigali', img: job.i || '', g: job.g || '' } : title ? { kind: kind || 'position', title } : { kind: 'general', title: 'General application' },
+  OA = { step: 0, ctx: job ? { kind: 'job', job: job.id, title: job.t, cat: job.c, catId: job.k || '', loc: job.l || 'Kigali', img: job.i || '', g: job.g || '', salmax: job.sm === undefined ? '' : job.sm } : title ? { kind: kind || 'position', title } : { kind: 'general', title: 'General application' },
     v: Object.assign({ hasWa: true, exp: [{}], avail: [] }, saved), photos: [null, null, null], checks: [null, null, null], cv: null, cert: null, busy: false, done: null };
   oaFocus = document.activeElement;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
@@ -1168,7 +1182,7 @@ function oaRender() {
       <fieldset class="oa-place"><legend>${T.work}</legend><div class="oa-2"><label class="inq-f"><span>${T.district}</span><select name="work_d">${oaDistricts(v.work_d)}</select></label><label class="inq-f"><span>${T.sector}</span><select name="work_s" ${v.work_d ? '' : 'disabled'}>${oaSectors(v.work_d, v.work_s, true)}</select></label></div></fieldset>
       <div class="inq-f"><span>${T.shift}</span>${seg('shift', Object.entries(T.shifts), v.shift)}</div>
       <div class="inq-f"><span>${T.avail}</span><div class="oa-chips">${Object.entries(T.avails).map(([k, l]) => `<label class="${v.avail.includes(k) ? 'on' : ''}"><input type="checkbox" name="avail" value="${k}" ${v.avail.includes(k) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div></div>
-      <label class="inq-f"><span>${T.salary}</span><span class="oa-sal"><input name="salary" inputmode="numeric" maxlength="12" placeholder="150 000" value="${esc(v.salary || '')}" ${v.salneg ? 'disabled' : ''}><label class="oa-tog sm"><input type="checkbox" name="salneg" ${v.salneg ? 'checked' : ''}><i aria-hidden="true"></i><span>${T.neg}</span></label></span></label>`,
+      <div class="inq-f"><span>${T.salary}</span>${oaTray('salary', salAllowed(c).map(([r, i]) => [String(i), salLabel(r) + ' RWF']), v.salary, T.salPick)}<small class="oa-help">${T.salNote}</small></div>`,
     () => `<div class="oa-2"><label class="inq-f"><span>${T.edu}</span><select name="edu"><option value="">—</option>${Object.entries(T.edus).map(([k, l]) => `<option value="${k}" ${v.edu === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="inq-f"><span>${T.school}</span><input name="school" maxlength="100" value="${esc(v.school || '')}"></label></div>
       <div class="inq-f"><span>${T.exp}</span><small class="oa-help">${T.expP}</small></div>
       ${v.noexp ? '' : v.exp.map((x, i) => `<div class="oa-job" data-i="${i}"><div class="oa-2"><label class="inq-f"><span>${T.at}</span><input name="at" maxlength="80" value="${esc(x.at || '')}"></label><label class="inq-f"><span>${T.role}</span><input name="role" maxlength="60" value="${esc(x.role || '')}"></label></div>
@@ -1180,7 +1194,7 @@ function oaRender() {
       <div class="oa-shots">${[0, 1, 2].map(i => { const p = OA.photos[i], ck = OA.checks[i]; return `<div class="oa-shot ${p ? 'has' : ''} ${ck && ck.err ? 'bad' : ''}">${p ? `<img alt="" src="${p.url}">` : `<span class="oa-shot-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8.5c0-1.1.9-2 2-2h1.6l1.4-2h6l1.4 2H18c1.1 0 2 .9 2 2V17c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></svg></span>`}
         <div class="oa-shot-a"><label class="oa-mini"><input type="file" accept="image/*" capture="user" data-oa-photo="${i}">${T.take}</label><label class="oa-mini"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-oa-photo="${i}">${T.pick}</label></div>
         ${ck ? `<small class="oa-ck ${ck.err ? 'no' : ck.flags && ck.flags.length ? 'warn' : 'ok'}">${ck.busy ? '…' : ck.err ? esc(ck.err) : ck.camera ? '✓ ' + esc(ck.camera) : '✓ ' + (lang === 'rw' ? 'Ifoto' : 'Photo')}</small>` : ''}</div>` }).join('')}</div>
-      <div class="oa-docs"><label class="oa-doc ${OA.cv ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" data-oa-doc="cv"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 15.5h4"/></svg></span><span><b>${T.cv} *</b><small>${OA.cv ? esc(OA.cv.name) : T.cvP}</small></span></label>
+      <div class="oa-docs"><label class="oa-doc ${OA.cv ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" data-oa-doc="cv"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 15.5h4"/></svg></span><span><b>${T.cv}</b><small>${OA.cv ? esc(OA.cv.name) : T.cvP}</small></span></label>
       <label class="oa-doc ${OA.cert ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,image/jpeg,image/png" data-oa-doc="cert"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.6"/><path d="M12 8.6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/><path d="M10.6 14.4 10 19l2-1.2 2 1.2-.6-4.6"/></svg></span><span><b>${T.cert} 🔒</b><small>${OA.cert ? esc(OA.cert.name) : T.certP}</small></span></label></div>
       <label class="inq-mem"><input type="checkbox" name="consent" ${v.consent ? 'checked' : ''}><span class="inq-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${T.consent}</b></span></label>`
   ];
@@ -1194,6 +1208,12 @@ function oaRender() {
     <div class="oa-foot">${s ? `<button type="button" class="btn btn-g" data-oa-back>${T.back}</button>` : '<span></span>'}<button type="submit" class="btn btn-p" ${OA.busy ? 'disabled' : ''}>${OA.busy ? T.sending : s < 3 ? T.next : T.send}</button></div>`;
   if (s === 0) oaIdWarn();
 }
+// a tray: tap to open the list, choose one, it closes (works with keyboard too)
+function oaTray(name, opts, cur, ph) {
+  const sel = opts.find(o => o[0] === cur), open = OA && OA.tray === name;
+  return `<div class="oa-tray ${open ? 'open' : ''}"><button type="button" class="oa-tray-b" data-oa-tray="${name}" aria-expanded="${open}"><span>${esc(sel ? sel[1] : ph)}</span><i aria-hidden="true"></i></button>
+    <div class="oa-tray-l" role="radiogroup" ${open ? '' : 'hidden'}>${opts.map(([k, l]) => `<label class="${k === cur ? 'on' : ''}"><input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><span>${esc(l)}</span><i aria-hidden="true"></i></label>`).join('')}</div></div>`;
+}
 function oaIdWarn() {
   const w = $('[data-oa-idw]'); if (!w || !OA) return; const v = OA.v, d = String(v.idno || '').replace(/\D/g, ''), msgs = [];
   if (d.length === 16 && /^\d{4}/.test(v.born || '') && d.slice(1, 5) !== v.born.slice(0, 4)) msgs.push(lang === 'rw' ? 'Umwaka uri ku ndangamuntu ntuhuye n’itariki y’amavuko.' : lang === 'fr' ? 'L’année sur la carte ne correspond pas à la date de naissance.' : 'The year in your ID number doesn’t match your date of birth.');
@@ -1203,10 +1223,11 @@ function oaIdWarn() {
 function oaRead() {
   // copy what is on screen into OA.v (each chapter only has its own fields)
   const f = $('#oa form'); if (!f || !OA) return; const v = OA.v, val = n => f.elements[n] ? f.elements[n].value.trim() : undefined;
-  ['first', 'last', 'phone', 'wa', 'email', 'born', 'idno', 'live_d', 'live_s', 'work_d', 'work_s', 'salary', 'edu', 'school'].forEach(n => { const x = val(n); if (x !== undefined) v[n] = x });
-  ['hasWa', 'member', 'salneg', 'noexp', 'consent'].forEach(n => { if (f.elements[n] && f.elements[n].type === 'checkbox') v[n] = f.elements[n].checked });
+  ['first', 'last', 'phone', 'wa', 'email', 'born', 'idno', 'live_d', 'live_s', 'work_d', 'work_s', 'edu', 'school'].forEach(n => { const x = val(n); if (x !== undefined) v[n] = x });
+  ['hasWa', 'member', 'noexp', 'consent'].forEach(n => { if (f.elements[n] && f.elements[n].type === 'checkbox') v[n] = f.elements[n].checked });
   const r = $$('input[name=gender]', f).find(x => x.checked); if (r) v.gender = r.value;
   const sh = $$('input[name=shift]', f).find(x => x.checked); if (sh) v.shift = sh.value;
+  const sl = $$('input[name=salary]', f).find(x => x.checked); if (sl) v.salary = sl.value;
   if ($('input[name=avail]', f)) v.avail = $$('input[name=avail]', f).filter(x => x.checked).map(x => x.value);
   $$('.oa-job', f).forEach(j => { const i = +j.dataset.i, x = v.exp[i] = v.exp[i] || {}; ['at', 'role', 'from', 'to'].forEach(n => { x[n] = $(`[name=${n}]`, j).value.trim() }); x.now = $('[name=now]', j).checked });
 }
@@ -1229,7 +1250,7 @@ async function oaValidate(s) {
     if (!v.work_d || !v.work_s) return oE('work');
     if (!v.shift) return oE('shift');
     if (!v.avail.length) return oE('avail');
-    const n = Number(String(v.salary || '').replace(/\D/g, '')); if (!v.salneg && (n < 10000 || n > 10000000)) return oE('salary');
+    if (!salAllowed(OA.ctx).some(([, i]) => String(i) === String(v.salary))) return oE('salary');
   }
   if (s === 2) {
     if (!v.edu) return oE('edu');
@@ -1237,7 +1258,6 @@ async function oaValidate(s) {
   }
   if (s === 3) {
     if (OA.photos.some(p => !p) || OA.checks.some(c => !c || c.err || c.busy)) return oE('photos');
-    if (!OA.cv) return oE('cv');
     if (!v.consent) return oE('consent');
   }
   return '';
@@ -1259,11 +1279,11 @@ async function oaSend() {
   fd.append('first', v.first); fd.append('last', v.last); fd.append('phone', '0' + oaDigits(v.phone)); fd.append('wa', v.hasWa ? '' : '0' + oaDigits(v.wa));
   fd.append('email', v.email); fd.append('gender', v.gender); fd.append('born', v.born); fd.append('idno', String(v.idno).replace(/\D/g, '')); fd.append('member', v.member ? 'yes' : '');
   fd.append('live_d', v.live_d); fd.append('live_s', v.live_s); fd.append('work_d', v.work_d); fd.append('work_s', v.work_s); fd.append('shift', v.shift); fd.append('avail', v.avail.join(','));
-  fd.append('salary', String(v.salary || '').replace(/\D/g, '')); fd.append('salneg', v.salneg ? 'yes' : ''); fd.append('edu', v.edu); fd.append('school', v.school || '');
+  fd.append('salary', String(v.salary)); fd.append('edu', v.edu); fd.append('school', v.school || '');
   fd.append('exp', JSON.stringify(v.noexp ? [] : v.exp.filter(x => x.at))); fd.append('noexp', v.noexp ? 'yes' : '');
   OA.photos.forEach((p, i) => fd.append('p' + i, p.blob, 'photo' + (i + 1) + '.jpg'));
   fd.append('checks', JSON.stringify(OA.checks.map(x => ({ camera: x.camera || '', taken: x.taken || '', flags: x.flags || [] }))));
-  fd.append('cv', OA.cv.blob, OA.cv.name); if (OA.cert) fd.append('cert', OA.cert.blob, OA.cert.name);
+  if (OA.cv) fd.append('cv', OA.cv.blob, OA.cv.name); if (OA.cert) fd.append('cert', OA.cert.blob, OA.cert.name);
   fd.append('website', ($('#oa [name=website]') || {}).value || ''); fd.append('lang', lang);
   OA.busy = true; oaRender();
   try {
@@ -1277,13 +1297,15 @@ function oaClick(e) {
   if (t.closest('[data-oa-close]')) { buzz(); return oaClose() }
   if (t.closest('[data-oa-back]')) { oaRead(); OA.err = ''; OA.step = Math.max(0, OA.step - 1); buzz(6); return oaSwap() }
   if (t.closest('[data-oa-add]')) { oaRead(); if (OA.v.exp.length < 3) OA.v.exp.push({}); buzz(6); oaRender(); const j = $$('#oa .oa-job'); const l = j[j.length - 1]; l && $('input', l).focus(); return }
+  const tr = t.closest('[data-oa-tray]'); if (tr) { oaRead(); OA.tray = OA.tray === tr.dataset.oaTray ? null : tr.dataset.oaTray; buzz(4); oaRender(); return }
   const rm = t.closest('[data-oa-rm]'); if (rm) { oaRead(); OA.v.exp.splice(+rm.dataset.oaRm, 1); buzz(6); return oaRender() }
 }
 function oaInput(e) { if (!OA) return; const n = e.target.name; if (n === 'idno' || n === 'born') { oaRead(); oaIdWarn() } if (OA.err) { OA.err = ''; const x = $('[data-oa-err]'); if (x) x.textContent = '' } if (n === 'email') { OA.emOk = null; const i = $('.oa-emst'); if (i) i.className = 'oa-emst' } }
 async function oaChange(e) {
   const t = e.target; if (!OA) return;
   if (t.name === 'email' && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.value.trim())) oaEmail(t.value);
-  if (['hasWa', 'salneg', 'noexp', 'now', 'live_d', 'work_d', 'gender', 'shift', 'avail', 'born'].includes(t.name)) { oaRead(); if (t.name === 'live_d') OA.v.live_s = ''; if (t.name === 'work_d') OA.v.work_s = ''; if (t.name === 'noexp' && !OA.v.noexp && !OA.v.exp.length) OA.v.exp = [{}]; buzz(4); oaRender(); return }
+  if (t.name === 'salary') { oaRead(); OA.tray = null; buzz(6); oaRender(); const b = $('[data-oa-tray=salary]'); b && b.focus(); return }
+  if (['hasWa', 'noexp', 'now', 'live_d', 'work_d', 'gender', 'shift', 'avail', 'born'].includes(t.name)) { oaRead(); if (t.name === 'live_d') OA.v.live_s = ''; if (t.name === 'work_d') OA.v.work_s = ''; if (t.name === 'noexp' && !OA.v.noexp && !OA.v.exp.length) OA.v.exp = [{}]; buzz(4); oaRender(); return }
   if (t.dataset.oaPhoto !== undefined && t.files[0]) {
     const i = +t.dataset.oaPhoto, file = t.files[0]; OA.checks[i] = { busy: true }; oaRender();
     const seen = OA.checks.filter((c, k) => k !== i && c && c.hash).map(c => c.hash), ck = await photoCheck(file, seen);

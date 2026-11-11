@@ -172,7 +172,7 @@ ${body}
   <ul id="spot-list" role="listbox" aria-label="Results"></ul>
   <p class="spot-hint"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
 </div></div>
-<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "" })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
+<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
 <script src="/app.js?v=${VERSION}" defer></script>
 </body>
 </html>`;

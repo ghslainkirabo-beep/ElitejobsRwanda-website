@@ -1481,3 +1481,17 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
   .cn-bel .cn-believe{grid-template-areas:none;gap:40px}.cn-bel .cn-slide{grid-area:auto;opacity:1;transform:none;filter:none}.cn-dots{display:none}
   .cn-endsc .cta-row,.cn-endsc .cn-promise{opacity:1;transform:none}
 }
+/* tray: a list that opens in place */
+.oa-tray{position:relative;margin-bottom:4px}
+.oa-tray-b{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:500;color:var(--ink);padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--paper);cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.oa-tray-b i{width:9px;height:9px;border:solid var(--ink-3);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .35s var(--spring)}
+.oa-tray.open .oa-tray-b{border-color:var(--purple);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple) 16%,transparent)}.oa-tray.open .oa-tray-b i{transform:rotate(-135deg) translate(-2px,0)}
+.oa-tray-l{margin-top:6px;border-radius:16px;background:var(--paper);border:1px solid var(--line);overflow:hidden;box-shadow:0 18px 40px -20px rgba(30,20,70,.35);animation:oaTray .35s var(--spring);transform-origin:top}
+@keyframes oaTray{from{opacity:0;transform:scaleY(.92) translateY(-6px)}}
+.oa-tray-l label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-top:1px solid var(--line);cursor:pointer;font-weight:500;font-variant-numeric:tabular-nums}
+.oa-tray-l label:first-child{border-top:0}.oa-tray-l label:hover{background:var(--mist)}
+.oa-tray-l input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.oa-tray-l label i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:0 0 20px}
+.oa-tray-l label.on{color:var(--purple);font-weight:600}.oa-tray-l label.on i{border:6px solid var(--purple)}
+.oa-tray-l input:focus-visible~i{box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 35%,transparent)}
+@media (prefers-reduced-motion:reduce){.oa-tray-l{animation:none}}

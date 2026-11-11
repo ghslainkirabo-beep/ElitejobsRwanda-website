@@ -214,7 +214,17 @@ async function emailCheck(e) {
   } catch (x) { return { ok: true, unchecked: true } }   // the check itself failed: don't punish the applicant
 }
 const SECTORS = new Map(RW.flatMap(p => p.d.map(d => [d.n, new Set(d.s)])));
-const SHIFTS = ['day', 'night', 'full', 'contract'], AVAIL = ['now', 'week', 'weekdays', 'weekends', 'nights', 'anytime'];
+const SHIFTS = ['day', 'night', 'full', 'contract'], AVAIL = ['today', 'd2', 'w1', 'w2', 'm1', 'anytime'];
+// salary ranges and the job rule (same as the form): cleaning up to 120,000, hospitality up to 250,000, managers/office all; Admin can set a job's limit
+const SAL_R = [[0, 50000], [40000, 100000], [70000, 120000], [100000, 150000], [150000, 200000], [180000, 250000], [250000, 0]];
+function salCap(job, title, cat) {
+  if (job && job.salmax !== undefined && job.salmax !== '') return Number(job.salmax) || 0;
+  const t = String(title || '').toLowerCase(), c = String(cat || '').toLowerCase();
+  if (/manager|supervisor|head |chef|accountant|engineer|developer|officer|administrator|coordinator/.test(t)) return 0;
+  if (/clean|housekeep|maid|laundry|gardener|nanny|house ?help|cleaning/.test(t + ' ' + c)) return 120000;
+  if (/waiter|waitress|bar(man|maid|tender)?|cashier|counter|reception|cook|kitchen|server|host|hospitality/.test(t + ' ' + c)) return 250000;
+  return 0;
+}
 const EDU = ['none', 'primary', 'olevel', 'alevel', 'tvet', 'diploma', 'bachelor', 'master'];
 const DOC = /^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(jpeg|png|webp))$/;
 async function inquire(req, db) {
@@ -239,8 +249,7 @@ async function inquire(req, db) {
   const pe = place(ld, ls === 'any' ? '' : ls, 'live') || place(wd, ws, 'want to work'); if (pe) return bad(pe);
   const shift = g('shift', 10); if (!SHIFTS.includes(shift)) return bad('Choose one shift.');
   const avail = g('avail', 80).split(',').filter(x => AVAIL.includes(x)); if (!avail.length) return bad('Tick when you are available.');
-  const salary = Math.round(Number(g('salary', 12)) || 0), salneg = f.get('salneg') === 'yes';
-  if (!salneg && (salary < 10000 || salary > 10000000)) return bad('Write the monthly salary you expect in RWF, or tick “Negotiable”.');
+
   const edu = g('edu', 10); if (!EDU.includes(edu)) return bad('Choose your education level.');
   let exp = []; try { exp = JSON.parse(g('exp', 3000)) } catch (e) {}
   exp = (Array.isArray(exp) ? exp : []).slice(0, 3).map(x => ({ at: clean(x.at, 80), role: clean(x.role, 60), from: clean(x.from, 7), to: x.now ? '' : clean(x.to, 7), now: !!x.now })).filter(x => x.at);
@@ -249,12 +258,15 @@ async function inquire(req, db) {
   if (exp.some(x => !x.role || !/^\d{4}-\d{2}$/.test(x.from) || (!x.now && !/^\d{4}-\d{2}$/.test(x.to)) || (!x.now && x.to < x.from))) return bad('Check the dates and role for each job you listed.');
   // the job: the gender requirement is the employer's, set on the job in the Hub
   const kind = ['job', 'position', 'general'].includes(g('kind', 10)) ? g('kind', 10) : 'general', jobId = g('job', 60), job = kind === 'job' ? JOBS.find(j => j.id === jobId) : null;
+  const si = Number(g('salary', 2)), cap = salCap(job, g('title', 80), job ? job.category : g('cat', 60)), range = SAL_R[si];
+  if (!range || !Number.isInteger(si) || (cap && !(range[1] && range[1] <= cap))) return bad('Choose the salary range you expect.');
+  const salary = { min: range[0], max: range[1], label: range[1] ? `${range[0].toLocaleString('en-US')} – ${range[1].toLocaleString('en-US')}` : `${range[0].toLocaleString('en-US')} and above` };
   if (job && job.gender && job.gender !== gender) return bad(`This job is for ${job.gender === 'f' ? 'women' : 'men'} only — that is the employer’s requirement. Look at the other open jobs.`, 409);
   // files: 3 photos (made smaller on the phone), CV required, certificate optional
   const files = [];
   for (const n of [0, 1, 2]) { const p = f.get('p' + n); if (!p || typeof p === 'string' || !IMG.test(p.type) || p.size < 15e3 || p.size > 1.6e6) return bad('Add 3 clear photos of yourself.'); files.push(['p' + n, p]); }
-  const cv = f.get('cv'); if (!cv || typeof cv === 'string' || !DOC.test(cv.type) || cv.size > 1.9e6) return bad('Add your CV (PDF, Word or a photo, up to 1.9 MB).'); files.push(['cv', cv]);
-  const cert = f.get('cert'); if (cert && typeof cert !== 'string' && cert.size) { if (!DOC.test(cert.type) || cert.size > 1.9e6) return bad('The certificate must be a PDF, Word file or photo, up to 1.9 MB.'); files.push(['cert', cert]); }
+  // CV and certificate are optional and can never stop an application: a file we can't keep is simply left out
+  for (const k of ['cv', 'cert']) { const d = f.get(k); if (d && typeof d !== 'string' && d.size && DOC.test(d.type) && d.size <= 1.9e6) files.push([k, d]); }
   let checks = []; try { checks = JSON.parse(g('checks', 2000)) } catch (e) {}
   const title = g('title', 80) || 'General application';
   const fp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(title.toLowerCase() + '|' + phone)))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -262,7 +274,7 @@ async function inquire(req, db) {
   if (seen) return json({ ok: true, again: true });
   const id = rid('IQ');
   const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
-    name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, salary: salneg ? 0 : salary, salneg, edu, school: g('school', 100), exp, noexp,
+    name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, salary, edu, school: g('school', 100), exp, noexp,
     checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
   await db.batch([
     db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),
