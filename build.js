@@ -380,15 +380,59 @@ function contactBlock(hid) {
 </div>`;
 }
 
+// ---------- open jobs: every field as a living card, then one page per field ----------
+const EJ_PHOTOS_SITE = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const EJ_PHOTOS = (\{[\s\S]*?\n\});/); try { return m ? require('vm').runInNewContext('(' + m[1] + ')') : {} } catch (e) { return {} } })();
+const FIELD_POOL = { hospitality: 'hosp', finance: 'fin', 'office-admin': 'office', 'sales-marketing': 'sales', 'driving-logistics': 'drive' };
+function fieldPhotos(c) {
+  const out = careerJobs(c).map(j => j.image).filter(u => /^https:\/\/images\.unsplash\.com\//.test(u || '')).map(u => u.split('?')[0]);
+  Object.values(EJ_PHOTOS_SITE[FIELD_POOL[c.slug]] || {}).forEach(id => out.push('https://images.unsplash.com/photo-' + id));
+  return [...new Set(out)].slice(0, 6);
+}
+function fieldExamples(c) { const open = careerJobs(c).map(j => j.title); return [...new Set([...open, ...posOf(c)])].slice(0, 12); }
+function fieldCard(c, i) {
+  const ex = fieldExamples(c), ph = fieldPhotos(c), open = careerJobs(c).length, n = posOf(c).length;
+  const data = esc(JSON.stringify({ ex, ph }));
+  return `<a class="kc" href="/jobs/field/${c.slug}/" style="${tileStyle(c)};--d:${(i % 6) * 0.35}s" data-kc="${data}" data-kc-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}" aria-label="${esc(c.name)} — ${open ? open + ' open now, ' : ''}${n} kinds of work">
+  <div class="kc-bento" aria-hidden="true">
+    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=520&h=700&q=70">` : ''}</span>
+    <span class="kc-t kc-job"><small>${open ? 'Open now' : 'Kind of work'}</small><b data-kc-a>${esc(ex[0] || c.name)}</b></span>
+    <span class="kc-t kc-num"><b>${n}</b><small>kinds of work</small></span>
+    <span class="kc-t kc-ic">${icon(c.ic)}</span>
+    <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
+  </div>
+  <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${open ? `<b>${open}</b> open now · ` : ''}${n} kinds of work</p></div>
+</a>`;
+}
 function jobsPage() {
-  const body = `<section class="sec" style="padding-top:108px" aria-labelledby="jh"><div class="wrap">
-  <div class="sec-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted">${jobs.length} <span data-i18n="facts.roles">open roles</span> in Kigali</p></div>
-  ${jobsTools()}
-  <div class="grid" data-grid>${jobs.map(jobCard).join('')}</div>
-  <div class="empty" data-empty hidden data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</div>
+  const total = careers.reduce((a, c) => a + posOf(c).length, 0);
+  const body = `<section class="sec kc-sec" style="padding-top:108px" aria-labelledby="jh"><div class="wrap">
+  <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
+  <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
+  <div class="kc-grid" data-kc-grid>${careers.map(fieldCard).join('')}</div>
+  <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px">${I.msg}<span data-i18n="cta.msg">Message us</span></button></div>
 </div></section>`;
-  return page({ pageId: 'jobs', canonical: '/jobs/', title: `Open jobs in Kigali — ${site.name}`, desc: `${jobs.length} open roles in Kigali: ${jobs.map(j => j.title).join(', ')}. Apply with your name and number, by phone or by email.`, body,
-    ld: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: jobs.map((j, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site.url}/jobs/${j.id}/`, name: j.title })) } });
+  return page({ pageId: 'jobs', canonical: '/jobs/', title: `Open jobs in Kigali and Rwanda — ${careers.length} fields — ${site.name}`, desc: `${careers.length} fields and ${total} kinds of work: ${careers.slice(0, 6).map(c => c.name).join(', ')} and more. ${jobs.length} open now. Apply in four short chapters.`, body,
+    ld: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: careers.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site.url}/jobs/field/${c.slug}/`, name: c.name })) } });
+}
+function fieldPage(c, i) {
+  const open = careerJobs(c), pos = posOf(c).slice().sort((a, b) => a.localeCompare(b)), ph = fieldPhotos(c);
+  const prev = careers[(i - 1 + careers.length) % careers.length], next = careers[(i + 1) % careers.length];
+  const body = `<div class="wrap cf-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="jobs.h">Open jobs</a><span aria-hidden="true">/</span><span>${esc(c.name)}</span></nav></div>
+<section class="kf-hero" style="${tileStyle(c)}"><div class="wrap kf-in">
+  <div><span class="kc-nic kf-ic" aria-hidden="true">${icon(c.ic)}</span><h1 class="kf-title">${esc(c.name)}</h1><p class="kf-intro">${esc(c.intro)}</p>
+  <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> kinds of work</span><span><a href="/careers/${c.slug}/">What employers ask for →</a></span></p></div>
+  ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${u}?auto=format&fit=crop&w=420&h=560&q=70">`).join('')}</div>` : ''}
+</div></section>
+<section class="sec" style="padding-top:28px" aria-labelledby="kf-o"><div class="wrap">
+  ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3">Open now</h2><p class="muted">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
+  <div class="sec-head" style="margin-top:44px"><h2 class="h3">All ${pos.length} kinds of work</h2><p class="muted">Tap one to apply. We keep your application and call you when it opens.</p></div>
+  <label class="cx-search cx-sm">${I.search}<span class="sr">Filter</span><input type="search" data-kf-q placeholder="Filter ${esc(c.name.toLowerCase())}" autocomplete="off"></label>
+  <div class="kf-grid" data-kf-list>${pos.map(p => `<button type="button" class="kf-pos" data-inq="${esc(p)}" data-inq-kind="position" data-kf-p="${esc(p.toLowerCase())}"><span class="kf-pic" aria-hidden="true">${icon(c.ic)}</span><b>${esc(p)}</b><span class="kf-go">${I.msg}<span data-i18n="apply">Apply</span></span></button>`).join('')}</div>
+  <p class="muted" data-kf-none hidden>Nothing with that name here. <a href="/jobs/">Look in the other fields</a>.</p>
+</div></section>
+<nav class="wrap cf-nav" aria-label="Other fields"><a href="/jobs/field/${prev.slug}/" style="${tileStyle(prev)}"><small>← Previous field</small><b>${icon(prev.ic)} ${esc(prev.name)}</b></a><a href="/jobs/field/${next.slug}/" style="${tileStyle(next)}"><small>Next field →</small><b>${icon(next.ic)} ${esc(next.name)}</b></a></nav>`;
+  return page({ pageId: 'field', canonical: `/jobs/field/${c.slug}/`, title: `${c.name} jobs in Kigali and Rwanda — ${site.name}`, desc: `${open.length ? open.length + ' open now. ' : ''}${pos.length} kinds of ${c.name.toLowerCase()} work: ${pos.slice(0, 5).join(', ')} and more. Apply in four short chapters.`, body,
+    ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Open jobs', item: site.url + '/jobs/' }, { '@type': 'ListItem', position: 2, name: c.name, item: `${site.url}/jobs/field/${c.slug}/` }] } });
 }
 
 function jobPage(j) {
@@ -626,12 +670,13 @@ const pages = {
   'privacy/index.html': privacyPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
+careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
 pages['careers/index.html'] = careersIndex(); careers.forEach((c, i) => { pages[`careers/${c.slug}/index.html`] = careerPage(c, i); });
 pages['guides/index.html'] = guidesIndex(); guides.forEach((g, i) => { pages[`guides/${g.slug}/index.html`] = guidePage(g, i); });
 for (const [rel, html] of Object.entries(pages)) write(rel, html);
 
 // search engines
-const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
+const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
 

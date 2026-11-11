@@ -933,7 +933,45 @@ function initContact(root) {
     bel.dataset.on = 0; addEventListener('scroll', () => requestAnimationFrame(tick), { passive: true });
   }
 }
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
+// ---- open jobs: living field cards (bento of example jobs, then the field name) ----
+function initFields(root) {
+  const cards = $$('.kc[data-kc]', root);
+  const find = $('[data-kc-find]', root);
+  if (find) { const none = $('[data-kc-none]', root); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
+  const kf = $('[data-kf-q]', root);
+  if (kf) { const none = $('[data-kf-none]', root); kf.addEventListener('input', () => { const q = kf.value.trim().toLowerCase(); let n = 0; $$('.kf-pos', root).forEach(b => { const ok = !q || b.dataset.kfP.includes(q); b.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
+  $$('.kc-ph img, .kf-photos img', root).forEach(im => { const gone = () => im.remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
+  if (!cards.length) return;
+  cards.forEach(c => c.addEventListener('click', () => buzz(6)));
+  if (reduce) { cards.forEach(c => c.classList.add('is-still')); return }
+  const sz = '?auto=format&fit=crop&w=520&h=700&q=70';
+  const live = cards.map((c, i) => {
+    let d; try { d = JSON.parse(c.dataset.kc) } catch (e) { d = { ex: [], ph: [] } }
+    const a = $('[data-kc-a]', c), b = $('[data-kc-b]', c), img = $('.kc-ph img', c);
+    const st = { c, k: 0, t: null, vis: false, hold: false, phase: 'bento' };
+    const fill = () => {
+      const n = d.ex.length; if (n > 1) { const first = d.ex[(st.k * 4) % n]; a.textContent = first; const rest = []; for (let o = 1; o < n && rest.length < 3; o++) { const x = d.ex[(st.k * 4 + o) % n]; if (x !== first && !rest.includes(x)) rest.push(x) } b.textContent = rest.join('\n') }
+      if (img && d.ph.length > 1) { const u = d.ph[st.k % d.ph.length] + sz; const pre = new Image(); pre.onload = () => { if (c.isConnected && img.isConnected) img.src = u }; pre.src = u }
+    };
+    st.step = () => {
+      st.t = null; if (!c.isConnected || !st.vis || st.hold) return;
+      if (st.phase === 'bento') { c.classList.add('is-name'); st.phase = 'name'; st.t = setTimeout(st.step, 1900) }
+      else { st.k++; fill(); c.classList.remove('is-name', 'is-in'); void c.offsetWidth; c.classList.add('is-in'); st.phase = 'bento'; st.t = setTimeout(st.step, 2200) }
+    };
+    st.go = (wait) => { if (!st.t) st.t = setTimeout(st.step, wait) };
+    st.stop = () => { clearTimeout(st.t); st.t = null };
+    const holdOn = () => { st.hold = true; st.stop(); if (st.phase === 'name') { c.classList.remove('is-name'); st.phase = 'bento' } };
+    const holdOff = () => { st.hold = false; if (st.vis) st.go(1400) };
+    c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') holdOn() }); c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') holdOff() });
+    c.addEventListener('focus', holdOn); c.addEventListener('blur', holdOff);
+    c.classList.add('is-in'); st.delay = 2000 + (i % 6) * 350;
+    return st;
+  });
+  if (!('IntersectionObserver' in window)) { live.forEach(s => { s.vis = true; s.go(s.delay) }); return }
+  const io = new IntersectionObserver(es => es.forEach(e => { const s = live.find(x => x.c === e.target); if (!s) return; s.vis = e.isIntersecting; if (s.vis) s.go(s.delay); else s.stop() }), { threshold: .25 });
+  live.forEach(s => io.observe(s.c));
+}
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
 function markNav() {
   const p = location.pathname;
   $$('.nav-links a').forEach(a => { const h = a.getAttribute('href'); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
