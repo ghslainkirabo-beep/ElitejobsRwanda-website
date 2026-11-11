@@ -940,18 +940,19 @@ function initFields(root) {
   if (find) { const none = $('[data-kc-none]', root); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
   const kf = $('[data-kf-q]', root);
   if (kf) { const none = $('[data-kf-none]', root); kf.addEventListener('input', () => { const q = kf.value.trim().toLowerCase(); let n = 0; $$('.kf-pos', root).forEach(b => { const ok = !q || b.dataset.kfP.includes(q); b.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
-  $$('.kc-ph img, .kf-photos img', root).forEach(im => { const gone = () => im.remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
+  $$('.kc-ph img, .kc-ph2 img, .kf-photos img', root).forEach(im => { const gone = () => im.remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
   if (!cards.length) return;
   cards.forEach(c => c.addEventListener('click', () => buzz(6)));
   if (reduce) { cards.forEach(c => c.classList.add('is-still')); return }
   const sz = '?auto=format&fit=crop&w=520&h=700&q=70';
   const live = cards.map((c, i) => {
     let d; try { d = JSON.parse(c.dataset.kc) } catch (e) { d = { ex: [], ph: [] } }
-    const a = $('[data-kc-a]', c), b = $('[data-kc-b]', c), img = $('.kc-ph img', c);
+    const a = $('[data-kc-a]', c), b = $('[data-kc-b]', c), img = $('.kc-ph img', c), img2 = $('.kc-ph2 img', c);
     const st = { c, k: 0, t: null, vis: false, hold: false, phase: 'bento' };
     const fill = () => {
       const n = d.ex.length; if (n > 1) { const first = d.ex[(st.k * 4) % n]; a.textContent = first; const rest = []; for (let o = 1; o < n && rest.length < 3; o++) { const x = d.ex[(st.k * 4 + o) % n]; if (x !== first && !rest.includes(x)) rest.push(x) } b.textContent = rest.join('\n') }
-      if (img && d.ph.length > 1) { const u = d.ph[st.k % d.ph.length] + sz; const pre = new Image(); pre.onload = () => { if (c.isConnected && img.isConnected) img.src = u }; pre.src = u }
+      const swap = (el, u) => { if (!el) return; const pre = new Image(); pre.onload = () => { if (c.isConnected && el.isConnected) el.src = u }; pre.src = u };
+      if (d.ph.length > 1) { swap(img, d.ph[st.k % d.ph.length] + sz); swap(img2, d.ph[(st.k + 1) % d.ph.length] + '?auto=format&fit=crop&w=360&h=300&q=70') }
     };
     st.step = () => {
       st.t = null; if (!c.isConnected || !st.vis || st.hold) return;

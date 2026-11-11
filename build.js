@@ -382,10 +382,31 @@ function contactBlock(hid) {
 
 // ---------- open jobs: every field as a living card, then one page per field ----------
 const EJ_PHOTOS_SITE = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const EJ_PHOTOS = (\{[\s\S]*?\n\});/); try { return m ? require('vm').runInNewContext('(' + m[1] + ')') : {} } catch (e) { return {} } })();
+const U = id => 'https://images.unsplash.com/photo-' + id;
+// three real Unsplash photos per field (Unsplash licence), so every card has pictures
+const FIELD_PICS = {
+  cleaning: ['1646980241033-cd7abda2ee88', '1580256081112-e49377338b7f', '1758273238415-01ec03d9ef27'],
+  'agriculture-environment': ['1509099381441-ea3c0cf98b94', '1741874299706-2b8e16839aaa', '1509099342178-e323b1717dba'],
+  'construction-trades': ['1659353589552-1556f5093206', '1659353587484-a83a0ddf8aca', '1659353587956-08e7b1871c09'],
+  'education-childcare': ['1632215861513-130b66fe97f4', '1744809482817-9a9d4fc280af', '1770843093640-c44ae557928b'],
+  'energy-mining': ['1726221062287-fda475b85493', '1624397640148-949b1732bb0a', '1668097613572-40b7c11c8727'],
+  'health-care': ['1761234852472-85aeea9c3eac', '1758575514475-2a84975db58e', '1678695972687-033fa0bdbac9'],
+  'it-technology': ['1528901166007-3784c7dd3653', '1694175271713-a6e2cc378980', '1584213447685-6c067af25818'],
+  manufacturing: ['1589793463357-5fb813435467', '1598299803204-b73796f43289', '1757852636019-711d501cc50c'],
+  'ngo-public': ['1652971876875-05db98fab376', '1758599668429-121d54188b9c', '1599059813005-11265ba4b4ce'],
+  other: ['1687986261123-b17f08f2796c', '1764978588978-eb242701933c', '1518219051733-d8d4fbbf9797'],
+  property: ['1762172453959-38ab954a7aa4', '1580587771525-78b9dba3b914', '1758194403765-6791170a6a65'],
+  security: ['1652739758426-56a564265f9e', '1529747598642-d0b4e3667314', '1672073311074-f60c4a5e7b92'],
+  'sports-fitness': ['1649884213944-52c27f2bbcc9', '1635863823065-6188cb5c2358', '1649888137201-491856105a1a'],
+  'tourism-beauty-media': ['1762745103094-6760fab8eb50', '1605559911928-e03606ea0dc0', '1771489465791-00ee339a9c92'],
+  'driving-logistics': ['1764978588978-eb242701933c'], 'sales-marketing': ['1518219051733-d8d4fbbf9797'], finance: ['1687986261123-b17f08f2796c']
+};
 const FIELD_POOL = { hospitality: 'hosp', finance: 'fin', 'office-admin': 'office', 'sales-marketing': 'sales', 'driving-logistics': 'drive' };
 function fieldPhotos(c) {
   const out = careerJobs(c).map(j => j.image).filter(u => /^https:\/\/images\.unsplash\.com\//.test(u || '')).map(u => u.split('?')[0]);
   Object.values(EJ_PHOTOS_SITE[FIELD_POOL[c.slug]] || {}).forEach(id => out.push('https://images.unsplash.com/photo-' + id));
+  (FIELD_PICS[c.slug] || []).forEach(id => out.push(U(id)));
+  if (out.length < 2) (FIELD_PICS.other).forEach(id => out.push(U(id)));
   return [...new Set(out)].slice(0, 6);
 }
 function fieldExamples(c) { const open = careerJobs(c).map(j => j.title); return [...new Set([...open, ...posOf(c)])].slice(0, 12); }
@@ -397,7 +418,7 @@ function fieldCard(c, i) {
     <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=520&h=700&q=70">` : ''}</span>
     <span class="kc-t kc-job"><small>${open ? 'Open now' : 'Kind of work'}</small><b data-kc-a>${esc(ex[0] || c.name)}</b></span>
     <span class="kc-t kc-num"><b>${n}</b><small>kinds of work</small></span>
-    <span class="kc-t kc-ic">${icon(c.ic)}</span>
+    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" src="${ph[1]}?auto=format&fit=crop&w=360&h=300&q=70">` : ''}<i>${icon(c.ic)}</i></span>
     <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
   </div>
   <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${open ? `<b>${open}</b> open now · ` : ''}${n} kinds of work</p></div>
@@ -405,7 +426,7 @@ function fieldCard(c, i) {
 }
 function jobsPage() {
   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
-  const body = `<section class="sec kc-sec" style="padding-top:108px" aria-labelledby="jh"><div class="wrap">
+  const body = `<section class="sec kc-sec" style="padding-top:92px" aria-labelledby="jh"><div class="wrap">
   <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
   <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
   <div class="kc-grid" data-kc-grid>${careers.map(fieldCard).join('')}</div>
@@ -425,7 +446,7 @@ function fieldPage(c, i) {
 </div></section>
 <section class="sec" style="padding-top:28px" aria-labelledby="kf-o"><div class="wrap">
   ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3">Open now</h2><p class="muted">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
-  <div class="sec-head" style="margin-top:44px"><h2 class="h3">All ${pos.length} kinds of work</h2><p class="muted">Tap one to apply. We keep your application and call you when it opens.</p></div>
+  <div class="sec-head" style="margin-top:28px"><h2 class="h3">All ${pos.length} kinds of work</h2><p class="muted">Tap one to apply. We keep your application and call you when it opens.</p></div>
   <label class="cx-search cx-sm">${I.search}<span class="sr">Filter</span><input type="search" data-kf-q placeholder="Filter ${esc(c.name.toLowerCase())}" autocomplete="off"></label>
   <div class="kf-grid" data-kf-list>${pos.map(p => `<button type="button" class="kf-pos" data-inq="${esc(p)}" data-inq-kind="position" data-kf-p="${esc(p.toLowerCase())}"><span class="kf-pic" aria-hidden="true">${icon(c.ic)}</span><b>${esc(p)}</b><span class="kf-go">${I.msg}<span data-i18n="apply">Apply</span></span></button>`).join('')}</div>
   <p class="muted" data-kf-none hidden>Nothing with that name here. <a href="/jobs/">Look in the other fields</a>.</p>
@@ -501,7 +522,7 @@ function builderBlock() {
 </div></section>`;
 }
 function employersPage() {
-  const body = `<section class="sec" style="padding-top:108px"><div class="wrap">${employersBlock('eh')}</div></section>
+  const body = `<section class="sec" style="padding-top:92px"><div class="wrap">${employersBlock('eh')}</div></section>
 ${builderBlock()}
 <section class="sec" style="padding-top:0"><div class="wrap">${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'employers', canonical: '/employers/', title: `Hire staff in Kigali — ${site.name}`, desc: 'Need bar, restaurant, hotel, office, sales or driving staff in Kigali? Tell us who you need and we send you checked candidates.', body, ld: orgLd });
@@ -544,7 +565,7 @@ function contactPage() {
   return page({ pageId: 'contact', canonical: '/contact/', title: `Contact — ${site.name}`, desc: `Every great career starts with one honest conversation. Call ${site.phones[0].display}, email ${site.email}, or leave your number and we call you back.`, body, ld: orgLd });
 }
 function savedPage() {
-  const body = `<section class="sec" style="padding-top:108px" aria-labelledby="sh"><div class="wrap">
+  const body = `<section class="sec" style="padding-top:92px" aria-labelledby="sh"><div class="wrap">
   <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved jobs</h1><p class="muted" data-i18n="saved.p">Jobs you saved on this device. Apply when you're ready.</p></div>
   <div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div>
   <div class="empty" data-saved-empty><p data-i18n="saved.none">Nothing saved yet. Tap the heart on any job to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
@@ -635,7 +656,7 @@ function guidesStrip(hid) {
   <div class="gcards">${guides.map(g => `<a class="gcard" href="/guides/${g.slug}/"><span class="gc-ic" aria-hidden="true">${icon(g.ic)}</span><b>${esc(g.title)}</b><span class="muted">${esc(g.sum)}</span><small>${g.mins} min read</small></a>`).join('')}</div>`;
 }
 function guidesIndex() {
-  const body = `<section class="sec" style="padding-top:108px" aria-labelledby="gi-h"><div class="wrap">${guidesStrip('gi-h').replace('<h2 id="gi-h"', '<h1 id="gi-h"').replace('</h2><p class="muted" data-i18n="gd.p"', '</h1><p class="muted" data-i18n="gd.p"')}</div></section>
+  const body = `<section class="sec" style="padding-top:92px" aria-labelledby="gi-h"><div class="wrap">${guidesStrip('gi-h').replace('<h2 id="gi-h"', '<h1 id="gi-h"').replace('</h2><p class="muted" data-i18n="gd.p"', '</h1><p class="muted" data-i18n="gd.p"')}</div></section>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="match" style="grid-template-columns:1fr"><div><h2 class="h2">Know which work you want?</h2><p class="lead" style="margin-top:12px">Explore ${totalPos} positions in ${careers.length} fields and tell us which one is yours.</p><div class="cta-row" style="margin-top:20px"><a class="btn btn-p" href="/careers/">Explore careers</a><a class="btn btn-g" href="/jobs/">See open jobs</a></div></div></div></div></section>`;
   return page({ pageId: 'guides', canonical: '/guides/', title: `Guides for job seekers in Kigali — ${site.name}`, desc: 'How to write a CV, prepare for an interview, start a new job and stay safe while looking for work in Rwanda.', body });
 }
