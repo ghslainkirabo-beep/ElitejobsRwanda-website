@@ -61,7 +61,7 @@ function applyLang(root = document) {
 function toggleTheme() {
   const cur = document.documentElement.dataset.theme || 'light';
   const next = cur === 'dark' ? 'light' : 'dark';
-  const go = () => { document.documentElement.dataset.theme = next; store.set('ej-mode', next); const m = document.querySelector('[data-theme-color]'); if (m) m.content = next === 'dark' ? '#000000' : '#E8E8EB' };
+  const go = () => { document.documentElement.dataset.theme = next; store.set('ej-mode', next); const m = document.querySelector('[data-theme-color]'); if (m) m.content = next === 'dark' ? '#000000' : '#DCDCE0' };
   document.startViewTransition && !reduce ? document.startViewTransition(go) : go();
 }
 
