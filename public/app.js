@@ -945,11 +945,10 @@ function initFilm(root) {
   const play = () => { f.classList.remove('done', 'paused'); f.classList.remove('play'); void f.offsetWidth; f.classList.add('play'); left = 14000; run() };
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!f.isConnected) { io.disconnect(); return }
-    if (e.isIntersecting) { if (!f.classList.contains('play')) play(); else if (f.classList.contains('paused')) { f.classList.remove('paused'); run() } }
+    if (e.isIntersecting) { if (!f.classList.contains('play') || (f.classList.contains('done') && !f.contains(document.activeElement))) play(); else if (f.classList.contains('paused')) { f.classList.remove('paused'); run() } }
     else if (f.classList.contains('play') && !f.classList.contains('done')) { f.classList.add('paused'); clearTimeout(timer); left = Math.max(0, left - (Date.now() - started)) }
   }), { threshold: .45 });
   io.observe(f);
-  const r = $('[data-ejf-replay]', f); if (r) r.addEventListener('click', () => { buzz(6); play() });
 }
 // ---- open jobs: living field cards (bento of example jobs, then the field name) ----
 function initFields(root) {

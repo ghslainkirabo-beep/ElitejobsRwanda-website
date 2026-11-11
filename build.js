@@ -229,7 +229,6 @@ function film(rec) {
     ${rec ? `<p class="ejf-cta ejf-url"><img src="/img/logo-mark.svg" alt="" width="20" height="20">elitejobsrwanda.com</p>`
       : `<form class="ejf-cta ejf-go" action="/jobs/" method="get" role="search"><label class="sr" for="ejf-q">Search any job</label>${I.search}<input id="ejf-q" name="q" type="search" placeholder="Try waiter, driver…" autocomplete="off"><button type="submit" data-i18n="f.go">Search</button></form>`}
   </div>
-  ${rec ? '' : `<button class="ejf-replay" type="button" data-ejf-replay data-i18n="f.again">Play again</button>`}
 </div>`;
 }
 function filmPage() {
@@ -266,7 +265,8 @@ function home() {
 
 ${urgentBlock()}
 
-<section class="sec ejf-sec" aria-label="Search any job"><div class="wrap">${film()}</div></section>
+<!-- the film slot: one moving piece that melts into the page; replace film() to change it -->
+<section class="ejf-sec" aria-label="Search any job">${film()}</section>
 
 <section class="scene st-scene" data-scene aria-labelledby="st-h"><div class="st-pin"><div class="wrap">
   <h2 id="st-h" class="sr">Elite Jobs Rwanda in one sentence</h2>

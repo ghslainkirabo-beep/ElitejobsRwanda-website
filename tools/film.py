@@ -12,7 +12,7 @@ def anim(sel, frames, extra=''):
     rules.append(f'.ejf.play {sel}{{animation:{name} {T}s linear both{extra}}}')
 H = 'opacity:0'; V = 'opacity:1;filter:none;transform:none'
 anim('.ejf-white', [(0,'opacity:1'),(2.1,'opacity:1'),(2.8,'opacity:0')])
-anim('.ejf-a1', [(0,'color:#0A0A0B'),(2.1,'color:#0A0A0B'),(2.7,'color:#fff')])
+anim('.ejf-a1', [(0,'color:var(--ink)'),(2.1,'color:var(--ink)'),(2.7,'color:#fff')])
 anim('.ejf-plus', [(0,'opacity:0;transform:rotate(-90deg) scale(.4)'),(.1,'opacity:0;transform:rotate(-90deg) scale(.4)'),(.6,V),(3.2,V),(3.6,'opacity:0;filter:blur(12px);transform:none')])
 for i, t in enumerate([.25,.6,.85,1.1,1.35,1.6]):
     anim(f'.ejf-a1 .w{i+1}', [(0,'opacity:0;filter:blur(10px);transform:translateY(.35em)'),(t,'opacity:0;filter:blur(10px);transform:translateY(.35em)'),(t+.55,V),(3.2,V),(3.6,'opacity:0;filter:blur(14px);transform:none')])

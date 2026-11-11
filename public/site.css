@@ -1606,8 +1606,6 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 .ejf-go button{height:44px;padding:0 20px;border:0;border-radius:22px;background:#0A0A0B;color:#fff;font:inherit;font-weight:650;font-size:15px;cursor:pointer}
 .ejf-go:focus-within{box-shadow:0 0 0 3px #fff,0 0 0 5px #0A0A0B}
 .ejf.done .ejf-end{pointer-events:auto}
-.ejf-replay{right:16px;top:14px;height:34px;padding:0 14px;border:0;border-radius:17px;background:rgba(255,255,255,.22);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.ejf.done .ejf-replay{opacity:1;pointer-events:auto}
 .ejf:not(.play)>:not(.ejf-white):not(.ejf-bg){visibility:hidden}
 .ejf.paused,.ejf.paused *{animation-play-state:paused!important}
 .ejf-rec .ejf-end h2{font-size:8.4cqmin}
@@ -1620,7 +1618,7 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 /* film:start */
 @keyframes ejf1{0.000%{opacity:1;animation-timing-function:cubic-bezier(.16,1,.3,1)}15.000%{opacity:1;animation-timing-function:cubic-bezier(.16,1,.3,1)}20.000%{opacity:0;animation-timing-function:cubic-bezier(.16,1,.3,1)}100.000%{opacity:0;animation-timing-function:cubic-bezier(.16,1,.3,1)}}
 .ejf.play .ejf-white{animation:ejf1 14.0s linear both}
-@keyframes ejf2{0.000%{color:#0A0A0B;animation-timing-function:cubic-bezier(.16,1,.3,1)}15.000%{color:#0A0A0B;animation-timing-function:cubic-bezier(.16,1,.3,1)}19.286%{color:#fff;animation-timing-function:cubic-bezier(.16,1,.3,1)}100.000%{color:#fff;animation-timing-function:cubic-bezier(.16,1,.3,1)}}
+@keyframes ejf2{0.000%{color:var(--ink);animation-timing-function:cubic-bezier(.16,1,.3,1)}15.000%{color:var(--ink);animation-timing-function:cubic-bezier(.16,1,.3,1)}19.286%{color:#fff;animation-timing-function:cubic-bezier(.16,1,.3,1)}100.000%{color:#fff;animation-timing-function:cubic-bezier(.16,1,.3,1)}}
 .ejf.play .ejf-a1{animation:ejf2 14.0s linear both}
 @keyframes ejf3{0.000%{opacity:0;transform:rotate(-90deg) scale(.4);animation-timing-function:cubic-bezier(.16,1,.3,1)}0.714%{opacity:0;transform:rotate(-90deg) scale(.4);animation-timing-function:cubic-bezier(.16,1,.3,1)}4.286%{opacity:1;filter:none;transform:none;animation-timing-function:cubic-bezier(.16,1,.3,1)}22.857%{opacity:1;filter:none;transform:none;animation-timing-function:cubic-bezier(.16,1,.3,1)}25.714%{opacity:0;filter:blur(12px);transform:none;animation-timing-function:cubic-bezier(.16,1,.3,1)}100.000%{opacity:0;filter:blur(12px);transform:none;animation-timing-function:cubic-bezier(.16,1,.3,1)}}
 .ejf.play .ejf-plus{animation:ejf3 14.0s linear both}
@@ -1772,3 +1770,42 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 .jhero img{filter:grayscale(1) contrast(1.06);transition:filter .8s cubic-bezier(.16,1,.3,1)}.jhero:hover img{filter:none}
 .ctile.ct-ask{--a:#2C2C2E;--b:#000}
 .cn-ic{color:var(--ink);box-shadow:none}
+/* the film has no frame: edge to edge, and its top and bottom dissolve into the page */
+.ejf-sec{padding:0;margin:clamp(8px,2vw,24px) 0}
+.ejf-sec .ejf{width:100%;border-radius:0;box-shadow:none;aspect-ratio:auto;height:min(100svh,max(560px,56.25vw));-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+@media (max-width:699px){.ejf-sec .ejf{height:min(92svh,720px)}}
+.ejf-sec .ejf-white{background:radial-gradient(60cqmin 40cqmin at 30% 45%,#EDEDF0,transparent 70%),var(--mist)}
+/* ===== no frames anywhere: content sits on the page itself, separated by space and hairlines ===== */
+:root[data-theme="dark"] .ejf-sec .ejf-white{background:radial-gradient(60cqmin 40cqmin at 30% 45%,#1C1C1E,transparent 70%),var(--mist)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ejf-sec .ejf-white{background:radial-gradient(60cqmin 40cqmin at 30% 45%,#1C1C1E,transparent 70%),var(--mist)}}
+/* job cards: picture with rounded corners, words underneath, no card around them */
+.job{background:none;box-shadow:none;border-radius:0;overflow:visible}
+.job:hover{box-shadow:none;transform:none}
+.job .ph{border-radius:var(--r-m);overflow:hidden}
+.job .ph img{transition:filter .7s cubic-bezier(.16,1,.3,1),transform 1.2s cubic-bezier(.16,1,.3,1)}
+.job:hover .ph img{transform:scale(1.04)}
+.job .body{padding:12px 2px 4px}
+/* the careers stack becomes full-width scenes that slide over each other */
+.sk-card{border-radius:0;width:100vw;margin-left:calc(50% - 50vw);padding-inline:max(var(--pad),calc((100vw - var(--wrap)) / 2 + var(--pad)));box-shadow:none}
+.sk{gap:0}
+/* the field and career heroes dissolve into the page instead of ending on a hard edge */
+.kf-hero,.cf-hero{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);padding-bottom:28px}
+/* side panels, notes and lists without boxes */
+.apply-card{background:none;box-shadow:none;border-radius:0;padding:0 0 0 clamp(16px,2.4vw,28px);border-left:.5px solid var(--line)}
+@media (max-width:900px){.apply-card{border-left:0;padding-left:0;border-top:.5px solid var(--line);padding-top:18px}}
+.cf-start,.cf-guides,.kf-none,.empty{background:none;box-shadow:none;border-radius:0;padding-left:0;padding-right:0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line)}
+.empty{text-align:left}
+.cn-doors{gap:0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line)}
+.cn-door{background:none;border:0;border-radius:0;box-shadow:none;padding:26px clamp(14px,2.4vw,30px) 26px 0}
+.cn-door:hover{box-shadow:none}
+@media (min-width:861px){.cn-door+.cn-door{border-left:.5px solid var(--line);padding-left:clamp(14px,2.4vw,30px)}}
+@media (max-width:860px){.cn-door+.cn-door{border-top:.5px solid var(--line)}}
+.role-row{background:none;box-shadow:none;border-radius:0;border-bottom:.5px solid var(--line);padding-left:0}
+.kf-pos{background:none;box-shadow:none;border-radius:0;border-bottom:.5px solid var(--line);padding-left:0}
+.kf-pos:hover{box-shadow:none;transform:none}.kf-pos:hover b{text-decoration:underline;text-underline-offset:3px}
+.kf-grid{gap:0 clamp(16px,3vw,36px)}
+.checklist{background:none;box-shadow:none;border-radius:0;padding:0;gap:0;border-top:.5px solid var(--line)}
+.chk{border-radius:0;padding:0;border-bottom:.5px solid var(--line)}.chk:hover{background:none}
+.cn-row{background:none;border:0;border-radius:0;border-bottom:.5px solid var(--line);padding:14px 0}
+.cn-row:first-child{border-top:.5px solid var(--line)}
+.cn-row:hover{background:none;transform:translateX(4px)}
