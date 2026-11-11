@@ -225,11 +225,11 @@ function film(rec) {
   <div class="ejf-panel" aria-hidden="true"><p class="ejf-pbar">${I.search}<span>Elite Jobs</span></p>${row('folder', 'Open jobs')}${row('bolt', 'Urgent hiring')}${row('compass', `${careers.length} fields of work`)}${row('note', 'Apply in four chapters')}</div>
   <div class="ejf-a4" aria-hidden="true"><h2>Search any job.<br>Find your field.</h2><div class="ejf-pill"><span class="ejf-ty">${[...'waiter'].map(l => `<b>${l}</b>`).join('')}<i class="ejf-caret"></i></span><span class="ejf-res">${icon(hosp.ic)}${esc(hosp.name)} · ${posOf(hosp).length} kinds of work</span></div></div>
   <div class="ejf-end"><div class="ejf-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <h2>Apply in four<br>short chapters.</h2>
+    <h2 data-i18n="f.end">Apply in four short chapters.</h2>
     ${rec ? `<p class="ejf-cta ejf-url"><img src="/img/logo-mark.svg" alt="" width="20" height="20">elitejobsrwanda.com</p>`
-      : `<form class="ejf-cta ejf-go" action="/jobs/" method="get" role="search"><label class="sr" for="ejf-q">Search any job</label>${I.search}<input id="ejf-q" name="q" type="search" placeholder="Try waiter, driver…" autocomplete="off"><button type="submit">Search</button></form>`}
+      : `<form class="ejf-cta ejf-go" action="/jobs/" method="get" role="search"><label class="sr" for="ejf-q">Search any job</label>${I.search}<input id="ejf-q" name="q" type="search" placeholder="Try waiter, driver…" autocomplete="off"><button type="submit" data-i18n="f.go">Search</button></form>`}
   </div>
-  ${rec ? '' : `<button class="ejf-replay" type="button" data-ejf-replay>Play again</button>`}
+  ${rec ? '' : `<button class="ejf-replay" type="button" data-ejf-replay data-i18n="f.again">Play again</button>`}
 </div>`;
 }
 function filmPage() {
@@ -451,7 +451,7 @@ function fieldCard(c, i) {
     <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" src="${ph[1]}?auto=format&fit=crop&w=360&h=300&q=70">` : ''}<i>${icon(c.ic)}</i></span>
     <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
   </div>
-  <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${open ? `<b>${open}</b> open now · ` : ''}${n} kinds of work</p></div>
+  <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${open ? `<b>${open}</b> open now · ` : ''}${n} <span data-i18n="kc.k">kinds of work</span></p></div>
 </a>`;
 }
 function jobsPage() {
@@ -471,17 +471,17 @@ function fieldPage(c, i) {
   const body = `<div class="wrap cf-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="jobs.h">Open jobs</a><span aria-hidden="true">/</span><span>${esc(c.name)}</span></nav></div>
 <section class="kf-hero" style="${tileStyle(c)}"><div class="wrap kf-in">
   <div><span class="kc-nic kf-ic" aria-hidden="true">${icon(c.ic)}</span><h1 class="kf-title">${esc(c.name)}</h1><p class="kf-intro">${esc(c.intro)}</p>
-  <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> kinds of work</span><span><a href="/careers/${c.slug}/">What employers ask for →</a></span></p></div>
+  <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> <span data-i18n="kc.k">kinds of work</span></span><span><a href="/careers/${c.slug}/"><span data-i18n="kf.ask">What employers ask for</span> →</a></span></p></div>
   ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${u}?auto=format&fit=crop&w=420&h=560&q=70">`).join('')}</div>` : ''}
 </div></section>
 <section class="sec" style="padding-top:28px" aria-labelledby="kf-o"><div class="wrap">
-  ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3">Open now</h2><p class="muted">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
-  <div class="sec-head" style="margin-top:28px"><h2 class="h3">All ${pos.length} kinds of work</h2><p class="muted">Tap one to apply. We keep your application and call you when it opens.</p></div>
+  ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3" data-i18n="kf.open">Open now</h2><p class="muted" data-i18n="kf.openp">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
+  <div class="sec-head" style="margin-top:28px"><h2 class="h3">${pos.length} <span data-i18n="kc.k">kinds of work</span></h2><p class="muted" data-i18n="kf.allp">Tap one to apply. We keep your application and call you when it opens.</p></div>
   <label class="cx-search cx-sm">${I.search}<span class="sr">Filter</span><input type="search" data-kf-q placeholder="Filter ${esc(c.name.toLowerCase())}" autocomplete="off"></label>
   <div class="kf-grid" data-kf-list>${pos.map(p => `<button type="button" class="kf-pos" data-inq="${esc(p)}" data-inq-kind="position" data-kf-p="${esc(p.toLowerCase())}"><span class="kf-pic" aria-hidden="true">${icon(c.ic)}</span><b>${esc(p)}</b><span class="kf-go">${I.msg}<span data-i18n="apply">Apply</span></span></button>`).join('')}</div>
   <p class="muted" data-kf-none hidden>Nothing with that name here. <a href="/jobs/">Look in the other fields</a>.</p>
 </div></section>
-<nav class="wrap cf-nav" aria-label="Other fields"><a href="/jobs/field/${prev.slug}/" style="${tileStyle(prev)}"><small>← Previous field</small><b>${icon(prev.ic)} ${esc(prev.name)}</b></a><a href="/jobs/field/${next.slug}/" style="${tileStyle(next)}"><small>Next field →</small><b>${icon(next.ic)} ${esc(next.name)}</b></a></nav>`;
+<nav class="wrap cf-nav" aria-label="Other fields"><a href="/jobs/field/${prev.slug}/" style="${tileStyle(prev)}"><small>← <span data-i18n="kf.prev">Previous field</span></small><b>${icon(prev.ic)} ${esc(prev.name)}</b></a><a href="/jobs/field/${next.slug}/" style="${tileStyle(next)}"><small><span data-i18n="kf.next">Next field</span> →</small><b>${icon(next.ic)} ${esc(next.name)}</b></a></nav>`;
   return page({ pageId: 'field', canonical: `/jobs/field/${c.slug}/`, title: `${c.name} jobs in Kigali and Rwanda — ${site.name}`, desc: `${open.length ? open.length + ' open now. ' : ''}${pos.length} kinds of ${c.name.toLowerCase()} work: ${pos.slice(0, 5).join(', ')} and more. Apply in four short chapters.`, body,
     ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Open jobs', item: site.url + '/jobs/' }, { '@type': 'ListItem', position: 2, name: c.name, item: `${site.url}/jobs/field/${c.slug}/` }] } });
 }
