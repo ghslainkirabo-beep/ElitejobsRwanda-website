@@ -210,6 +210,34 @@ const orgLd = {
 };
 
 // ---------- pages ----------
+// ---------- the film: one 14-second timeline, played live on Home and recorded from /film/ ----------
+function film(rec) {
+  const total = careers.reduce((a, c) => a + posOf(c).length, 0);
+  const hosp = careers.find(c => c.slug === 'hospitality');
+  const ring = careers.map((c, i) => `<li style="--g:${(i * 360 / careers.length).toFixed(2)}deg;${tileStyle(c)}"><i>${icon(c.ic)}</i></li>`).join('');
+  const row = (ic, t) => `<p class="ejf-row">${icon(ic)}<span>${t}</span></p>`;
+  return `<div class="ejf${rec ? ' ejf-rec' : ''}" data-ejf>
+  <div class="ejf-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+  <div class="ejf-white" aria-hidden="true"></div>
+  <p class="ejf-a1" aria-hidden="true"><span class="ejf-plus">${I.plus}</span><span class="w w1">Ready</span> <span class="w w2">to</span> <span class="w w3">find</span> <span class="w w4">your</span> <span class="w w5">next</span> <span class="w w6">job?</span></p>
+  <div class="ejf-bar" aria-hidden="true">${I.search}<span>Search ${total} kinds of work</span></div>
+  <ul class="ejf-ring" aria-hidden="true">${ring}</ul>
+  <div class="ejf-panel" aria-hidden="true"><p class="ejf-pbar">${I.search}<span>Elite Jobs</span></p>${row('folder', 'Open jobs')}${row('bolt', 'Urgent hiring')}${row('compass', `${careers.length} fields of work`)}${row('note', 'Apply in four chapters')}</div>
+  <div class="ejf-a4" aria-hidden="true"><h2>Search any job.<br>Find your field.</h2><div class="ejf-pill"><span class="ejf-ty">${[...'waiter'].map(l => `<b>${l}</b>`).join('')}<i class="ejf-caret"></i></span><span class="ejf-res">${icon(hosp.ic)}${esc(hosp.name)} · ${posOf(hosp).length} kinds of work</span></div></div>
+  <div class="ejf-end"><div class="ejf-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h2>Apply in four<br>short chapters.</h2>
+    ${rec ? `<p class="ejf-cta ejf-url"><img src="/img/logo-mark.svg" alt="" width="20" height="20">elitejobsrwanda.com</p>`
+      : `<form class="ejf-cta ejf-go" action="/jobs/" method="get" role="search"><label class="sr" for="ejf-q">Search any job</label>${I.search}<input id="ejf-q" name="q" type="search" placeholder="Try waiter, driver…" autocomplete="off"><button type="submit">Search</button></form>`}
+  </div>
+  ${rec ? '' : `<button class="ejf-replay" type="button" data-ejf-replay>Play again</button>`}
+</div>`;
+}
+function filmPage() {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Elite Jobs film</title>
+<link rel="stylesheet" href="/site.css?v=${VERSION}"><style>html,body{margin:0;height:100%;background:#000}body{display:grid;place-items:center}.ejf{width:100vw;height:100vh;border-radius:0;aspect-ratio:auto}</style></head>
+<body>${film(true)}<script>const f=document.querySelector('[data-ejf]');if(!/rec/.test(location.search)){f.classList.add('play');f.addEventListener('animationend',()=>{},{once:true})}else f.classList.add('play')</script></body></html>`;
+}
+
 function home() {
   const orbitJobs = jobs.slice(0, 8);
   const chips = orbitJobs.map((j, i) => `<li class="chip" style="--a:${Math.round(i * 360 / orbitJobs.length)}deg;--d:${i % 2 ? '33cqw' : '47cqw'}"><a href="/jobs/${j.id}/"><i></i>${esc(j.title)}</a></li>`).join('');
@@ -237,6 +265,8 @@ function home() {
 </div></section>
 
 ${urgentBlock()}
+
+<section class="sec ejf-sec" aria-label="Search any job"><div class="wrap">${film()}</div></section>
 
 <section class="scene st-scene" data-scene aria-labelledby="st-h"><div class="st-pin"><div class="wrap">
   <h2 id="st-h" class="sr">Elite Jobs Rwanda in one sentence</h2>
@@ -687,7 +717,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
-  'index.html': home(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
+  'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
   'privacy/index.html': privacyPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);

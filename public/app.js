@@ -933,11 +933,27 @@ function initContact(root) {
     bel.dataset.on = 0; addEventListener('scroll', () => requestAnimationFrame(tick), { passive: true });
   }
 }
+// ---- the film on Home: plays once when it comes into view, then the last scene is a real search ----
+function initFilm(root) {
+  const f = $('[data-ejf]', root); if (!f || f.classList.contains('ejf-rec')) return;
+  if (reduce) { f.classList.add('play', 'done'); return }
+  let timer = null, left = 14000, started = 0;
+  const finish = () => { f.classList.add('done'); timer = null };
+  const run = () => { started = Date.now(); clearTimeout(timer); timer = setTimeout(finish, left) };
+  const play = () => { f.classList.remove('done', 'paused'); f.classList.remove('play'); void f.offsetWidth; f.classList.add('play'); left = 14000; run() };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!f.isConnected) { io.disconnect(); return }
+    if (e.isIntersecting) { if (!f.classList.contains('play')) play(); else if (f.classList.contains('paused')) { f.classList.remove('paused'); run() } }
+    else if (f.classList.contains('play') && !f.classList.contains('done')) { f.classList.add('paused'); clearTimeout(timer); left = Math.max(0, left - (Date.now() - started)) }
+  }), { threshold: .45 });
+  io.observe(f);
+  const r = $('[data-ejf-replay]', f); if (r) r.addEventListener('click', () => { buzz(6); play() });
+}
 // ---- open jobs: living field cards (bento of example jobs, then the field name) ----
 function initFields(root) {
   const cards = $$('.kc[data-kc]', root);
   const find = $('[data-kc-find]', root);
-  if (find) { const none = $('[data-kc-none]', root); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
+  if (find) { const none = $('[data-kc-none]', root); setTimeout(() => { const q0 = new URLSearchParams(location.search).get('q'); if (q0 && find.isConnected) { find.value = q0.slice(0, 60); find.dispatchEvent(new Event('input')) } }); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
   const kf = $('[data-kf-q]', root);
   if (kf) { const none = $('[data-kf-none]', root); kf.addEventListener('input', () => { const q = kf.value.trim().toLowerCase(); let n = 0; $$('.kf-pos', root).forEach(b => { const ok = !q || b.dataset.kfP.includes(q); b.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
   $$('.kc-ph img, .kc-ph2 img, .kf-photos img', root).forEach(im => { const gone = () => im.remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
@@ -972,7 +988,7 @@ function initFields(root) {
   const io = new IntersectionObserver(es => es.forEach(e => { const s = live.find(x => x.c === e.target); if (!s) return; s.vis = e.isIntersecting; if (s.vis) s.go(s.delay); else s.stop() }), { threshold: .25 });
   live.forEach(s => io.observe(s.c));
 }
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
 function markNav() {
   const p = location.pathname;
   $$('.nav-links a').forEach(a => { const h = a.getAttribute('href'); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
