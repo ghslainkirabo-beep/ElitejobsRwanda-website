@@ -78,7 +78,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta name="apple-mobile-web-app-title" content="EliteJobs">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${VERSION}">
-<script>try{var t=localStorage.getItem('ej-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#000000'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other'})()</script>
+<script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#000000'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other'})()</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body class="${bodyClass || ''}">
