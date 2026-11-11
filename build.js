@@ -380,7 +380,7 @@ function contactBlock(hid) {
 }
 
 function jobsPage() {
-  const body = `<section class="sec" style="padding-top:140px" aria-labelledby="jh"><div class="wrap">
+  const body = `<section class="sec" style="padding-top:108px" aria-labelledby="jh"><div class="wrap">
   <div class="sec-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted">${jobs.length} <span data-i18n="facts.roles">open roles</span> in Kigali</p></div>
   ${jobsTools()}
   <div class="grid" data-grid>${jobs.map(jobCard).join('')}</div>
@@ -455,17 +455,17 @@ function builderBlock() {
 </div></section>`;
 }
 function employersPage() {
-  const body = `<section class="sec" style="padding-top:140px"><div class="wrap">${employersBlock('eh')}</div></section>
+  const body = `<section class="sec" style="padding-top:108px"><div class="wrap">${employersBlock('eh')}</div></section>
 ${builderBlock()}
 <section class="sec" style="padding-top:0"><div class="wrap">${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'employers', canonical: '/employers/', title: `Hire staff in Kigali — ${site.name}`, desc: 'Need bar, restaurant, hotel, office, sales or driving staff in Kigali? Tell us who you need and we send you checked candidates.', body, ld: orgLd });
 }
 function contactPage() {
-  const body = `<section class="sec" style="padding-top:140px"><div class="wrap">${contactBlock('ch')}</div></section>`;
+  const body = `<section class="sec" style="padding-top:108px"><div class="wrap">${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'contact', canonical: '/contact/', title: `Contact — ${site.name}`, desc: `WhatsApp ${site.whatsapp.map(n => n.display).join(' or ')}, call ${site.phones[0].display}, or email ${site.email}.`, body, ld: orgLd });
 }
 function savedPage() {
-  const body = `<section class="sec" style="padding-top:140px" aria-labelledby="sh"><div class="wrap">
+  const body = `<section class="sec" style="padding-top:108px" aria-labelledby="sh"><div class="wrap">
   <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved jobs</h1><p class="muted" data-i18n="saved.p">Jobs you saved on this device. Apply when you're ready.</p></div>
   <div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div>
   <div class="empty" data-saved-empty><p data-i18n="saved.none">Nothing saved yet. Tap the heart on any job to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
@@ -556,7 +556,7 @@ function guidesStrip(hid) {
   <div class="gcards">${guides.map(g => `<a class="gcard" href="/guides/${g.slug}/"><span class="gc-ic" aria-hidden="true">${icon(g.ic)}</span><b>${esc(g.title)}</b><span class="muted">${esc(g.sum)}</span><small>${g.mins} min read</small></a>`).join('')}</div>`;
 }
 function guidesIndex() {
-  const body = `<section class="sec" style="padding-top:140px" aria-labelledby="gi-h"><div class="wrap">${guidesStrip('gi-h').replace('<h2 id="gi-h"', '<h1 id="gi-h"').replace('</h2><p class="muted" data-i18n="gd.p"', '</h1><p class="muted" data-i18n="gd.p"')}</div></section>
+  const body = `<section class="sec" style="padding-top:108px" aria-labelledby="gi-h"><div class="wrap">${guidesStrip('gi-h').replace('<h2 id="gi-h"', '<h1 id="gi-h"').replace('</h2><p class="muted" data-i18n="gd.p"', '</h1><p class="muted" data-i18n="gd.p"')}</div></section>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="match" style="grid-template-columns:1fr"><div><h2 class="h2">Know which work you want?</h2><p class="lead" style="margin-top:12px">Explore ${totalPos} positions in ${careers.length} fields and tell us which one is yours.</p><div class="cta-row" style="margin-top:20px"><a class="btn btn-p" href="/careers/">Explore careers</a><a class="btn btn-g" href="/jobs/">See open jobs</a></div></div></div></div></section>`;
   return page({ pageId: 'guides', canonical: '/guides/', title: `Guides for job seekers in Kigali — ${site.name}`, desc: 'How to write a CV, prepare for an interview, start a new job and stay safe while looking for work in Rwanda.', body });
 }
