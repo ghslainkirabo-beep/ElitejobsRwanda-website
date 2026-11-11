@@ -1717,3 +1717,58 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 /* film:end */
 
 @media (max-width:380px){.kc-grid{grid-template-columns:minmax(0,1fr)}.kc{aspect-ratio:5/5.4}}
+/* ===== monochrome (one language for the whole site): ink, graphite, silver, white — Elite purple only on the main actions ===== */
+:root{--ink:#0A0A0B;--ink-2:#3A3A3C;--ink-3:#6E6E73;--mist:#F5F5F7;--paper:#FFFFFF;--line:#E3E3E8;--glass:rgba(255,255,255,.74);--shadow:0 1px 2px rgba(0,0,0,.05),0 14px 34px -18px rgba(0,0,0,.22);--mono-1:#1C1C1E;--mono-2:#8E8E93}
+:root[data-theme="dark"]{--ink:#F5F5F7;--ink-2:#C7C7CC;--ink-3:#8E8E93;--mist:#000000;--paper:#111113;--line:#26262A;--glass:rgba(17,17,19,.74)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#F5F5F7;--ink-2:#C7C7CC;--ink-3:#8E8E93;--mist:#000000;--paper:#111113;--line:#26262A;--glass:rgba(17,17,19,.74)}}
+/* photos: black and white, colour comes in when you point at them or tap */
+.job .ph img,.kc-ph img,.kc-ph2 img,.kf-photos img,.gp img,.cf-hero img,.sk-card img{filter:grayscale(1) contrast(1.06);transition:filter .7s cubic-bezier(.16,1,.3,1),opacity .6s}
+.job:hover .ph img,.job:focus-within .ph img,.kc:hover img,.kc:focus-visible img,.kf-photos img:hover{filter:none}
+.job .ph{background:linear-gradient(135deg,#3A3A3C,#0B0B0C)}
+.job .cat{color:var(--ink-3)}
+/* fewer boxes: cards sit on hairlines, no floating shadows */
+.job{box-shadow:inset 0 0 0 .5px var(--line)}.job:hover{box-shadow:inset 0 0 0 .5px var(--line),0 20px 40px -26px rgba(0,0,0,.28)}
+.nm{gap:0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line)}
+.nm-i{border-radius:0;background:none;box-shadow:none;padding:22px 18px 20px;border-left:.5px solid var(--line)}.nm-i:first-child{border-left:0;padding-left:0}
+.nm-i b{background:none;-webkit-text-fill-color:currentColor;color:var(--ink)}
+@media (max-width:699px){.nm{grid-template-columns:1fr 1fr}.nm-i:nth-child(odd){border-left:0;padding-left:0}.nm-i:nth-child(n+3){border-top:.5px solid var(--line)}}
+.gcards{gap:0!important;border-top:.5px solid var(--line)}
+.gcard{border-radius:0!important;background:none!important;box-shadow:none!important;border-bottom:.5px solid var(--line);padding-left:0!important;padding-right:clamp(10px,2vw,24px)!important}
+.gcard:hover{transform:none!important}.gcard:hover b{text-decoration:underline;text-underline-offset:4px}
+.gc-ic{background:var(--ink)!important;color:var(--paper)!important}
+.employers{background:none;box-shadow:none;border-radius:0;padding-left:0;padding-right:0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line)}
+.employers li svg{color:var(--ink)}
+.match{border-radius:0;background:#000;color:#F5F5F7}
+.pick{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+.pick[aria-pressed="true"]{background:#F5F5F7;color:#000}
+.step .n{box-shadow:inset 0 0 0 .5px var(--line)}.step.on .n{background:var(--ink);color:var(--paper)}
+.st-text span:nth-child(-n+4){background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.cf-stats span{background:rgba(255,255,255,.12)}
+.kc{box-shadow:0 22px 46px -34px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.14)}
+.crumbs a:hover{color:var(--ink)}
+.cx-search:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink),0 18px 40px -26px rgba(0,0,0,.3)}
+.kf-pic{color:var(--ink);background:var(--mist)}.kf-go{color:var(--ink)}.kf-pos:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.cf-chip:hover{background:var(--ink);color:var(--paper)}
+/* purple is the brand mark: logo and the main action only. Everything else speaks in ink. */
+:root{--brand:#5B489D;--brand-hi:#6E5BB3;--purple:var(--ink);--purple-hi:var(--ink-2);--purple-lo:var(--ink)}
+:root[data-theme="dark"]{--brand:#8C7AD6;--brand-hi:#A08FE3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--brand:#8C7AD6;--brand-hi:#A08FE3}}
+.btn-p{background:var(--brand);color:#fff;box-shadow:0 10px 26px -12px var(--brand)}.btn-p:hover{background:var(--brand-hi)}
+.node.lit{background:var(--mist);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.node[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.paths{background:none;box-shadow:none;border-radius:0;padding-left:0;padding-right:0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line)}
+.contact-grid{gap:0;border-top:.5px solid var(--line)}
+.cbox{background:none;box-shadow:none;border-radius:0;padding:20px clamp(12px,2vw,24px) 20px 0;border-bottom:.5px solid var(--line)}
+@media (min-width:861px){.cbox+.cbox{border-left:.5px solid var(--line);padding-left:clamp(12px,2vw,24px)}}
+.match{width:100vw;margin-left:calc(50% - 50vw);margin-right:0;padding-inline:max(var(--pad),calc((100vw - var(--wrap)) / 2 + var(--pad)))}
+/* the urgent adverts keep their own look, exactly as before */
+.urgent,.u-all,.u-pinbar,.ushare,.usheet,.ua{--ink:#1A1530;--ink-2:#4A4560;--ink-3:#6B6680;--mist:#F4F2FA;--line:#E4E0F0;--purple:#5B489D;--purple-hi:#6E5BB3;--purple-lo:#47377F;--shadow:0 1px 2px rgba(26,21,48,.06),0 12px 32px -12px rgba(26,21,48,.18)}
+:root[data-theme="dark"] :is(.urgent,.u-all,.u-pinbar,.ushare,.usheet,.ua){--ink:#F1EEFA;--ink-2:#C9C3DD;--ink-3:#9C95B4;--mist:#0F0C1D;--paper:#18142B;--line:#2A2442;--purple:#8C7AD6;--purple-hi:#A08FE3;--purple-lo:#7362C4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.urgent,.u-all,.u-pinbar,.ushare,.usheet,.ua){--ink:#F1EEFA;--ink-2:#C9C3DD;--ink-3:#9C95B4;--mist:#0F0C1D;--paper:#18142B;--line:#2A2442;--purple:#8C7AD6;--purple-hi:#A08FE3;--purple-lo:#7362C4}}
+.urgent .btn-p,.ua .btn-p,.usheet .btn-p{background:var(--purple);box-shadow:0 8px 24px -10px var(--purple)}
+/* job page: the Apply panel is as tall as its content and stays in view */
+.apply-card{align-self:start;align-content:start}
+.jhero .ph,.jhero [class*="ph"]{background:linear-gradient(135deg,#3A3A3C,#0B0B0C)}
+.jhero img{filter:grayscale(1) contrast(1.06);transition:filter .8s cubic-bezier(.16,1,.3,1)}.jhero:hover img{filter:none}
+.ctile.ct-ask{--a:#2C2C2E;--b:#000}
+.cn-ic{color:var(--ink);box-shadow:none}

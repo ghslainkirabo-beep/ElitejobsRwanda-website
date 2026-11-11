@@ -297,7 +297,7 @@ ${pathsBlock()}
 
 <section class="sec sk-sec" aria-labelledby="cx-hh"><div class="wrap">
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
-  <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="--a:${c.c[0]};--b:${c.c[1]};--k:${i}">
+  <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="${tileStyle(c)};--k:${i}">
     <div class="sk-l"><span class="sk-ic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
     <div class="sk-r" aria-hidden="true">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></a>`).join('')}</div>
   <div class="cta-row" style="margin-top:28px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
@@ -625,7 +625,9 @@ function offlinePage() {
 }
 
 // ---------- careers explorer: every field, every position ----------
-const tileStyle = c => `--a:${c.c[0]};--b:${c.c[1]}`;
+// monochrome: every field is graphite, with a small change in depth so neighbours read apart
+const MONO = [['#3A3A3C', '#0B0B0C'], ['#48484A', '#161618'], ['#2C2C2E', '#000000'], ['#545458', '#1C1C1E']];
+const tileStyle = c => { const k = [...(c.slug || c.name || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0) % MONO.length; return `--a:${MONO[k][0]};--b:${MONO[k][1]}` };
 function careersIndex() {
   const tiles = careers.map((c, i) => {
     const n = posOf(c).length, open = careerJobs(c).length;
