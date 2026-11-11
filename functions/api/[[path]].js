@@ -28,7 +28,9 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, title TEXT, role TEXT, text TEXT, place TEXT, created INTEGER, expires INTEGER, removed INTEGER DEFAULT 0, mime TEXT, img BLOB, w INTEGER, h INTEGER, by TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS apps (id TEXT PRIMARY KEY, post_id TEXT, created INTEGER, data TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS photos (app_id TEXT, n INTEGER, mime TEXT, data BLOB, PRIMARY KEY (app_id, n))`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)`),
+    // one row per person per job: a one-way fingerprint of the phone / ID number, never the number itself
+    db.prepare(`CREATE TABLE IF NOT EXISTS applied (k TEXT PRIMARY KEY, post_id TEXT, t INTEGER)`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
@@ -136,7 +138,20 @@ async function purge(db) {
   await db.prepare(`DELETE FROM posts WHERE removed=1 OR expires<=?`).bind(t).run();
   // applications the Hub never collected are not kept forever: gone after 30 days, photos with them
   const old = t - 30 * 864e5;
-  await db.batch([db.prepare(`DELETE FROM photos WHERE app_id IN (SELECT id FROM apps WHERE created<?)`).bind(old), db.prepare(`DELETE FROM apps WHERE created<?`).bind(old)]);
+  await db.batch([db.prepare(`DELETE FROM photos WHERE app_id IN (SELECT id FROM apps WHERE created<?)`).bind(old), db.prepare(`DELETE FROM apps WHERE created<?`).bind(old),
+    db.prepare(`DELETE FROM applied WHERE post_id NOT IN (SELECT id FROM posts)`)]);   // the job ended: its fingerprints go too
+}
+// the same person can apply to a job only once: matched by phone number (last 9 digits) or national ID, per job and position
+async function prints(postId, position, d) {
+  const keys = [], ph = String(d.phone || '').replace(/\D/g, '').slice(-9), id = String(d.idno || '').replace(/\D/g, '');
+  if (ph.length === 9) keys.push('ph:' + ph);
+  if (id.length >= 10) keys.push('id:' + id);
+  const out = [];
+  for (const k of keys) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(postId + '|' + String(position).toLowerCase().replace(/\s+/g, ' ') + '|' + k));
+    out.push([...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''));
+  }
+  return out;
 }
 async function apply(req, db) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local', hour = Math.floor(now() / 36e5), k = `${ip}:${hour}`;
@@ -169,8 +184,14 @@ async function apply(req, db) {
     if (p.size > 3e6) return bad('One photo is too large. Try another picture.');
     photos.push({ mime: p.type, data: new Uint8Array(await p.arrayBuffer()) });
   }
+  const fp = await prints(post.id, data.position, data);
+  if (fp.length) {
+    const seen = await db.prepare(`SELECT k FROM applied WHERE k IN (${fp.map(() => '?').join(',')}) LIMIT 1`).bind(...fp).first();
+    if (seen) return json({ ok: false, dup: true, error: `You already applied for ${data.position} here. We have your application — please wait for our call.` }, 409);
+  }
   const id = rid('UA');
   await db.batch([
+    ...fp.map(k => db.prepare(`INSERT OR IGNORE INTO applied (k,post_id,t) VALUES (?,?,?)`).bind(k, post.id, now())),
     db.prepare(`INSERT INTO apps (id,post_id,created,data) VALUES (?,?,?,?)`).bind(id, post.id, now(), JSON.stringify(data)),
     ...photos.map((p, n) => db.prepare(`INSERT INTO photos (app_id,n,mime,data) VALUES (?,?,?,?)`).bind(id, n, p.mime, p.data)),
     db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()),

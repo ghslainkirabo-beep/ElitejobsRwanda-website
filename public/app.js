@@ -730,13 +730,18 @@ function posPreset(p) {
     if (best) { const r = $$('[data-ua-pos-list] input').find(i => i.value === best.n); if (r) { r.checked = true; pick.textContent = best.n } }
   }
 }
+// this phone remembers which jobs it already applied for (the website also checks the phone number and ID)
+const UA_DONE = { get() { try { return JSON.parse(localStorage.getItem('ej-applied') || '{}') } catch (e) { return {} } },
+  has(p, pos) { return !!this.get()[p.id + '|' + String(pos).toLowerCase()] },
+  add(p, pos) { try { const m = this.get(); m[p.id + '|' + String(pos).toLowerCase()] = Date.now(); localStorage.setItem('ej-applied', JSON.stringify(m)) } catch (e) {} } };
+const UA_DUP = { en: 'You already applied for this job. We have your application — please wait for our call.', rw: 'Wamaze gusaba aka kazi. Ubusabe bwawe twarabubonye — tegereza ko tuguhamagara.', fr: 'Vous avez déjà postulé à cette offre. Nous avons votre candidature — attendez notre appel.' };
 function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null];
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.img }
   posInit(); posPreset(p); $('[data-ua-memno]').hidden = true;
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
-  $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = '';
+  $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = p.kind === 'card' && UA_DONE.has(p, p.title) ? (UA_DUP[lang] || UA_DUP.en) : '';
   lastFocus = document.activeElement;
   const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0) };
   buzz(10); document.startViewTransition && !reduce ? document.startViewTransition(show) : show();
@@ -808,8 +813,11 @@ document.addEventListener('submit', async e => {
   fd.append('consent', f.elements.consent.checked ? 'yes' : ''); fd.append('post', UA.post.id);
   UA.files.forEach((b, n) => fd.append('p' + n, b, `photo${n + 1}.jpg`));
   try {
+    if (UA_DONE.has(UA.post, posValue())) throw new Error(UA_DUP[lang] || UA_DUP.en);
     const r = await fetch('/api/urgent/apply', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (j.dup) { UA_DONE.add(UA.post, posValue()); throw new Error(lang === 'en' ? j.error : (UA_DUP[lang] || j.error)) }
     if (!r.ok) throw new Error(j.error || 'The application didn’t go through. Check your connection and try again.');
+    UA_DONE.add(UA.post, posValue());
     buzz([12, 40, 12, 40, 36]); $('[data-ua-err]').textContent = '';
     $$('.ua-ch', f).forEach(c => c.hidden = true); $('[data-ua-foot]').hidden = true; $('[data-ua-done]').hidden = false;
     $$('[data-ua-step]', f).forEach(li => { li.classList.add('done'); li.removeAttribute('aria-current') });
