@@ -13,7 +13,7 @@
 //   POST /api/hub/apps/:id/ack    the Hub has them: delete them here (photos included)
 //   GET  /api/hub/inquiries       "Message us" requests (name + phone) the Hub hasn't collected yet
 //   POST /api/hub/inquiries/ack   the Hub has them: delete them here
-//   GET  /api/hub/inquiries/:id/file/:k   one file of an application (photo p0-p2, cv, cert)
+//   GET  /api/hub/applications (+ /:id/file/:k, /ack)   the full open-job applications, for Hub 1.7.6 and later
 // Public: POST /api/inquire       the 4-chapter application for an open job (replaces WhatsApp): you, where & when, background, documents
 //         GET  /api/email-check   is this email address real enough to write to? (format, domain can receive mail, not disposable)
 //
@@ -141,17 +141,19 @@ export async function onRequest(ctx) {
         if (!p) return bad('Not found', 404);
         return new Response(new Uint8Array(p.data), { headers: { 'Content-Type': p.mime, 'Cache-Control': 'no-store' } });
       }
-      if (parts[1] === 'inquiries' && parts.length === 2 && m === 'GET') {
+      // older Hubs (before 1.7.6) only knew name + phone and would drop the files: they get nothing, the applications wait for 1.7.6
+      if (parts[1] === 'inquiries' && parts.length === 2 && m === 'GET') return json({ inquiries: [] });
+      if (parts[1] === 'applications' && parts.length === 2 && m === 'GET') {
         const r = await db.prepare(`SELECT id,created,data FROM inquiries ORDER BY created ASC LIMIT 200`).all();
         const f = await db.prepare(`SELECT inq_id,k,mime,name,size FROM inq_files`).all();
         return json({ inquiries: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}'), files: f.results.filter(y => y.inq_id === x.id).map(({ inq_id, ...y }) => y) })) });
       }
-      if (parts[1] === 'inquiries' && parts[3] === 'file' && m === 'GET') {
+      if (parts[1] === 'applications' && parts[3] === 'file' && m === 'GET') {
         const f = await db.prepare(`SELECT mime,data FROM inq_files WHERE inq_id=? AND k=?`).bind(parts[2], parts[4]).first();
         if (!f) return bad('Not found', 404);
         return new Response(new Uint8Array(f.data), { headers: { 'Content-Type': f.mime, 'Cache-Control': 'no-store' } });
       }
-      if (parts[1] === 'inquiries' && parts[2] === 'ack' && m === 'POST') {
+      if (parts[1] === 'applications' && parts[2] === 'ack' && m === 'POST') {
         const b = await req.json().catch(() => ({})), ids = (Array.isArray(b.ids) ? b.ids : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 200);
         if (ids.length) await db.batch(ids.flatMap(id => [db.prepare(`DELETE FROM inq_files WHERE inq_id=?`).bind(id), db.prepare(`DELETE FROM inquiries WHERE id=?`).bind(id)]));
         return json({ ok: true, n: ids.length });
