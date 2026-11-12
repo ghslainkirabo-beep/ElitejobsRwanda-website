@@ -2141,3 +2141,18 @@ html.intro .orbit :is(.hub,.ring,.glow){animation:inShow 0s linear 6s forwards}
 .oa-callt{flex-wrap:wrap}
 .oa-callt label{flex:1 1 calc(50% - 4px)}
 .oa-hint{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3)}
+/* ---- opening, calm version: steady logo, neat ring of job icons, name and a thin loading bar ---- */
+.in-tiles i{width:8.5vmin;height:8.5vmin;margin:-4.25vmin 0 0 -4.25vmin;font-size:3.8vmin;filter:none;opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}
+.in-box.go .in-tiles i{animation:inPop .5s cubic-bezier(.2,1.2,.4,1) forwards;animation-delay:var(--w)}
+@keyframes inPop{to{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}}
+.in-coin{width:24vmin;height:24vmin;margin:-12vmin 0 0 -12vmin;opacity:0;transform:scale(.92);filter:none}
+.in-box.go .in-coin{opacity:1;transform:scale(1);filter:none;transition:opacity .45s ease .05s,transform .9s cubic-bezier(.16,1,.3,1) .05s}
+.in-load{position:absolute;left:50%;top:calc(50% + 43vmin);transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transition:opacity .4s ease .2s}
+.in-box.go .in-load{opacity:1}
+.in-load b{font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}.in-load b span{font-weight:500;color:var(--ink-3)}
+.in-bar{position:relative;display:block;width:150px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}
+.in-bar i{position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.in-box.go .in-bar i{transform:scaleX(1);transition:transform 1.9s cubic-bezier(.4,0,.2,1) .2s}
+.in-box.land .in-load{opacity:0;transition:opacity .2s}
+.in-box.land .in-tiles{opacity:0;transition:opacity .3s}
+@media (max-width:699px){.in-load{top:calc(50% + 40vmin)}.in-tiles i{border-radius:28%}}

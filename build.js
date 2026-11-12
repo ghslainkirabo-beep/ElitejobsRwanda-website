@@ -252,11 +252,11 @@ function filmPage() {
 // the 4-second opening on the Home page: job icons rush past, the Elite "e" turns into view,
 // then it lands in the hero's circle of jobs and the page is yours. Shown once per visit; any tap, key or scroll skips it.
 function introMarkup() {
-  const tiles = careers.slice(0, 14).map((c, i) => {
-    const a = (i / 14) * Math.PI * 2 + (i % 2 ? .22 : 0), r = i % 2 ? 26 : 38;
-    return `<i style="--x:${(Math.cos(a) * r).toFixed(1)}vmin;--y:${(Math.sin(a) * r * .78).toFixed(1)}vmin;--w:${(i % 3) * .09}s">${icon(c.ic)}</i>`;
+  const n = 12, tiles = careers.slice(0, n).map((c, i) => {
+    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    return `<i style="--x:${(Math.cos(a) * 31).toFixed(2)}vmin;--y:${(Math.sin(a) * 31).toFixed(2)}vmin;--w:${(.25 + i * .07).toFixed(2)}s">${icon(c.ic)}</i>`;
   }).join('');
-  return `<div class="in-box" aria-hidden="true"><div class="in-tiles">${tiles}</div><div class="in-coin"><img src="/img/logo.svg" alt="" width="200" height="200"></div></div>`;
+  return `<div class="in-box" aria-hidden="true"><div class="in-tiles">${tiles}</div><div class="in-coin"><img src="/img/logo.svg" alt="" width="200" height="200"></div><div class="in-load"><b>EliteJobs <span>Rwanda</span></b><span class="in-bar"><i></i></span></div></div>`;
 }
 function home() {
   const orbitJobs = jobs.slice(0, 8);
