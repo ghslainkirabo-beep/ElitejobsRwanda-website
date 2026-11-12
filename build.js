@@ -423,20 +423,22 @@ function employersBlock(hid) {
 }
 function contactBlock(hid) {
   const MAP = 'https://www.google.com/maps/search/?api=1&query=BK+Arena+Kigali';
-  return `<div class="sec-head"><h2 id="${hid}" data-i18n="c.h">Talk to us</h2><p class="muted"><span data-i18n="c.p2">A real person answers — message, call, email or visit us.</span> <span class="tk-open" data-open-now hidden></span></p></div>
-<div class="tk-grid">
-  <div class="tk"><h3 class="tk-h"><span class="tk-ic tk-wa">${I.wa}</span>WhatsApp</h3>${site.whatsapp.map(n => `<a class="tk-l" href="${waLink(n, 'Hello Elite Jobs Rwanda, I am reaching out about job opportunities.')}" target="_blank" rel="noopener"><b>${n.display}</b><small data-i18n="tk.chat">Chat with us</small></a>`).join('')}</div>
-  <div class="tk"><h3 class="tk-h"><span class="tk-ic">${I.phone}</span><span data-i18n="c.call">Call</span></h3>${site.phones.map(n => `<a class="tk-l" href="tel:${n.raw}"><b>${n.display}</b><small data-i18n="tk.tap">Tap to call</small></a>`).join('')}</div>
-  <div class="tk"><h3 class="tk-h"><span class="tk-ic">${I.mail}</span><span data-i18n="c.email2">Email</span></h3>
-    <a class="tk-l" href="mailto:${site.hr_email}?subject=${encodeURIComponent('My CV')}"><b class="tk-mail">${site.hr_email.replace("@", "<wbr>@")}</b><small data-i18n="ft.hr">CVs and job seekers</small></a>
-    <a class="tk-l" href="mailto:${site.email}"><b class="tk-mail">${site.email.replace("@", "<wbr>@")}</b><small data-i18n="ft.general">Questions and employers</small></a></div>
-  <div class="tk"><h3 class="tk-h"><span class="tk-ic">${icon('pin')}</span><span data-i18n="tk.visit">Visit us</span></h3>
-    <a class="tk-l" href="${MAP}" target="_blank" rel="noopener"><b>${esc(site.address)}</b><small data-i18n="ft.map">Open in Google Maps</small></a>
-    <p class="tk-l tk-hours"><b><span data-i18n="ft.days">${esc(site.hours.days)}</span> · ${esc(site.hours.time)}</b><small data-i18n="ft.open">Opening hours</small></p></div>
-</div>
-<div class="tk-foot">
-  <button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="tk.cb">Leave your number — we call you</span></button>
-  <div class="tk-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="tk-ch" href="${site.social.channel.url}" rel="noopener" target="_blank">${icon('channel')}<span data-i18n="tk.ch">Follow our WhatsApp channel</span></a>` : ''}</div>
+  const CHEV = '<svg class="tg-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const row = (href, ic, cls, title, sub, ext) => `<a class="tg-r" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="tg-ic ${cls}">${ic}</span><span class="tg-t"><b>${title}</b><small>${sub}</small></span>${CHEV}</a>`;
+  return `<div class="tg">
+  <div class="tg-l">
+    <h2 id="${hid}" class="tg-title" data-i18n="c.h">Talk to us</h2>
+    <p class="tg-p" data-i18n="c.p2">A real person answers — message, call, email or visit us.</p>
+    <p class="tk-open" data-open-now hidden></p>
+    <div class="tg-cta"><button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="tk.cb">Leave your number — we call you</span></button></div>
+    <div class="tg-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="tk-ch" href="${site.social.channel.url}" rel="noopener" target="_blank">${icon('channel')}<span data-i18n="tk.ch">Follow our WhatsApp channel</span></a>` : ''}</div>
+  </div>
+  <div class="tg-r-col">
+    <section class="tg-g" aria-label="WhatsApp"><h3 class="tg-gh">WhatsApp</h3><div class="tg-b">${site.whatsapp.map(n => row(waLink(n, 'Hello Elite Jobs Rwanda, I am reaching out about job opportunities.'), I.wa, 'tg-wa', n.display, '<span data-i18n="tk.chat">Chat with us</span>', true)).join('')}</div></section>
+    <section class="tg-g" aria-label="Call"><h3 class="tg-gh" data-i18n="c.call">Call</h3><div class="tg-b">${site.phones.map(n => row('tel:' + n.raw, I.phone, '', n.display, '<span data-i18n="tk.tap">Tap to call</span>')).join('')}</div></section>
+    <section class="tg-g tg-wide" aria-label="Email"><h3 class="tg-gh" data-i18n="c.email2">Email</h3><div class="tg-b">${row(`mailto:${site.hr_email}?subject=${encodeURIComponent('My CV')}`, icon('inbox'), '', `<span class="tk-mail">${site.hr_email}</span>`, '<span data-i18n="ft.hr">CVs and job seekers</span>')}${row('mailto:' + site.email, I.mail, '', `<span class="tk-mail">${site.email}</span>`, '<span data-i18n="ft.general">Questions and employers</span>')}</div></section>
+    <section class="tg-g tg-wide" aria-label="Visit us"><h3 class="tg-gh" data-i18n="tk.visit">Visit us</h3><div class="tg-b">${row(MAP, icon('pin'), '', esc(site.address), '<span data-i18n="ft.map">Open in Google Maps</span>', true)}<div class="tg-r tg-static"><span class="tg-ic">${icon('clock')}</span><span class="tg-t"><b><span data-i18n="ft.days">${esc(site.hours.days)}</span> · ${esc(site.hours.time)}</b><small data-i18n="ft.open">Opening hours</small></span></div></div></section>
+  </div>
 </div>`;
 }
 
