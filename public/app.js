@@ -7,7 +7,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const S = window.SITE || { whatsapp: [], phones: [], email: '' };
 const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const buzz = (p = 8) => { try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
+const buzz = (p = 8) => { try { const ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return; navigator.vibrate && navigator.vibrate(p) } catch (e) {} }; // only after the visitor has touched the page
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------------- languages: English first; Kinyarwanda and French ----------------

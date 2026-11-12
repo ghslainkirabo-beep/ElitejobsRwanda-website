@@ -88,7 +88,7 @@ export async function onRequest(ctx) {
       if (parts[1] === 'img' && parts[2] && m === 'GET') {
         const p = await db.prepare(`SELECT mime,img FROM posts WHERE id=?`).bind(parts[2]).first();
         if (!p || !p.img) return bad('Not found', 404);
-        return new Response(new Uint8Array(p.img), { headers: { 'Content-Type': p.mime, 'Cache-Control': 'public, max-age=86400, immutable' } });
+        return new Response(new Uint8Array(p.img), { headers: { 'Content-Type': p.mime, 'Cache-Control': 'public, max-age=31536000, immutable' } });
       }
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
