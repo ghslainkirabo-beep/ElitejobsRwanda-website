@@ -100,7 +100,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
 </div></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
-  <a href="/" data-i18n="nav.home">Home</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/"><span data-i18n="nav.saved">Saved jobs</span><span class="count" data-saved-count></span></a>
+  <a href="/" data-i18n="nav.home">Home</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
   <div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
@@ -117,7 +117,7 @@ ${body}
   <div class="ft-brand">
     <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34" loading="lazy"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a>
     <p class="ft-line">${icon('pin')}<span>${esc(site.address)}</span></p>
-    <p class="ft-line">${icon('clock')}<span><span data-i18n="ft.days">${esc(site.hours.days)}</span><br>${esc(site.hours.time)}</span></p>
+    <p class="ft-line">${icon('clock')}<span><span data-i18n="ft.days">${esc(site.hours.days)}</span>${esc(site.hours.time)}</span></p>
   </div>
   <div class="ft-col"><h2 class="ft-h" data-i18n="ft.reach">Reach us</h2>
     <a class="ft-line" href="mailto:${site.email}">${I.mail}<span><b class="cn-break">${site.email}</b><small data-i18n="ft.general">Questions and employers</small></span></a>
@@ -125,7 +125,7 @@ ${body}
     <a class="ft-line" href="tel:${site.phones[0].raw}">${I.phone}<span><b>${site.phones[0].display}</b><small data-i18n="c.call">Call</small></span></a>
   </div>
   <nav class="ft-col" aria-label="Footer"><h2 class="ft-h" data-i18n="ft.site">Explore</h2>
-    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved jobs</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
+    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
   </nav>
   <div class="ft-col"><h2 class="ft-h" data-i18n="ft.follow">Follow us</h2>
     <div class="ft-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="icon-btn" href="${site.social.channel.url}" rel="noopener" target="_blank" aria-label="WhatsApp channel: ${esc(site.social.channel.name)}">${icon('channel')}</a>` : ''}</div>
@@ -483,18 +483,19 @@ function fieldPage(c, i) {
   const body = `<div class="wrap cf-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="jobs.h">Open jobs</a><span aria-hidden="true">/</span><span>${esc(c.name)}</span></nav></div>
 <section class="kf-hero" style="${tileStyle(c)}"><div class="wrap kf-in">
   <div><span class="kc-nic kf-ic" aria-hidden="true">${icon(c.ic)}</span><h1 class="kf-title">${esc(c.name)}</h1><p class="kf-intro">${esc(c.intro)}</p>
-  <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> <span data-i18n="kc.k">kinds of work</span></span><span><a href="/careers/${c.slug}/"><span data-i18n="kf.ask">What employers ask for</span> →</a></span></p></div>
+  <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> <span data-i18n="kc.k">kinds of work</span></span><span><a href="/careers/${c.slug}/"><span data-i18n="kf.ask">What employers ask for</span> →</a></span></p>
+  <button class="kf-savef" type="button" data-save="f:${c.slug}" aria-pressed="false">${I.heart}<span class="kf-s0" data-i18n="kf.save">Save this field</span><span class="kf-s1" data-i18n="kf.saved">Saved</span></button></div>
   ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${u}?auto=format&fit=crop&w=300&h=400&q=62">`).join('')}</div>` : ''}
 </div></section>
 <section class="sec" style="padding-top:28px" aria-labelledby="kf-o"><div class="wrap">
   ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3" data-i18n="kf.open">Open now</h2><p class="muted" data-i18n="kf.openp">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
   <div class="sec-head" style="margin-top:28px"><h2 class="h3">${pos.length} <span data-i18n="kc.k">kinds of work</span></h2><p class="muted" data-i18n="kf.allp">Tap one to apply. We keep your application and call you when it opens.</p></div>
   <label class="cx-search cx-sm">${I.search}<span class="sr">Filter</span><input type="search" data-kf-q placeholder="Filter ${esc(c.name.toLowerCase())}" autocomplete="off"></label>
-  <div class="kf-grid" data-kf-list>${pos.map(p => `<button type="button" class="kf-pos" data-inq="${esc(p)}" data-inq-kind="position" data-kf-p="${esc(p.toLowerCase())}"><span class="kf-pic" aria-hidden="true">${icon(c.ic)}</span><b>${esc(p)}</b><span class="kf-go">${I.msg}<span data-i18n="apply">Apply</span></span></button>`).join('')}</div>
+  <div class="kf-grid" data-kf-list>${pos.map(p => `<div class="kf-cell"><button type="button" class="kf-pos" data-inq="${esc(p)}" data-inq-kind="position" data-kf-p="${esc(p.toLowerCase())}"><span class="kf-pic" aria-hidden="true">${icon(c.ic)}</span><b>${esc(p)}</b><span class="kf-go">${I.msg}<span data-i18n="apply">Apply</span></span></button><button type="button" class="kf-heart" data-save="${esc('p:' + c.slug + '|' + p)}" aria-pressed="false" aria-label="Save ${esc(p)}">${I.heart}</button></div>`).join('')}</div>
   <p class="muted" data-kf-none hidden>Nothing with that name here. <a href="/jobs/">Look in the other fields</a>.</p>
 </div></section>
 <nav class="wrap cf-nav" aria-label="Other fields"><a href="/jobs/field/${prev.slug}/" style="${tileStyle(prev)}"><small>← <span data-i18n="kf.prev">Previous field</span></small><b>${icon(prev.ic)} ${esc(prev.name)}</b></a><a href="/jobs/field/${next.slug}/" style="${tileStyle(next)}"><small><span data-i18n="kf.next">Next field</span> →</small><b>${icon(next.ic)} ${esc(next.name)}</b></a></nav>`;
-  return page({ pageId: 'field', canonical: `/jobs/field/${c.slug}/`, title: `${c.name} jobs in Kigali and Rwanda — ${site.name}`, desc: `${open.length ? open.length + ' open now. ' : ''}${pos.length} kinds of ${c.name.toLowerCase()} work: ${pos.slice(0, 5).join(', ')} and more. Apply in four short chapters.`, body,
+  return page({ pageId: 'field', canonical: `/jobs/field/${c.slug}/`, image: `${site.url}/og/field/${c.slug}.jpg`, title: `${c.name} jobs in Kigali and Rwanda — ${site.name}`, desc: `${open.length ? open.length + ' open now. ' : ''}${pos.length} kinds of ${c.name.toLowerCase()} work: ${pos.slice(0, 5).join(', ')} and more. Apply in four short chapters.`, body,
     ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Open jobs', item: site.url + '/jobs/' }, { '@type': 'ListItem', position: 2, name: c.name, item: `${site.url}/jobs/field/${c.slug}/` }] } });
 }
 
@@ -613,12 +614,15 @@ function contactPage() {
   return page({ pageId: 'contact', canonical: '/contact/', title: `Contact — ${site.name}`, desc: `Every great career starts with one honest conversation. Call ${site.phones[0].display}, email ${site.email}, or leave your number and we call you back.`, body, ld: orgLd });
 }
 function savedPage() {
+  const F = Object.fromEntries(careers.map(c => [c.slug, [c.name, ICONS[c.ic] || ICONS.compass]]));
   const body = `<section class="sec" style="padding-top:92px" aria-labelledby="sh"><div class="wrap">
-  <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved jobs</h1><p class="muted" data-i18n="saved.p">Jobs you saved on this device. Apply when you're ready.</p></div>
-  <div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div>
-  <div class="empty" data-saved-empty><p data-i18n="saved.none">Nothing saved yet. Tap the heart on any job to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
-</div></section>`;
-  return page({ pageId: 'saved', canonical: '/saved/', title: `Saved jobs — ${site.name}`, desc: 'Jobs you saved on this device.', body, noindex: true });
+  <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved</h1><p class="muted" data-i18n="saved.p">Jobs, fields and kinds of work you saved on this device. Apply when you're ready.</p></div>
+  <div class="sv-block" data-sv-fields hidden><h2 class="sv-h" data-i18n="saved.f">Fields</h2><div class="kc-grid sv-kc">${careers.map((c, i) => fieldCard(c, i, 3).replace('<a class="kc"', `<a class="kc" data-sv-f="${c.slug}" hidden`)).join('')}</div></div>
+  <div class="sv-block" data-sv-pos hidden><h2 class="sv-h" data-i18n="saved.k">Kinds of work</h2><div class="kf-grid" data-sv-poslist></div></div>
+  <div class="sv-block" data-sv-jobs hidden><h2 class="sv-h" data-i18n="saved.j">Jobs</h2><div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div></div>
+  <div class="empty sv-empty" data-saved-empty><span class="sv-ic" aria-hidden="true">${I.heart}</span><p data-i18n="saved.none">Nothing saved yet. Tap the heart on a job, a field or a kind of work to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
+</div></section><script type="application/json" id="sv-fields">${JSON.stringify(F).replace(/</g, '\\u003c')}</script>`;
+  return page({ pageId: 'saved', canonical: '/saved/', title: `Saved — ${site.name}`, desc: 'Jobs, fields and kinds of work you saved on this device.', body, noindex: true });
 }
 function privacyPage() {
   const body = `<div class="wrap"><article class="prose">
@@ -737,6 +741,12 @@ function notFound() {
   return page({ pageId: '404', canonical: '/404.html', title: `Page not found — ${site.name}`, desc: 'Page not found.', body, noindex: true });
 }
 
+// the shell for one urgent job's own page (/urgent/:id/) — functions/urgent/[id].js fills it from the live job
+function urgentTemplate() {
+  return page({ pageId: 'urgent', canonical: '/urgent/%%ID%%/', title: '%%TITLE%%', desc: '%%DESC%%', image: '%%IMG%%', body: '%%BODY%%', noindex: true })
+    .replace('</head>', '%%LD%%\n</head>');
+}
+
 // ---------- build ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(path.join(ROOT, 'public'), OUT);
@@ -744,7 +754,7 @@ copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound()
+  'privacy/index.html': privacyPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
@@ -755,7 +765,7 @@ for (const [rel, html] of Object.entries(pages)) write(rel, html);
 // search engines
 const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-urgent.xml\n`);
 
 // installable app
 write('manifest.webmanifest', JSON.stringify({
