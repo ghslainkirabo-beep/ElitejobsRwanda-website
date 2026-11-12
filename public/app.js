@@ -906,6 +906,7 @@ function cnSplit(el) {
   if (!el || el.querySelector('.cn-w')) return;
   const words = el.textContent.trim().split(/\s+/);
   const full = el.textContent.trim();
+  if (el.dataset.i18n && el.dataset.en == null) el.dataset.en = full; // the language switch keeps the plain sentence, not the split one
   el.innerHTML = `<span class="sr">${esc(full)}</span>` + words.map((w, i) => `<span class="cn-w" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ');
   el.style.setProperty('--n', words.length);
 }
