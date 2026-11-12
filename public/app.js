@@ -75,7 +75,7 @@ function applyLang(root = document) {
 function toggleTheme() {
   const cur = document.documentElement.dataset.theme || 'light';
   const next = cur === 'dark' ? 'light' : 'dark';
-  const go = () => { document.documentElement.dataset.theme = next; store.set('ej-mode', next); const m = document.querySelector('[data-theme-color]'); if (m) m.content = next === 'dark' ? '#000000' : '#DCDCE0' };
+  const go = () => { document.documentElement.dataset.theme = next; store.set('ej-mode', next); const m = document.querySelector('[data-theme-color]'); if (m) m.content = next === 'dark' ? '#000000' : '#F3EEE3' };
   vt(go);
 }
 
@@ -920,7 +920,7 @@ function initScenes(root) {
   document.documentElement.classList.toggle('scenes-on', scenes.length > 0 || !!$('[data-stack]', root));
   requestAnimationFrame(sceneMeasure);
   // numbers roll up when they come into view
-  const nums = $$('[data-count]', root);
+  const nums = $$('[data-count]', root).filter(el => !el.closest('[data-builder]') && !isNaN(+el.dataset.count));
   if (nums.length && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, to = +el.dataset.count, t0 = performance.now();
       const step = t => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 4))); el.textContent = v; if (k < 1) requestAnimationFrame(step); else buzz(4) }; el.textContent = '0'; requestAnimationFrame(step) }), { threshold: .6 });

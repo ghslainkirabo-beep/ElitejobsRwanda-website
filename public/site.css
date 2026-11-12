@@ -1956,3 +1956,49 @@ a.ft-line:hover b{text-decoration:underline;text-underline-offset:3px}
 .uj-cta .btn{min-height:52px;padding:0 28px;font-size:16px}
 .uj-note{margin-top:12px;font-size:13.5px}
 @media (max-width:899px){.uj-pic{aspect-ratio:16/10;border-radius:24px}.uj{padding-top:84px}}
+
+/* ==========================================================================
+   Warm light (light mode): cream page, ink text, purple only on the main button.
+   Cards are light, like product tiles — white-cream surfaces, ink text, hairline edge.
+   Dark mode keeps the black monochrome look. Urgent adverts keep their own look.
+   ========================================================================== */
+:root:not([data-theme="dark"]){--mist:#F3EEE3;--paper:#FBF8F2;--line:#E2DACB;--ink:#111111;--ink-2:#36322C;--ink-3:#625C52;
+  --lg:rgba(251,248,242,.55);--lg-strong:rgba(251,248,242,.72);--glass:rgba(251,248,242,.74);
+  --card:linear-gradient(165deg,#FFFFFF 0%,#FBF8F2 55%,#F5EFE3 100%);
+  --card-edge:inset 0 0 0 .5px rgba(60,45,20,.12),inset 0 1px 0 rgba(255,255,255,.9);
+  --card-drop:0 1px 2px rgba(60,45,20,.06),0 22px 44px -30px rgba(60,45,20,.38);
+  --tile:rgba(120,98,62,.075);--tile-edge:inset 0 0 0 .5px rgba(60,45,20,.09)}
+:root:not([data-theme="dark"]) body{background:var(--mist)}
+:root:not([data-theme="dark"]) :is(.kc,.ctile,.cf-nav a,.gx-more,.sk-card){color:var(--ink);background:var(--card);box-shadow:var(--card-edge),var(--card-drop)}
+:root:not([data-theme="dark"]) :is(.ctile,.gx-more,.sk-card):hover{box-shadow:var(--card-edge),0 2px 4px rgba(60,45,20,.06),0 30px 56px -30px rgba(60,45,20,.42)}
+:root:not([data-theme="dark"]) :is(.kf-hero,.cf-hero){color:var(--ink);background:radial-gradient(70% 120% at 85% 0%,#FFFFFF,transparent 60%),linear-gradient(180deg,#FBF8F2,var(--mist))}
+/* inside the field cards */
+:root:not([data-theme="dark"]) .kc-t{background:var(--tile);box-shadow:var(--tile-edge)}
+:root:not([data-theme="dark"]) :is(.kc-ph,.kc-ph2){background:#EAE2D2}
+:root:not([data-theme="dark"]) .kc-ph::after{background:linear-gradient(180deg,transparent 60%,rgba(60,45,20,.12))}
+:root:not([data-theme="dark"]) .kc-ic{background:rgba(120,98,62,.1)}
+:root:not([data-theme="dark"]) .kc-ph2 i{background:rgba(251,248,242,.82);box-shadow:inset 0 0 0 .5px rgba(60,45,20,.12)}
+:root:not([data-theme="dark"]) .kc-ph:has(img) .kc-glyph{color:#fff}
+:root:not([data-theme="dark"]) .kc-name .kc-h{text-shadow:none}
+:root:not([data-theme="dark"]) .kc.is-name .kc-bento{filter:blur(18px) saturate(110%);opacity:.45}
+:root:not([data-theme="dark"]) :is(.kc-nic,.cf-ic){color:#fff;background:linear-gradient(160deg,#3A3631,#111111);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px -12px rgba(0,0,0,.45)}
+/* hero pills on the field and career pages */
+:root:not([data-theme="dark"]) :is(.cf-stats span,.sk-r span){color:var(--ink);background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 .5px rgba(60,45,20,.12),0 1px 2px rgba(60,45,20,.05)}
+:root:not([data-theme="dark"]) .cf-stats span span{background:none;box-shadow:none;padding:0}
+:root:not([data-theme="dark"]) .cf-stats a{color:var(--ink)}
+:root:not([data-theme="dark"]) :is(.ct-ic,.sk-ic){filter:none}
+:root:not([data-theme="dark"]) .kf-photos img{box-shadow:0 18px 36px -22px rgba(60,45,20,.5),inset 0 0 0 .5px rgba(255,255,255,.3)}
+/* photo placeholders on job cards */
+:root:not([data-theme="dark"]) .job .ph{background:linear-gradient(160deg,#EFE8DA,#E2D8C5)}
+:root:not([data-theme="dark"]) .ph.noimg::before{color:rgba(17,17,17,.38)}
+:root:not([data-theme="dark"]) .cx-r i{color:#fff;background:linear-gradient(160deg,#3A3631,#111111)}
+:root:not([data-theme="dark"]) :is(.ct-ic,.sk-ic){display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:30%;font-size:22px;color:#fff;background:linear-gradient(160deg,#3A3631,#111111);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px -12px rgba(0,0,0,.45)}
+:root:not([data-theme="dark"]) .ctile.big .ct-ic{font-size:28px}
+:root:not([data-theme="dark"]) :is(.ct-ic,.sk-ic) .ico{filter:none;width:1em;height:1em}
+/* the full-width "match" band: warm paper instead of black */
+:root:not([data-theme="dark"]) .match{background:linear-gradient(180deg,#FBF8F2,#EFE8DA);color:var(--ink);box-shadow:inset 0 .5px 0 rgba(60,45,20,.12),inset 0 -.5px 0 rgba(60,45,20,.12)}
+:root:not([data-theme="dark"]) .match .btn-g{color:var(--ink);background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 .5px rgba(60,45,20,.14),0 1px 2px rgba(60,45,20,.06)}
+:root:not([data-theme="dark"]) .match .pick{background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 .5px rgba(60,45,20,.13),0 1px 2px rgba(60,45,20,.05),0 14px 28px -22px rgba(60,45,20,.35)}
+:root:not([data-theme="dark"]) .match .pick:hover{background:#fff}
+:root:not([data-theme="dark"]) .match .pick[aria-pressed="true"]{background:var(--ink);color:#fff}
+:root:not([data-theme="dark"]) .match .result a.role{box-shadow:inset 0 0 0 .5px rgba(60,45,20,.14)}
