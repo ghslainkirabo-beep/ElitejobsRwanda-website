@@ -906,6 +906,10 @@ function sceneTick() {
   }
   // stacking cards: a card shrinks and dims as the next one slides over it
   $$('[data-stack] .sk-card').forEach((c, i, all) => {
+    // arrival: 0 when the card enters at the bottom of the screen, 1 when it reaches its resting place — its photos fly in and land
+    const r = c.getBoundingClientRect(), rest = parseFloat(getComputedStyle(c).top) || 0, k = Math.min(1, Math.max(0, (innerHeight - r.top) / Math.max(1, innerHeight - rest)));
+    const e = 1 - Math.pow(1 - Math.min(1, k / .9), 3);
+    c.style.setProperty('--e', e.toFixed(3));
     const nx = all[i + 1]; if (!nx) return;
     const a = c.getBoundingClientRect(), b = nx.getBoundingClientRect(), cover = Math.min(1, Math.max(0, (a.bottom - b.top) / a.height));
     c.style.setProperty('--cover', cover.toFixed(3));

@@ -2075,3 +2075,17 @@ a.ft-line:hover b{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:700px){:root:not([data-theme="dark"]) .sk-card{border-radius:26px;min-height:auto}}
 .sk-r .sk-ph span{padding:0;font-size:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root:not([data-theme="dark"]) .sk-r .sk-ph span{background:#EAE2D2;box-shadow:0 16px 30px -20px rgba(60,45,20,.45),inset 0 0 0 .5px rgba(60,45,20,.1)}
+
+/* "Explore every career": as each card arrives, its photos fly in and land (scroll-controlled, reverses on the way up) */
+.sk-ph{perspective:1100px;position:relative;z-index:1}
+html.scenes-on .sk-card{--e:1}
+html.scenes-on .sk-ph span{will-change:transform,opacity}
+html.scenes-on .sk-ph span:nth-child(2){z-index:2;transform:translateY(calc(-14px * var(--e) + (1 - var(--e)) * -40px)) scale(calc(1 + (1 - var(--e)) * .85)) rotate(calc((1 - var(--e)) * -5deg));
+  box-shadow:0 calc(16px + (1 - var(--e)) * 40px) calc(30px + (1 - var(--e)) * 60px) -20px rgba(60,45,20,.45)}
+html.scenes-on .sk-ph span:nth-child(1){transform:translateX(calc((1 - var(--e)) * 70%)) rotateY(calc((1 - var(--e)) * 38deg)) scale(calc(.9 + var(--e) * .1));opacity:calc(var(--e) * 1.4 - .3)}
+html.scenes-on .sk-ph span:nth-child(3){transform:translateX(calc((1 - var(--e)) * -70%)) rotateY(calc((1 - var(--e)) * -38deg)) scale(calc(.9 + var(--e) * .1));opacity:calc(var(--e) * 1.4 - .3)}
+html.scenes-on .sk-chips{opacity:calc((var(--e) - .55) * 2.4);transform:translateY(calc((1 - var(--e)) * 22px))}
+html.scenes-on .sk-l h3,html.scenes-on .sk-l p,html.scenes-on .sk-go{transform:translateY(calc((1 - var(--e)) * 26px));opacity:calc(.25 + var(--e) * .75)}
+html.scenes-on .sk-ic{transform:scale(calc(.7 + var(--e) * .3)) rotate(calc((1 - var(--e)) * -12deg))}
+@media (max-width:700px){html.scenes-on .sk-ph span:nth-child(2){transform:translateY(calc(-8px * var(--e) + (1 - var(--e)) * -24px)) scale(calc(1 + (1 - var(--e)) * .55)) rotate(calc((1 - var(--e)) * -4deg))}}
+@media (prefers-reduced-motion:reduce){html.scenes-on .sk-ph span,html.scenes-on .sk-chips,html.scenes-on .sk-l *{transform:none!important;opacity:1!important}}
