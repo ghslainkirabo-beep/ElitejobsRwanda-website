@@ -1019,7 +1019,24 @@ function initFields(root) {
   const io = new IntersectionObserver(es => es.forEach(e => { const s = live.find(x => x.c === e.target); if (!s) return; s.vis = e.isIntersecting; if (s.vis) s.go(s.delay); else s.stop() }), { threshold: .25 });
   live.forEach(s => io.observe(s.c));
 }
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
+// ---------------- loading, the calm way ----------------
+// an activity indicator like the system one (8 spokes fading in turn)
+const SPIN = '<span class="spin" aria-hidden="true">' + '<i></i>'.repeat(8) + '</span>';
+// photos: a soft light sweeps over the space until the picture arrives
+function initShimmer(root) {
+  $$('.kc-ph img, .kc-ph2 img, .job .ph img, .kf-photos img, .uj-pic img', root).forEach(im => {
+    if (im.complete && im.naturalWidth) return;
+    const box = im.closest('.kc-ph, .kc-ph2, .ph, .uj-pic') || im; const tgt = box === im ? im : box;
+    tgt.classList.add('is-ld'); const done = () => tgt.classList.remove('is-ld');
+    im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true });
+  });
+}
+// page changes: a thin bar at the top, only when the next page takes a moment
+const NAVBAR = (() => { let el = null, t = null; return {
+  start() { clearTimeout(t); t = setTimeout(() => { if (!el) { el = document.createElement('div'); el.className = 'navbar-ld'; el.setAttribute('aria-hidden', 'true'); document.body.append(el) } el.className = 'navbar-ld'; void el.offsetWidth; el.classList.add('go') }, 120) },
+  done() { clearTimeout(t); if (el && el.classList.contains('go')) { el.classList.add('end'); setTimeout(() => el && (el.className = 'navbar-ld'), 420) } }
+} })();
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root) }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
@@ -1063,7 +1080,8 @@ if (OS === 'android') document.addEventListener('pointerdown', e => {
 addEventListener('popstate', () => { document.documentElement.dataset.dir = 'back'; setTimeout(() => delete document.documentElement.dataset.dir, 900) });
 async function go(url, push = true) {
   let html;
-  try { html = await fetchPage(url) } catch (e) { location.href = url; return }
+  NAVBAR.start();
+  try { html = await fetchPage(url) } catch (e) { location.href = url; return } finally { NAVBAR.done() }
   const doc = new DOMParser().parseFromString(html, 'text/html'), nm = $('main', doc);
   if (!nm) { location.href = url; return }
   const swap = () => {
@@ -1280,7 +1298,7 @@ function oaRender() {
     () => `<div class="inq-f"><span>${T.photos}</span><small class="oa-help">${T.photosP}</small></div>
       <div class="oa-shots">${[0, 1, 2].map(i => { const p = OA.photos[i], ck = OA.checks[i]; return `<div class="oa-shot ${p ? 'has' : ''} ${ck && ck.err ? 'bad' : ''}">${p ? `<img alt="" src="${p.url}">` : `<span class="oa-shot-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8.5c0-1.1.9-2 2-2h1.6l1.4-2h6l1.4 2H18c1.1 0 2 .9 2 2V17c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></svg></span>`}
         <div class="oa-shot-a"><label class="oa-mini"><input type="file" accept="image/*" capture="user" data-oa-photo="${i}">${T.take}</label><label class="oa-mini"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-oa-photo="${i}">${T.pick}</label></div>
-        ${ck ? `<small class="oa-ck ${ck.err ? 'no' : ck.flags && ck.flags.length ? 'warn' : 'ok'}">${ck.busy ? '…' : ck.err ? esc(ck.err) : ck.camera ? '✓ ' + esc(ck.camera) : '✓ ' + (lang === 'rw' ? 'Ifoto' : 'Photo')}</small>` : ''}</div>` }).join('')}</div>
+        ${ck ? `<small class="oa-ck ${ck.err ? 'no' : ck.flags && ck.flags.length ? 'warn' : 'ok'}">${ck.busy ? SPIN : ck.err ? esc(ck.err) : ck.camera ? '✓ ' + esc(ck.camera) : '✓ ' + (lang === 'rw' ? 'Ifoto' : 'Photo')}</small>` : ''}</div>` }).join('')}</div>
       <div class="oa-docs"><label class="oa-doc ${OA.cv ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" data-oa-doc="cv"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 15.5h4"/></svg></span><span><b>${T.cv}</b><small>${OA.cv ? esc(OA.cv.name) : T.cvP}</small></span></label>
       <label class="oa-doc ${OA.cert ? 'has' : ''}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,image/jpeg,image/png" data-oa-doc="cert"><span class="oa-doc-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.6"/><path d="M12 8.6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/><path d="M10.6 14.4 10 19l2-1.2 2 1.2-.6-4.6"/></svg></span><span><b>${T.cert} 🔒</b><small>${OA.cert ? esc(OA.cert.name) : T.certP}</small></span></label></div>
       <label class="inq-mem"><input type="checkbox" name="consent" ${v.consent ? 'checked' : ''}><span class="inq-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${T.consent}</b></span></label>`
@@ -1292,7 +1310,7 @@ function oaRender() {
     <div class="oa-body" data-oa-body>${ch[s]()}</div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="inq-err" data-oa-err role="alert">${esc(OA.err || '')}</p>
-    <div class="oa-foot">${s ? `<button type="button" class="btn btn-g" data-oa-back>${T.back}</button>` : '<span></span>'}<button type="submit" class="btn btn-p" ${OA.busy ? 'disabled' : ''}>${OA.busy ? T.sending : s < 3 ? T.next : T.send}</button></div>`;
+    <div class="oa-foot">${s ? `<button type="button" class="btn btn-g" data-oa-back>${T.back}</button>` : '<span></span>'}<button type="submit" class="btn btn-p" ${OA.busy ? 'disabled aria-busy="true"' : ''}>${OA.busy ? SPIN + T.sending : s < 3 ? T.next : T.send}</button></div>`;
   if (s === 0) oaIdWarn();
 }
 // a tray: tap to open the list, choose one, it closes (works with keyboard too)
@@ -1353,7 +1371,9 @@ const OA_EM = {};
 function oaEmail(e) { e = String(e || '').trim().toLowerCase(); if (OA_EM[e]) return OA_EM[e]; return (OA_EM[e] = fetch('/api/email-check?e=' + encodeURIComponent(e)).then(r => r.json()).catch(() => ({ ok: true })).then(x => { if (OA && OA.v.email && OA.v.email.toLowerCase() === e) { OA.emOk = !!x.ok; const i = $('.oa-emst'); if (i) i.className = 'oa-emst ' + (x.ok ? 'ok' : 'no') } return x })) }
 async function oaNext() {
   if (OA.busy) return; oaRead(); OA.err = '';
+  const sb = $('#oa [type=submit]'), wait = setTimeout(() => { if (sb && !sb.querySelector('.spin')) { sb.insertAdjacentHTML('afterbegin', SPIN); sb.setAttribute('aria-busy', 'true') } }, 150);
   const m = await oaValidate(OA.step);
+  clearTimeout(wait); if (sb) { const sp = sb.querySelector('.spin'); if (sp) sp.remove(); sb.removeAttribute('aria-busy') }
   if (m) { OA.err = m; buzz([10, 40, 10]); const e = $('[data-oa-err]'); if (e) e.textContent = m; return }
   if (OA.step < 3) { OA.step++; oaKeep(); buzz(6); oaSwap(); return }
   oaSend();
