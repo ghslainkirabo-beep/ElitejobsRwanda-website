@@ -969,10 +969,10 @@ function initContact(root) {
 function initFilm(root) {
   const f = $('[data-ejf]', root); if (!f || f.classList.contains('ejf-rec')) return;
   if (reduce) { f.classList.add('play', 'done'); return }
-  let timer = null, left = 14000, started = 0;
+  let timer = null, left = 8500, started = 0;
   const finish = () => { f.classList.add('done'); timer = null };
   const run = () => { started = Date.now(); clearTimeout(timer); timer = setTimeout(finish, left) };
-  const play = () => { f.classList.remove('done', 'paused'); f.classList.remove('play'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('play'))); left = 14000; run() };
+  const play = () => { f.classList.remove('done', 'paused'); f.classList.remove('play'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('play'))); left = 8500; run() };
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!f.isConnected) { io.disconnect(); return }
     if (e.isIntersecting) { if (!f.classList.contains('play') || (f.classList.contains('done') && !f.contains(document.activeElement))) play(); else if (f.classList.contains('paused')) { f.classList.remove('paused'); run() } }
@@ -1036,7 +1036,14 @@ const NAVBAR = (() => { let el = null, t = null; return {
   start() { clearTimeout(t); t = setTimeout(() => { if (!el) { el = document.createElement('div'); el.className = 'navbar-ld'; el.setAttribute('aria-hidden', 'true'); document.body.append(el) } el.className = 'navbar-ld'; void el.offsetWidth; el.classList.add('go') }, 120) },
   done() { clearTimeout(t); if (el && el.classList.contains('go')) { el.classList.add('end'); setTimeout(() => el && (el.className = 'navbar-ld'), 420) } }
 } })();
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root) }
+// the one-sentence statement under the film lights up word by word in about 1.5 s when it comes into view
+function initStatement(root) {
+  const el = $('[data-st]', root); if (!el) return;
+  if (reduce || !('IntersectionObserver' in window)) { el.classList.add('in'); return }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect() } }), { threshold: .4 });
+  io.observe(el);
+}
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root) }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });

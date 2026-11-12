@@ -280,11 +280,11 @@ ${urgentBlock()}
 <!-- the film slot: one moving piece that melts into the page; replace film() to change it -->
 <section class="ejf-sec" aria-label="Search any job">${film()}</section>
 
-<section class="scene st-scene" data-scene aria-labelledby="st-h"><div class="st-pin"><div class="wrap">
+<section class="st-quick" data-st aria-labelledby="st-h"><div class="wrap">
   <h2 id="st-h" class="sr">Elite Jobs Rwanda in one sentence</h2>
   <p class="st-text" aria-hidden="true" style="--n:${STATEMENT.split(' ').length}">${STATEMENT.split(' ').map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
   <p class="sr">${esc(STATEMENT)}</p>
-</div></div></section>
+</div></section>
 
 <section class="sec kc-sec" id="jobs" aria-labelledby="jobs-h"><div class="wrap">
   <div class="sec-head"><h2 id="jobs-h" class="h2" data-i18n="jobs.h">Open jobs</h2><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>.</p></div>

@@ -1,11 +1,14 @@
 # Generates the CSS timeline for the Elite Jobs film (Home page + /film/ recorder).
 # One animation per element over the whole film, so any moment can be frozen for recording.
-T = 14.0
+T0 = 14.0                 # the timeline below is written for 14 s…
+S = 8.5 / T0              # …and played faster: the whole film lasts 8.5 s
+T = T0 * S
 E = 'cubic-bezier(.16,1,.3,1)'
 def pct(t): return f'{max(0,min(100,t/T*100)):.3f}%'
 rules, n = [], [0]
 def anim(sel, frames, extra=''):
     n[0] += 1; name = f'ejf{n[0]}'
+    frames = [(t * S, p) for t, p in frames]
     if frames[-1][0] < T: frames = frames + [(T, frames[-1][1])]
     ks = ''.join(f'{pct(t)}{{{p};animation-timing-function:{E}}}' for t, p in frames)
     rules.append(f'@keyframes {name}{{{ks}}}')
