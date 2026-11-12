@@ -987,7 +987,7 @@ function initFields(root) {
   if (find) { const none = $('[data-kc-none]', root); setTimeout(() => { const q0 = new URLSearchParams(location.search).get('q'); if (q0 && find.isConnected) { find.value = q0.slice(0, 60); find.dispatchEvent(new Event('input')) } }); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
   const kf = $('[data-kf-q]', root);
   if (kf) { const none = $('[data-kf-none]', root); kf.addEventListener('input', () => { const q = kf.value.trim().toLowerCase(); let n = 0; $$('.kf-pos', root).forEach(b => { const ok = !q || b.dataset.kfP.includes(q); b.parentNode.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
-  $$('.kc-ph img, .kc-ph2 img, .kf-photos img, .uj-pic img', root).forEach(im => { const gone = () => (im.closest('.uj-pic') || im).remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
+  $$('.kc-ph img, .kc-ph2 img, .kf-photos img, .uj-pic img, .sk-ph img', root).forEach(im => { const gone = () => (im.closest('.uj-pic, .sk-ph span') || im).remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
   if (!cards.length) return;
   cards.forEach(c => c.addEventListener('click', () => buzz(6)));
   if (reduce) { cards.forEach(c => c.classList.add('is-still')); return }
@@ -1024,9 +1024,9 @@ function initFields(root) {
 const SPIN = '<span class="spin" aria-hidden="true">' + '<i></i>'.repeat(8) + '</span>';
 // photos: a soft light sweeps over the space until the picture arrives
 function initShimmer(root) {
-  $$('.kc-ph img, .kc-ph2 img, .job .ph img, .kf-photos img, .uj-pic img', root).forEach(im => {
+  $$('.kc-ph img, .kc-ph2 img, .job .ph img, .kf-photos img, .uj-pic img, .sk-ph img', root).forEach(im => {
     if (im.complete && im.naturalWidth) return;
-    const box = im.closest('.kc-ph, .kc-ph2, .ph, .uj-pic') || im; const tgt = box === im ? im : box;
+    const box = im.closest('.kc-ph, .kc-ph2, .ph, .uj-pic, .sk-ph span') || im; const tgt = box === im ? im : box;
     tgt.classList.add('is-ld'); const done = () => tgt.classList.remove('is-ld');
     im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true });
   });

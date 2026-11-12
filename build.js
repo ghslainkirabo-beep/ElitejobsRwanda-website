@@ -311,7 +311,7 @@ ${pathsBlock()}
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
   <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="${tileStyle(c)};--k:${i}">
     <div class="sk-l"><span class="sk-ic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
-    <div class="sk-r" aria-hidden="true">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></a>`).join('')}</div>
+    <div class="sk-r" aria-hidden="true">${fieldPhotos(c).length ? `<div class="sk-ph">${fieldPhotos(c).slice(0, 3).map(u => `<span><img alt="" loading="lazy" decoding="async" src="${u}?auto=format&fit=crop&w=360&h=460&q=60"></span>`).join('')}</div>` : ''}<div class="sk-chips">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></div></a>`).join('')}</div>
   <div class="cta-row" style="margin-top:28px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
 </div></section>
 <section class="sec nm-sec" aria-label="Elite Jobs in numbers"><div class="wrap nm">
