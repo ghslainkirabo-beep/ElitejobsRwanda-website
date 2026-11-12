@@ -54,7 +54,7 @@ function applyLang(root = document) {
     if (el.dataset.en == null) el.dataset.en = el.textContent;
     const k = el.dataset.i18n; el.textContent = lang === 'en' ? el.dataset.en : (T[lang][k] || el.dataset.en);
   });
-  $$('[data-lang-btn]').forEach(b => b.textContent = lang.toUpperCase());
+  $$('[data-lang-btn]').forEach(b => { b.innerHTML = lang.toUpperCase() + '<span class="sr"> — change language</span>' });
 }
 
 // ---------------- theme ----------------
@@ -288,7 +288,7 @@ function urgNb(p) {
   return u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="u-nb-art" style="--a:${T.c[0]};--b:${T.c[1]}">${ejIco(T.g)}</span>`;
 }
 // ---- the stages (one per weekday). Every stage shares the same hooks, so the same engine drives all of them ----
-const U_MEDIA = `<div class="u-media" role="button" tabindex="0" data-u-open data-mm="z" aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>`;
+const U_MEDIA = `<div class="u-media" role="button" tabindex="0" data-u-open data-mm="z"><span class="sr">Apply: </span><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>`;
 const U_META = mm => `<div class="u-meta" data-mm="${mm}"><span data-u-place></span><span class="u-left" data-u-left></span></div>`;
 const U_TITLE = (mm, c = '') => `<h3 class="${c}" data-u-title data-mm="${mm}"></h3>`;
 const U_TEXT = mm => `<p data-u-text data-mm="${mm}"></p>`;
@@ -414,7 +414,7 @@ function urgAllBtn(box) {
   let b = $('[data-u-all]', box); if (!b) { const head = $('.sec-head', box); b = document.createElement('button'); b.type = 'button'; b.className = 'u-all'; b.dataset.uAll = ''; head.after(b) }
   const th = URG.slice(0, 3).map(p => `<span class="u-all-th">${urgNb(p)}</span>`).join('');
   b.innerHTML = `<span class="u-all-ths" aria-hidden="true">${th}</span><span class="u-all-t"><b><i class="live" aria-hidden="true"></i>${URG.length} urgent ${URG.length === 1 ? 'job' : 'jobs'}</b><small data-i18n="u.pick">Tap the job you want</small></span><span class="u-all-go"><span data-i18n="u.see">See all</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-  b.setAttribute('aria-label', 'See all ' + URG.length + ' urgent jobs');
+  b.removeAttribute('aria-label');
   applyLang(b);
 }
 function urgSheetEl() {
@@ -1514,7 +1514,7 @@ function ejPhotoCard(p, mini) {
   while (frames.length < 2) frames.push(art);
   const fr = (mini ? frames.slice(0, 1) : frames).map((f, i) => i ? f : f.replace('class="pc-f', 'class="pc-f on')).join('');
   return `<div class="pcw${mini ? ' mini' : ''}"><div class="pc" style="--a:${T.c[0]};--b:${T.c[1]};--c:${T.c[2]}"><div class="pc-ph" data-pc-frames>${fr}${mini ? '' : '<span class="pc-pay">' + esc(pay.v) + (pay.u ? ' <small>' + esc(pay.u.split(' · ')[0]) + '</small>' : '') + '</span>'}</div>
-  ${mini ? '' : `<div class="pc-body"><span class="pc-cat">${cat}</span><h4 class="pc-t">${esc(p.title)}</h4>${m.desc ? `<p class="pc-d">${esc(m.desc)}</p>` : ''}<div class="pc-foot">${m.loc ? `<span class="pc-loc">${esc(m.loc)}</span>` : '<span></span>'}${m.openings > 1 ? `<span class="pc-n">${esc(m.openings)} positions</span>` : ''}</div></div>`}</div></div>`;
+  ${mini ? '' : `<div class="pc-body"><span class="pc-cat">${cat}</span><h3 class="pc-t">${esc(p.title)}</h3>${m.desc ? `<p class="pc-d">${esc(m.desc)}</p>` : ''}<div class="pc-foot">${m.loc ? `<span class="pc-loc">${esc(m.loc)}</span>` : '<span></span>'}${m.openings > 1 ? `<span class="pc-n">${esc(m.openings)} positions</span>` : ''}</div></div>`}</div></div>`;
 }
 // swaps the photo of a card: frame 0 now, frame 1 after `ms`
 function ejPhotoSwap(root, i) { const fs = root.querySelectorAll('.pc-f'); fs.forEach((f, k) => f.classList.toggle('on', k === i)); }

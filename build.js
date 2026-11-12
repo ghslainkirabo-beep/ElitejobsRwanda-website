@@ -84,7 +84,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <body class="${bodyClass || ''}">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="/" aria-label="EliteJobs Rwanda, home"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b><small>Rwanda</small></span></a><span class="nav-title" aria-hidden="true"></span>
+  <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a><span class="nav-title" aria-hidden="true"></span>
   <nav class="nav-links" aria-label="Main">
     <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
@@ -94,7 +94,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
     <a href="/contact/" data-i18n="nav.contact">Contact</a>
   </nav>
   <button class="icon-btn" type="button" data-spot aria-label="Search jobs (Ctrl K)">${I.search}</button>
-  <button class="lang" type="button" data-lang-btn aria-label="Change language">EN</button>
+  <button class="lang" type="button" data-lang-btn>EN<span class="sr"> — change language</span></button>
   <button class="icon-btn" type="button" data-theme-btn aria-label="Switch light or dark">${I.moon}</button>
   <button class="btn btn-p" type="button" data-inq="" aria-label="Message us">${I.msg}<span class="lbl" data-i18n="cta.msg">Message us</span></button>
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
@@ -345,7 +345,7 @@ function urgentBlock() {
     </div>
     <div class="fold" aria-label="Urgent job">
       <div class="fold-screen"><i class="mb-cam" aria-hidden="true"></i><div class="mb-status" aria-hidden="true"><span class="mb-app"><img src="/img/logo-mark.svg" alt="" width="12" height="12">Elite Jobs</span><span class="mb-sys"><svg viewBox="0 0 16 12"><path d="M8 11.5 1 4.6a10 10 0 0 1 14 0Z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="14" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg><b data-u-time>9:41</b></span></div>
-        <div class="pane-l" role="button" tabindex="0" data-u-open aria-label="Apply for this urgent job"><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>
+        <div class="pane-l" role="button" tabindex="0" data-u-open><span class="sr">Apply: </span><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>
         <span class="hinge" aria-hidden="true"></span>
         <div class="pane-r">
           <div class="u-meta"><span data-u-place></span><span class="u-left" data-u-left></span></div>
