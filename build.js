@@ -62,7 +62,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
+<link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ['en', 'rw', 'fr'].map(l => `\n<link rel="alternate" hreflang="${l}" href="${site.url}${l === 'en' ? '' : '/' + l}${canonical || '/'}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${url}">`}
 <meta name="theme-color" content="#DCDCE0" data-theme-color>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
@@ -764,7 +764,26 @@ for (const [rel, html] of Object.entries(pages)) write(rel, html);
 
 // search engines
 const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// Kinyarwanda and French copies of every page (/rw/…, /fr/…): the same page with its interface words translated,
+// so Google can show each language to the people searching in it. Words without a translation stay in English.
+const T18 = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();
+const LOCAL = new Set(urls);
+function translate(html, L, u) {
+  const T = T18[L], abs = site.url + u;
+  return html
+    .replace('<html lang="en">', `<html lang="${L}">`)
+    .replace(`<link rel="canonical" href="${abs}">`, `<link rel="canonical" href="${site.url}/${L}${u}">`)
+    .replace(`<meta property="og:url" content="${abs}">`, `<meta property="og:url" content="${site.url}/${L}${u}">`)
+    .replace(/(<([a-z0-9]+)\b[^>]*?\sdata-i18n="([^"]+)")([^>]*>)([^<]*)(<\/\2>)/g, (m, a, tag, k, b, txt, end) =>
+      T[k] && typeof T[k] === 'string' ? `${a} data-en="${txt.replace(/"/g, '&quot;')}"${b}${esc(T[k])}${end}` : m)
+    .replace(/href="(\/[^"#?]*)([#?][^"]*)?"/g, (m, p, rest) => LOCAL.has(p) ? `href="/${L}${p}${rest || ''}"` : m);
+}
+for (const L of ['rw', 'fr']) for (const u of urls) {
+  const rel = u === '/' ? 'index.html' : u.slice(1) + 'index.html';
+  write(`${L}/${rel}`, translate(fs.readFileSync(path.join(OUT, rel), 'utf8'), L, u));
+}
+const allUrls = [...urls, ...urls.map(u => '/rw' + u), ...urls.map(u => '/fr' + u)];
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-urgent.xml\n`);
 
 // installable app

@@ -50,7 +50,17 @@ const T = {
 };
 const EN = { 'sheet.wa': 'Choose a WhatsApp number', 'sheet.call': 'Choose a number to call', 'match.r': 'Roles to look at first:', close: 'Close' };
 const LANGS = ['en', 'rw', 'fr'];
-let lang = LANGS.includes(store.get('ej-lang')) ? store.get('ej-lang') : 'en';
+// /rw/… and /fr/… pages are in that language; elsewhere the visitor's last choice is used
+const PATH_LANG = (location.pathname.match(/^\/(rw|fr)(?=\/)/) || [])[1];
+let lang = PATH_LANG || (LANGS.includes(store.get('ej-lang')) ? store.get('ej-lang') : 'en');
+if (PATH_LANG) store.set('ej-lang', PATH_LANG);
+// the address of a page in the current language (only pages that have a translated copy)
+const LOC_OK = /^\/((jobs|careers|guides|employers|contact|privacy)\/.*)?$/;
+const bare = p => p.replace(/^\/(rw|fr)(?=\/)/, '') || '/';
+function loc(href) {
+  const u = new URL(href, location.href); if (u.origin !== location.origin) return href;
+  const p = bare(u.pathname); u.pathname = lang !== 'en' && LOC_OK.test(p) ? '/' + lang + p : p; return u.href;
+}
 const t = k => (lang !== 'en' && T[lang][k]) || EN[k] || k;
 function applyLang(root = document) {
   document.documentElement.lang = lang === 'rw' ? 'rw' : lang;
@@ -195,7 +205,7 @@ document.addEventListener('keydown', e => {
   if (!spotOn) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); spotMove(1) }
   if (e.key === 'ArrowUp') { e.preventDefault(); spotMove(-1) }
-  if (e.key === 'Enter' && spotItems[spotSel]) { e.preventDefault(); const u = spotItems[spotSel].u; closeSpot(); go(new URL(u, location.href).href) }
+  if (e.key === 'Enter' && spotItems[spotSel]) { e.preventDefault(); const u = spotItems[spotSel].u; closeSpot(); go(loc(new URL(u, location.href).href)) }
 });
 document.addEventListener('click', e => { if (e.target.closest('#spot-list a')) closeSpot() }, true);
 
@@ -1011,8 +1021,8 @@ function initFields(root) {
 }
 function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav() }
 function markNav() {
-  const p = location.pathname;
-  $$('.nav-links a').forEach(a => { const h = a.getAttribute('href'); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
+  const p = bare(location.pathname);
+  $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
 }
 
 // ---------------- app-like navigation (SPA) with magic move ----------------
@@ -1060,6 +1070,7 @@ async function go(url, push = true) {
     document.title = doc.title;
     ['description'].forEach(n => { const a = $(`meta[name="${n}"]`), b = $(`meta[name="${n}"]`, doc); a && b && a.setAttribute('content', b.content) });
     const c1 = $('link[rel=canonical]'), c2 = $('link[rel=canonical]', doc); c1 && c2 && (c1.href = c2.href);
+    $$('link[rel=alternate][hreflang]').forEach(l => l.remove()); $$('link[rel=alternate][hreflang]', doc).forEach(l => document.head.append(l.cloneNode(true)));
     $$('script[type="application/ld+json"]').forEach(s => s.remove());
     $$('script[type="application/ld+json"]', doc).forEach(s => document.head.append(s.cloneNode(true)));
     document.body.className = doc.body.className;
@@ -1077,8 +1088,8 @@ document.addEventListener('click', e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest('a[href]');
   if (a && same(a)) {
-    if (a.pathname === location.pathname && a.hash) return; // in-page jump
-    e.preventDefault(); buzz(); go(a.href);
+    if (bare(a.pathname) === bare(location.pathname) && a.hash) return; // in-page jump
+    e.preventDefault(); buzz(); go(loc(a.href));
   }
 });
 addEventListener('popstate', () => { if (window.__usPop) { window.__usPop = false; return } go(location.href, false) });
@@ -1410,7 +1421,7 @@ document.addEventListener('click', e => {
   if (b.matches('[data-wa-text]')) { buzz(10); return whatsapp(b.dataset.waText) }
   if (b.matches('[data-call]')) { buzz(); return call() }
   if (b.matches('[data-theme-btn]')) { buzz(); return toggleTheme() }
-  if (b.matches('[data-lang-btn]')) { buzz(); lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('ej-lang', lang); return applyLang() }
+  if (b.matches('[data-lang-btn]')) { buzz(); lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('ej-lang', lang); applyLang(); try { history.replaceState(history.state, '', loc(location.href)) } catch (e) {} return }
   if (b.matches('[data-menu]')) { const d = $('#drawer'), on = !d.classList.contains('on'); d.classList.toggle('on', on); b.setAttribute('aria-expanded', String(on)); if (on) $('a', d).focus(); return }
   if (b.matches('[data-close]')) { closeSheet(); closeDrawer(); closeSpot() }
   if (b.matches('[data-install]')) return install();
