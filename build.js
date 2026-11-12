@@ -422,12 +422,21 @@ function employersBlock(hid) {
 </div>`;
 }
 function contactBlock(hid) {
-  return `<div class="sec-head"><h2 id="${hid}" data-i18n="c.h">Talk to us</h2><p class="muted" data-i18n="c.p">Message, call or email. We answer during working hours, Monday to Saturday.</p></div>
-<div class="contact-grid">
-  <div class="cbox"><h3><span class="wa-ic">${I.wa}</span>WhatsApp</h3>${site.whatsapp.map(n => `<a class="line" href="${waLink(n, 'Hello Elite Jobs Rwanda, I am reaching out about job opportunities.')}" target="_blank" rel="noopener">${n.display}</a>`).join('')}</div>
-  <div class="cbox"><h3><span class="ph-ic">${I.phone}</span><span data-i18n="c.call">Call</span></h3>${site.phones.map(n => `<a class="line" href="tel:${n.raw}">${n.display}</a>`).join('')}</div>
-  <div class="cbox"><h3><span class="ph-ic">${I.mail}</span><span data-i18n="c.email">Email your CV</span></h3><a class="line" style="word-break:break-all;font-size:16px" href="mailto:${site.email}?subject=${encodeURIComponent('CV and information')}">${site.email}</a>
-    <div style="display:flex;gap:8px;margin-top:auto"><a class="icon-btn" href="${site.social.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" target="_blank" rel="noopener" aria-label="TikTok">${I.tt}</a></div></div>
+  const MAP = 'https://www.google.com/maps/search/?api=1&query=BK+Arena+Kigali';
+  return `<div class="sec-head"><h2 id="${hid}" data-i18n="c.h">Talk to us</h2><p class="muted"><span data-i18n="c.p2">A real person answers — message, call, email or visit us.</span> <span class="tk-open" data-open-now hidden></span></p></div>
+<div class="tk-grid">
+  <div class="tk"><h3 class="tk-h"><span class="tk-ic tk-wa">${I.wa}</span>WhatsApp</h3>${site.whatsapp.map(n => `<a class="tk-l" href="${waLink(n, 'Hello Elite Jobs Rwanda, I am reaching out about job opportunities.')}" target="_blank" rel="noopener"><b>${n.display}</b><small data-i18n="tk.chat">Chat with us</small></a>`).join('')}</div>
+  <div class="tk"><h3 class="tk-h"><span class="tk-ic">${I.phone}</span><span data-i18n="c.call">Call</span></h3>${site.phones.map(n => `<a class="tk-l" href="tel:${n.raw}"><b>${n.display}</b><small data-i18n="tk.tap">Tap to call</small></a>`).join('')}</div>
+  <div class="tk"><h3 class="tk-h"><span class="tk-ic">${I.mail}</span><span data-i18n="c.email2">Email</span></h3>
+    <a class="tk-l" href="mailto:${site.hr_email}?subject=${encodeURIComponent('My CV')}"><b class="tk-mail">${site.hr_email.replace("@", "<wbr>@")}</b><small data-i18n="ft.hr">CVs and job seekers</small></a>
+    <a class="tk-l" href="mailto:${site.email}"><b class="tk-mail">${site.email.replace("@", "<wbr>@")}</b><small data-i18n="ft.general">Questions and employers</small></a></div>
+  <div class="tk"><h3 class="tk-h"><span class="tk-ic">${icon('pin')}</span><span data-i18n="tk.visit">Visit us</span></h3>
+    <a class="tk-l" href="${MAP}" target="_blank" rel="noopener"><b>${esc(site.address)}</b><small data-i18n="ft.map">Open in Google Maps</small></a>
+    <p class="tk-l tk-hours"><b><span data-i18n="ft.days">${esc(site.hours.days)}</span> · ${esc(site.hours.time)}</b><small data-i18n="ft.open">Opening hours</small></p></div>
+</div>
+<div class="tk-foot">
+  <button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="tk.cb">Leave your number — we call you</span></button>
+  <div class="tk-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="tk-ch" href="${site.social.channel.url}" rel="noopener" target="_blank">${icon('channel')}<span data-i18n="tk.ch">Follow our WhatsApp channel</span></a>` : ''}</div>
 </div>`;
 }
 
