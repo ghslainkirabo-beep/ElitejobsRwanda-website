@@ -905,8 +905,8 @@ function initScenes(root) {
 function cnSplit(el) {
   if (!el || el.querySelector('.cn-w')) return;
   const words = el.textContent.trim().split(/\s+/);
-  el.setAttribute('aria-label', el.textContent.trim());
-  el.innerHTML = words.map((w, i) => `<span class="cn-w" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ');
+  const full = el.textContent.trim();
+  el.innerHTML = `<span class="sr">${esc(full)}</span>` + words.map((w, i) => `<span class="cn-w" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ');
   el.style.setProperty('--n', words.length);
 }
 function initContact(root) {
@@ -942,7 +942,7 @@ function initFilm(root) {
   let timer = null, left = 14000, started = 0;
   const finish = () => { f.classList.add('done'); timer = null };
   const run = () => { started = Date.now(); clearTimeout(timer); timer = setTimeout(finish, left) };
-  const play = () => { f.classList.remove('done', 'paused'); f.classList.remove('play'); void f.offsetWidth; f.classList.add('play'); left = 14000; run() };
+  const play = () => { f.classList.remove('done', 'paused'); f.classList.remove('play'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('play'))); left = 14000; run() };
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!f.isConnected) { io.disconnect(); return }
     if (e.isIntersecting) { if (!f.classList.contains('play') || (f.classList.contains('done') && !f.contains(document.activeElement))) play(); else if (f.classList.contains('paused')) { f.classList.remove('paused'); run() } }
@@ -961,7 +961,7 @@ function initFields(root) {
   if (!cards.length) return;
   cards.forEach(c => c.addEventListener('click', () => buzz(6)));
   if (reduce) { cards.forEach(c => c.classList.add('is-still')); return }
-  const sz = '?auto=format&fit=crop&w=520&h=700&q=70';
+  const sz = '?auto=format&fit=crop&w=320&h=440&q=60';
   const live = cards.map((c, i) => {
     let d; try { d = JSON.parse(c.dataset.kc) } catch (e) { d = { ex: [], ph: [] } }
     const a = $('[data-kc-a]', c), b = $('[data-kc-b]', c), img = $('.kc-ph img', c), img2 = $('.kc-ph2 img', c);
@@ -969,12 +969,12 @@ function initFields(root) {
     const fill = () => {
       const n = d.ex.length; if (n > 1) { const first = d.ex[(st.k * 4) % n]; a.textContent = first; const rest = []; for (let o = 1; o < n && rest.length < 3; o++) { const x = d.ex[(st.k * 4 + o) % n]; if (x !== first && !rest.includes(x)) rest.push(x) } b.textContent = rest.join('\n') }
       const swap = (el, u) => { if (!el) return; const pre = new Image(); pre.onload = () => { if (c.isConnected && el.isConnected) el.src = u }; pre.src = u };
-      if (d.ph.length > 1) { swap(img, d.ph[st.k % d.ph.length] + sz); swap(img2, d.ph[(st.k + 1) % d.ph.length] + '?auto=format&fit=crop&w=360&h=300&q=70') }
+      if (d.ph.length > 1) { swap(img, d.ph[st.k % d.ph.length] + sz); swap(img2, d.ph[(st.k + 1) % d.ph.length] + '?auto=format&fit=crop&w=240&h=200&q=60') }
     };
     st.step = () => {
       st.t = null; if (!c.isConnected || !st.vis || st.hold) return;
       if (st.phase === 'bento') { c.classList.add('is-name'); st.phase = 'name'; st.t = setTimeout(st.step, 1900) }
-      else { st.k++; fill(); c.classList.remove('is-name', 'is-in'); void c.offsetWidth; c.classList.add('is-in'); st.phase = 'bento'; st.t = setTimeout(st.step, 2200) }
+      else { st.k++; fill(); c.classList.remove('is-name', 'is-in'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('is-in'))); st.phase = 'bento'; st.t = setTimeout(st.step, 2200) }
     };
     st.go = (wait) => { if (!st.t) st.t = setTimeout(st.step, wait) };
     st.stop = () => { clearTimeout(st.t); st.t = null };

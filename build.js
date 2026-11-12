@@ -84,7 +84,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <body class="${bodyClass || ''}">
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="/" aria-label="${esc(site.name)} — home"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b><small>Rwanda</small></span></a><span class="nav-title" aria-hidden="true"></span>
+  <a class="brand" href="/" aria-label="EliteJobs Rwanda, home"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b><small>Rwanda</small></span></a><span class="nav-title" aria-hidden="true"></span>
   <nav class="nav-links" aria-label="Main">
     <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
@@ -439,18 +439,18 @@ function fieldPhotos(c) {
   return [...new Set(out)].slice(0, 6);
 }
 function fieldExamples(c) { const open = careerJobs(c).map(j => j.title); return [...new Set([...open, ...posOf(c)])].slice(0, 12); }
-function fieldCard(c, i) {
+function fieldCard(c, i, h = 3) {
   const ex = fieldExamples(c), ph = fieldPhotos(c), open = careerJobs(c).length, n = posOf(c).length;
   const data = esc(JSON.stringify({ ex, ph }));
-  return `<a class="kc" href="/jobs/field/${c.slug}/" style="${tileStyle(c)};--d:${(i % 6) * 0.35}s" data-kc="${data}" data-kc-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}" aria-label="${esc(c.name)} — ${open ? open + ' open now, ' : ''}${n} kinds of work">
+  return `<a class="kc" href="/jobs/field/${c.slug}/" style="${tileStyle(c)};--d:${(i % 6) * 0.35}s" data-kc="${data}" data-kc-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}">
   <div class="kc-bento" aria-hidden="true">
-    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=520&h=700&q=70">` : ''}</span>
+    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=320&h=440&q=60">` : ''}</span>
     <span class="kc-t kc-job"><small>${open ? 'Open now' : 'Kind of work'}</small><b data-kc-a>${esc(ex[0] || c.name)}</b></span>
     <span class="kc-t kc-num"><b>${n}</b><small>kinds of work</small></span>
-    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" src="${ph[1]}?auto=format&fit=crop&w=360&h=300&q=70">` : ''}<i>${icon(c.ic)}</i></span>
+    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" src="${ph[1]}?auto=format&fit=crop&w=240&h=200&q=60">` : ''}<i>${icon(c.ic)}</i></span>
     <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
   </div>
-  <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${open ? `<b>${open}</b> open now · ` : ''}${n} <span data-i18n="kc.k">kinds of work</span></p></div>
+  <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h${h} class="kc-h">${esc(c.name)}</h${h}><p>${open ? `<b>${open}</b> open now · ` : ''}${n} <span data-i18n="kc.k">kinds of work</span></p></div>
 </a>`;
 }
 function jobsPage() {
@@ -458,7 +458,7 @@ function jobsPage() {
   const body = `<section class="sec kc-sec" style="padding-top:92px" aria-labelledby="jh"><div class="wrap">
   <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
   <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
-  <div class="kc-grid" data-kc-grid>${careers.map(fieldCard).join('')}</div>
+  <div class="kc-grid" data-kc-grid>${careers.map((c, i) => fieldCard(c, i, 2)).join('')}</div>
   <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px">${I.msg}<span data-i18n="cta.msg">Message us</span></button></div>
 </div></section>`;
   return page({ pageId: 'jobs', canonical: '/jobs/', title: `Open jobs in Kigali and Rwanda — ${careers.length} fields — ${site.name}`, desc: `${careers.length} fields and ${total} kinds of work: ${careers.slice(0, 6).map(c => c.name).join(', ')} and more. ${jobs.length} open now. Apply in four short chapters.`, body,
@@ -471,7 +471,7 @@ function fieldPage(c, i) {
 <section class="kf-hero" style="${tileStyle(c)}"><div class="wrap kf-in">
   <div><span class="kc-nic kf-ic" aria-hidden="true">${icon(c.ic)}</span><h1 class="kf-title">${esc(c.name)}</h1><p class="kf-intro">${esc(c.intro)}</p>
   <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> <span data-i18n="kc.k">kinds of work</span></span><span><a href="/careers/${c.slug}/"><span data-i18n="kf.ask">What employers ask for</span> →</a></span></p></div>
-  ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${u}?auto=format&fit=crop&w=420&h=560&q=70">`).join('')}</div>` : ''}
+  ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${u}?auto=format&fit=crop&w=300&h=400&q=62">`).join('')}</div>` : ''}
 </div></section>
 <section class="sec" style="padding-top:28px" aria-labelledby="kf-o"><div class="wrap">
   ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3" data-i18n="kf.open">Open now</h2><p class="muted" data-i18n="kf.openp">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
@@ -558,7 +558,7 @@ ${builderBlock()}
 }
 function contactPage() {
   // a confident page with a point of view: why we exist, then the one right door for each visitor
-  const door = (n, title, p, action) => `<article class="cn-door" data-cn-tilt><i class="cn-spot" aria-hidden="true"></i><span class="cn-door-n" aria-hidden="true">${icon(["compass","hands","chat"][n - 1])}</span><h3 data-i18n="cn.d${n}">${title}</h3><p class="muted" data-i18n="cn.d${n}p">${p}</p><div class="cn-door-a">${action}</div></article>`;
+  const door = (n, title, p, action) => `<article class="cn-door" data-cn-tilt><i class="cn-spot" aria-hidden="true"></i><span class="cn-door-n" aria-hidden="true">${icon(["compass","hands","chat"][n - 1])}</span><h2 class="cn-dh" data-i18n="cn.d${n}">${title}</h2><p class="muted" data-i18n="cn.d${n}p">${p}</p><div class="cn-door-a">${action}</div></article>`;
   const body = `<section class="cn-hero" data-cn-hero aria-labelledby="cn-h"><i class="cn-glow" aria-hidden="true"></i><div class="wrap">
   <h1 id="cn-h" class="cn-h" data-cn-words data-i18n="cn.h">Every great career starts with one honest conversation.</h1>
   <p class="lead cn-lead cn-rise" data-i18n="cn.p">${esc(site.name)} exists for that conversation. Tell us who you are and what you can do — we will tell you where you belong. Kigali, Monday to Saturday.</p>
@@ -716,6 +716,7 @@ function notFound() {
 // ---------- build ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(path.join(ROOT, 'public'), OUT);
+{ const cssPath = path.join(OUT, 'site.css'); const css = fs.readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/ {2,}/g, ' ').trim(); fs.writeFileSync(cssPath, css); }
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
@@ -746,5 +747,5 @@ write('manifest.webmanifest', JSON.stringify({
 // the service worker gets the build version, so each publish refreshes the cache
 write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/jobs/', '/contact/', '/employers/', '/offline.html', `/site.css?v=${VERSION}`, `/app.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
-write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/sw.js\n  Cache-Control: no-cache\n`);
+write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/site.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/app.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/icons/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/og/*\n  Cache-Control: public, max-age=604800\n\n/rw.json\n  Cache-Control: public, max-age=86400\n\n/sw.js\n  Cache-Control: no-cache\n`);
 console.log(`Built ${Object.keys(pages).length} pages (version ${VERSION}) into dist/`);
