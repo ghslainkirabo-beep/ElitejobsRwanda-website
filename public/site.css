@@ -2156,3 +2156,15 @@ html.intro .orbit :is(.hub,.ring,.glow){animation:inShow 0s linear 6s forwards}
 .in-box.land .in-load{opacity:0;transition:opacity .2s}
 .in-box.land .in-tiles{opacity:0;transition:opacity .3s}
 @media (max-width:699px){.in-load{top:calc(50% + 40vmin)}.in-tiles i{border-radius:28%}}
+/* ---- opening, performance: only opacity and transform move; no blur, no heavy shadows ---- */
+html.intro .in-box{background:var(--mist);perspective:none;contain:strict}
+.in-tiles i{box-shadow:none;background:#1E1C1A;will-change:transform,opacity;backface-visibility:hidden}
+.in-coin{box-shadow:0 18px 40px -18px rgba(91,72,157,.55);filter:none!important;will-change:transform,opacity;backface-visibility:hidden;transform-style:flat}
+.in-box.go .in-coin{transition:opacity .35s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.in-box.land .in-coin{transition:transform .7s cubic-bezier(.65,0,.35,1)}
+.in-box.land::before{animation:inVeil .6s ease .15s forwards}
+.in-bar i{will-change:transform}
+html.intro-land .orbit :is(.ring,.chips,.glow){transition:opacity .6s ease .3s,transform .7s cubic-bezier(.16,1,.3,1) .3s}
+html.intro .orbit .glow{display:none}
+/* while the opening plays, the page under it is not painted (smoother); it appears when the logo lands */
+html.intro:not(.intro-land) body>:not(.in-box){visibility:hidden}

@@ -1051,8 +1051,8 @@ function initFields(root) {
   const skip = () => { if (ended) return; timers.forEach(clearTimeout); land(true); setTimeout(end, 380) };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, skip, { capture: true, passive: true }));
   requestAnimationFrame(() => box.classList.add('go'));
-  at(2250, () => land(false));
-  at(3550, end);
+  at(2150, () => land(false));
+  at(3000, end);
 })();
 
 // ---------------- loading, the calm way ----------------
