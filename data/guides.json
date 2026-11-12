@@ -1,195 +1,383 @@
 [
- {
-  "slug": "write-a-cv",
-  "ic": "doc",
-  "title": "Write a CV that gets you called",
-  "sum": "One clear page that shows an employer you can do the job.",
-  "mins": 4,
-  "parts": [
-   {
-    "h": "Keep it to one page",
-    "p": "Most employers in Kigali look at a CV for less than a minute. One clean page with your best information first works better than three pages of everything."
-   },
-   {
-    "h": "What to put on it",
-    "l": [
-     "Your full name, phone number (with WhatsApp) and where you live",
-     "The job you want, in one line at the top",
-     "Your last jobs: business name, your role, dates, and two things you did there",
-     "Your education and any certificates (TVET, driving licence, food hygiene, computer courses)",
-     "Languages you speak: Kinyarwanda, English, French, Swahili"
+  {
+    "slug": "write-a-cv",
+    "ic": "doc",
+    "title": "Write a CV that gets you called",
+    "sum": "One clear page that shows an employer you can do the job.",
+    "mins": 4,
+    "parts": [
+      {
+        "h": "Keep it to one page",
+        "p": "Most employers in Kigali look at a CV for less than a minute. One clean page with your best information first works better than three pages of everything."
+      },
+      {
+        "h": "What to put on it",
+        "l": [
+          "Your full name, phone number (with WhatsApp) and where you live",
+          "The job you want, in one line at the top",
+          "Your last jobs: business name, your role, dates, and two things you did there",
+          "Your education and any certificates (TVET, driving licence, food hygiene, computer courses)",
+          "Languages you speak: Kinyarwanda, English, French, Swahili"
+        ]
+      },
+      {
+        "h": "Write what you did, not just your title",
+        "p": "“Waiter” says little. “Served 40 tables a night and handled cash at closing” shows an employer you are trusted and busy. Use short lines that start with a verb: served, managed, sold, drove, organised."
+      },
+      {
+        "h": "Check before you send",
+        "l": [
+          "Your phone number is correct and switched on",
+          "No spelling mistakes in your name or the employer's name",
+          "Save it as a PDF named like “Aline-Uwase-CV.pdf”",
+          "A clear photo of a printed CV is fine if you don't have a computer"
+        ]
+      }
     ]
-   },
-   {
-    "h": "Write what you did, not just your title",
-    "p": "“Waiter” says little. “Served 40 tables a night and handled cash at closing” shows an employer you are trusted and busy. Use short lines that start with a verb: served, managed, sold, drove, organised."
-   },
-   {
-    "h": "Check before you send",
-    "l": [
-     "Your phone number is correct and switched on",
-     "No spelling mistakes in your name or the employer's name",
-     "Save it as a PDF named like “Aline-Uwase-CV.pdf”",
-     "A clear photo of a printed CV is fine if you don't have a computer"
+  },
+  {
+    "slug": "interview-tips",
+    "ic": "chat",
+    "title": "Get ready for your interview",
+    "sum": "What to bring, what they ask, and how to leave a good impression.",
+    "mins": 5,
+    "parts": [
+      {
+        "h": "The day before",
+        "l": [
+          "Confirm the time and place, and how long it takes to get there",
+          "Prepare your national ID, CV and certificates in a folder",
+          "Choose clean, simple clothes that suit the job",
+          "Charge your phone and keep some money for transport"
+        ]
+      },
+      {
+        "h": "Questions you will probably hear",
+        "l": [
+          "Tell us about yourself — answer in one minute: who you are, your experience, why this job",
+          "Why did you leave your last job? — be honest and positive",
+          "When can you start? — know your answer",
+          "What shifts can you work? — be clear about evenings and weekends"
+        ]
+      },
+      {
+        "h": "During the interview",
+        "p": "Arrive 10–15 minutes early. Greet everyone politely, switch your phone to silent, and listen fully before answering. It is fine to ask about the shifts, the pay day and what a normal day looks like."
+      },
+      {
+        "h": "After the interview",
+        "p": "Thank them, and if you applied through us, send us a short WhatsApp message saying how it went. We follow up with the employer for you."
+      }
     ]
-   }
-  ]
- },
- {
-  "slug": "interview-tips",
-  "ic": "chat",
-  "title": "Get ready for your interview",
-  "sum": "What to bring, what they ask, and how to leave a good impression.",
-  "mins": 5,
-  "parts": [
-   {
-    "h": "The day before",
-    "l": [
-     "Confirm the time and place, and how long it takes to get there",
-     "Prepare your national ID, CV and certificates in a folder",
-     "Choose clean, simple clothes that suit the job",
-     "Charge your phone and keep some money for transport"
+  },
+  {
+    "slug": "first-week",
+    "ic": "sunrise",
+    "title": "Your first week at a new job",
+    "sum": "Small habits that make a new employer trust you quickly.",
+    "mins": 3,
+    "parts": [
+      {
+        "h": "Be early, every day",
+        "p": "Arriving early in the first weeks is the strongest signal you can send. Know your route and leave time for traffic."
+      },
+      {
+        "h": "Learn names and ask questions",
+        "p": "Write down the names of your supervisor and colleagues. Asking how something is done is better than guessing and making mistakes."
+      },
+      {
+        "h": "Keep a small notebook",
+        "l": [
+          "Your shifts and break times",
+          "Prices, menu items or procedures you must remember",
+          "Who to call if you are sick or late"
+        ]
+      },
+      {
+        "h": "Keep your documents safe",
+        "p": "Keep a copy of your contract or offer, and note your start date and agreed pay. If something is unclear, ask your supervisor early and politely."
+      }
     ]
-   },
-   {
-    "h": "Questions you will probably hear",
-    "l": [
-     "Tell us about yourself — answer in one minute: who you are, your experience, why this job",
-     "Why did you leave your last job? — be honest and positive",
-     "When can you start? — know your answer",
-     "What shifts can you work? — be clear about evenings and weekends"
+  },
+  {
+    "slug": "hospitality-skills",
+    "ic": "plate",
+    "title": "Skills that get you hired in hotels and restaurants",
+    "sum": "What managers in Kigali's hospitality businesses watch for.",
+    "mins": 4,
+    "parts": [
+      {
+        "h": "Customer care comes first",
+        "p": "A smile, eye contact and a calm voice when it's busy matter more than anything you can write on a CV. Managers often decide in the first minutes of a trial shift."
+      },
+      {
+        "h": "Hygiene and appearance",
+        "l": [
+          "Clean uniform, short clean nails, hair tied back",
+          "Washing hands often and handling food and glasses correctly",
+          "A food hygiene certificate helps for kitchen and bar roles"
+        ]
+      },
+      {
+        "h": "Know the basics",
+        "l": [
+          "How to carry plates and trays safely",
+          "Taking orders without mistakes and repeating them back",
+          "Handling cash and mobile money correctly",
+          "Basic English and French phrases for guests"
+        ]
+      },
+      {
+        "h": "Grow from there",
+        "p": "Many supervisors and restaurant managers started as waiters or barmen. Show you are reliable for a few months, learn every station, and ask to be trained as a shift leader."
+      }
     ]
-   },
-   {
-    "h": "During the interview",
-    "p": "Arrive 10–15 minutes early. Greet everyone politely, switch your phone to silent, and listen fully before answering. It is fine to ask about the shifts, the pay day and what a normal day looks like."
-   },
-   {
-    "h": "After the interview",
-    "p": "Thank them, and if you applied through us, send us a short WhatsApp message saying how it went. We follow up with the employer for you."
-   }
-  ]
- },
- {
-  "slug": "first-week",
-  "ic": "sunrise",
-  "title": "Your first week at a new job",
-  "sum": "Small habits that make a new employer trust you quickly.",
-  "mins": 3,
-  "parts": [
-   {
-    "h": "Be early, every day",
-    "p": "Arriving early in the first weeks is the strongest signal you can send. Know your route and leave time for traffic."
-   },
-   {
-    "h": "Learn names and ask questions",
-    "p": "Write down the names of your supervisor and colleagues. Asking how something is done is better than guessing and making mistakes."
-   },
-   {
-    "h": "Keep a small notebook",
-    "l": [
-     "Your shifts and break times",
-     "Prices, menu items or procedures you must remember",
-     "Who to call if you are sick or late"
+  },
+  {
+    "slug": "stay-safe-job-search",
+    "ic": "lock",
+    "title": "Stay safe while looking for work",
+    "sum": "How to spot fake job offers and protect your documents.",
+    "mins": 3,
+    "parts": [
+      {
+        "h": "Warning signs",
+        "l": [
+          "A job offer from someone who can't tell you the business name or address",
+          "Pressure to decide or pay immediately",
+          "Very high pay for little work or experience",
+          "Interviews in private homes or at night"
+        ]
+      },
+      {
+        "h": "Protect your documents",
+        "p": "Never leave your original national ID or certificates with anyone. Give copies, and only to businesses you can verify. When you send photos of documents, send them only to numbers you know."
+      },
+      {
+        "h": "Check before you go",
+        "p": "Look up the business, ask for the exact address, and tell a family member or friend where you're going. Meet in a business location during working hours."
+      },
+      {
+        "h": "If something feels wrong",
+        "p": "Stop and ask someone you trust. You can always message us on WhatsApp to ask about an offer that came through Elite Jobs Rwanda."
+      }
     ]
-   },
-   {
-    "h": "Keep your documents safe",
-    "p": "Keep a copy of your contract or offer, and note your start date and agreed pay. If something is unclear, ask your supervisor early and politely."
-   }
-  ]
- },
- {
-  "slug": "hospitality-skills",
-  "ic": "plate",
-  "title": "Skills that get you hired in hotels and restaurants",
-  "sum": "What managers in Kigali's hospitality businesses watch for.",
-  "mins": 4,
-  "parts": [
-   {
-    "h": "Customer care comes first",
-    "p": "A smile, eye contact and a calm voice when it's busy matter more than anything you can write on a CV. Managers often decide in the first minutes of a trial shift."
-   },
-   {
-    "h": "Hygiene and appearance",
-    "l": [
-     "Clean uniform, short clean nails, hair tied back",
-     "Washing hands often and handling food and glasses correctly",
-     "A food hygiene certificate helps for kitchen and bar roles"
+  },
+  {
+    "slug": "grow-your-career",
+    "ic": "chart",
+    "title": "From first job to manager",
+    "sum": "How people in Kigali grow from entry roles to leading teams.",
+    "mins": 4,
+    "parts": [
+      {
+        "h": "Your first role is a starting point",
+        "p": "Waiter, cashier, receptionist, sales assistant or driver — each of these can lead somewhere bigger. What moves people up is reliability, learning the business and being trusted with more."
+      },
+      {
+        "h": "Learn one level up",
+        "l": [
+          "Watch how your supervisor plans shifts and handles problems",
+          "Offer to help with stock counts, cash-up or training new staff",
+          "Learn the computer systems the business uses"
+        ]
+      },
+      {
+        "h": "Build proof",
+        "p": "Keep certificates, references and a short list of achievements: “trained 4 new staff”, “no cash shortages in 12 months”. These make a CV for a supervisor role believable."
+      },
+      {
+        "h": "Ask for the next step",
+        "p": "After six months to a year of good work, ask your manager what you need to do to become a supervisor. Or tell us — we regularly fill supervisor and manager roles."
+      }
     ]
-   },
-   {
-    "h": "Know the basics",
-    "l": [
-     "How to carry plates and trays safely",
-     "Taking orders without mistakes and repeating them back",
-     "Handling cash and mobile money correctly",
-     "Basic English and French phrases for guests"
+  },
+  {
+    "slug": "interview-questions",
+    "ic": "chat",
+    "title": "Answer the questions every interviewer asks",
+    "sum": "Short, honest answers to the questions you will almost always hear.",
+    "mins": 5,
+    "parts": [
+      {
+        "h": "“Tell me about yourself”",
+        "p": "Answer in about one minute: who you are, the work you have done, and why you want this job. Leave out your whole life story. Example: “I’m Eric, I live in Kicukiro. I worked two years as a waiter at a busy restaurant, and I want to grow in a hotel like yours.”"
+      },
+      {
+        "h": "“Why do you want to work here?”",
+        "p": "Show that you looked at the business. Name one real thing — the kind of customers, the location, how they work — and connect it to what you are good at."
+      },
+      {
+        "h": "“What is your weakness?”",
+        "p": "Pick a real one that won’t stop you doing the job, and say what you are doing about it. “My English is still improving, so I practise with customers every day” is better than “I work too hard”."
+      },
+      {
+        "h": "“Tell me about a problem you solved”",
+        "l": [
+          "Say what the problem was, in one sentence",
+          "Say what you did — use “I”, not “we”",
+          "Say how it ended, with a result if you have one",
+          "Keep it under two minutes"
+        ]
+      },
+      {
+        "h": "“Do you have any questions for us?”",
+        "p": "Always have one or two ready. Good ones: “What does a normal day look like?” and “What would make someone succeed in this role?” It shows you are serious."
+      }
     ]
-   },
-   {
-    "h": "Grow from there",
-    "p": "Many supervisors and restaurant managers started as waiters or barmen. Show you are reliable for a few months, learn every station, and ask to be trained as a shift leader."
-   }
-  ]
- },
- {
-  "slug": "stay-safe-job-search",
-  "ic": "lock",
-  "title": "Stay safe while looking for work",
-  "sum": "How to spot fake job offers and protect your documents.",
-  "mins": 3,
-  "parts": [
-   {
-    "h": "Warning signs",
-    "l": [
-     "A job offer from someone who can't tell you the business name or address",
-     "Pressure to decide or pay immediately",
-     "Very high pay for little work or experience",
-     "Interviews in private homes or at night"
+  },
+  {
+    "slug": "apply-by-whatsapp",
+    "ic": "doc",
+    "title": "Write a job message that gets a reply",
+    "sum": "How to write to an employer on WhatsApp or email so they take you seriously.",
+    "mins": 3,
+    "parts": [
+      {
+        "h": "Start with who you are and what you want",
+        "p": "The first line should say your name and the job. “Good morning, my name is Aline Uwase. I’m applying for the cashier position you posted.” Someone reading many messages decides in seconds."
+      },
+      {
+        "h": "Then three short lines",
+        "l": [
+          "Your experience that matters for this job",
+          "One thing you are good at, with a fact (“I handled the cash register alone for a year”)",
+          "When you can start"
+        ]
+      },
+      {
+        "h": "Keep it clean",
+        "l": [
+          "Write in full words — no “pls”, “thx” or voice notes as a first message",
+          "Send your CV as one PDF, not ten photos",
+          "Use a profile photo where people can see your face clearly",
+          "Write during working hours, not late at night"
+        ]
+      },
+      {
+        "h": "Follow up once",
+        "p": "If nobody answers after three or four working days, send one short, polite message asking if the position is still open. One reminder is professional; many reminders are not."
+      }
     ]
-   },
-   {
-    "h": "Protect your documents",
-    "p": "Never leave your original national ID or certificates with anyone. Give copies, and only to businesses you can verify. When you send photos of documents, send them only to numbers you know."
-   },
-   {
-    "h": "Check before you go",
-    "p": "Look up the business, ask for the exact address, and tell a family member or friend where you're going. Meet in a business location during working hours."
-   },
-   {
-    "h": "If something feels wrong",
-    "p": "Stop and ask someone you trust. You can always message us on WhatsApp to ask about an offer that came through Elite Jobs Rwanda."
-   }
-  ]
- },
- {
-  "slug": "grow-your-career",
-  "ic": "chart",
-  "title": "From first job to manager",
-  "sum": "How people in Kigali grow from entry roles to leading teams.",
-  "mins": 4,
-  "parts": [
-   {
-    "h": "Your first role is a starting point",
-    "p": "Waiter, cashier, receptionist, sales assistant or driver — each of these can lead somewhere bigger. What moves people up is reliability, learning the business and being trusted with more."
-   },
-   {
-    "h": "Learn one level up",
-    "l": [
-     "Watch how your supervisor plans shifts and handles problems",
-     "Offer to help with stock counts, cash-up or training new staff",
-     "Learn the computer systems the business uses"
+  },
+  {
+    "slug": "talk-about-pay",
+    "ic": "note",
+    "title": "Talk about pay without losing the job",
+    "sum": "How to choose a salary range and answer when an employer asks.",
+    "mins": 4,
+    "parts": [
+      {
+        "h": "Know your range before you are asked",
+        "p": "Ask people who do the same work what they earn, and look at the pay shown on job adverts for the same role. Choose a range, not one number — it gives you and the employer room to agree."
+      },
+      {
+        "h": "Count everything, not only salary",
+        "l": [
+          "Transport, meals or housing the employer provides",
+          "Tips or commission, if the job has them",
+          "Day or night shift, and how many days a week",
+          "Whether you are paid monthly, weekly or daily"
+        ]
+      },
+      {
+        "h": "When they ask “How much do you expect?”",
+        "p": "Give your range calmly and say it is open to discussion. “Between 100,000 and 150,000 a month, depending on the hours and what’s included” sounds prepared and fair."
+      },
+      {
+        "h": "Get it in writing",
+        "p": "Before you start, make sure you know the pay, the hours and when you will be paid. A written contract or letter protects both you and the employer."
+      }
     ]
-   },
-   {
-    "h": "Build proof",
-    "p": "Keep certificates, references and a short list of achievements: “trained 4 new staff”, “no cash shortages in 12 months”. These make a CV for a supervisor role believable."
-   },
-   {
-    "h": "Ask for the next step",
-    "p": "After six months to a year of good work, ask your manager what you need to do to become a supervisor. Or tell us — we regularly fill supervisor and manager roles."
-   }
-  ]
- }
+  },
+  {
+    "slug": "no-experience",
+    "ic": "sunrise",
+    "title": "Get your first job with no experience",
+    "sum": "Everyone starts somewhere. Here is how to show you are ready.",
+    "mins": 4,
+    "parts": [
+      {
+        "h": "You have more experience than you think",
+        "l": [
+          "Helping in a family shop or business",
+          "Volunteering at church, school or in your community",
+          "Leading a club, team or group at school",
+          "Short courses: computer, language, cooking, driving"
+        ]
+      },
+      {
+        "h": "Start with roles that train people",
+        "p": "Many jobs teach you on the job: waiter, cleaner, shop assistant, kitchen helper, receptionist, delivery. Do one well for a year and the next job becomes much easier to get."
+      },
+      {
+        "h": "Show attitude, not just a CV",
+        "p": "Employers hiring beginners look for people who arrive on time, listen, and stay. Say clearly that you are ready to learn, and give an example of when you were reliable."
+      },
+      {
+        "h": "Keep learning while you look",
+        "p": "A free online course, a language you practise every day, or a certificate from a short training gives you something new to add to your CV — and something to talk about in an interview."
+      }
+    ]
+  },
+  {
+    "slug": "application-photos",
+    "ic": "camera",
+    "title": "Take good photos for your application",
+    "sum": "Clear photos of yourself and your documents, taken with any phone.",
+    "mins": 2,
+    "parts": [
+      {
+        "h": "Photos of yourself",
+        "l": [
+          "Stand facing a window or outside in daylight — not with the light behind you",
+          "Use a plain wall behind you",
+          "Wear what you would wear to an interview",
+          "Hold the phone at eye level and keep the photo sharp"
+        ]
+      },
+      {
+        "h": "Photos of documents",
+        "l": [
+          "Lay the paper flat on a dark table",
+          "Fill the screen with the page and keep all four corners in the photo",
+          "No flash — it makes white spots on the paper",
+          "Check you can read every word before you send it"
+        ]
+      },
+      {
+        "h": "Take a real photo",
+        "p": "Our application asks for photos taken with the camera, not screenshots or pictures downloaded from the internet. Real photos help employers trust you — and help us keep the site safe from fake applications."
+      }
+    ]
+  },
+  {
+    "slug": "get-a-reference",
+    "ic": "hands",
+    "title": "Leave a job well and get a good reference",
+    "sum": "The way you leave a job decides what your next employer will hear.",
+    "mins": 3,
+    "parts": [
+      {
+        "h": "Give notice",
+        "p": "Tell your manager in person first, then in writing. Give the notice your contract asks for. Leaving without a word can follow you to your next job."
+      },
+      {
+        "h": "Finish strong",
+        "l": [
+          "Keep coming on time until your last day",
+          "Hand over your work: show the next person what you did",
+          "Return keys, uniforms and anything that belongs to the business"
+        ]
+      },
+      {
+        "h": "Ask for a reference before you go",
+        "p": "Ask your manager if they would be happy to recommend you, and ask for the best phone number to reach them. Write down their full name and role. A reference from a recent employer is one of the strongest things you can bring to an interview."
+      },
+      {
+        "h": "Stay in touch",
+        "p": "A short thank-you message when you leave keeps the door open. People move between businesses — your old manager may hire you again one day."
+      }
+    ]
+  }
 ]
