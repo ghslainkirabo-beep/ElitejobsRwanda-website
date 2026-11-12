@@ -418,7 +418,7 @@ function employersBlock(hid) {
       <a class="btn btn-g" href="mailto:${site.email}?subject=${encodeURIComponent('Staff request')}&body=${encodeURIComponent(t)}">${I.mail}<span data-i18n="emp.mail">Email us</span></a>
     </div>
   </div>
-  <div class="sectors" aria-label="Roles we fill">${[...new Set(jobs.map(j => j.title))].map(t => `<span>${esc(t)}</span>`).join('')}</div>
+  <div class="ems" data-ems aria-label="Roles we fill">${(() => { const seen = new Set(); return jobs.filter(j => j.image && !seen.has(j.image) && seen.add(j.image)); })().map((j, i) => `<a class="ems-t" href="/jobs/${j.id}/"><img alt="" loading="lazy" decoding="async" src="${img(j.image, 640)}"><span class="ems-c">${esc(j.title)}</span></a>`).join('')}</div>
 </div>`;
 }
 function contactBlock(hid) {

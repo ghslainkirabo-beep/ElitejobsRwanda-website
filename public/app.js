@@ -1087,7 +1087,30 @@ function initOpenNow(root) {
   const open = p.weekday !== 'Sun' && +p.hour >= 9 && +p.hour < 17, m = OPEN_MSG[lang] || OPEN_MSG.en;
   el.textContent = open ? m[0] : m[1]; el.classList.toggle('on', open); el.hidden = false;
 }
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root) }
+// Employers: the job photos rearrange themselves — the next one glides into the big place (magic move)
+function initEms(root) {
+  const box = $('[data-ems]', root); if (!box || box.__on) return; box.__on = 1;
+  $$('img', box).forEach(im => { const gone = () => im.closest('.ems-t').remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
+  if (reduce) return;
+  let vis = false, hold = false, t = null;
+  const step = () => {
+    const tiles = $$('.ems-t', box); if (tiles.length < 7) return;
+    const shown = tiles.slice(0, 7), before = new Map(shown.map(el => [el, el.getBoundingClientRect()]));
+    box.append(tiles[0]);                       // the big photo goes to the back of the queue; every other photo moves up one place
+    $$('.ems-t', box).slice(0, 6).forEach(el => {
+      const a = before.get(el), b = el.getBoundingClientRect();
+      if (!a) { el.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }); return }
+      el.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 850, easing: 'cubic-bezier(.65,0,.15,1)' });
+      const im = el.querySelector('img');     // the photo counter-scales so it never looks stretched while its frame changes size
+      im.animate([{ transform: `scale(${b.width / a.width},${b.height / a.height})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 850, easing: 'cubic-bezier(.65,0,.15,1)' });
+    });
+  };
+  const loop = () => { clearTimeout(t); if (vis && !hold && !document.hidden) t = setTimeout(() => { step(); loop() }, 2600) };
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; loop() }, { threshold: .3 }).observe(box);
+  box.addEventListener('pointerenter', () => { hold = true; clearTimeout(t) }); box.addEventListener('pointerleave', () => { hold = false; loop() });
+  document.addEventListener('visibilitychange', loop);
+}
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root) }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });

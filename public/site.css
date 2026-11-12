@@ -2257,3 +2257,17 @@ a.tg-r:active{transform:scale(.985)}
 .tg-t b .tk-mail{font-size:14px!important;white-space:nowrap}
 @media (max-width:1000px){.tg{grid-template-columns:minmax(0,1fr);gap:22px}.tg-l{position:static}}
 @media (max-width:380px){.tg-t b .tk-mail{font-size:12.5px!important}}
+
+/* ---------- Employers: job photos in a bento that rearranges itself ---------- */
+.ems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;aspect-ratio:1.15;min-height:0;align-self:center}
+.ems-t{position:relative;display:block;overflow:hidden;border-radius:20px;background:#D5CBB8;text-decoration:none;color:#fff;will-change:transform;min-width:0;min-height:0}
+.ems-t:nth-child(1){grid-column:1/3;grid-row:1/3;border-radius:26px}
+.ems-t:nth-child(n+7){display:none}
+.ems-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ems-t::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.5))}
+.ems-c{position:absolute;left:12px;bottom:10px;z-index:1;font-size:13.5px;font-weight:680;letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.ems-t:nth-child(1) .ems-c{left:18px;bottom:16px;font-size:clamp(20px,2.2vw,28px);font-weight:760;letter-spacing:-.03em}
+.ems-t:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+:root[data-theme="dark"] .ems-t{background:#1C1C1E}
+@media (max-width:820px){.ems{aspect-ratio:1.2;margin-top:8px}}
+@media (max-width:420px){.ems{gap:7px}.ems-t{border-radius:16px}.ems-c{font-size:12px;left:9px;bottom:7px}}
