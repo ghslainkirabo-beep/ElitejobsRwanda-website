@@ -2090,3 +2090,54 @@ html.scenes-on .sk-ic{transform:scale(calc(.7 + var(--e) * .3)) rotate(calc((1 -
 @media (max-width:700px){html.scenes-on .sk-ph span:nth-child(2){transform:translateY(calc(-8px * var(--e) + (1 - var(--e)) * -24px)) scale(calc(1 + (1 - var(--e)) * .55)) rotate(calc((1 - var(--e)) * -4deg))}}
 @media (prefers-reduced-motion:reduce){html.scenes-on .sk-ph span,html.scenes-on .sk-chips,html.scenes-on .sk-l *{transform:none!important;opacity:1!important}}
 .st-quick .st-text span{opacity:.55}.st-quick.in .st-text span{opacity:1}
+
+/* ==========================================================================
+   The opening (Home, once per visit, about 4 s): job icons rush past, the Elite "e" turns into view,
+   then it lands exactly on the hero logo inside the circle of jobs. Any tap, key or scroll skips it.
+   ========================================================================== */
+.in-box{display:none}
+html.intro .in-box{display:block;position:fixed;inset:0;z-index:10000;pointer-events:auto;perspective:900px;overflow:hidden;
+  background:radial-gradient(60vmax 50vmax at 50% 45%,color-mix(in srgb,var(--paper) 70%,transparent),transparent 70%),var(--mist);transition:background-color .9s ease}
+.in-tiles{position:absolute;left:50%;top:50%;width:0;height:0}
+.in-tiles i{position:absolute;left:0;top:0;width:11vmin;height:11vmin;margin:-5.5vmin 0 0 -5.5vmin;border-radius:30%;display:grid;place-items:center;font-size:5vmin;color:#fff;
+  background:linear-gradient(160deg,#3A3631,#111111);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2vmin 4vmin -2vmin rgba(0,0,0,.45);opacity:0;
+  transform:translate(calc(var(--x) * .25),calc(var(--y) * .25)) scale(.2);filter:blur(6px)}
+.in-tiles i svg{width:1em;height:1em}
+.in-box.go .in-tiles i{animation:inFly 1.5s cubic-bezier(.3,.1,.2,1) forwards;animation-delay:calc(.05s + var(--w))}
+@keyframes inFly{
+  0%{opacity:0;transform:translate(calc(var(--x) * .25),calc(var(--y) * .25)) scale(.2);filter:blur(6px)}
+  35%{opacity:1;filter:blur(0)}
+  70%{opacity:1;filter:blur(0)}
+  100%{opacity:0;transform:translate(calc(var(--x) * 3),calc(var(--y) * 3)) scale(2.4);filter:blur(10px)}}
+.in-coin{position:absolute;left:50%;top:50%;width:34vmin;height:34vmin;margin:-17vmin 0 0 -17vmin;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,#8F7ED6 0%,#5B489D 46%,#3A2C6E 100%);
+  box-shadow:0 30px 80px -20px rgba(91,72,157,.65),inset 0 2px 10px rgba(255,255,255,.35),inset 0 -14px 30px rgba(20,10,50,.35);
+  opacity:0;transform:scale(.16) rotateY(-200deg);filter:blur(10px);transform-style:preserve-3d;will-change:transform,opacity}
+.in-coin img{width:100%;height:100%;border-radius:50%}
+.in-box.go .in-coin{opacity:1;transform:scale(1.18) rotateY(0deg);filter:blur(0);
+  transition:opacity .5s ease .35s,filter .9s ease .35s,transform 1.75s cubic-bezier(.16,1,.3,1) .35s}
+.in-box.land .in-coin{transform:translate(var(--lx,0),var(--ly,0)) scale(var(--ls,1)) rotateY(0deg);transition:transform 1s cubic-bezier(.65,0,.15,1)}
+.in-box.land .in-coin.away{transform:scale(.6);opacity:0;transition:transform .9s cubic-bezier(.65,0,.15,1),opacity .6s ease .3s}
+.in-box.land{background:transparent;transition:background-color .9s ease .25s}
+.in-box.land::before{content:"";position:absolute;inset:0;background:var(--mist);opacity:1;animation:inVeil .95s ease .2s forwards}
+@keyframes inVeil{to{opacity:0}}
+.in-box.land .in-tiles{opacity:0;transition:opacity .2s}
+.in-box.fast .in-coin,.in-box.fast.land .in-coin{transition-duration:.35s!important;transition-delay:0s!important}
+.in-box.fast.land::before{animation-duration:.3s;animation-delay:0s}
+.in-box.gone{opacity:0;transition:opacity .35s ease;pointer-events:none}
+/* the hero waits for the coin, then its circle of jobs opens around it */
+html.intro .orbit .hub{opacity:0}
+html.intro-done .orbit .hub{opacity:1;transition:opacity .25s ease}
+html.intro .orbit :is(.ring,.chips,.glow){opacity:0;transform:scale(.86)}
+html.intro-land .orbit :is(.ring,.chips,.glow){opacity:1;transform:none;transition:opacity .9s ease .45s,transform 1.1s cubic-bezier(.16,1,.3,1) .45s}
+html.intro-land .orbit .r2{transition-delay:.55s}
+@media (prefers-reduced-motion:reduce){html.intro .in-box{display:none}html.intro .orbit *{opacity:1!important;transform:none}}
+/* safety net: if the script never runs, the opening still gets out of the way */
+html.intro .in-box{animation:inSafe 0s linear 6s forwards}
+html.intro .orbit :is(.hub,.ring,.glow){animation:inShow 0s linear 6s forwards}
+@keyframes inSafe{to{visibility:hidden;pointer-events:none}}
+@keyframes inShow{to{opacity:1;transform:none}}
+/* application form: best time to call */
+.oa-callt{flex-wrap:wrap}
+.oa-callt label{flex:1 1 calc(50% - 4px)}
+.oa-hint{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3)}

@@ -214,7 +214,7 @@ async function emailCheck(e) {
   } catch (x) { return { ok: true, unchecked: true } }   // the check itself failed: don't punish the applicant
 }
 const SECTORS = new Map(RW.flatMap(p => p.d.map(d => [d.n, new Set(d.s)])));
-const SHIFTS = ['day', 'night', 'full', 'contract'], AVAIL = ['today', 'd2', 'w1', 'w2', 'm1', 'anytime'];
+const SHIFTS = ['day', 'night', 'full', 'contract'], AVAIL = ['today', 'd2', 'w1', 'w2', 'm1', 'anytime'], CALLT = ['am', 'mid', 'pm', 'any'];
 // salary ranges and the job rule (same as the form): cleaning up to 120,000, hospitality up to 250,000, managers/office all; Admin can set a job's limit
 const SAL_R = [[0, 50000], [40000, 100000], [70000, 120000], [100000, 150000], [150000, 200000], [180000, 250000], [250000, 0]];
 function salCap(job, title, cat) {
@@ -249,6 +249,7 @@ async function inquire(req, db) {
   const pe = place(ld, ls === 'any' ? '' : ls, 'live') || place(wd, ws, 'want to work'); if (pe) return bad(pe);
   const shift = g('shift', 10); if (!SHIFTS.includes(shift)) return bad('Choose one shift.');
   const avail = g('avail', 80).split(',').filter(x => AVAIL.includes(x)); if (!avail.length) return bad('Tick when you are available.');
+  const callt = CALLT.includes(g('callt', 4)) ? g('callt', 4) : 'any';   // the applicant's best time for our call (Mon–Sat 9–17)
 
   const edu = g('edu', 10); if (!EDU.includes(edu)) return bad('Choose your education level.');
   let exp = []; try { exp = JSON.parse(g('exp', 3000)) } catch (e) {}
@@ -274,7 +275,7 @@ async function inquire(req, db) {
   if (seen) return json({ ok: true, again: true });
   const id = rid('IQ');
   const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
-    name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, salary, edu, school: g('school', 100), exp, noexp,
+    name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, callt, salary, edu, school: g('school', 100), exp, noexp,
     checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
   await db.batch([
     db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),

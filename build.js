@@ -78,10 +78,10 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta name="apple-mobile-web-app-title" content="EliteJobs">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${VERSION}">
-<script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#000000'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other'})()</script>
+<script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#000000'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other';try{if(/^\\/((rw|fr)\\/)?$/.test(location.pathname)&&!sessionStorage.getItem('ej-intro')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro')}catch(e){}})()</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body class="${bodyClass || ''}">
+<body class="${bodyClass || ''}">${pageId === 'home' ? introMarkup() : ''}
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
   <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a><span class="nav-title" aria-hidden="true"></span>
@@ -249,6 +249,15 @@ function filmPage() {
 <body>${film(true)}<script>const f=document.querySelector('[data-ejf]');if(!/rec/.test(location.search)){f.classList.add('play');f.addEventListener('animationend',()=>{},{once:true})}else f.classList.add('play')</script></body></html>`;
 }
 
+// the 4-second opening on the Home page: job icons rush past, the Elite "e" turns into view,
+// then it lands in the hero's circle of jobs and the page is yours. Shown once per visit; any tap, key or scroll skips it.
+function introMarkup() {
+  const tiles = careers.slice(0, 14).map((c, i) => {
+    const a = (i / 14) * Math.PI * 2 + (i % 2 ? .22 : 0), r = i % 2 ? 26 : 38;
+    return `<i style="--x:${(Math.cos(a) * r).toFixed(1)}vmin;--y:${(Math.sin(a) * r * .78).toFixed(1)}vmin;--w:${(i % 3) * .09}s">${icon(c.ic)}</i>`;
+  }).join('');
+  return `<div class="in-box" aria-hidden="true"><div class="in-tiles">${tiles}</div><div class="in-coin"><img src="/img/logo.svg" alt="" width="200" height="200"></div></div>`;
+}
 function home() {
   const orbitJobs = jobs.slice(0, 8);
   const chips = orbitJobs.map((j, i) => `<li class="chip" style="--a:${Math.round(i * 360 / orbitJobs.length)}deg;--d:${i % 2 ? '33cqw' : '47cqw'}"><a href="/jobs/${j.id}/"><i></i>${esc(j.title)}</a></li>`).join('');
