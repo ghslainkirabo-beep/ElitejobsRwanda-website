@@ -2045,3 +2045,7 @@ a.ft-line:hover b{text-decoration:underline;text-underline-offset:3px}
 .st-quick{position:relative;margin-top:clamp(-72px,-5vw,-28px)}
 .ejf-sec .ejf{height:min(80svh,max(520px,46vw))}
 @media (max-width:699px){.ejf-sec .ejf{height:min(72svh,600px)}}
+/* a little more room under the film; words go from grey to ink like before, over about 2 s */
+.st-quick{margin-top:0;padding:clamp(28px,4.5vw,64px) 0 clamp(32px,4.5vw,56px)}
+.st-quick .st-text span{opacity:.42;transition:opacity .45s ease calc(var(--i) * 1.55s / var(--n))}
+.st-quick.in .st-text span{opacity:1}
