@@ -1887,3 +1887,21 @@ html[data-urg] section.urgent{min-height:1033px}
 @supports (color:color(display-p3 1 1 1)){:root:not([data-theme="dark"]) .u-left{color:color(display-p3 .64 .17 .19)}}
 /* the urgent card title became an h3 for screen readers; it keeps exactly the look it had */
 .ust h3.pc-t,.pane-r h3.pc-t,.pc-body h3.pc-t{margin:0;font-size:clamp(22px,8cqw,34px);letter-spacing:-.03em;line-height:1.05;text-wrap:wrap;overflow-wrap:normal}
+/* footer: where we are, when we're open, how to reach us — every line with its icon */
+footer.ft{border-top:.5px solid var(--line);padding:clamp(28px,4vw,48px) 0 calc(28px + env(safe-area-inset-bottom));color:var(--ink-2);font-size:14.5px}
+.ft-in{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 1fr;gap:clamp(18px,3vw,40px)}
+.ft-brand .brand{margin-bottom:14px}
+.ft-h{margin:0 0 10px;font-size:13px;font-weight:650;color:var(--ink-3);letter-spacing:0}
+.ft-col{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.ft-col>a:not(.ft-line):not(.icon-btn){min-height:36px;display:inline-flex;align-items:center;color:var(--ink-2);text-decoration:none}
+.ft-col>a:not(.ft-line):hover{color:var(--ink)}
+.ft-line{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;color:var(--ink);text-decoration:none;line-height:1.35}
+.ft-line>svg,.ft-line>.ico{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ink-2)}
+.ft-line span{display:flex;flex-direction:column;min-width:0}.ft-line b{font-weight:600}.ft-line small{color:var(--ink-3);font-size:12.5px}
+a.ft-line:hover b{text-decoration:underline;text-underline-offset:3px}
+.ft-soc{display:flex;gap:8px;margin-bottom:12px}
+.ft .install{margin-top:4px}
+.ft-copy{grid-column:1/-1;margin:8px 0 0;padding-top:16px;border-top:.5px solid var(--line);color:var(--ink-3);font-size:13px}
+@media (max-width:899px){.ft-in{grid-template-columns:1fr 1fr}footer.ft{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+@media (max-width:520px){.ft-in{grid-template-columns:1fr}}
+.jdates{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--ink-3);font-size:13.5px}.jdates .ico{width:16px;height:16px;flex:none}

@@ -7,21 +7,47 @@
   "city": "Kigali",
   "country": "RW",
   "whatsapp": [
-    { "raw": "250782083132", "display": "0782 083 132" },
-    { "raw": "250782041954", "display": "0782 041 954" }
+    {
+      "raw": "250782083132",
+      "display": "0782 083 132"
+    },
+    {
+      "raw": "250782041954",
+      "display": "0782 041 954"
+    }
   ],
   "phones": [
-    { "raw": "+250792562311", "display": "+250 792 562 311" },
-    { "raw": "+250782083132", "display": "+250 782 083 132" },
-    { "raw": "+250782041954", "display": "+250 782 041 954" }
+    {
+      "raw": "+250792562311",
+      "display": "+250 792 562 311"
+    },
+    {
+      "raw": "+250782083132",
+      "display": "+250 782 083 132"
+    },
+    {
+      "raw": "+250782041954",
+      "display": "+250 782 041 954"
+    }
   ],
   "social": {
-    "instagram": "https://instagram.com/elitejobsrwanda",
-    "tiktok": "https://tiktok.com/@elitejobsrwanda"
+    "instagram": "https://www.instagram.com/elitejobs_rwanda",
+    "tiktok": "https://www.tiktok.com/@elitejobrwanda",
+    "channel": {
+      "name": "Elite Jobs Rwanda Career Support Service",
+      "url": ""
+    }
   },
   "categories": {
     "hospitality": "Hospitality",
     "corporate": "Office",
     "operations": "Sales & transport"
+  },
+  "hr_email": "hr@mail.elitejobsrwanda.com",
+  "address": "BK Arena, Kigali",
+  "hours": {
+    "days": "Monday – Saturday",
+    "time": "9:00 – 17:00",
+    "ld": "Mo-Sa 09:00-17:00"
   }
 }

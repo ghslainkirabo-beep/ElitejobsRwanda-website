@@ -113,13 +113,26 @@ ${body}
   <a href="/careers/" data-tab="careers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span data-i18n="nav.careers">Careers</span></a>
   <a href="/saved/" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.3C19.5 15.4 12 20 12 20z"/></svg><span data-i18n="nav.saved">Saved</span></a>
 </nav>
-<footer><div class="wrap foot">
-  <div>© ${new Date().getFullYear()} ${esc(site.name)}, Kigali</div>
-  <nav aria-label="Footer">
+<footer class="ft"><div class="wrap ft-in">
+  <div class="ft-brand">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34" loading="lazy"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a>
+    <p class="ft-line">${icon('pin')}<span>${esc(site.address)}</span></p>
+    <p class="ft-line">${icon('clock')}<span><span data-i18n="ft.days">${esc(site.hours.days)}</span><br>${esc(site.hours.time)}</span></p>
+  </div>
+  <div class="ft-col"><h2 class="ft-h" data-i18n="ft.reach">Reach us</h2>
+    <a class="ft-line" href="mailto:${site.email}">${I.mail}<span><b class="cn-break">${site.email}</b><small data-i18n="ft.general">Questions and employers</small></span></a>
+    <a class="ft-line" href="mailto:${site.hr_email}">${icon('inbox')}<span><b class="cn-break">${site.hr_email}</b><small data-i18n="ft.hr">CVs and job seekers</small></span></a>
+    <a class="ft-line" href="tel:${site.phones[0].raw}">${I.phone}<span><b>${site.phones[0].display}</b><small data-i18n="c.call">Call</small></span></a>
+  </div>
+  <nav class="ft-col" aria-label="Footer"><h2 class="ft-h" data-i18n="ft.site">Explore</h2>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved jobs</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
-    <a href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">Instagram</a><a href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">TikTok</a>
-    <button type="button" class="install" data-install data-i18n="install">Install the app</button>
   </nav>
+  <div class="ft-col"><h2 class="ft-h" data-i18n="ft.follow">Follow us</h2>
+    <div class="ft-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="icon-btn" href="${site.social.channel.url}" rel="noopener" target="_blank" aria-label="WhatsApp channel: ${esc(site.social.channel.name)}">${icon('channel')}</a>` : ''}</div>
+    ${site.social.channel.url ? `<a class="ft-line" href="${site.social.channel.url}" rel="noopener" target="_blank">${icon('channel')}<span><b>${esc(site.social.channel.name)}</b><small data-i18n="ft.channel">WhatsApp channel</small></span></a>` : ''}
+    <button type="button" class="btn btn-g btn-s install" data-install data-i18n="install">Install the app</button>
+  </div>
+  <p class="ft-copy">© ${new Date().getFullYear()} ${esc(site.name)} · ${esc(site.address)}</p>
 </div></footer>
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-bg" data-close></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t"></h2><div id="sheet-list"></div><button class="btn btn-g close" type="button" data-close data-i18n="close">Close</button></div></div>
 <div class="ua" id="ua" aria-hidden="true"><div class="ua-bg" data-ua-close></div>
@@ -204,8 +217,8 @@ function jobsTools() {
 const orgLd = {
   '@context': 'https://schema.org', '@type': 'EmploymentAgency', name: site.name, alternateName: ['EliteJobs', 'EliteJobsRwanda'],
   url: site.url, logo: site.url + '/icons/icon-512.png', image: site.url + '/img/og.png', email: site.email,
-  telephone: site.phones[0].raw, address: { '@type': 'PostalAddress', addressLocality: 'Kigali', addressCountry: 'RW' },
-  areaServed: 'RW', sameAs: [site.social.instagram, site.social.tiktok]
+  telephone: site.phones[0].raw, address: { '@type': 'PostalAddress', streetAddress: 'BK Arena', addressLocality: 'Kigali', addressCountry: 'RW' },
+  openingHours: site.hours.ld, areaServed: 'RW', sameAs: [site.social.instagram, site.social.tiktok, site.social.channel.url].filter(Boolean)
 };
 
 // ---------- pages ----------
@@ -485,6 +498,7 @@ function fieldPage(c, i) {
     ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Open jobs', item: site.url + '/jobs/' }, { '@type': 'ListItem', position: 2, name: c.name, item: `${site.url}/jobs/field/${c.slug}/` }] } });
 }
 
+const fmtDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Kigali' });
 function jobPage(j) {
   const posted = j.posted || '2026-11-08';
   const until = j.validThrough || new Date(Date.parse(posted) + 60 * 864e5).toISOString().slice(0, 10);
@@ -498,6 +512,7 @@ function jobPage(j) {
     identifier: { '@type': 'PropertyValue', name: site.name, value: j.id }
   };
   if (j.employmentType) ld.employmentType = j.employmentType;
+  ld.directApply = true;
   const body = `<div class="wrap jhero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><span aria-hidden="true">/</span><span>${esc(j.title)}</span></nav>
   <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}" srcset="${img(j.image, 900)} 900w, ${img(j.image, 1600)} 1600w, ${img(j.image, 2400)} 2400w" sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
@@ -516,6 +531,7 @@ function jobPage(j) {
   </div>
   <aside class="apply-card" aria-label="Apply">
     <h2 class="h3" style="margin:0 0 4px" data-i18n="job.apply">Apply for this job</h2>
+    <p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>
     ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</p>` : ''}
     <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Apply in 4 short chapters. We call you back — no WhatsApp needed.</p>
     <button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
@@ -573,6 +589,9 @@ function contactPage() {
   <div class="cn-list">
     ${site.phones.map(n => `<a class="cn-row" href="tel:${n.raw}"><span class="cn-ic">${I.phone}</span><span><b>${n.display}</b><small data-i18n="c.call">Call</small></span></a>`).join('')}
     <a class="cn-row" href="mailto:${site.email}"><span class="cn-ic">${I.mail}</span><span><b class="cn-break">${site.email}</b><small data-i18n="c.email">Email</small></span></a>
+    <a class="cn-row" href="mailto:${site.hr_email}"><span class="cn-ic">${icon('inbox')}</span><span><b class="cn-break">${site.hr_email}</b><small data-i18n="ft.hr">CVs and job seekers</small></span></a>
+    <a class="cn-row" href="https://www.google.com/maps/search/?api=1&query=BK+Arena+Kigali" target="_blank" rel="noopener"><span class="cn-ic">${icon('pin')}</span><span><b>${esc(site.address)}</b><small data-i18n="ft.map">Open in Maps</small></span></a>
+    <div class="cn-row"><span class="cn-ic">${icon('clock')}</span><span><b><span data-i18n="ft.days">${esc(site.hours.days)}</span> · ${esc(site.hours.time)}</b><small data-i18n="ft.open">Opening hours</small></span></div>
     ${site.whatsapp.map(n => `<a class="cn-row" href="${waLink(n, 'Hello Elite Jobs Rwanda, I am contacting you about hiring staff.')}" target="_blank" rel="noopener"><span class="cn-ic cn-wa">${I.wa}</span><span><b>${n.display}</b><small data-i18n="cn.wa">WhatsApp — for employers and partners</small></span></a>`).join('')}
     <div class="cn-row cn-soc"><a class="icon-btn" href="${site.social.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" target="_blank" rel="noopener" aria-label="TikTok">${I.tt}</a><span class="muted">@elitejobsrwanda</span></div>
   </div>
@@ -709,7 +728,12 @@ function guidePage(g, i) {
     ld: { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.sum, author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: site.url + '/icons/icon-512.png' } }, mainEntityOfPage: `${site.url}/guides/${g.slug}/` } });
 }
 function notFound() {
-  const body = `<div class="wrap"><article class="prose"><h1>This page isn't here</h1><p>The job may have been filled, or the link is wrong. Here are the jobs that are open now.</p><p><a class="btn btn-p" href="/jobs/">See open jobs</a></p></article></div>`;
+  const body = `<section class="sec" style="padding-top:92px"><div class="wrap">
+  <div class="sec-head"><h1 class="h2">This page isn't here.</h1><p class="muted">The job may have been filled, or the link is wrong. Search for the work you want, or pick a field.</p></div>
+  <form class="cx-search kc-search" action="/jobs/" method="get" role="search">${I.search}<label class="sr" for="nf-q">Find any job</label><input id="nf-q" name="q" type="search" placeholder="Find any job — waiter, driver…" autocomplete="off"></form>
+  <div class="kc-grid">${careers.slice(0, 8).map((c, i) => fieldCard(c, i, 2)).join('')}</div>
+  <p class="kc-all"><a class="btn btn-p" href="/jobs/"><span data-i18n="kc.all">See all fields</span> (${careers.length})</a></p>
+</div></section>`;
   return page({ pageId: '404', canonical: '/404.html', title: `Page not found — ${site.name}`, desc: 'Page not found.', body, noindex: true });
 }
 
@@ -736,7 +760,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n
 // installable app
 write('manifest.webmanifest', JSON.stringify({
   name: site.name, short_name: 'EliteJobs', description: 'Open jobs in Kigali. Apply in minutes.', id: '/', start_url: '/?source=app', scope: '/',
-  display: 'standalone', background_color: '#F4F2FA', theme_color: '#5B489D', lang: 'en',
+  display: 'standalone', background_color: '#DCDCE0', theme_color: '#DCDCE0', lang: 'en',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -747,5 +771,19 @@ write('manifest.webmanifest', JSON.stringify({
 // the service worker gets the build version, so each publish refreshes the cache
 write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/jobs/', '/contact/', '/employers/', '/offline.html', `/site.css?v=${VERSION}`, `/app.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
-write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/site.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/app.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/icons/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/og/*\n  Cache-Control: public, max-age=604800\n\n/rw.json\n  Cache-Control: public, max-age=86400\n\n/sw.js\n  Cache-Control: no-cache\n`);
+// Content security policy: only our own scripts run — each inline script and the three picture fallbacks are allowed by their exact fingerprint
+const CSP = (() => {
+  const crypto = require('crypto'), h = t => `'sha256-${crypto.createHash('sha256').update(t).digest('base64')}'`;
+  const scripts = new Set(), handlers = new Set();
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.html')) { const html = fs.readFileSync(f, 'utf8');
+    for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if (!/src=|ld\+json/.test(m[1])) scripts.add(h(m[2]));
+    for (const m of html.matchAll(/ on[a-z]+="([^"]*)"/g)) handlers.add(h(m[1])); } });
+  walk(OUT);
+  // handlers the app adds to pages at runtime (picture fallbacks)
+  for (const m of fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').matchAll(/ on[a-z]+="([^"$]*)"/g)) handlers.add(h(m[1]));
+  return ["default-src 'self'", `script-src 'self' ${[...scripts].join(' ')} 'unsafe-hashes' ${[...handlers].join(' ')} https://static.cloudflareinsights.com`,
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://images.unsplash.com", "font-src 'self'", "connect-src 'self' https://images.unsplash.com https://cloudflareinsights.com",
+    "media-src 'self' blob:", "worker-src 'self'", "manifest-src 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
+})();
+write('_headers', `/*\n  Content-Security-Policy: ${CSP}\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/site.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/app.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/icons/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/og/*\n  Cache-Control: public, max-age=604800\n\n/rw.json\n  Cache-Control: public, max-age=86400\n\n/sw.js\n  Cache-Control: no-cache\n`);
 console.log(`Built ${Object.keys(pages).length} pages (version ${VERSION}) into dist/`);
