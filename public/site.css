@@ -2049,3 +2049,6 @@ a.ft-line:hover b{text-decoration:underline;text-underline-offset:3px}
 .st-quick{margin-top:0;padding:clamp(28px,4.5vw,64px) 0 clamp(32px,4.5vw,56px)}
 .st-quick .st-text span{opacity:.42;transition:opacity .45s ease calc(var(--i) * 1.55s / var(--n))}
 .st-quick.in .st-text span{opacity:1}
+/* Careers list: breathing room under the big title; the count is not "live", so its dot is calm ink, not red */
+.cx-hero .cx-title+.lead{margin-top:clamp(12px,1.6vw,20px)}
+.cx-hero .eyebrow-live .live{background:var(--ink-3);box-shadow:none;animation:none}
