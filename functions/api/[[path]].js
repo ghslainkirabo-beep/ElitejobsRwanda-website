@@ -47,7 +47,7 @@ async function setup(db) {
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT']].filter(c => !cols.includes(c[0]));
+  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT']].filter(c => !cols.includes(c[0]));
   for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   ready = true;
 }
@@ -61,6 +61,9 @@ function cleanMeta(m) {
     photos: (Array.isArray(m.photos) ? m.photos : []).map(String).filter(u => u.length < 500 && /^https:\/\/images\.unsplash\.com\/[A-Za-z0-9._~\/?&=%:+-]+$/.test(u)).slice(0, 2),
     credit: list(m.credit, 2, 60) };
 }
+// what an urgent post asks of applicants — set when posting in the Hub: CV, diploma, and who the employer is looking for
+function cleanRules(r) { r = r || {}; return { cv: !!r.cv, dip: !!r.dip, gender: ['f', 'm'].includes(r.gender) ? r.gender : 'any' }; }
+const readRules = t => { try { return cleanRules(JSON.parse(t || '{}')) } catch (e) { return cleanRules({}) } };
 function sameSecret(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -78,11 +81,11 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
-        return json({ posts: r.results.map(({ hasimg, meta, kind, positions, ...p }) => {
+        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
+        return json({ posts: r.results.map(({ hasimg, meta, kind, positions, rules, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
-          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, img: hasimg ? `/api/urgent/img/${p.id}` : null };
+          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, rules: readRules(rules), img: hasimg ? `/api/urgent/img/${p.id}` : null };
         }) }, 200, { 'Cache-Control': 'public, max-age=20' });
       }
       if (parts[1] === 'img' && parts[2] && m === 'GET') {
@@ -106,9 +109,9 @@ export async function onRequest(ctx) {
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl FROM posts ORDER BY created DESC LIMIT 200`).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules FROM posts ORDER BY created DESC LIMIT 200`).all();
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
-        return json({ posts: r.results, waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
+        return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }
       if (parts[1] === 'posts' && parts.length === 2 && m === 'POST') {
         const b = await req.json();
@@ -124,9 +127,24 @@ export async function onRequest(ctx) {
         const expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5);
         if (expires <= now()) return bad('Choose when this post ends.');
         const id = clean(b.id, 40) || rid('UJ');
-        await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta,positions) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?)`)
-          .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null, card ? null : JSON.stringify((Array.isArray(b.positions) ? b.positions : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 12))).run();
+        await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta,positions,rules) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?,?)`)
+          .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null, card ? null : JSON.stringify((Array.isArray(b.positions) ? b.positions : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 12)), JSON.stringify(cleanRules(b.rules))).run();
         return json({ ok: true, id });
+      }
+      // change a live post without taking it down: longer life, salary, place, text, the rules for applicants
+      if (parts[1] === 'posts' && parts[3] === 'edit' && m === 'POST') {
+        const p = await db.prepare(`SELECT * FROM posts WHERE id=? AND removed=0`).bind(parts[2]).first();
+        if (!p) return bad('This post has ended or was taken down.', 404);
+        const b = await req.json().catch(() => ({})), card = p.kind === 'card';
+        const title = b.title !== undefined ? clean(b.title, 80) : p.title; if (title.length < 2) return bad('Give the job a title.');
+        let expires = p.expires;
+        if (b.expires !== undefined) { expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5); if (expires <= now()) return bad('Choose an end time in the future.'); }
+        let meta = p.meta, text = p.text, place = p.place;
+        if (card && b.meta) { let old = {}; try { old = JSON.parse(p.meta || '{}') } catch (e) {} const nm = cleanMeta({ ...old, ...b.meta }); if (!nm.loc) return bad('Add where the job is.'); meta = JSON.stringify(nm); text = nm.desc; place = nm.loc; }
+        if (!card) { if (b.text !== undefined) text = clean(b.text, 600); if (b.place !== undefined) place = clean(b.place, 80); }
+        const rules = b.rules ? JSON.stringify(cleanRules(b.rules)) : p.rules;
+        await db.prepare(`UPDATE posts SET title=?,expires=?,meta=?,text=?,place=?,rules=? WHERE id=?`).bind(title, expires, meta, text, place, rules, p.id).run();
+        return json({ ok: true, id: p.id, expires });
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {
         await db.prepare(`DELETE FROM posts WHERE id=?`).bind(parts[2]).run();
@@ -225,6 +243,8 @@ function salCap(job, title, cat) {
   if (/waiter|waitress|bar(man|maid|tender)?|cashier|counter|reception|cook|kitchen|server|host|hospitality/.test(t + ' ' + c)) return 250000;
   return 0;
 }
+// Jobs that don't need experience or a CV (same list as public/app.js). Every other opening job needs a CV.
+const NO_CV = /\b(clean(er|ing)?|house ?(keeper|help|girl|boy)|housekeeping|mucoma|maid|security|guard|bouncer|data entry|kitchen (help|helper|porter)|dish ?wash(er)?|car ?wash(er)?|gardener|porter|loader|delivery|rider|usher|promoter)\b/i;
 const EDU = ['none', 'primary', 'olevel', 'alevel', 'tvet', 'diploma', 'bachelor', 'master'];
 const DOC = /^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(jpeg|png|webp))$/;
 async function inquire(req, db) {
@@ -266,8 +286,9 @@ async function inquire(req, db) {
   // files: 3 photos (made smaller on the phone), CV required, certificate optional
   const files = [];
   for (const n of [0, 1, 2]) { const p = f.get('p' + n); if (!p || typeof p === 'string' || !IMG.test(p.type) || p.size < 15e3 || p.size > 1.6e6) return bad('Add 3 clear photos of yourself.'); files.push(['p' + n, p]); }
-  // CV and certificate are optional and can never stop an application: a file we can't keep is simply left out
+  // the CV is needed for every job except the ones that need no experience; the certificate stays optional
   for (const k of ['cv', 'cert']) { const d = f.get(k); if (d && typeof d !== 'string' && d.size && DOC.test(d.type) && d.size <= 1.9e6) files.push([k, d]); }
+  if (!NO_CV.test(g('title', 80)) && !files.some(x => x[0] === 'cv')) return bad('Add your CV — a PDF, Word file or a clear photo of it, up to 1.9 MB.');
   let checks = []; try { checks = JSON.parse(g('checks', 2000)) } catch (e) {}
   const title = g('title', 80) || 'General application';
   const fp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(title.toLowerCase() + '|' + phone)))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -293,22 +314,38 @@ async function apply(req, db) {
   let form; try { form = await req.formData(); } catch (e) { return bad('The form didn’t arrive. Please try again.'); }
   if (clean(form.get('website'))) return json({ ok: true, ref: 'U-OK' }); // a bot filled the hidden field
   const postId = clean(form.get('post'), 40);
-  const post = await db.prepare(`SELECT id,title,kind,positions FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
+  const post = await db.prepare(`SELECT id,title,kind,positions,rules FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
   if (!post) return bad('This urgent job has just closed. Look at the other jobs on the site.', 410);
   const f = n => clean(form.get(n), n === 'about' ? 600 : 120);
   const data = {
     name: f('name'), phone: f('phone'), whatsapp: f('whatsapp'), idno: f('idno'), born: f('born'), lives: f('lives'),
     experience: f('experience'), lastJob: f('lastJob'), education: f('education'), languages: f('languages'), start: f('start'), about: f('about'),
     consent: form.get('consent') === 'yes', position: clean(form.get('position'), 60),
-    member: form.get('member') === 'yes', memberNo: form.get('member') === 'yes' ? clean(form.get('memberNo'), 30) : ''
+    member: form.get('member') === 'yes', memberNo: form.get('member') === 'yes' ? clean(form.get('memberNo'), 30) : '',
+    email: clean(form.get('email'), 120).toLowerCase(), gender: ['f', 'm'].includes(clean(form.get('gender'), 2)) ? clean(form.get('gender'), 2) : ''
   };
+  const rules = readRules(post.rules);
   if (!data.position && post.kind === 'card') data.position = post.title;
   data.job = post.title;                                            // kept so the Hub still knows the post after it is deleted
   if (!data.position || data.position.length < 2) return bad('Please choose the position you are applying for.');
   const need = { name: 'your full name', phone: 'your phone number', lives: 'where you live', experience: 'your experience', start: 'when you can start' };
   for (const [kk, label] of Object.entries(need)) if (!data[kk] || data[kk].length < 2) return bad(`Please add ${label}.`);
   if (!/^[+0-9 ()-]{9,16}$/.test(data.phone)) return bad('Check your phone number (for example 0788 123 456).');
+  if (!data.gender) return bad('Please choose your gender.');
+  if (rules.gender !== 'any' && rules.gender !== data.gender) return bad(`This job is for ${rules.gender === 'f' ? 'women' : 'men'} only — that is the employer’s requirement. Look at the other jobs.`, 409);
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email)) return bad('Check your email address, or leave it empty.');
   if (!data.consent) return bad('Please agree that we can use your details for this job.');
+  // documents: the CV is n=3, the diploma or certificate n=4. The post decides which are required.
+  const docs = [];
+  for (const [k, n, label] of [['cv', 3, 'your CV'], ['dip', 4, 'your diploma or certificate']]) {
+    const d = form.get(k);
+    if (d && typeof d !== 'string' && d.size) {
+      if (!DOC.test(d.type)) return bad(`Send ${label} as a PDF, a Word file or a photo.`);
+      if (d.size > 2e6) return bad(`The file for ${label} is too large (2 MB at most).`);
+      docs.push({ n, mime: d.type, data: new Uint8Array(await d.arrayBuffer()) });
+    } else if (rules[k]) return bad(`This job needs ${label}. Add it, then send again.`);
+  }
+  data.files = docs.map(d => d.n === 3 ? 'cv' : 'dip');
   const photos = [];
   for (let n = 0; n < 3; n++) {
     const p = form.get('p' + n);
@@ -327,6 +364,7 @@ async function apply(req, db) {
     ...fp.map(k => db.prepare(`INSERT OR IGNORE INTO applied (k,post_id,t) VALUES (?,?,?)`).bind(k, post.id, now())),
     db.prepare(`INSERT INTO apps (id,post_id,created,data) VALUES (?,?,?,?)`).bind(id, post.id, now(), JSON.stringify(data)),
     ...photos.map((p, n) => db.prepare(`INSERT INTO photos (app_id,n,mime,data) VALUES (?,?,?,?)`).bind(id, n, p.mime, p.data)),
+    ...docs.map(d => db.prepare(`INSERT INTO photos (app_id,n,mime,data) VALUES (?,?,?,?)`).bind(id, d.n, d.mime, d.data)),
     db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()),
     db.prepare(`DELETE FROM hits WHERE t<?`).bind(now() - 864e5)
   ]);

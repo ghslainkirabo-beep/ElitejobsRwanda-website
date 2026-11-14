@@ -148,6 +148,8 @@ ${body}
       <label class="f"><span>Full name *</span><input name="name" autocomplete="name" required maxlength="60"></label>
       <div class="f2"><label class="f"><span>Phone *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0788 123 456" required></label>
       <label class="f"><span>WhatsApp, if different</span><input name="whatsapp" type="tel" inputmode="tel" placeholder="0788 123 456"></label></div>
+      <div class="f"><span>Gender * <em class="ua-for" data-ua-for hidden></em></span><div class="langs ua-g" role="radiogroup" aria-label="Gender"><label><input type="radio" name="gender" value="f"><span>Female</span></label><label><input type="radio" name="gender" value="m"><span>Male</span></label></div></div>
+      <label class="f"><span>Email, if you have one</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com"></label>
       <div class="f2"><label class="f"><span>National ID number</span><input name="idno" inputmode="numeric" maxlength="20"></label>
       <label class="f"><span>Year you were born</span><input name="born" inputmode="numeric" maxlength="4" placeholder="1998"></label></div>
       <label class="f"><span>Where you live (district, sector) *</span><input name="lives" placeholder="Kicukiro, Gikondo" required maxlength="80"></label>
@@ -162,9 +164,10 @@ ${body}
       <div class="f"><span>Languages you speak</span><div class="langs" data-langs>${['Kinyarwanda', 'English', 'French', 'Swahili'].map(l => `<label><input type="checkbox" value="${l}"><span>${l}</span></label>`).join('')}</div></div>
       <label class="f"><span>A few words about you</span><textarea name="about" rows="3" maxlength="600" placeholder="What you’re good at, the shifts you can work…"></textarea></label>
     </fieldset>
-    <fieldset class="ua-ch" data-ch="2" hidden><legend data-i18n="u.c3">Three photos</legend>
+    <fieldset class="ua-ch" data-ch="2" hidden><legend data-i18n="u.c3">Photos and documents</legend>
       <p class="muted" style="margin:0 0 14px" data-i18n="u.c3p">Clear photos taken with your phone are fine.</p>
-      <div class="shots">${['A clear photo of you', 'Your national ID (front)', 'Your CV or a certificate'].map((t, n) => `<label class="shot" data-shot="${n}"><input type="file" accept="image/*" data-file="${n}"><span class="shot-img"></span><span class="shot-t">${t}</span><span class="shot-add" aria-hidden="true">+</span></label>`).join('')}</div>
+      <div class="shots">${['A clear photo of you', 'Your national ID (front)', 'Your national ID (back)'].map((t, n) => `<label class="shot" data-shot="${n}"><input type="file" accept="image/*" data-file="${n}"><span class="shot-img"></span><span class="shot-t">${t}</span><span class="shot-add" aria-hidden="true">+</span></label>`).join('')}</div>
+      <div class="ua-docs">${[['cv', 'Your CV'], ['dip', 'Diploma or certificate']].map(([k, t]) => `<label class="ua-doc" data-ua-doc="${k}"><input type="file" accept="application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp" data-ua-docin="${k}"><span class="ua-doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 15.5h4"/></svg></span><span class="ua-doc-t"><b>${t}<i data-ua-req></i></b><small data-ua-docname>PDF, Word or a photo — up to 2 MB</small></span></label>`).join('')}</div>
       <label class="chk consent"><input type="checkbox" name="consent" value="yes"><span class="box" aria-hidden="true"></span><span>I agree that Elite Jobs Rwanda uses these details and photos only to place me in this job. <a href="/privacy/" target="_blank">Privacy</a></span></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     </fieldset>
