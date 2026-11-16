@@ -2390,3 +2390,6 @@ a.tg-r:active{transform:scale(.985)}
 @supports (animation-timeline:view()){.ft-word span{display:inline-block;animation:moClimb linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
 @keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}
+/* light mode: a little more contrast so Kigali reads inside the letters */
+:root:not([data-theme="dark"]) .ft-word{opacity:.3}
+:root:not([data-theme="dark"]) .ft-word span{background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 34%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
