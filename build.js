@@ -63,7 +63,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ['en', 'rw', 'fr'].map(l => `\n<link rel="alternate" hreflang="${l}" href="${site.url}${l === 'en' ? '' : '/' + l}${canonical || '/'}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${url}">`}
-<meta name="theme-color" content="#DFD7C8" data-theme-color>
+<meta name="theme-color" content="#EDE9FE" data-theme-color>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -78,7 +78,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta name="apple-mobile-web-app-title" content="EliteJobs">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${VERSION}">
-<script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#000000'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other';try{if(/^\\/((rw|fr)\\/)?$/.test(location.pathname)&&!sessionStorage.getItem('ej-intro')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro')}catch(e){}})()</script>
+<script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#0B1120'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other';try{if(/^\\/((rw|fr)\\/)?$/.test(location.pathname)&&!sessionStorage.getItem('ej-intro')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro')}catch(e){}})()</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body class="${bodyClass || ''}">${pageId === 'home' ? introMarkup() : ''}
@@ -671,7 +671,8 @@ function offlinePage() {
 
 // ---------- careers explorer: every field, every position ----------
 // monochrome: every field is graphite, with a small change in depth so neighbours read apart
-const MONO = [['#3A3A3C', '#0B0B0C'], ['#48484A', '#161618'], ['#2C2C2E', '#000000'], ['#545458', '#1C1C1E']];
+// Midnight Neon: midnight-navy depths instead of graphite (only seen in dark mode; light mode cards use the lavender card colour)
+const MONO = [['#26304F', '#0B1120'], ['#2E3A5E', '#111A30'], ['#1E293B', '#070B16'], ['#34406A', '#16203A']];
 const tileStyle = c => { const k = [...(c.slug || c.name || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0) % MONO.length; return `--a:${MONO[k][0]};--b:${MONO[k][1]}` };
 function careersIndex() {
   const tiles = careers.map((c, i) => {
@@ -812,7 +813,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nSitema
 // installable app
 write('manifest.webmanifest', JSON.stringify({
   name: site.name, short_name: 'EliteJobs', description: 'Open jobs in Kigali. Apply in minutes.', id: '/', start_url: '/?source=app', scope: '/',
-  display: 'standalone', background_color: '#DFD7C8', theme_color: '#DFD7C8', lang: 'en',
+  display: 'standalone', background_color: '#EDE9FE', theme_color: '#EDE9FE', lang: 'en',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
