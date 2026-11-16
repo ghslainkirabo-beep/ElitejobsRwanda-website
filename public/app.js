@@ -1472,55 +1472,77 @@ async function jvOpen(ctx, go) {
   const fieldHint = p ? JV_CAT[m.cat] : job ? ((window.CAREERS || []).find(c => c.u === job.k) || {}).n : '';
   const where = jvFind(base, fieldHint), g = G.build(where.name, where.field);
   const rules = (p && p.rules) || {}, gender = p ? rules.gender : (job && job.g) || '';
-  const chips = [];
-  if (p && p.expires) chips.push(`<span class="jv-chip hot">${esc(T.ends)} ${esc(leftTxt(p.expires - Date.now()))}</span>`);
-  chips.push(`<span class="jv-chip">${esc(T.lvl[g.level] || g.level)}</span>`);
-  if (m.openings > 1) chips.push(`<span class="jv-chip">${m.openings} ${esc(T.open)}</span>`);
-  const pay = jvMoney(m, T); if (pay) chips.push(`<span class="jv-chip">${esc(T.pay)}: ${esc(pay)}</span>`);
-  if (m.type) chips.push(`<span class="jv-chip">${esc(m.type)}</span>`);
-  if (gender === 'f' || gender === 'm') chips.push(`<span class="jv-chip req">${esc(gender === 'f' ? T.w : T.m)}</span>`);
-  if (rules.cv) chips.push(`<span class="jv-chip req">${esc(T.cv)}</span>`);
-  if (rules.dip) chips.push(`<span class="jv-chip req">${esc(T.dip)}</span>`);
   const place = (p && (m.loc || p.place)) || (job && job.l) || 'Kigali';
   const photo = (job && job.i) ? job.i + '?auto=format&fit=crop&w=1200&q=70' : (p && p.img) || '';
-  const li = a => a.map(x => `<li>${JV_CHECK}<span>${esc(x)}</span></li>`).join('');
-  const emp = p ? [m.desc || p.text ? `<p>${esc(m.desc || p.text)}</p>` : '', (m.req || []).length ? `<h4>${esc(T.req)}</h4><ul class="jv-list">${li(m.req)}</ul>` : '', (m.ben || []).length ? `<h4>${esc(T.ben)}</h4><div class="jv-tags">${m.ben.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : '', m.exp || m.edu ? `<p class="jv-mini">${[m.exp, m.edu].filter(Boolean).map(esc).join(' · ')}</p>` : ''].join('') : '';
+  const title = p ? p.title : g.title;
+  // App Store–style info strip: only real facts
+  const info = [];
+  if (p && p.expires) info.push(['ends', T.ends.replace(/ in$| dans$| mu$/i, '') , leftTxt(p.expires - Date.now()), 'hot']);
+  { const k = v => v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : String(v), per = { month: '/ month', day: '/ day', hour: '/ hour', week: '/ week', year: '/ year', shift: '/ shift' }[m.per] || '';
+    const sp = m.salMin && m.salMax ? k(m.salMin) + '–' + k(m.salMax) : m.salMax ? '≤ ' + k(m.salMax) : m.salMin ? k(m.salMin) + '+' : '';
+    if (sp) info.push(['pay', T.pay, sp + ' RWF ' + per]); else if (m.neg) info.push(['pay', T.pay, T.neg]); }
+  info.push(['lvl', 'Level', T.lvl[g.level] || g.level]);
+  if (m.openings > 0) info.push(['open', T.open.replace(/^./, c => c.toUpperCase()), String(m.openings)]);
+  if (m.type) info.push(['type', 'Type', m.type]);
+  info.push(['where', 'Where', place]);
+  const flags = [];
+  if (gender === 'f' || gender === 'm') flags.push(gender === 'f' ? T.w : T.m);
+  if (rules.cv) flags.push(T.cv); if (rules.dip) flags.push(T.dip);
+  const rows = (a, cls) => `<ul class="jv-group${cls ? ' ' + cls : ''}">${a.map(x => `<li><i aria-hidden="true"></i><span>${esc(x)}</span></li>`).join('')}</ul>`;
+  const head = (k, ic, txt) => `<div class="jv-sh"><span class="jv-tile t-${k}" aria-hidden="true">${JV_ICONS[ic]}</span><h3>${esc(txt)}</h3></div>`;
+  const emp = p ? [m.desc || p.text ? `<p class="jv-p">${esc(m.desc || p.text)}</p>` : '', (m.req || []).length ? `<h4>${esc(T.req)}</h4>${rows(m.req)}` : '', (m.ben || []).length ? `<h4>${esc(T.ben)}</h4><div class="jv-tags">${m.ben.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : '', m.exp || m.edu ? `<p class="jv-mini">${[m.exp, m.edu].filter(Boolean).map(esc).join(' · ')}</p>` : ''].join('') : '';
   const saveId = job ? job.id : (!p && ctx.kind === 'position') ? (() => { const c = (window.CAREERS || []).find(x => x.n === where.field); return c ? 'p:' + c.u + '|' + where.name : '' })() : '';
   const nav = [['about', T.about], ['duties', T.duties], ['req', T.req], ['day', T.day], ['match', T.match], ['iv', T.iv], ['how', T.how]];
   const el = jvEl();
   $('.jv-in', el).innerHTML = `
+  <i class="jv-grab" aria-hidden="true"></i>
   <header class="jv-top"><button type="button" class="jv-x" data-jv-close aria-label="${esc(T.close)}">${JV_X}</button>
+    <p class="jv-bart" aria-hidden="true">${esc(title)}</p>
     <div class="jv-acts">${saveId ? `<button type="button" class="jv-ic" data-save="${esc(saveId)}" aria-pressed="false" aria-label="${esc(T.save)}">${HEART}</button>` : ''}<button type="button" class="jv-ic" data-jv-share aria-label="${esc(T.share)}">${JV_SHARE}</button></div></header>
   <div class="jv-scroll">
-   <section class="jv-hero${photo ? ' has-ph' : ''}">${photo ? `<img src="${esc(photo)}" alt="" decoding="async">` : ''}
-    <div class="jv-ht"><p class="jv-k">${esc(where.field)} · ${esc(place)}</p><h2 id="jv-t">${esc(p ? p.title : g.title)}</h2>${titles.length > 1 ? `<p class="jv-k">${titles.map(esc).join(' · ')}</p>` : ''}<div class="jv-chips">${chips.join('')}</div></div></section>
+   <section class="jv-hero${photo ? ' has-ph' : ''}">${photo ? `<img src="${esc(photo)}" alt="" decoding="async">` : '<span class="jv-orb" aria-hidden="true"></span>'}
+    <div class="jv-ht"><p class="jv-k">${esc(where.field)}</p><h2 id="jv-t">${esc(title)}</h2>${titles.length > 1 ? `<p class="jv-k2">${titles.map(esc).join(' · ')}</p>` : ''}
+    ${flags.length ? `<div class="jv-flags">${flags.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}</div></section>
+   <div class="jv-info" role="list">${info.map(([k, l, v, hot]) => `<div class="jv-cell${hot ? ' hot' : ''}" role="listitem"><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
    <nav class="jv-nav${saveId ? ' two' : ''}" aria-label="Sections"><div class="jv-navin">${nav.map(([k, l]) => `<a href="#jv-${k}" data-jv-go="${k}">${esc(l)}</a>`).join('')}</div></nav>
-   ${emp ? `<section class="jv-card jv-emp"><h3>${esc(T.employer)}</h3>${emp}</section>` : ''}
-   <section class="jv-card" id="jv-about"><h3>${esc(T.about)}</h3><p class="jv-lead">${esc(g.overview)}</p></section>
-   <section class="jv-card" id="jv-duties"><h3>${esc(T.duties)}</h3><ul class="jv-list">${li(g.responsibilities)}</ul></section>
-   <section class="jv-card" id="jv-req"><h3>${esc(T.req)}</h3><div class="jv-two"><div><h4>${esc(T.must)}</h4><ul class="jv-list">${li(g.mustHave)}</ul></div><div><h4>${esc(T.nice)}</h4><ul class="jv-list soft">${li(g.niceToHave)}</ul></div></div>
-     <h4>${esc(T.quals)}</h4><p>${esc(g.qualifications)}</p><h4>${esc(T.skills)}</h4><div class="jv-tags">${g.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></section>
-   <section class="jv-card" id="jv-day"><h3>${esc(T.day)}</h3><ol class="jv-steps">${g.day.map(d => `<li><span>${esc(d)}</span></li>`).join('')}</ol>
-     <h4>${esc(T.cond)}</h4><ul class="jv-list soft">${li(g.conditions)}</ul></section>
-   <section class="jv-card" id="jv-match"><h3>${esc(T.match)}</h3><p class="jv-mini">${esc(T.matchP)}</p>
-     <div class="jv-fit">${g.mustHave.map((x, i) => `<label><input type="checkbox" data-jv-fit="${i}"><span class="jv-box" aria-hidden="true">${JV_TICK}</span><span>${esc(x)}</span></label>`).join('')}</div>
-     <p class="jv-fitr" data-jv-fitr aria-live="polite">${esc(T.m0)}</p></section>
-   <section class="jv-card" id="jv-iv"><h3>${esc(T.iv)}</h3><p class="jv-mini">${esc(T.ivP)}</p>
-     ${g.interview.map(x => `<details class="jv-q"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
-     <ul class="jv-list soft">${li(g.tips)}</ul><h4>${esc(T.wear)}</h4><p>${esc(g.wear)}</p></section>
-   <section class="jv-card" id="jv-how"><h3>${esc(T.how)}</h3><ol class="jv-steps">${T.steps.map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
-     <div class="jv-two"><div><h4>${esc(T.call)}</h4><ul class="jv-list soft">${li(g.callAsks)}</ul></div><div><h4>${esc(T.bring)}</h4><ul class="jv-list soft">${li(g.bring)}</ul></div></div></section>
-   <section class="jv-card"><h3>${esc(T.path)}</h3><div class="jv-path">${g.path.map(s => `<span>${esc(s)}</span>`).join('<i aria-hidden="true">→</i>')}</div></section>
+   ${emp ? `<section class="jv-card jv-emp">${head('emp', 'brief', T.employer)}${emp}</section>` : ''}
+   <section class="jv-card" id="jv-about">${head('about', 'info', T.about)}<p class="jv-lead">${esc(g.overview)}</p></section>
+   <section class="jv-card" id="jv-duties">${head('duties', 'list', T.duties)}${rows(g.responsibilities)}</section>
+   <section class="jv-card" id="jv-req">${head('req', 'star', T.req)}<h4>${esc(T.must)}</h4>${rows(g.mustHave, 'must')}<h4>${esc(T.nice)}</h4>${rows(g.niceToHave, 'soft')}
+     <h4>${esc(T.quals)}</h4><p class="jv-p">${esc(g.qualifications)}</p><h4>${esc(T.skills)}</h4><div class="jv-tags">${g.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></section>
+   <section class="jv-card" id="jv-day">${head('day', 'clock', T.day)}<ol class="jv-time">${g.day.map(d => `<li><span>${esc(d)}</span></li>`).join('')}</ol>
+     <h4>${esc(T.cond)}</h4>${rows(g.conditions, 'soft')}</section>
+   <section class="jv-card" id="jv-match">${head('match', 'target', T.match)}
+     <div class="jv-ringrow"><svg class="jv-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" pathLength="100" stroke-dasharray="0 100" data-jv-ring/></svg>
+       <div><b class="jv-pct" data-jv-pct>0%</b><p class="jv-fitr" data-jv-fitr aria-live="polite">${esc(T.m0)}</p></div></div>
+     <p class="jv-mini">${esc(T.matchP)}</p>
+     <div class="jv-group jv-fit">${g.mustHave.map((x, i) => `<label><span>${esc(x)}</span><input type="checkbox" role="switch" data-jv-fit="${i}"><i class="jv-sw" aria-hidden="true"></i></label>`).join('')}</div></section>
+   <section class="jv-card" id="jv-iv">${head('iv', 'chat', T.iv)}<p class="jv-mini">${esc(T.ivP)}</p>
+     <div class="jv-qs">${g.interview.map(x => `<details class="jv-q"><summary><span>${esc(x.q)}</span><i aria-hidden="true">${JV_CHEV}</i></summary><p>${esc(x.a)}</p></details>`).join('')}</div>
+     <h4>Tips</h4>${rows(g.tips, 'soft')}<h4>${esc(T.wear)}</h4><p class="jv-p">${esc(g.wear)}</p></section>
+   <section class="jv-card" id="jv-how">${head('how', 'send', T.how)}<ol class="jv-time steps">${T.steps.map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
+     <h4>${esc(T.call)}</h4>${rows(g.callAsks, 'soft')}<h4>${esc(T.bring)}</h4>${rows(g.bring, 'soft')}</section>
+   <section class="jv-card">${head('path', 'up', T.path)}<div class="jv-path">${g.path.map((s, i) => `<span${i === g.path.length - 1 ? ' class="top"' : ''}>${esc(s)}</span>`).join('<i aria-hidden="true"></i>')}</div></section>
    <p class="jv-note">${esc(T.note)}</p>
   </div>
-  <footer class="jv-foot"><button type="button" class="btn btn-p jv-apply" data-jv-apply>${I_MSG_SVG}<span>${esc(T.apply)}</span></button></footer>`;
-  JV = { go, ctx, title: p ? p.title : g.title, g, url: job ? location.origin + '/jobs/' + job.id + '/' : p ? location.origin + '/#urgent' : location.href.split('#')[0] };
+  <footer class="jv-foot"><button type="button" class="jv-apply" data-jv-apply><span>${esc(T.apply)}</span>${JV_ARROW}</button></footer>`;
+  JV = { go, ctx, title, g, url: job ? location.origin + '/jobs/' + job.id + '/' : p ? location.origin + '/#urgent' : location.href.split('#')[0] };
   syncSaved(el);
+  const sc = $('.jv-scroll', el), hero = $('.jv-hero', el);
+  sc.onscroll = () => { el.classList.toggle('scrolled', sc.scrollTop > hero.offsetHeight - 70) };
   lastFocus = document.activeElement;
-  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-  $('.jv-scroll', el).scrollTop = 0; setTimeout(() => $('.jv-x', el).focus({ preventScroll: true }), 60);
+  el.classList.remove('scrolled'); el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  sc.scrollTop = 0; setTimeout(() => $('.jv-x', el).focus({ preventScroll: true }), 60);
   try { history.pushState({ jv: 1 }, '') } catch (e) {}
 }
+const JV_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const JV_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const JV_ICONS = (() => { const s = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; return {
+  brief: s('<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>'),
+  info: s('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/>'), list: s('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>'),
+  star: s('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'), clock: s('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  target: s('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'), chat: s('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 20 12z"/>'),
+  send: s('<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>'), up: s('<path d="M4 17l6-6 4 4 6-8"/><path d="M14 7h6v6"/>') } })();
 const JV_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const JV_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 const JV_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
@@ -1538,7 +1560,8 @@ function jvEl() {
     if (b.matches('[data-jv-share]')) { const t = JV.title; const d = { title: t + ' — Elite Jobs Rwanda', text: t + ' — Elite Jobs Rwanda', url: JV.url }; if (navigator.share) navigator.share(d).catch(() => {}); else { try { navigator.clipboard.writeText(d.url); toast('Link copied') } catch (x) {} } return }
     if (b.matches('[data-jv-apply]')) { buzz(10); const go = JV.go; jvClose(true, true); try { if (history.state && history.state.jv) history.replaceState(null, '') } catch (x) {} return go() }
   });
-  el.addEventListener('change', e => { if (!e.target.matches('[data-jv-fit]')) return; const all = $$('[data-jv-fit]', el), n = all.filter(i => i.checked).length, T = jvT(); $('[data-jv-fitr]', el).textContent = n === all.length ? T.mAll : n ? T.mSome(n + ' / ' + all.length) : T.mNone; buzz(4) });
+  el.addEventListener('change', e => { if (!e.target.matches('[data-jv-fit]')) return; const all = $$('[data-jv-fit]', el), n = all.filter(i => i.checked).length, T = jvT(), pc = Math.round(n / all.length * 100);
+    $('[data-jv-fitr]', el).textContent = n === all.length ? T.mAll : n ? T.mSome(n + ' / ' + all.length) : T.mNone; $('[data-jv-pct]', el).textContent = pc + '%'; $('[data-jv-ring]', el).setAttribute('stroke-dasharray', pc + ' 100'); el.classList.toggle('full', n === all.length); buzz(n === all.length ? [8, 40, 12] : 4) });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('on')) jvClose() });
   addEventListener('popstate', () => { if (el.classList.contains('on')) jvClose(true, true) });
   return el;

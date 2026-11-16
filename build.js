@@ -541,9 +541,9 @@ function jobPage(j) {
     <h3 class="jg-h">Skills</h3><div class="jv-tags">${G.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div>
     <h2>Working conditions</h2>${gList(G.conditions)}
     <h2>Interview prep</h2><p class="muted" style="margin-bottom:12px">Questions employers often ask for this job — tap one for a tip.</p>
-    ${G.interview.map(x => `<details class="jv-q"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
+    <div class="jv-qs">${G.interview.map(x => `<details class="jv-q"><summary><span>${esc(x.q)}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i></summary><p>${esc(x.a)}</p></details>`).join('')}</div>
     ${gList(G.tips)}<h3 class="jg-h">What to wear</h3><p>${esc(G.wear)}</p>
-    <h2>How to apply</h2><ol class="jv-steps">${['Read this page so you know the job well', 'Press Apply now and fill in the form — it takes a few minutes', 'We call you to talk about the job', 'Come for your interview at our office, BK Arena', 'If it is a fit, we introduce you to the employer'].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+    <h2>How to apply</h2><ol class="jv-time steps">${['Read this page so you know the job well', 'Press Apply now and fill in the form — it takes a few minutes', 'We call you to talk about the job', 'Come for your interview at our office, BK Arena', 'If it is a fit, we introduce you to the employer'].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
     <h3 class="jg-h">What we will ask when we call you</h3>${gList(G.callAsks)}`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'JobPosting', title: j.title,
