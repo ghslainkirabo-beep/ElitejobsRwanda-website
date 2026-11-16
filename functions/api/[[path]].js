@@ -200,6 +200,15 @@ export async function onRequest(ctx) {
         const ops = (Array.isArray(b.phones) ? b.phones : []).map(x => nine(x)).filter(Boolean).slice(0, 50).map(ph => db.prepare(`UPDATE smscodes SET plain=NULL WHERE phone=?`).bind(ph));
         if (ops.length) await db.batch(ops); return json({ ok: true });
       }
+      // a CV made by our staff in the Hub's CV studio: it appears in the person's account, if they have one with this phone
+      if (parts[1] === 'account-cv' && parts.length === 2 && m === 'POST') {
+        const b = await req.json().catch(() => ({})), ph = nine(b.phone); if (!ph) return bad('No phone.');
+        const u = await db.prepare(`SELECT id,profile FROM users WHERE phone=? AND ok=1`).bind(ph).first(); if (!u) return json({ ok: true, sent: false });
+        const raw = JSON.stringify(b.d || {}); if (raw.length > 40000) return bad('Too large.');
+        let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
+        pr.hubcv = { d: JSON.parse(raw.replace(/[<>]/g, ' ')), tpl: clean(b.tpl, 20), fin: clean(b.fin, 20), t: now() };
+        await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run(); return json({ ok: true, sent: true });
+      }
       if (parts[1] === 'accounts' && parts.length === 2 && m === 'GET') {
         const r = await db.prepare(`SELECT COUNT(*) n, SUM(ok) v FROM users`).first(); return json({ total: r.n || 0, verified: r.v || 0 });
       }
@@ -371,6 +380,12 @@ async function account(req, db, parts) {
     if (!DOC.test(d.type) || d.size > 1.9e6) return bad('Your CV must be a PDF, Word file or photo, up to 1.9 MB.');
     await db.prepare(`UPDATE users SET cv=?,cv_mime=?,cv_name=? WHERE id=?`).bind(new Uint8Array(await d.arrayBuffer()), d.type, clean(d.name, 80), u.id).run(); return json({ ok: true, name: clean(d.name, 80) });
   }
+  if (act === 'cvdata' && m === 'POST') {
+    const raw = JSON.stringify(body.d || {}); if (raw.length > 30000) return bad('Your CV is too long. Shorten some parts.');
+    let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
+    pr.cvd = JSON.parse(raw.replace(/[<>]/g, ' ')); pr.cvt = clean(body.tpl, 20); pr.cvf = clean(body.fin, 20);
+    await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run(); return json({ ok: true });
+  }
   if (act === 'cv' && m === 'GET') {
     const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first(); if (!r || !r.cv) return bad('No CV yet.', 404);
     return new Response(new Uint8Array(r.cv), { headers: { 'Content-Type': r.cv_mime, 'Content-Disposition': `inline; filename="${String(r.cv_name).replace(/[^\w.\- ]/g, '_')}"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -382,6 +397,12 @@ async function account(req, db, parts) {
     return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
   }
   return bad('Not found', 404);
+}
+// a signed-in job seeker applying with their own (SMS-proven) phone: their account CV goes with the application if they didn't attach one
+async function accountFor(req, db, phone) {
+  const u = await me(req, db).catch(() => null); if (!u || !u.ok || u.phone !== nine(phone)) return null;
+  const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first();
+  return { id: u.id, cv: r && r.cv ? { mime: r.cv_mime, name: r.cv_name || 'CV', data: new Uint8Array(r.cv) } : null };
 }
 // ---------------- an application from the website ----------------
 // posts that ended or were taken down are deleted for good (their flyer image too) — nothing is kept
@@ -484,6 +505,8 @@ async function inquire(req, db) {
   for (const n of [0, 1, 2]) { const p = f.get('p' + n); if (!p || typeof p === 'string' || !IMG.test(p.type) || p.size < 15e3 || p.size > 1.6e6) return bad('Add 3 clear photos of yourself.'); files.push(['p' + n, p]); }
   // the CV is needed for every job except the ones that need no experience; the certificate stays optional
   for (const k of ['cv', 'cert']) { const d = f.get(k); if (d && typeof d !== 'string' && d.size && DOC.test(d.type) && d.size <= 1.9e6) files.push([k, d]); }
+  const acct = await accountFor(req, db, phone);
+  if (acct && acct.cv && !files.some(x => x[0] === 'cv')) { const c = acct.cv; files.push(['cv', { type: c.mime, name: c.name, size: c.data.length, arrayBuffer: async () => c.data }]); }
   if (!NO_CV.test(g('title', 80)) && !files.some(x => x[0] === 'cv')) return bad('Add your CV — a PDF, Word file or a clear photo of it, up to 1.9 MB.');
   let checks = []; try { checks = JSON.parse(g('checks', 2000)) } catch (e) {}
   const title = g('title', 80) || 'General application';
@@ -494,7 +517,7 @@ async function inquire(req, db) {
   const id = rid('IQ');
   const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
     name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, callt, salary, edu, school: g('school', 100), exp, noexp,
-    checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
+    acct: acct ? 1 : 0, checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
   await db.batch([
     db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),
     ...await Promise.all(files.map(async ([key, file]) => db.prepare(`INSERT INTO inq_files (inq_id,k,mime,name,size,data) VALUES (?,?,?,?,?,?)`).bind(id, key, file.type, clean(file.name, 80), file.size, new Uint8Array(await file.arrayBuffer())))),
@@ -534,13 +557,14 @@ async function apply(req, db) {
   if (data.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email)) return bad('Check your email address, or leave it empty.');
   if (!data.consent) return bad('Please agree that we can use your details for this job.');
   // documents: the CV is n=3, the diploma or certificate n=4. The post decides which are required.
-  const docs = [];
+  const docs = [], acct = await accountFor(req, db, data.phone); data.acct = acct ? 1 : 0;
   for (const [k, n, label] of [['cv', 3, 'your CV'], ['dip', 4, 'your diploma or certificate']]) {
     const d = form.get(k);
     if (d && typeof d !== 'string' && d.size) {
       if (!DOC.test(d.type)) return bad(`Send ${label} as a PDF, a Word file or a photo.`);
       if (d.size > 2e6) return bad(`The file for ${label} is too large (2 MB at most).`);
       docs.push({ n, mime: d.type, data: new Uint8Array(await d.arrayBuffer()) });
+    } else if (k === 'cv' && acct && acct.cv) { docs.push({ n, mime: acct.cv.mime, data: acct.cv.data });
     } else if (rules[k]) return bad(`This job needs ${label}. Add it, then send again.`);
   }
   data.files = docs.map(d => d.n === 3 ? 'cv' : 'dip');
