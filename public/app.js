@@ -800,7 +800,7 @@ async function initUrgent(root, force) {
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
   $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); if (+b.dataset.uGo !== urgIdx) showUrgent(root, +b.dataset.uGo, true) }));
-  $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => openApply(URG[urgIdx])); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openApply(URG[urgIdx]) } }) });
+  $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) }); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) } } }) });
   ejLiquidInit();
   if (!box.__urgBound) {
     box.__urgBound = true;
@@ -979,7 +979,7 @@ function initCareers(root) {
       const hit = all.filter(x => ejNorm(x.p).includes(v)).sort((a, b) => ejNorm(a.p).indexOf(v) - ejNorm(b.p).indexOf(v)).slice(0, 24);
       out.hidden = false;
       out.innerHTML = hit.length ? hit.map((x, i) => `<a class="cx-r" style="animation-delay:${i * 18}ms" href="/careers/${x.u}/">${esc(x.p)} <small>${esc(x.field)}</small></a>`).join('')
-        : `<p class="muted">Nothing called “${esc(q.value)}” yet. <button class="btn btn-p btn-s" type="button" data-inq="${esc(q.value)}" data-inq-kind="position">Message us</button></p>`;
+        : `<p class="muted">Nothing called “${esc(q.value)}” yet. <button class="btn btn-p btn-s" type="button" data-inq="${esc(q.value)}" data-inq-kind="position" data-direct>Message us</button></p>`;
     });
   }
   const f = $('[data-cf-q]', root);
@@ -1432,6 +1432,124 @@ function oaEl() {
   $('form', el).addEventListener('submit', e => { e.preventDefault(); oaNext() });
   return el;
 }
+
+// ---------------- Job view: the full job before anyone applies (opening jobs, positions and urgent jobs) ----------------
+// Made from the position name with /jobguide.js. The employer's own details (pay, place, openings, rules, description)
+// always come from the real post and are shown first; the rest describes this kind of work in general.
+const JV_CAT = { hosp: 'Hospitality & food', clean: 'Cleaning & household', secur: 'Security', drive: 'Driving & logistics', tech: 'IT & technology', fin: 'Finance & accounting', sales: 'Sales & marketing', health: 'Health & care', build: 'Construction & trades', edu: 'Education & childcare', office: 'Office & administration', gen: 'Other' };
+const JV_T = {
+  en: { about: 'About the job', employer: 'From the employer', duties: 'Responsibilities', req: 'Requirements', must: 'Must have', nice: 'Nice to have', quals: 'Qualifications', skills: 'Skills', day: 'A typical day', cond: 'Working conditions', wear: 'What to wear to the interview', match: 'How you match', matchP: 'Tick what is true for you. Only you see this.', iv: 'Interview prep', ivP: 'Questions employers often ask for this job — tap one for a tip.', call: 'What we will ask when we call you', bring: 'What to bring', how: 'How to apply', path: 'Where it can lead', apply: 'Apply now', save: 'Save', share: 'Share', close: 'Close', note: 'This page describes this kind of work in general. The employer’s exact tasks, pay and hours are confirmed when we call you.', pay: 'Pay', open: 'openings', ends: 'Ends in', lvl: { 'Entry level': 'Entry level', 'Experienced': 'Experienced', 'Leadership': 'Leadership' }, w: 'Women only — employer’s requirement', m: 'Men only — employer’s requirement', cv: 'CV required', dip: 'Diploma required', neg: 'Negotiable', ben: 'Benefits', steps: ['Read this page so you know the job well', 'Press Apply and fill in the form — it takes a few minutes', 'We call you to talk about the job', 'Come for your interview at our office, BK Arena', 'If it is a fit, we introduce you to the employer'], m0: 'Tick the boxes above.', mAll: 'You match all the must-haves — apply now.', mSome: n => `You match ${n} — apply anyway; we will talk about the rest.`, mNone: 'Apply anyway if you are willing to learn — we will talk about it.' },
+  fr: { about: 'Le poste', employer: 'De l’employeur', duties: 'Responsabilités', req: 'Exigences', must: 'Indispensable', nice: 'Un plus', quals: 'Qualifications', skills: 'Compétences', day: 'Une journée type', cond: 'Conditions de travail', wear: 'Tenue pour l’entretien', match: 'Votre profil', matchP: 'Cochez ce qui est vrai pour vous. Vous seul le voyez.', iv: 'Préparer l’entretien', ivP: 'Questions fréquentes pour ce poste — touchez-en une pour un conseil.', call: 'Ce que nous vous demanderons au téléphone', bring: 'À apporter', how: 'Comment postuler', path: 'Évolution possible', apply: 'Postuler', save: 'Enregistrer', share: 'Partager', close: 'Fermer', note: 'Cette page décrit ce type de travail en général. Les tâches, le salaire et les horaires exacts sont confirmés lors de notre appel.', pay: 'Salaire', open: 'postes', ends: 'Fin dans', lvl: { 'Entry level': 'Débutant', 'Experienced': 'Expérimenté', 'Leadership': 'Encadrement' }, w: 'Femmes uniquement — exigence de l’employeur', m: 'Hommes uniquement — exigence de l’employeur', cv: 'CV requis', dip: 'Diplôme requis', neg: 'Négociable', ben: 'Avantages', steps: ['Lisez cette page pour bien connaître le poste', 'Touchez Postuler et remplissez le formulaire', 'Nous vous appelons pour parler du poste', 'Venez à l’entretien à notre bureau, BK Arena', 'Si cela correspond, nous vous présentons à l’employeur'], m0: 'Cochez les cases ci-dessus.', mAll: 'Vous avez tout l’indispensable — postulez.', mSome: n => `Vous en avez ${n} — postulez quand même ; nous parlerons du reste.`, mNone: 'Postulez si vous êtes prêt à apprendre — nous en parlerons.' },
+  rw: { about: 'Ibyerekeye akazi', employer: 'Ibivuye ku mukoresha', duties: 'Inshingano', req: 'Ibisabwa', must: 'Ni ngombwa', nice: 'Byiyongera', quals: 'Amashuri n’impamyabumenyi', skills: 'Ubumenyi', day: 'Umunsi usanzwe', cond: 'Uko akazi gakorwa', wear: 'Uko wambara ku kiganiro', match: 'Uko uhuye n’akazi', matchP: 'Hitamo ibikureba. Ni wowe wenyine ubibona.', iv: 'Kwitegura ikiganiro', ivP: 'Ibibazo bikunze kubazwa kuri aka kazi — kanda kimwe ubone inama.', call: 'Ibyo tuzakubaza tuguhamagaye', bring: 'Ibyo uzazana', how: 'Uko usaba', path: 'Aho kakugeza', apply: 'Saba ubu', save: 'Bika', share: 'Sangiza', close: 'Funga', note: 'Iyi paji isobanura ubwoko bw’aka kazi muri rusange. Imirimo nyayo, umushahara n’amasaha byemezwa iyo tuguhamagaye.', pay: 'Umushahara', open: 'imyanya', ends: 'Birangira mu', lvl: { 'Entry level': 'Utangira', 'Experienced': 'Ufite uburambe', 'Leadership': 'Umuyobozi' }, w: 'Abagore gusa — icyifuzo cy’umukoresha', m: 'Abagabo gusa — icyifuzo cy’umukoresha', cv: 'CV irasabwa', dip: 'Impamyabumenyi irasabwa', neg: 'Biganirwaho', ben: 'Ibindi uhabwa', steps: ['Soma iyi paji umenye akazi neza', 'Kanda Saba wuzuze ifishi', 'Turaguhamagara tuvugane ku kazi', 'Uza ku kiganiro ku biro byacu, BK Arena', 'Niba bihuye, tukumenyekanisha ku mukoresha'], m0: 'Hitamo hejuru.', mAll: 'Wujuje ibya ngombwa byose — saba ubu.', mSome: n => `Wujuje ${n} — saba nubwo; ibindi tuzabiganiraho.`, mNone: 'Saba niba witeguye kwiga — tuzabiganiraho.' }
+};
+const jvT = () => JV_T[lang] || JV_T.en;
+let JV = null;
+function jvGuide() {
+  if (window.EJGUIDE) return Promise.resolve(window.EJGUIDE);
+  if (jvGuide.p) return jvGuide.p;
+  const v = (($('script[src*="app.js"]') || {}).src || '').split('?')[1] || '';
+  return (jvGuide.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/jobguide.js' + (v ? '?' + v : ''); s.onload = () => ok(window.EJGUIDE); s.onerror = no; document.head.append(s) }));
+}
+// which known position and field a title belongs to
+function jvFind(title, hint) {
+  const n = ejNorm(title); let hit = EJ_POS_ALL.find(x => ejNorm(x.n) === n);
+  if (!hit) { const t = ' ' + n.split(' ').map(ejStem).join(' ') + ' '; let best = null;
+    EJ_POS_ALL.forEach(x => { const w = ejNorm(x.n).split(' ').map(ejStem); if (w.every(k => t.includes(' ' + k + ' ')) && (!best || w.length > best.w)) best = { x, w: w.length } }); hit = best && best.x }
+  return { name: hit ? hit.n : String(title || '').trim(), field: hit ? hit.c : (hint || 'Other') };
+}
+function jvMoney(m, T) {
+  if (!m) return ''; const f = v => Number(v).toLocaleString('en-US');
+  const per = { month: '/ month', day: '/ day', hour: '/ hour', week: '/ week', year: '/ year', shift: '/ shift' }[m.per] || '';
+  const s = m.salMin && m.salMax ? `${f(m.salMin)}–${f(m.salMax)} RWF` : m.salMax ? `up to ${f(m.salMax)} RWF` : m.salMin ? `from ${f(m.salMin)} RWF` : '';
+  return s ? `${s} ${per}${m.neg ? ' · ' + T.neg : ''}` : (m.neg ? T.neg : '');
+}
+// ctx: { title, kind: 'position'|'job'|'urgent', job?, post? } — go() opens the application form
+async function jvOpen(ctx, go) {
+  let G; try { G = await jvGuide() } catch (e) { return go() }   // the guide never blocks applying
+  const T = jvT(), p = ctx.post, m = (p && p.meta) || {}, job = ctx.job;
+  const titles = p && p.positions && p.positions.length ? p.positions.map(x => typeof x === 'string' ? x : (x.t || x.title || x.n || '')).filter(Boolean) : [];
+  const base = titles[0] || ctx.title || (p && (p.role || p.title)) || '';
+  const fieldHint = p ? JV_CAT[m.cat] : job ? ((window.CAREERS || []).find(c => c.u === job.k) || {}).n : '';
+  const where = jvFind(base, fieldHint), g = G.build(where.name, where.field);
+  const rules = (p && p.rules) || {}, gender = p ? rules.gender : (job && job.g) || '';
+  const chips = [];
+  if (p && p.expires) chips.push(`<span class="jv-chip hot">${esc(T.ends)} ${esc(leftTxt(p.expires - Date.now()))}</span>`);
+  chips.push(`<span class="jv-chip">${esc(T.lvl[g.level] || g.level)}</span>`);
+  if (m.openings > 1) chips.push(`<span class="jv-chip">${m.openings} ${esc(T.open)}</span>`);
+  const pay = jvMoney(m, T); if (pay) chips.push(`<span class="jv-chip">${esc(T.pay)}: ${esc(pay)}</span>`);
+  if (m.type) chips.push(`<span class="jv-chip">${esc(m.type)}</span>`);
+  if (gender === 'f' || gender === 'm') chips.push(`<span class="jv-chip req">${esc(gender === 'f' ? T.w : T.m)}</span>`);
+  if (rules.cv) chips.push(`<span class="jv-chip req">${esc(T.cv)}</span>`);
+  if (rules.dip) chips.push(`<span class="jv-chip req">${esc(T.dip)}</span>`);
+  const place = (p && (m.loc || p.place)) || (job && job.l) || 'Kigali';
+  const photo = (job && job.i) ? job.i + '?auto=format&fit=crop&w=1200&q=70' : (p && p.img) || '';
+  const li = a => a.map(x => `<li>${JV_CHECK}<span>${esc(x)}</span></li>`).join('');
+  const emp = p ? [m.desc || p.text ? `<p>${esc(m.desc || p.text)}</p>` : '', (m.req || []).length ? `<h4>${esc(T.req)}</h4><ul class="jv-list">${li(m.req)}</ul>` : '', (m.ben || []).length ? `<h4>${esc(T.ben)}</h4><div class="jv-tags">${m.ben.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : '', m.exp || m.edu ? `<p class="jv-mini">${[m.exp, m.edu].filter(Boolean).map(esc).join(' · ')}</p>` : ''].join('') : '';
+  const saveId = job ? job.id : (!p && ctx.kind === 'position') ? (() => { const c = (window.CAREERS || []).find(x => x.n === where.field); return c ? 'p:' + c.u + '|' + where.name : '' })() : '';
+  const nav = [['about', T.about], ['duties', T.duties], ['req', T.req], ['day', T.day], ['match', T.match], ['iv', T.iv], ['how', T.how]];
+  const el = jvEl();
+  $('.jv-in', el).innerHTML = `
+  <header class="jv-top"><button type="button" class="jv-x" data-jv-close aria-label="${esc(T.close)}">${JV_X}</button>
+    <div class="jv-acts">${saveId ? `<button type="button" class="jv-ic" data-save="${esc(saveId)}" aria-pressed="false" aria-label="${esc(T.save)}">${HEART}</button>` : ''}<button type="button" class="jv-ic" data-jv-share aria-label="${esc(T.share)}">${JV_SHARE}</button></div></header>
+  <div class="jv-scroll">
+   <section class="jv-hero${photo ? ' has-ph' : ''}">${photo ? `<img src="${esc(photo)}" alt="" decoding="async">` : ''}
+    <div class="jv-ht"><p class="jv-k">${esc(where.field)} · ${esc(place)}</p><h2 id="jv-t">${esc(p ? p.title : g.title)}</h2>${titles.length > 1 ? `<p class="jv-k">${titles.map(esc).join(' · ')}</p>` : ''}<div class="jv-chips">${chips.join('')}</div></div></section>
+   <nav class="jv-nav${saveId ? ' two' : ''}" aria-label="Sections"><div class="jv-navin">${nav.map(([k, l]) => `<a href="#jv-${k}" data-jv-go="${k}">${esc(l)}</a>`).join('')}</div></nav>
+   ${emp ? `<section class="jv-card jv-emp"><h3>${esc(T.employer)}</h3>${emp}</section>` : ''}
+   <section class="jv-card" id="jv-about"><h3>${esc(T.about)}</h3><p class="jv-lead">${esc(g.overview)}</p></section>
+   <section class="jv-card" id="jv-duties"><h3>${esc(T.duties)}</h3><ul class="jv-list">${li(g.responsibilities)}</ul></section>
+   <section class="jv-card" id="jv-req"><h3>${esc(T.req)}</h3><div class="jv-two"><div><h4>${esc(T.must)}</h4><ul class="jv-list">${li(g.mustHave)}</ul></div><div><h4>${esc(T.nice)}</h4><ul class="jv-list soft">${li(g.niceToHave)}</ul></div></div>
+     <h4>${esc(T.quals)}</h4><p>${esc(g.qualifications)}</p><h4>${esc(T.skills)}</h4><div class="jv-tags">${g.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></section>
+   <section class="jv-card" id="jv-day"><h3>${esc(T.day)}</h3><ol class="jv-steps">${g.day.map(d => `<li><span>${esc(d)}</span></li>`).join('')}</ol>
+     <h4>${esc(T.cond)}</h4><ul class="jv-list soft">${li(g.conditions)}</ul></section>
+   <section class="jv-card" id="jv-match"><h3>${esc(T.match)}</h3><p class="jv-mini">${esc(T.matchP)}</p>
+     <div class="jv-fit">${g.mustHave.map((x, i) => `<label><input type="checkbox" data-jv-fit="${i}"><span class="jv-box" aria-hidden="true">${JV_TICK}</span><span>${esc(x)}</span></label>`).join('')}</div>
+     <p class="jv-fitr" data-jv-fitr aria-live="polite">${esc(T.m0)}</p></section>
+   <section class="jv-card" id="jv-iv"><h3>${esc(T.iv)}</h3><p class="jv-mini">${esc(T.ivP)}</p>
+     ${g.interview.map(x => `<details class="jv-q"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
+     <ul class="jv-list soft">${li(g.tips)}</ul><h4>${esc(T.wear)}</h4><p>${esc(g.wear)}</p></section>
+   <section class="jv-card" id="jv-how"><h3>${esc(T.how)}</h3><ol class="jv-steps">${T.steps.map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
+     <div class="jv-two"><div><h4>${esc(T.call)}</h4><ul class="jv-list soft">${li(g.callAsks)}</ul></div><div><h4>${esc(T.bring)}</h4><ul class="jv-list soft">${li(g.bring)}</ul></div></div></section>
+   <section class="jv-card"><h3>${esc(T.path)}</h3><div class="jv-path">${g.path.map(s => `<span>${esc(s)}</span>`).join('<i aria-hidden="true">→</i>')}</div></section>
+   <p class="jv-note">${esc(T.note)}</p>
+  </div>
+  <footer class="jv-foot"><button type="button" class="btn btn-p jv-apply" data-jv-apply>${I_MSG_SVG}<span>${esc(T.apply)}</span></button></footer>`;
+  JV = { go, ctx, title: p ? p.title : g.title, g, url: job ? location.origin + '/jobs/' + job.id + '/' : p ? location.origin + '/#urgent' : location.href.split('#')[0] };
+  syncSaved(el);
+  lastFocus = document.activeElement;
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  $('.jv-scroll', el).scrollTop = 0; setTimeout(() => $('.jv-x', el).focus({ preventScroll: true }), 60);
+  try { history.pushState({ jv: 1 }, '') } catch (e) {}
+}
+const JV_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const JV_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+const JV_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+const JV_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const I_MSG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+function jvEl() {
+  let el = $('#jv'); if (el) return el;
+  el = document.createElement('div'); el.id = 'jv'; el.className = 'jv'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="jv-bg" data-jv-close></div><div class="jv-in" role="dialog" aria-modal="true" aria-labelledby="jv-t"></div>';
+  document.body.append(el);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-jv-close],[data-jv-apply],[data-jv-share],[data-jv-go]'); if (!b) return;
+    if (b.matches('[data-jv-close]')) return jvClose();
+    if (b.matches('[data-jv-go]')) { e.preventDefault(); const s = $('#jv-' + b.dataset.jvGo, el); if (s) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return }
+    if (b.matches('[data-jv-share]')) { const t = JV.title; const d = { title: t + ' — Elite Jobs Rwanda', text: t + ' — Elite Jobs Rwanda', url: JV.url }; if (navigator.share) navigator.share(d).catch(() => {}); else { try { navigator.clipboard.writeText(d.url); toast('Link copied') } catch (x) {} } return }
+    if (b.matches('[data-jv-apply]')) { buzz(10); const go = JV.go; jvClose(true, true); try { if (history.state && history.state.jv) history.replaceState(null, '') } catch (x) {} return go() }
+  });
+  el.addEventListener('change', e => { if (!e.target.matches('[data-jv-fit]')) return; const all = $$('[data-jv-fit]', el), n = all.filter(i => i.checked).length, T = jvT(); $('[data-jv-fitr]', el).textContent = n === all.length ? T.mAll : n ? T.mSome(n + ' / ' + all.length) : T.mNone; buzz(4) });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('on')) jvClose() });
+  addEventListener('popstate', () => { if (el.classList.contains('on')) jvClose(true, true) });
+  return el;
+}
+function jvClose(silent, fromPop) {
+  const el = $('#jv'); if (!el || !el.classList.contains('on')) return;
+  el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  if (!fromPop) { try { if (history.state && history.state.jv) history.back() } catch (e) {} }
+  if (!silent && lastFocus) try { lastFocus.focus({ preventScroll: true }) } catch (e) {}
+}
+
 function openInq(title, kind) { return openApp(title, kind) }
 function openApp(title, kind) {
   const el = oaEl(), job = title && (window.JOBS || []).find(j => j.t === title);
@@ -1626,7 +1744,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') oaClose() })
 function closeDrawer() { const d = $('#drawer'); if (d && d.classList.contains('on')) { d.classList.remove('on'); const m = $('[data-menu]'); m && m.setAttribute('aria-expanded', 'false') } }
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-close]'); if (!b) return;
-  if (b.matches('[data-inq]')) { buzz(10); return openApp(b.dataset.inq, b.dataset.inqKind) }
+  if (b.matches('[data-inq]')) { buzz(10); const t = b.dataset.inq, k = b.dataset.inqKind;
+    if (t && !b.hasAttribute('data-direct')) { const job = (window.JOBS || []).find(j => j.t === t); return jvOpen({ title: t, kind: job ? 'job' : (k || 'position'), job }, () => openApp(t, k)) }
+    return openApp(t, k) }
   if (b.matches('[data-wa]')) { buzz(10); return whatsapp(waText(b.dataset.wa)) }
   if (b.matches('[data-wa-text]')) { buzz(10); return whatsapp(b.dataset.waText) }
   if (b.matches('[data-call]')) { buzz(); return call() }

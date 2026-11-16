@@ -20,6 +20,7 @@ const icon = (n, c) => `<svg class="ico${c ? ' ' + c : ''}" viewBox="0 0 24 24" 
 // the same position catalogue the urgent apply form uses (shared with the Hub)
 const EJ_POS = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const EJ_POS = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();
 const posOf = c => (EJ_POS[c.name] || '').split('|').filter(Boolean);
+const GUIDE = require(path.join(ROOT, 'public/jobguide.js'));
 const careerJobs = c => jobs.filter(j => c.jobs.includes(j.id) || j.category === c.slug);
 const totalPos = careers.reduce((n, c) => n + posOf(c).length, 0);
 const STATEMENT = `${totalPos} kinds of work. ${careers.length} fields. Leave your name and number — that's all it takes to start, and we take it from there.`;
@@ -530,9 +531,24 @@ function jobPage(j) {
   const posted = j.posted || '2026-11-08';
   const until = j.validThrough || new Date(Date.parse(posted) + 60 * 864e5).toISOString().slice(0, 10);
   const others = jobs.filter(o => o.id !== j.id && o.category === j.category).slice(0, 3);
+  // the full job: same guide the website's job view uses, built into the page so Google can read it too
+  const gField = (careers.find(c => (c.jobs || []).includes(j.id)) || {}).name || 'Other';
+  const G = GUIDE.build(j.title, gField);
+  const gList = a => `<ul class="reqs">${a.map(r => `<li>${I.check}<span>${esc(r)}</span></li>`).join('')}</ul>`;
+  const guideHtml = `<h2>Responsibilities</h2>${gList(G.responsibilities)}
+    <h2>Requirements</h2><div class="jg-two"><div><h3 class="jg-h">Must have</h3>${gList(G.mustHave)}</div><div><h3 class="jg-h">Nice to have</h3>${gList(G.niceToHave)}</div></div>
+    <h3 class="jg-h">Qualifications</h3><p>${esc(G.qualifications)}</p>
+    <h3 class="jg-h">Skills</h3><div class="jv-tags">${G.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div>
+    <h2>Working conditions</h2>${gList(G.conditions)}
+    <h2>Interview prep</h2><p class="muted" style="margin-bottom:12px">Questions employers often ask for this job — tap one for a tip.</p>
+    ${G.interview.map(x => `<details class="jv-q"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
+    ${gList(G.tips)}<h3 class="jg-h">What to wear</h3><p>${esc(G.wear)}</p>
+    <h2>How to apply</h2><ol class="jv-steps">${['Read this page so you know the job well', 'Press Apply now and fill in the form — it takes a few minutes', 'We call you to talk about the job', 'Come for your interview at our office, BK Arena', 'If it is a fit, we introduce you to the employer'].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+    <h3 class="jg-h">What we will ask when we call you</h3>${gList(G.callAsks)}`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'JobPosting', title: j.title,
-    description: `<p>${esc(j.description)}</p><ul>${j.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`,
+    description: `<p>${esc(j.description)}</p><ul>${j.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul><h3>Responsibilities</h3><ul>${G.responsibilities.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`,
+    responsibilities: G.responsibilities.join('; '), skills: G.skills.join(', '), qualifications: G.qualifications,
     datePosted: posted, validThrough: until + 'T23:59:59+02:00', industry: catName(j.category),
     hiringOrganization: { '@type': 'Organization', name: site.name, sameAs: site.url, logo: site.url + '/icons/icon-512.png' },
     jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.location || 'Kigali', addressCountry: 'RW' } },
@@ -551,6 +567,7 @@ function jobPage(j) {
     <h2 data-i18n="job.need">What you need</h2>
     <ul class="reqs">${j.requirements.map(r => `<li>${I.check}<span>${esc(r)}</span></li>`).join('')}</ul>
     ${j.day ? `<h2 data-i18n="job.day">A typical day</h2><ol class="day">${j.day.map(d => `<li><span>${esc(d)}</span></li>`).join('')}</ol>` : ''}
+    ${guideHtml}
     ${j.bring ? `<h2 data-i18n="job.bring">Before you apply</h2><p class="muted" style="margin-bottom:14px" data-i18n="job.bringp">Have these ready. Tick them off as you go; this list stays on your phone.</p>
     <div class="checklist" data-checklist="${j.id}">${j.bring.map((b, k) => `<label class="chk"><input type="checkbox" data-k="${k}"><span class="box" aria-hidden="true"></span><span>${esc(b)}</span></label>`).join('')}<div class="progress" aria-hidden="true"><i></i></div></div>` : ''}
     ${(j.next || []).filter(n => jobs.some(o => o.id === n)).length ? `<h2 data-i18n="job.next">Where it can lead</h2><div class="cta-row">${j.next.filter(n => jobs.some(o => o.id === n)).map(n => `<a class="btn btn-g" href="/jobs/${n}/">${esc(jobs.find(o => o.id === n).title)}</a>`).join('')}</div>` : ''}
@@ -561,13 +578,13 @@ function jobPage(j) {
     <p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>
     ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</p>` : ''}
     <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Apply in 4 short chapters. We call you back — no WhatsApp needed.</p>
-    <button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
+    <button class="btn btn-p" type="button" data-inq="${esc(j.title)}" data-direct>${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
     <button class="btn btn-g" type="button" data-call>${I.phone}<span data-i18n="c.call">Call</span></button>
     <a class="btn btn-g" href="mailto:${site.email}?subject=${encodeURIComponent('Application: ' + j.title)}">${I.mail}<span data-i18n="c.cv">Email your CV</span></a>
     <div class="duo"><button class="btn btn-g btn-s" type="button" data-save="${j.id}" aria-pressed="false">${I.heart}<span data-i18n="job.save">Save</span></button><button class="btn btn-g btn-s" type="button" data-share="${esc(j.title)}">${I.share}<span data-i18n="job.share">Share</span></button></div>
   </aside>
 </div>
-<div class="applybar"><button class="btn btn-p" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button><button class="btn btn-g" type="button" data-call aria-label="Call">${I.phone}</button></div>`;
+<div class="applybar"><button class="btn btn-p" type="button" data-inq="${esc(j.title)}" data-direct>${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button><button class="btn btn-g" type="button" data-call aria-label="Call">${I.phone}</button></div>`;
   return page({ pageId: 'job', bodyClass: 'has-applybar', canonical: `/jobs/${j.id}/`, title: `${j.title} job in ${j.location} — ${site.name}`, desc: `${j.summary} Apply with your name and number, by phone or by email.`, body, ld, image: img(j.image, 1200) });
 }
 
@@ -728,7 +745,7 @@ function careerPage(c, i) {
   </div>
   <aside class="cf-side" aria-label="Get help">
     <div class="apply-card"><h2 class="h3" style="margin:0 0 6px">Looking for ${esc(c.name.toLowerCase())} work?</h2><p class="muted" style="font-size:15px;margin-bottom:8px">Tell us what you want and where you live. We'll call you when something fits.</p>
-      <button class="btn btn-p" type="button" data-inq="${esc(c.name)}" data-inq-kind="position">${I.msg}<span data-i18n="cta.msg">Message us</span></button>
+      <button class="btn btn-p" type="button" data-inq="${esc(c.name)}" data-inq-kind="position" data-direct>${I.msg}<span data-i18n="cta.msg">Message us</span></button>
       <a class="btn btn-g" href="/jobs/">See all open jobs</a></div>
     <div class="cf-guides"><h3>Read before you apply</h3>${guides.slice(0, 3).map(g => `<a href="/guides/${g.slug}/"><span aria-hidden="true">${icon(g.ic)}</span><span>${esc(g.title)}</span></a>`).join('')}</div>
   </aside>
