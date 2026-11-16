@@ -63,7 +63,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ['en', 'rw', 'fr'].map(l => `\n<link rel="alternate" hreflang="${l}" href="${site.url}${l === 'en' ? '' : '/' + l}${canonical || '/'}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${url}">`}
-<meta name="theme-color" content="#EDE9FE" data-theme-color>
+<meta name="theme-color" content="#F5F5F7" data-theme-color>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -813,7 +813,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nSitema
 // installable app
 write('manifest.webmanifest', JSON.stringify({
   name: site.name, short_name: 'EliteJobs', description: 'Open jobs in Kigali. Apply in minutes.', id: '/', start_url: '/?source=app', scope: '/',
-  display: 'standalone', background_color: '#EDE9FE', theme_color: '#EDE9FE', lang: 'en',
+  display: 'standalone', background_color: '#F5F5F7', theme_color: '#F5F5F7', lang: 'en',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
