@@ -16,7 +16,8 @@
 //   GET  /api/hub/applications (+ /:id/file/:k, /ack)   the full open-job applications, for Hub 1.7.6 and later
 //   POST /api/hub/status          application steps for "Where is my application?" (one-way codes, only what changed)
 //   POST /api/hub/quota           the application limit: on/off, free count, and how many each person has left (one-way phone codes)
-// Public: POST /api/inquire       the 4-chapter application for an open job (replaces WhatsApp): you, where & when, background, documents
+// Public: /api/account/*          job seeker accounts: signup, verify (SMS code), login, logout, forgot, me, profile, cv, delete
+//         POST /api/inquire       the 4-chapter application for an open job (replaces WhatsApp): you, where & when, background, documents
 //         POST /api/status        "Where is my application?": phone + last 4 ID digits (or birth year) → the steps
 //         GET  /api/email-check   is this email address real enough to write to? (format, domain can receive mail, not disposable)
 //
@@ -48,6 +49,10 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS inq_seen (k TEXT PRIMARY KEY, t INTEGER)`),
     // the application limit (job seeker plans): the Hub sends how many applications each person has left, by a one-way code of the phone
     // "Where is my application?": the step each application has reached, under a one-way code of phone + ID digits or birth year
+    // job seeker accounts: phone + password (PBKDF2), a session cookie, and SMS codes the Hub sends from the office
+    db.prepare(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, ok INTEGER DEFAULT 0, created INTEGER, profile TEXT, cv BLOB, cv_mime TEXT, cv_name TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS sessions (k TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS smscodes (phone TEXT PRIMARY KEY, code TEXT, why TEXT, t INTEGER, tries INTEGER DEFAULT 0, plain TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS st (h TEXT PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS qused (id TEXT PRIMARY KEY, h TEXT, t INTEGER)`),
@@ -88,7 +93,7 @@ async function quotaLeft(db, phone) {
   const k = nine(phone); if (!Q || !Q.on || !k) return { on: false };
   const h = await qhash(k), base = Q.people && Q.people[h] !== undefined ? Number(Q.people[h]) : Number(Q.free) || 0;
   const u = await db.prepare(`SELECT COUNT(*) n FROM qused WHERE h=?`).bind(h).first();
-  return { on: true, h, left: base - ((u && u.n) || 0), free: Number(Q.free) || 0, subscribed: Q.people && Q.people[h] !== undefined && base > (Number(Q.free) || 0) };
+  return { on: true, h, left: base - ((u && u.n) || 0), free: Number(Q.free) || 0, plan: (Q.plans && Q.plans[h]) || null };
 }
 const LIMIT_MSG = q => `You have no applications left on your Elitejobs account${q.free ? ` (everyone gets ${q.free} free)` : ''}. To keep applying, get an Elitejobs plan: visit our office in Kigali or call +250 782 091 442.`;
 
@@ -117,6 +122,7 @@ export async function onRequest(ctx) {
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
     if (parts[0] === 'inquire' && parts.length === 1 && m === 'POST') return inquire(req, db);
+    if (parts[0] === 'account') return account(req, db, parts);
     if (parts[0] === 'status' && parts.length === 1 && m === 'POST') {
       const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `st:${ip}:${Math.floor(now() / 36e5)}`;
       const hit = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -184,6 +190,19 @@ export async function onRequest(ctx) {
         await db.prepare(`DELETE FROM posts WHERE id=?`).bind(parts[2]).run();
         return json({ ok: true });
       }
+      // SMS codes for job seeker accounts: the Hub sends them from the office, then tells us; the plain code is forgotten at once
+      if (parts[1] === 'sms-out' && parts.length === 2 && m === 'GET') {
+        const r = await db.prepare(`SELECT phone,why,plain,t FROM smscodes WHERE plain IS NOT NULL AND t>? ORDER BY t LIMIT 50`).bind(now() - 30 * 6e4).all();
+        return json({ sms: r.results.map(x => ({ phone: '0' + x.phone, why: x.why, code: x.plain, t: x.t })) });
+      }
+      if (parts[1] === 'sms-out' && parts[2] === 'ack' && m === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const ops = (Array.isArray(b.phones) ? b.phones : []).map(x => nine(x)).filter(Boolean).slice(0, 50).map(ph => db.prepare(`UPDATE smscodes SET plain=NULL WHERE phone=?`).bind(ph));
+        if (ops.length) await db.batch(ops); return json({ ok: true });
+      }
+      if (parts[1] === 'accounts' && parts.length === 2 && m === 'GET') {
+        const r = await db.prepare(`SELECT COUNT(*) n, SUM(ok) v FROM users`).first(); return json({ total: r.n || 0, verified: r.v || 0 });
+      }
       if (parts[1] === 'status' && parts.length === 2 && m === 'POST') {
         const b = await req.json().catch(() => ({})), ops = [];
         for (const [h, v] of Object.entries(b.set && typeof b.set === 'object' ? b.set : {}).slice(0, 500)) {
@@ -200,8 +219,9 @@ export async function onRequest(ctx) {
         const b = await req.json().catch(() => ({})), people = {};
         for (const [h, v] of Object.entries(b.people && typeof b.people === 'object' ? b.people : {}).slice(0, 200000)) if (/^[a-f0-9]{24}$/.test(h)) people[h] = Math.max(0, Math.min(100000, Math.floor(Number(v)) || 0));
         const seen = (Array.isArray(b.seen) ? b.seen : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 2000);
+        const plans = {}; for (const [h, v] of Object.entries(b.plans && typeof b.plans === 'object' ? b.plans : {}).slice(0, 50000)) if (/^[a-f0-9]{24}$/.test(h) && v) plans[h] = { n: clean(v.n, 40), e: Number(v.e) || 0, a: Number(v.a) || 0 };
         await db.batch([
-          db.prepare(`INSERT OR REPLACE INTO quota (id,data,t) VALUES (1,?,?)`).bind(JSON.stringify({ on: !!b.on, free: Math.max(0, Math.min(100, Number(b.free) || 0)), people }), now()),
+          db.prepare(`INSERT OR REPLACE INTO quota (id,data,t) VALUES (1,?,?)`).bind(JSON.stringify({ on: !!b.on, free: Math.max(0, Math.min(100, Number(b.free) || 0)), people, plans }), now()),
           db.prepare(`DELETE FROM qused WHERE t<?`).bind(now() - 30 * 6e4),
           ...seen.map(id => db.prepare(`DELETE FROM qused WHERE id=?`).bind(id))
         ]);
@@ -244,6 +264,125 @@ export async function onRequest(ctx) {
   }
 }
 
+
+// ================= job seeker accounts =================
+const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha = async t => hex(await crypto.subtle.digest('SHA-256', enc.encode(t)));
+async function pbk(pass, salt) { const k = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, k, 256)); }
+const nicePhone = k => '0' + k.slice(0, 3) + ' ' + k.slice(3, 6) + ' ' + k.slice(6);
+const cookie = (v, age) => `ejs=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
+async function me(req, db) {
+  const m = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejs=([a-f0-9]{64})/); if (!m) return null;
+  const s = await db.prepare(`SELECT uid FROM sessions WHERE k=? AND exp>?`).bind(await sha(m[1]), now()).first(); if (!s) return null;
+  return db.prepare(`SELECT id,phone,name,ok,created,profile,cv_name FROM users WHERE id=?`).bind(s.uid).first();
+}
+async function limit(db, key, max) {
+  const k = `ac:${key}:${Math.floor(now() / 36e5)}`, h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
+  if (h && h.n >= max) return false; await db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()).run(); return true;
+}
+async function newCode(db, phone, why) {
+  const old = await db.prepare(`SELECT t FROM smscodes WHERE phone=?`).bind(phone).first();
+  if (old && now() - old.t < 60e3) return false;                                    // one code a minute at most
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  await db.prepare(`INSERT OR REPLACE INTO smscodes (phone,code,why,t,tries,plain) VALUES (?,?,?,?,0,?)`).bind(phone, await sha('c:' + phone + code), why, now(), code).run();
+  return true;
+}
+async function checkCode(db, phone, code) {
+  const r = await db.prepare(`SELECT code,t,tries FROM smscodes WHERE phone=?`).bind(phone).first();
+  if (!r || now() - r.t > 30 * 6e4) return 'The code has expired. Ask for a new one.';
+  if (r.tries >= 5) return 'Too many wrong codes. Ask for a new one.';
+  if (r.code !== await sha('c:' + phone + String(code || '').replace(/\D/g, ''))) { await db.prepare(`UPDATE smscodes SET tries=tries+1 WHERE phone=?`).bind(phone).run(); return 'That code is not right. Check the SMS and try again.'; }
+  await db.prepare(`DELETE FROM smscodes WHERE phone=?`).bind(phone).run(); return '';
+}
+async function startSession(db, uid, extra = {}) {
+  const t = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await db.batch([db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), uid, now() + 60 * 864e5), db.prepare(`DELETE FROM sessions WHERE exp<?`).bind(now())]);
+  return json({ ok: true, ...extra }, 200, { 'Set-Cookie': cookie(t, 60 * 86400) });
+}
+const PROF = ['email', 'district', 'want', 'skills', 'about', 'gender', 'born', 'edu'];
+async function account(req, db, parts) {
+  const m = req.method, act = parts[1] || '', ip = req.headers.get('CF-Connecting-IP') || 'local';
+  const body = m === 'POST' && act !== 'cv' ? await req.json().catch(() => ({})) : {};
+  if (act === 'signup' && m === 'POST') {
+    if (!await limit(db, 'su:' + ip, 10)) return bad('Too many tries from this connection. Try again in an hour.', 429);
+    const name = clean(body.name, 60), phone = nine(body.phone), pass = String(body.password || '');
+    if (name.length < 3 || !/\s/.test(name)) return bad('Write your first and last name.');
+    if (!phone || !/^7[2389]\d{7}$/.test(phone)) return bad('Write a Rwandan phone number, like 0788 123 456.');
+    if (pass.length < 6) return bad('Choose a password of at least 6 characters.');
+    const ex = await db.prepare(`SELECT id,ok FROM users WHERE phone=?`).bind(phone).first();
+    if (ex && ex.ok) return bad('This number already has an account. Sign in, or use “Forgot password”.', 409);
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16))), id = ex ? ex.id : rid('JS');
+    await db.prepare(`INSERT OR REPLACE INTO users (id,phone,name,pass,salt,ok,created,profile) VALUES (?,?,?,?,?,0,?,?)`).bind(id, phone, name, await pbk(pass, salt), salt, now(), '{}').run();
+    await newCode(db, phone, 'signup');
+    return json({ ok: true, verify: true, phone: nicePhone(phone) });
+  }
+  if (act === 'verify' && m === 'POST') {
+    const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
+    if (!await limit(db, 'vf:' + phone, 12)) return bad('Too many tries. Try again in an hour.', 429);
+    const u = await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first(); if (!u) return bad('Create your account first.', 404);
+    const e = await checkCode(db, phone, body.code); if (e) return bad(e);
+    if (body.password) { const pass = String(body.password); if (pass.length < 6) return bad('Choose a password of at least 6 characters.'); const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      await db.batch([db.prepare(`UPDATE users SET pass=?,salt=? WHERE id=?`).bind(await pbk(pass, salt), salt, u.id), db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id)]); }
+    await db.prepare(`UPDATE users SET ok=1 WHERE id=?`).bind(u.id).run();
+    return startSession(db, u.id);
+  }
+  if (act === 'resend' && m === 'POST') {
+    const phone = nine(body.phone), u = phone && await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first();
+    if (!await limit(db, 'rs:' + ip, 10)) return bad('Too many tries. Try again in an hour.', 429);
+    if (u) await newCode(db, phone, body.why === 'reset' ? 'reset' : 'signup');
+    return json({ ok: true });                                                         // same answer either way: nobody learns which numbers have accounts
+  }
+  if (act === 'forgot' && m === 'POST') {
+    const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
+    if (!await limit(db, 'fg:' + ip, 8)) return bad('Too many tries. Try again in an hour.', 429);
+    const u = await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first(); if (u) await newCode(db, phone, 'reset');
+    return json({ ok: true, phone: nicePhone(phone) });
+  }
+  if (act === 'login' && m === 'POST') {
+    const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
+    if (!await limit(db, 'li:' + ip, 30) || !await limit(db, 'lp:' + phone, 10)) return bad('Too many tries. Try again in an hour, or use “Forgot password”.', 429);
+    const u = await db.prepare(`SELECT id,pass,salt,ok FROM users WHERE phone=?`).bind(phone).first();
+    if (!u || u.pass !== await pbk(String(body.password || ''), u.salt)) return bad('The phone number or password is not right.', 401);
+    if (!u.ok) { await newCode(db, phone, 'signup'); return json({ ok: true, verify: true, phone: nicePhone(phone) }); }
+    return startSession(db, u.id);
+  }
+  if (act === 'logout' && m === 'POST') {
+    const c = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejs=([a-f0-9]{64})/); if (c) await db.prepare(`DELETE FROM sessions WHERE k=?`).bind(await sha(c[1])).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
+  }
+  // ---- signed in ----
+  const u = await me(req, db); if (!u || !u.ok) return bad('Sign in first.', 401);
+  if (act === 'me' && m === 'GET') {
+    let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
+    const st = await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind(await sha('ejs:' + u.phone + '|acct').then(h => h.slice(0, 32))).first();
+    let apps = []; try { apps = st ? JSON.parse(st.data) : [] } catch (e) {}
+    const q = await quotaLeft(db, u.phone);
+    return json({ ok: true, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '' }, profile: pr, apps, updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: q.plan || null, unlimited: q.left > 9000 } : null });
+  }
+  if (act === 'profile' && m === 'POST') {
+    const pr = {}; for (const k of PROF) pr[k] = clean(body[k], k === 'about' ? 500 : k === 'skills' ? 300 : 80);
+    if (pr.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(pr.email)) return bad('Check your email address.');
+    const name = clean(body.name, 60); if (name.length < 3) return bad('Write your full name.');
+    await db.prepare(`UPDATE users SET name=?,profile=? WHERE id=?`).bind(name, JSON.stringify(pr), u.id).run(); return json({ ok: true });
+  }
+  if (act === 'cv' && m === 'POST') {
+    const f = await req.formData().catch(() => null), d = f && f.get('cv');
+    if (!d || typeof d === 'string' || !d.size) return bad('Choose your CV file.');
+    if (!DOC.test(d.type) || d.size > 1.9e6) return bad('Your CV must be a PDF, Word file or photo, up to 1.9 MB.');
+    await db.prepare(`UPDATE users SET cv=?,cv_mime=?,cv_name=? WHERE id=?`).bind(new Uint8Array(await d.arrayBuffer()), d.type, clean(d.name, 80), u.id).run(); return json({ ok: true, name: clean(d.name, 80) });
+  }
+  if (act === 'cv' && m === 'GET') {
+    const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first(); if (!r || !r.cv) return bad('No CV yet.', 404);
+    return new Response(new Uint8Array(r.cv), { headers: { 'Content-Type': r.cv_mime, 'Content-Disposition': `inline; filename="${String(r.cv_name).replace(/[^\w.\- ]/g, '_')}"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+  }
+  if (act === 'delete' && m === 'POST') {
+    const r = await db.prepare(`SELECT pass,salt FROM users WHERE id=?`).bind(u.id).first();
+    if (r.pass !== await pbk(String(body.password || ''), r.salt)) return bad('The password is not right.', 401);
+    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
+    return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
+  }
+  return bad('Not found', 404);
+}
 // ---------------- an application from the website ----------------
 // posts that ended or were taken down are deleted for good (their flyer image too) — nothing is kept
 async function purge(db) {

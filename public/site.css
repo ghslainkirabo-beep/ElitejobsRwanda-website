@@ -2584,3 +2584,33 @@ a.tg-r:active{transform:scale(.985)}
 .st-none{padding:24px;border-radius:22px;border:1.5px dashed var(--line);display:grid;gap:14px;justify-items:start}.st-none p{margin:0}
 .st-note,.st-up{font-size:.86rem;margin-top:18px}
 @media(max-width:640px){.st-form{grid-template-columns:1fr}.st-track li{font-size:.68rem}}
+
+/* ---------- My account ---------- */
+.ac-page{padding-top:104px;padding-bottom:80px}.ac-wrap{max-width:1080px}
+.ac-load{height:320px;border-radius:28px;background:linear-gradient(100deg,var(--mist) 30%,var(--paper) 50%,var(--mist) 70%);background-size:200% 100%;animation:acsh 1.4s linear infinite}@keyframes acsh{to{background-position:-200% 0}}
+.ac-auth{max-width:440px;margin:0 auto;padding:34px 30px 28px;border-radius:30px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;gap:14px;text-align:center}
+.ac-auth h1{margin:4px 0 0;font-size:1.75rem;letter-spacing:-.02em}.ac-auth>.muted{margin:-6px 0 4px;line-height:1.55}
+.ac-mark{justify-self:center;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:var(--purple);color:#fff}.ac-mark svg{width:28px;height:28px}
+.ac-seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--mist)}.ac-seg button{border:0;background:none;font:inherit;font-weight:600;padding:9px;border-radius:11px;color:var(--ink-2);cursor:pointer}
+.ac-seg button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ac-auth form,.ac-pf{display:grid;gap:12px;text-align:left}.ac-auth .btn{width:100%}
+.ac-f{display:grid;gap:6px;font-size:.86rem;font-weight:600;color:var(--ink-2)}
+.ac-f input,.ac-f textarea{min-height:48px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--mist);color:var(--ink);font:inherit;font-size:1rem;font-weight:400}
+.ac-f textarea{resize:vertical;min-height:84px;line-height:1.5}.ac-f input:focus-visible,.ac-f textarea:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.ac-code{text-align:center;font-size:1.5rem!important;letter-spacing:.4em;font-weight:700!important}
+.ac-err{margin:0;color:#c0392b;font-weight:600;font-size:.92rem}.ac-err:empty{display:none}.ac-ok{margin:0;color:#1f9d4c;font-weight:600}
+.ac-link{border:0;background:none;color:var(--purple);font:inherit;font-weight:600;cursor:pointer;padding:4px}
+.ac-hello{display:flex;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}.ac-hello>div{flex:1;min-width:200px}.ac-hello h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.025em}.ac-hello p{margin:4px 0 0}
+.ac-av{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--purple) 75%,#fff),var(--purple))}
+.ac-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.ac-card{padding:22px;border-radius:26px;background:var(--paper);border:1px solid var(--line)}.ac-card h2{margin:0 0 4px;font-size:1.12rem;letter-spacing:-.01em}.ac-card>.muted{margin:0 0 14px;font-size:.92rem}
+.ac-apps{grid-row:span 2}.ac-list{display:grid;gap:12px}.ac-list .st-card{padding:16px 18px;border-radius:18px;background:var(--mist);border:0}.ac-list .st-card h3{margin:0;font-size:1.02rem}.ac-small{font-size:.82rem;margin:12px 0 0}
+.ac-side{display:grid;gap:18px}.ac-pl{display:grid;gap:2px;justify-items:start;margin-top:8px}.ac-big{font-size:3.4rem;line-height:1;letter-spacing:-.04em}.ac-big.zero{color:#c0392b}.ac-pl span{font-weight:700}.ac-pl small{color:var(--ink-3)}.ac-note{margin:10px 0 0;font-size:.9rem;line-height:1.5}
+.ac-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ac-cvn{margin:6px 0 12px;font-weight:600;word-break:break-all}
+.ac-empty{padding:22px;border-radius:18px;border:1.5px dashed var(--line);display:grid;gap:12px;justify-items:start}.ac-empty p{margin:0}
+.ac-prof{grid-column:1/-1}.ac-pf{grid-template-columns:1fr 1fr}.ac-wide{grid-column:1/-1}
+.ac-del{grid-column:1/-1;padding:4px 6px}.ac-del summary{cursor:pointer;color:var(--ink-3);font-weight:600}.ac-del form{margin-top:10px;align-items:end}.ac-del .ac-f{min-width:240px}.ac-danger{color:#c0392b}
+.acct-btn svg{width:20px;height:20px}
+@media(max-width:860px){.ac-grid{grid-template-columns:1fr}.ac-apps{grid-row:auto}.ac-pf{grid-template-columns:1fr}}
+@media(max-width:480px){.ac-auth{padding:26px 18px;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){.ac-load{animation:none}}
