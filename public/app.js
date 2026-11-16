@@ -69,6 +69,7 @@ function applyLang(root = document) {
     const k = el.dataset.i18n; el.textContent = lang === 'en' ? el.dataset.en : (T[lang][k] || el.dataset.en);
   });
   $$('[data-lang-btn]').forEach(b => { b.innerHTML = lang.toUpperCase() + '<span class="sr"> — change language</span>' });
+  try { stPaint() } catch (e) {}
 }
 
 // ---------------- theme ----------------
@@ -1222,7 +1223,35 @@ function initEms(root) {
   box.addEventListener('pointerenter', () => { hold = true; clearTimeout(t) }); box.addEventListener('pointerleave', () => { hold = false; loop() });
   document.addEventListener('visibilitychange', loop);
 }
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); try { initMotion(root) } catch (e) {} }
+
+// ---------- "Where is my application?" ----------
+const ST_T = {
+  en: { steps: ['Received', 'Call', 'Interview', 'Result', 'Placed'], received: 'Received. Our team will call you — keep your phone on.', noanswer: 'We called but couldn’t reach you. Keep your phone on; we’ll try again.', invited: 'You were invited to come on site. Come at the time we gave you on the call.', closed: 'Closed after our call. Look at the other open jobs — you can apply again.', sms: 'We replied by SMS. Check your messages.', interview: 'Your interview is going on.', interviewed: 'Interviewed. The result comes soon.', qualified: 'Qualified! We’ll call you to meet the employer.', notselected: 'Not selected this time. Keep applying — your details stay with us.', meet: 'Invited to meet the employer. Come early and bring your documents.', placed: 'Placed — congratulations!', notplaced: 'Not placed this time. We keep your details for the next job.', none: 'No application found for this phone number and code. Check both, or apply now.', applied: 'Applied', updated: 'Updated', apply: 'See open jobs' },
+  fr: { steps: ['Reçue', 'Appel', 'Entretien', 'Résultat', 'Placé'], received: 'Reçue. Notre équipe va vous appeler — gardez votre téléphone allumé.', noanswer: 'Nous avons appelé sans vous joindre. Gardez votre téléphone allumé ; nous rappellerons.', invited: 'Vous êtes invité à venir sur place, à l’heure donnée au téléphone.', closed: 'Clôturée après notre appel. Regardez les autres offres — vous pouvez postuler à nouveau.', sms: 'Nous avons répondu par SMS. Regardez vos messages.', interview: 'Votre entretien est en cours.', interviewed: 'Entretien passé. Le résultat arrive bientôt.', qualified: 'Retenu ! Nous vous appellerons pour rencontrer l’employeur.', notselected: 'Non retenu cette fois. Continuez à postuler — nous gardons votre dossier.', meet: 'Invité à rencontrer l’employeur. Venez tôt avec vos documents.', placed: 'Placé — félicitations !', notplaced: 'Pas placé cette fois. Nous gardons votre dossier pour la prochaine offre.', none: 'Aucune candidature trouvée pour ce numéro et ce code. Vérifiez les deux, ou postulez maintenant.', applied: 'Envoyée le', updated: 'Mis à jour', apply: 'Voir les offres' },
+  rw: { steps: ['Yakiriwe', 'Guhamagarwa', 'Ikiganiro', 'Igisubizo', 'Wabonye akazi'], received: 'Ubusabe bwakiriwe. Itsinda ryacu rizaguhamagara — gumana telefoni ifunguye.', noanswer: 'Twaraguhamagaye ntitwakubona. Gumana telefoni ifunguye; tuzongera.', invited: 'Watumiwe kuza aho dukorera, ku isaha twakubwiye kuri telefoni.', closed: 'Byarangiye nyuma yo kuguhamagara. Reba akandi kazi — ushobora kongera gusaba.', sms: 'Twagusubije kuri SMS. Reba ubutumwa bwawe.', interview: 'Ikiganiro cyawe kirakomeje.', interviewed: 'Wakoze ikiganiro. Igisubizo kiraza vuba.', qualified: 'Watsinze! Tuzaguhamagara uhure n’umukoresha.', notselected: 'Ntiwatoranyijwe iki gihe. Komeza usabe — amakuru yawe turayabika.', meet: 'Watumiwe guhura n’umukoresha. Ngwino kare uzane impapuro zawe.', placed: 'Wabonye akazi — turagushimiye!', notplaced: 'Ntiwabonye uyu mwanya. Tubika amakuru yawe ku kazi gakurikira.', none: 'Nta busabe bubonetse kuri iyi nimero n’iyi kode. Bigenzure, cyangwa usabe ubu.', applied: 'Byoherejwe', updated: 'Byavuguruwe', apply: 'Reba akazi gafunguye' } };
+Object.assign(T.rw, { 'nav.status': 'Ubusabe bwanjye', 'st.h': 'Ubusabe bwanjye bugeze he?', 'st.p': 'Andika nimero ya telefoni wasabishije. Kugira ngo ubusabe bwawe bukomeze kuba ibanga, ongeraho imibare 4 ya nyuma y’indangamuntu yawe — cyangwa umwaka wavutsemo niba utaratanze indangamuntu.', 'st.phone': 'Nimero ya telefoni', 'st.code': 'Imibare 4 ya nyuma y’indangamuntu cyangwa umwaka wavutsemo', 'st.go': 'Reba', 'st.note': 'Intambwe zivugururwa n’itsinda ryacu i Kigali, akenshi mu minota mike. Ubusabe bw’amezi 5 ashize ni bwo bugaragara.' });
+Object.assign(T.fr, { 'nav.status': 'Ma candidature', 'st.h': 'Où en est ma candidature ?', 'st.p': 'Tapez le numéro avec lequel vous avez postulé. Pour garder vos candidatures privées, ajoutez les 4 derniers chiffres de votre carte d’identité — ou votre année de naissance si vous n’avez pas donné de numéro d’identité.', 'st.phone': 'Numéro de téléphone', 'st.code': '4 derniers chiffres de l’ID ou année de naissance', 'st.go': 'Vérifier', 'st.note': 'Les étapes sont mises à jour par notre équipe à Kigali, en général en quelques minutes. Les candidatures des 5 derniers mois sont affichées.' });
+let ST_LAST = null;
+function stPaint() {
+  const box = $('[data-st-res]'); if (!box || !ST_LAST) return; const L = ST_T[lang] || ST_T.en, d = t => new Date(t).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (!ST_LAST.list.length) { box.innerHTML = `<div class="st-none"><p>${L.none}</p><a class="btn btn-p" href="/jobs/">${L.apply}</a></div>`; return }
+  box.innerHTML = ST_LAST.list.map(x => `<article class="st-card ${x.end ? 'is-end' : ''} ${x.c === 'placed' ? 'is-win' : ''}"><header><h2>${esc(x.p)}</h2><small>${L.applied} ${d(x.t)}</small></header>
+    <ol class="st-track" aria-label="${L.steps.join(', ')}">${L.steps.map((s, i) => `<li class="${i < x.s ? 'done' : i === x.s ? 'now' : ''}" ${i === x.s ? 'aria-current="step"' : ''}><i></i><span>${s}</span></li>`).join('')}</ol>
+    <p class="st-say">${L[x.c] || ''}</p></article>`).join('') + (ST_LAST.updated ? `<p class="muted st-up">${L.updated} ${new Date(ST_LAST.updated).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>` : '');
+}
+function initStatus(root = document) {
+  const f = $('[data-st-form]', root); if (!f || f.dataset.on) return; f.dataset.on = 1;
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const err = $('[data-st-err]', f), b = $('button', f), v = Object.fromEntries(new FormData(f)); err.textContent = '';
+    if (String(v.phone).replace(/\D/g, '').length < 9) { err.textContent = lang === 'rw' ? 'Andika nimero ya telefoni yuzuye.' : lang === 'fr' ? 'Écrivez un numéro de téléphone complet.' : 'Write your full phone number.'; return }
+    if (!/^\d{4}$/.test(String(v.code).trim())) { err.textContent = lang === 'rw' ? 'Andika imibare 4.' : lang === 'fr' ? 'Écrivez 4 chiffres.' : 'Write 4 digits.'; return }
+    b.disabled = true;
+    try { const r = await fetch('/api/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: v.phone, code: String(v.code).trim() }) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Try again in a minute.'); ST_LAST = j; stPaint(); buzz && buzz(8) }
+    catch (x) { err.textContent = x.message === 'Failed to fetch' ? 'You seem to be offline.' : x.message } finally { b.disabled = false }
+  });
+}
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); try { initMotion(root) } catch (e) {} }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });

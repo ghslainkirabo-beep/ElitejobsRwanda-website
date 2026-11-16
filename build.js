@@ -129,7 +129,7 @@ ${body}
     <a class="ft-line" href="tel:${site.phones[0].raw}">${I.phone}<span><b>${site.phones[0].display}</b><small data-i18n="c.call">Call</small></span></a>
   </div>
   <nav class="ft-col" aria-label="Footer"><h2 class="ft-h" data-i18n="ft.site">Explore</h2>
-    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
+    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
   </nav>
   <div class="ft-col"><h2 class="ft-h" data-i18n="ft.follow">Follow us</h2>
     <div class="ft-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="icon-btn" href="${site.social.channel.url}" rel="noopener" target="_blank" aria-label="WhatsApp channel: ${esc(site.social.channel.name)}">${icon('channel')}</a>` : ''}</div>
@@ -667,6 +667,21 @@ function savedPage() {
 </div></section><script type="application/json" id="sv-fields">${JSON.stringify(F).replace(/</g, '\\u003c')}</script>`;
   return page({ pageId: 'saved', canonical: '/saved/', title: `Saved — ${site.name}`, desc: 'Jobs, fields and kinds of work you saved on this device.', body, noindex: true });
 }
+function statusPage() {
+  const body = `<section class="sec st-page" aria-labelledby="sth"><div class="wrap st-wrap">
+  <h1 id="sth" class="h2" data-i18n="st.h">Where is my application?</h1>
+  <p class="muted st-lead" data-i18n="st.p">Type the phone number you applied with. To keep your applications private, add the last 4 digits of your national ID — or your year of birth if you didn't give an ID.</p>
+  <form class="st-form" data-st-form novalidate>
+    <label><span data-i18n="st.phone">Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0788 123 456" required></label>
+    <label><span data-i18n="st.code">Last 4 ID digits or year of birth</span><input name="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" required></label>
+    <button class="btn btn-p" data-i18n="st.go">Check</button>
+    <p class="st-err" data-st-err role="alert"></p>
+  </form>
+  <div class="st-res" data-st-res aria-live="polite"></div>
+  <p class="muted st-note" data-i18n="st.note">Steps are updated by our team in Kigali, usually within a few minutes. Applications from the last 5 months are shown.</p>
+</div></section>`;
+  return page({ pageId: 'status', canonical: '/status/', title: `Where is my application? — ${site.name}`, desc: 'Check how far your Elite Jobs Rwanda application has gone: received, call, interview, result, placed.', body });
+}
 function privacyPage() {
   const body = `<div class="wrap"><article class="prose">
 <h1>Privacy</h1>
@@ -804,7 +819,7 @@ copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
+  'privacy/index.html': privacyPage(), 'status/index.html': statusPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
@@ -813,7 +828,7 @@ pages['guides/index.html'] = guidesIndex(); guides.forEach((g, i) => { pages[`gu
 for (const [rel, html] of Object.entries(pages)) write(rel, html);
 
 // search engines
-const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
+const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/status/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 // Kinyarwanda and French copies of every page (/rw/…, /fr/…): the same page with its interface words translated,
 // so Google can show each language to the people searching in it. Words without a translation stay in English.
 const T18 = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();

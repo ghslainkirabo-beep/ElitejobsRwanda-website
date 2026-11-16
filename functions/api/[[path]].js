@@ -14,8 +14,10 @@
 //   GET  /api/hub/inquiries       "Message us" requests (name + phone) the Hub hasn't collected yet
 //   POST /api/hub/inquiries/ack   the Hub has them: delete them here
 //   GET  /api/hub/applications (+ /:id/file/:k, /ack)   the full open-job applications, for Hub 1.7.6 and later
+//   POST /api/hub/status          application steps for "Where is my application?" (one-way codes, only what changed)
 //   POST /api/hub/quota           the application limit: on/off, free count, and how many each person has left (one-way phone codes)
 // Public: POST /api/inquire       the 4-chapter application for an open job (replaces WhatsApp): you, where & when, background, documents
+//         POST /api/status        "Where is my application?": phone + last 4 ID digits (or birth year) → the steps
 //         GET  /api/email-check   is this email address real enough to write to? (format, domain can receive mail, not disposable)
 //
 // The office Hub is never exposed to the internet: it calls this API, never the other way round.
@@ -45,6 +47,8 @@ async function setup(db) {
     // one message per phone per job for 14 days: a one-way fingerprint, never the number itself
     db.prepare(`CREATE TABLE IF NOT EXISTS inq_seen (k TEXT PRIMARY KEY, t INTEGER)`),
     // the application limit (job seeker plans): the Hub sends how many applications each person has left, by a one-way code of the phone
+    // "Where is my application?": the step each application has reached, under a one-way code of phone + ID digits or birth year
+    db.prepare(`CREATE TABLE IF NOT EXISTS st (h TEXT PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS qused (id TEXT PRIMARY KEY, h TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS inq_files (inq_id TEXT, k TEXT, mime TEXT, name TEXT, size INTEGER, data BLOB, PRIMARY KEY (inq_id, k))`)
@@ -113,6 +117,19 @@ export async function onRequest(ctx) {
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
     if (parts[0] === 'inquire' && parts.length === 1 && m === 'POST') return inquire(req, db);
+    if (parts[0] === 'status' && parts.length === 1 && m === 'POST') {
+      const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `st:${ip}:${Math.floor(now() / 36e5)}`;
+      const hit = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
+      if (hit && hit.n >= 20) return bad('Too many checks from this connection. Try again in an hour.', 429);
+      await db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()).run();
+      const b = await req.json().catch(() => ({})), ph = nine(b.phone), code = String(b.code || '').replace(/\D/g, '');
+      if (!ph) return bad('Write the phone number you applied with.');
+      if (code.length !== 4) return bad('Write the last 4 digits of your ID number, or your year of birth.');
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ejs:' + ph + '|' + code)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32);
+      const r = await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind(h).first();
+      let list = []; try { list = r ? JSON.parse(r.data) : [] } catch (e) {}
+      return json({ ok: true, list, updated: r ? r.t : 0 });
+    }
     if (parts[0] === 'email-check' && m === 'GET') {
       const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `em:${ip}:${Math.floor(now() / 36e5)}`;
       const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -165,6 +182,18 @@ export async function onRequest(ctx) {
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {
         await db.prepare(`DELETE FROM posts WHERE id=?`).bind(parts[2]).run();
+        return json({ ok: true });
+      }
+      if (parts[1] === 'status' && parts.length === 2 && m === 'POST') {
+        const b = await req.json().catch(() => ({})), ops = [];
+        for (const [h, v] of Object.entries(b.set && typeof b.set === 'object' ? b.set : {}).slice(0, 500)) {
+          if (!/^[a-f0-9]{32}$/.test(h) || !Array.isArray(v)) continue;
+          const list = v.slice(0, 12).map(x => ({ p: clean(x.p, 60), t: Number(x.t) || 0, s: Math.max(0, Math.min(4, Number(x.s) || 0)), c: clean(x.c, 16), end: x.end ? 1 : 0 }));
+          ops.push(db.prepare(`INSERT OR REPLACE INTO st (h,data,t) VALUES (?,?,?)`).bind(h, JSON.stringify(list), now()));
+        }
+        for (const h of (Array.isArray(b.del) ? b.del : []).slice(0, 2000)) if (/^[a-f0-9]{32}$/.test(h)) ops.push(db.prepare(`DELETE FROM st WHERE h=?`).bind(h));
+        ops.push(db.prepare(`DELETE FROM st WHERE t<?`).bind(now() - 160 * 864e5));
+        for (let i = 0; i < ops.length; i += 90) await db.batch(ops.slice(i, i + 90));
         return json({ ok: true });
       }
       if (parts[1] === 'quota' && parts.length === 2 && m === 'POST') {
