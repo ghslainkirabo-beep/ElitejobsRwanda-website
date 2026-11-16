@@ -622,7 +622,7 @@
 
   function build(title, field) {
     const t = String(title || 'this job').trim(), f = FIELD[field] ? field : 'Other';
-    const fm = F.find(x => x.re.test(t)) || null, b = fm || GENERIC;
+    const fi = F.findIndex(x => x.re.test(t)), fm = fi >= 0 ? F[fi] : null, b = fm || GENERIC;
     let resp = b.resp.slice(), must = b.must.slice(), nice = b.nice.slice(), qs = b.qs.slice(), lvl = 'Experienced';
     if (LEAD.test(t)) {
       lvl = 'Leadership';
@@ -637,7 +637,7 @@
     if (lvl === 'Leadership' && fm && !/\b(lead|run|manag|plans and organises)/i.test(b.ov)) ov += ' As a leader, you also run the team, plan the work and answer for the results.';
     if (lvl === 'Entry level' && fm) ov += ' It is a good way in: many people start here and grow with experience.';
     return {
-      title: t, field: f, family: !!fm, level: lvl, overview: ov,
+      title: t, field: f, family: !!fm, famId: fi, level: lvl, overview: ov,
       responsibilities: resp.map(x => sub(x, t, f)), mustHave: must.map(x => sub(x, t, f)), niceToHave: nice.map(x => sub(x, t, f)),
       qualifications: sub(b.quals, t, f), skills: b.skills, day: b.day, conditions: FIELD[f].cond, wear: FIELD[f].wear,
       interview: qs.map(([q, a]) => ({ q: sub(q, t, f), a: sub(a, t, f) })), path: b.path,

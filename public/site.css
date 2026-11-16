@@ -2530,3 +2530,33 @@ a.tg-r:active{transform:scale(.985)}
 
 .jbody{--jv-bg:var(--mist);--jv-card:var(--paper);--jv-sep:var(--line);--jv-ink:var(--ink);--jv-ink2:var(--ink-2);--jv-ink3:var(--ink-3);--jv-acc:var(--brand)}
 .jbody .jv-qs{max-width:720px;margin-bottom:14px}.jbody .jv-time{margin:6px 0 10px}
+/* Job view as a dictionary entry: serif headword, part-of-speech line, numbered sections and senses */
+.jv-hero h2{font-family:ui-serif,"New York","Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:700;letter-spacing:-.025em;font-size:clamp(38px,8vw,52px)}
+.jv-pos{margin:10px 0 0;font-size:15px;font-weight:550;opacity:.92}
+.jv-pos i{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-style:italic;font-weight:500}
+.jv-num{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:750;font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif}
+.t-def{background:#0A84FF}.t-skills{background:#AF52DE}.t-pay{background:#34C759}.t-rel{background:#8E8E93}
+.t-match{background:#30D158}
+.jv-navin a{display:inline-flex;align-items:center;gap:7px}
+.jv-navin a b{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-size:13px;font-weight:700;color:var(--jv-ink3)}
+.jv-senses{counter-reset:sense;list-style:none}
+.jv-senses li{counter-increment:sense;position:relative;display:flex;gap:12px;padding:13px 16px;line-height:1.42;font-size:16px;color:var(--jv-ink)}
+.jv-senses li::after{content:counter(sense);order:-1;flex:none;width:20px;font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:700;font-size:16px;color:var(--jv-acc)}
+.jv-senses li+li::before{content:"";position:absolute;top:0;left:48px;right:0;height:.5px;background:var(--jv-sep)}
+.jv-also{margin-top:4px}
+.jv-tags button{font:inherit;font-size:14px;font-weight:600;padding:8px 13px;border-radius:999px;border:0;cursor:pointer;background:color-mix(in srgb,var(--jv-acc) 12%,var(--jv-card));color:var(--jv-ink);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.jv-tags button:active{transform:scale(.95)}
+.jv-dl{display:grid;grid-template-columns:auto 1fr;margin:0;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--jv-ink) 3.5%,var(--jv-card))}
+.jv-dl dt,.jv-dl dd{margin:0;padding:13px 16px;font-size:16px;line-height:1.4}
+.jv-dl dt{color:var(--jv-ink3);font-weight:600}
+.jv-dl dd{color:var(--jv-ink);font-weight:600;text-align:right}
+.jv-dl dt:not(:first-of-type),.jv-dl dd:not(:first-of-type){box-shadow:inset 0 .5px 0 var(--jv-sep)}
+.jv-links{display:block}
+.jv-links button{position:relative;width:100%;display:flex;align-items:center;gap:10px;padding:14px 16px;border:0;background:none;font:inherit;font-size:16px;font-weight:550;color:var(--jv-ink);text-align:left;cursor:pointer}
+.jv-links button span{flex:1}
+.jv-links button svg{width:18px;height:18px;color:var(--jv-ink3);transform:rotate(-90deg)}
+.jv-links button+button::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--jv-sep)}
+.jv-links button:active{background:color-mix(in srgb,var(--jv-ink) 6%,transparent)}
+.jv-ring .val[stroke-dasharray^="0 "]{opacity:0}
+.jv-paynote{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--jv-ink) 3.5%,var(--jv-card));margin-top:0}
+.jv-dl+.jv-paynote{margin-top:10px}
