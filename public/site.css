@@ -2382,7 +2382,7 @@ a.tg-r:active{transform:scale(.985)}
 .chips.mo-hold,.chips.mo-hold .chip a{animation-play-state:paused}
 .ft{position:relative;overflow:hidden}
 .ft-word{pointer-events:none;user-select:none;text-align:center;line-height:.78;margin:28px 0 -0.12em;font-weight:820;letter-spacing:-.065em;font-size:clamp(72px,17vw,260px);
-  opacity:.2}
+  opacity:.17}
 .ft-word span{display:inline-block;padding:0 .04em;color:transparent;
   /* Kigali in the letters, like a shadow: hills, Mount Kigali, the towers and the dome */
   background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
@@ -2391,15 +2391,5 @@ a.tg-r:active{transform:scale(.985)}
 @keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}
 /* light mode: a little more contrast so Kigali reads inside the letters */
-:root:not([data-theme="dark"]) .ft-word{opacity:.3}
+:root:not([data-theme="dark"]) .ft-word{opacity:.22}
 :root:not([data-theme="dark"]) .ft-word span{background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 34%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
-/* the wordmark as a Kigali dusk: glowing sky in the letters, the city in silhouette, windows lit */
-.ft-word,:root:not([data-theme="dark"]) .ft-word{opacity:1}
-.ft-word span,:root:not([data-theme="dark"]) .ft-word span,:root[data-theme="dark"] .ft-word span{
-  background:url(/img/kigali-sky-dusk.svg) center top/100% 100% no-repeat,
-    linear-gradient(180deg,#DDD6FE 0%,#A78BFA 20%,#7C3AED 36%,#4F46E5 46%,#0EA5E9 53%,#22D3EE 58%,#A5F3FC 61%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 18px 40px color-mix(in srgb,#7C3AED 28%,transparent))}
-:root[data-theme="dark"] .ft-word span{filter:drop-shadow(0 -6px 26px color-mix(in srgb,#7C3AED 40%,transparent))}
-:root[data-theme="dark"] .ft-word span{background:url(/img/kigali-sky-dusk-dark.svg) center top/100% 100% no-repeat,
-    linear-gradient(180deg,#DDD6FE 0%,#A78BFA 20%,#7C3AED 36%,#4F46E5 46%,#0EA5E9 53%,#22D3EE 58%,#A5F3FC 61%);-webkit-background-clip:text;background-clip:text}
