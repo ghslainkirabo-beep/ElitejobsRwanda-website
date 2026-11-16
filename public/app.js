@@ -857,6 +857,8 @@ function posPreset(p) {
 const UA_DONE = { get() { try { return JSON.parse(localStorage.getItem('ej-applied') || '{}') } catch (e) { return {} } },
   has(p, pos) { return !!this.get()[p.id + '|' + String(pos).toLowerCase()] },
   add(p, pos) { try { const m = this.get(); m[p.id + '|' + String(pos).toLowerCase()] = Date.now(); localStorage.setItem('ej-applied', JSON.stringify(m)) } catch (e) {} } };
+const EJ_LIMIT = { fr: 'Vous n’avez plus de candidatures disponibles sur votre compte Elitejobs. Pour continuer à postuler, prenez un abonnement Elitejobs : passez à notre bureau à Kigali ou appelez le +250 782 091 442.',
+  rw: 'Amahirwe yawe yo gusaba akazi yarangiye. Kugira ngo ukomeze gusaba, fata ifatabuguzi rya Elitejobs: sura ibiro byacu i Kigali cyangwa uhamagare +250 782 091 442.' };
 const UA_DUP = { en: 'You already applied for this job. We have your application — please wait for our call.', rw: 'Wamaze gusaba aka kazi. Ubusabe bwawe twarabubonye — tegereza ko tuguhamagara.', fr: 'Vous avez déjà postulé à cette offre. Nous avons votre candidature — attendez notre appel.' };
 function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null]; UA.docs = { cv: null, dip: null };
@@ -955,6 +957,7 @@ document.addEventListener('submit', async e => {
   try {
     if (UA_DONE.has(UA.post, posValue())) throw new Error(UA_DUP[lang] || UA_DUP.en);
     const r = await fetch('/api/urgent/apply', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (j.limit) throw new Error(EJ_LIMIT[lang] || j.error);
     if (j.dup) { UA_DONE.add(UA.post, posValue()); throw new Error(lang === 'en' ? j.error : (UA_DUP[lang] || j.error)) }
     if (!r.ok) throw new Error(j.error || 'The application didn’t go through. Check your connection and try again.');
     UA_DONE.add(UA.post, posValue());
@@ -1735,6 +1738,7 @@ async function oaSend() {
   OA.busy = true; oaRender();
   try {
     const r = await fetch('/api/inquire', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (j.limit) throw new Error(EJ_LIMIT[lang] || j.error);
     if (!r.ok) throw new Error(j.error || T.err);
     const d = oaDigits(v.phone); OA.done = { again: !!j.again, nice: '0' + d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) }; OA.busy = false; oaKeep(); buzz([6, 30, 6, 30, 14]); oaSwap();
   } catch (x) { OA.busy = false; OA.err = x.message || T.err; oaRender(); buzz([10, 40, 10]) }

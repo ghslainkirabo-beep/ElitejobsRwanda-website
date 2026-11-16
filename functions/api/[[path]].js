@@ -14,6 +14,7 @@
 //   GET  /api/hub/inquiries       "Message us" requests (name + phone) the Hub hasn't collected yet
 //   POST /api/hub/inquiries/ack   the Hub has them: delete them here
 //   GET  /api/hub/applications (+ /:id/file/:k, /ack)   the full open-job applications, for Hub 1.7.6 and later
+//   POST /api/hub/quota           the application limit: on/off, free count, and how many each person has left (one-way phone codes)
 // Public: POST /api/inquire       the 4-chapter application for an open job (replaces WhatsApp): you, where & when, background, documents
 //         GET  /api/email-check   is this email address real enough to write to? (format, domain can receive mail, not disposable)
 //
@@ -43,6 +44,9 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS inquiries (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
     // one message per phone per job for 14 days: a one-way fingerprint, never the number itself
     db.prepare(`CREATE TABLE IF NOT EXISTS inq_seen (k TEXT PRIMARY KEY, t INTEGER)`),
+    // the application limit (job seeker plans): the Hub sends how many applications each person has left, by a one-way code of the phone
+    db.prepare(`CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, data TEXT, t INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS qused (id TEXT PRIMARY KEY, h TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS inq_files (inq_id TEXT, k TEXT, mime TEXT, name TEXT, size INTEGER, data BLOB, PRIMARY KEY (inq_id, k))`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
@@ -70,6 +74,19 @@ function sameSecret(a, b) {
   return d === 0;
 }
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// ---- the application limit ----
+// The Hub (the office) decides who has how many applications left and sends it here every minute. Applications made since
+// the Hub last collected them are counted here too (qused), so nobody gets past the limit between two collections.
+const nine = ph => { const d = String(ph || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : ''; };
+const qhash = async k => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ejq:' + k)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
+async function quotaLeft(db, phone) {
+  const q = await db.prepare(`SELECT data FROM quota WHERE id=1`).first(); let Q = null; try { Q = q ? JSON.parse(q.data) : null } catch (e) {}
+  const k = nine(phone); if (!Q || !Q.on || !k) return { on: false };
+  const h = await qhash(k), base = Q.people && Q.people[h] !== undefined ? Number(Q.people[h]) : Number(Q.free) || 0;
+  const u = await db.prepare(`SELECT COUNT(*) n FROM qused WHERE h=?`).bind(h).first();
+  return { on: true, h, left: base - ((u && u.n) || 0), free: Number(Q.free) || 0, subscribed: Q.people && Q.people[h] !== undefined && base > (Number(Q.free) || 0) };
+}
+const LIMIT_MSG = q => `You have no applications left on your Elitejobs account${q.free ? ` (everyone gets ${q.free} free)` : ''}. To keep applying, get an Elitejobs plan: visit our office in Kigali or call +250 782 091 442.`;
 
 export async function onRequest(ctx) {
   const { request: req, env, params } = ctx;
@@ -148,6 +165,17 @@ export async function onRequest(ctx) {
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {
         await db.prepare(`DELETE FROM posts WHERE id=?`).bind(parts[2]).run();
+        return json({ ok: true });
+      }
+      if (parts[1] === 'quota' && parts.length === 2 && m === 'POST') {
+        const b = await req.json().catch(() => ({})), people = {};
+        for (const [h, v] of Object.entries(b.people && typeof b.people === 'object' ? b.people : {}).slice(0, 200000)) if (/^[a-f0-9]{24}$/.test(h)) people[h] = Math.max(0, Math.min(100000, Math.floor(Number(v)) || 0));
+        const seen = (Array.isArray(b.seen) ? b.seen : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 2000);
+        await db.batch([
+          db.prepare(`INSERT OR REPLACE INTO quota (id,data,t) VALUES (1,?,?)`).bind(JSON.stringify({ on: !!b.on, free: Math.max(0, Math.min(100, Number(b.free) || 0)), people }), now()),
+          db.prepare(`DELETE FROM qused WHERE t<?`).bind(now() - 30 * 6e4),
+          ...seen.map(id => db.prepare(`DELETE FROM qused WHERE id=?`).bind(id))
+        ]);
         return json({ ok: true });
       }
       if (parts[1] === 'apps' && parts.length === 2 && m === 'GET') {
@@ -294,6 +322,7 @@ async function inquire(req, db) {
   const fp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(title.toLowerCase() + '|' + phone)))].map(x => x.toString(16).padStart(2, '0')).join('');
   const seen = await db.prepare(`SELECT t FROM inq_seen WHERE k=? AND t>?`).bind(fp, now() - 14 * 864e5).first();
   if (seen) return json({ ok: true, again: true });
+  const qt = await quotaLeft(db, phone); if (qt.on && qt.left <= 0) return json({ ok: false, limit: true, error: LIMIT_MSG(qt) }, 402);
   const id = rid('IQ');
   const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
     name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, callt, salary, edu, school: g('school', 100), exp, noexp,
@@ -302,6 +331,7 @@ async function inquire(req, db) {
     db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),
     ...await Promise.all(files.map(async ([key, file]) => db.prepare(`INSERT INTO inq_files (inq_id,k,mime,name,size,data) VALUES (?,?,?,?,?,?)`).bind(id, key, file.type, clean(file.name, 80), file.size, new Uint8Array(await file.arrayBuffer())))),
     db.prepare(`INSERT OR REPLACE INTO inq_seen (k,t) VALUES (?,?)`).bind(fp, now()),
+    ...(qt.on ? [db.prepare(`INSERT OR IGNORE INTO qused (id,h,t) VALUES (?,?,?)`).bind(id, qt.h, now())] : []),
     db.prepare(`DELETE FROM inq_seen WHERE t<?`).bind(now() - 14 * 864e5),
     db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now())
   ]);
@@ -359,8 +389,10 @@ async function apply(req, db) {
     const seen = await db.prepare(`SELECT k FROM applied WHERE k IN (${fp.map(() => '?').join(',')}) LIMIT 1`).bind(...fp).first();
     if (seen) return json({ ok: false, dup: true, error: `You already applied for ${data.position} here. We have your application — please wait for our call.` }, 409);
   }
+  const qt = await quotaLeft(db, data.phone); if (qt.on && qt.left <= 0) return json({ ok: false, limit: true, error: LIMIT_MSG(qt) }, 402);
   const id = rid('UA');
   await db.batch([
+    ...(qt.on ? [db.prepare(`INSERT OR IGNORE INTO qused (id,h,t) VALUES (?,?,?)`).bind(id, qt.h, now())] : []),
     ...fp.map(k => db.prepare(`INSERT OR IGNORE INTO applied (k,post_id,t) VALUES (?,?,?)`).bind(k, post.id, now())),
     db.prepare(`INSERT INTO apps (id,post_id,created,data) VALUES (?,?,?,?)`).bind(id, post.id, now(), JSON.stringify(data)),
     ...photos.map((p, n) => db.prepare(`INSERT INTO photos (app_id,n,mime,data) VALUES (?,?,?,?)`).bind(id, n, p.mime, p.data)),
