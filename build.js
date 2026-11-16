@@ -72,6 +72,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta property="og:image" content="${og}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -539,7 +540,7 @@ function jobPage(j) {
   ld.directApply = true;
   const body = `<div class="wrap jhero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><span aria-hidden="true">/</span><span>${esc(j.title)}</span></nav>
-  <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}" srcset="${img(j.image, 900)} 900w, ${img(j.image, 1600)} 1600w, ${img(j.image, 2400)} 2400w" sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}" srcset="${img(j.image, 640)} 640w, ${img(j.image, 900)} 900w, ${img(j.image, 1200)} 1200w, ${img(j.image, 1600)} 1600w, ${img(j.image, 2400)} 2400w" sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
     <div class="t"><div class="cat">${esc(catName(j.category))} in ${esc(j.location)}</div><h1>${esc(j.title)}</h1></div></div>
 </div>
 <div class="wrap jbody">
@@ -652,14 +653,20 @@ function privacyPage() {
 <h1>Privacy</h1>
 <p>This page explains what ${esc(site.name)} does with information you share with us when you look for work or hire staff.</p>
 <h2>What we collect</h2>
-<p>When you contact us on WhatsApp, by phone or by email, we receive what you choose to send: usually your name, phone number, CV and the job you're interested in.</p>
-<p>This website does not use advertising trackers. It stores two small settings on your device (light or dark look, and language) so the site remembers them.</p>
+<p><b>When you apply on this website</b>, we receive what you type and upload in the application: your name, phone and WhatsApp numbers, email, gender, date of birth, national ID number, where you live and where you want to work, the shifts and days you can work, the salary you expect, your education and work experience, three photos of you, and, if you add them, your CV and a certificate. Short applications for urgent jobs ask for less: your name, phone, where you live, your experience, when you can start, photos and, for some jobs, a CV.</p>
+<p><b>When you leave your number, message us on WhatsApp, call or email</b>, we receive what you choose to send.</p>
+<p><b>Your photos</b> are checked for the camera details saved inside the file (for example the camera model and the date taken), to help us spot edited or generated pictures. A person always makes the final decision.</p>
+<p><b>On your device</b>, this site remembers a few things only in your own browser: the jobs you saved, the jobs you already applied for, your language, light or dark look, the ticks on a job's "Before you apply" list, and the details you typed in an application, so your next application is filled in for you. These stay on your device and are not sent to us; clearing your browser's data for this site removes them. This website does not use advertising trackers and does not set cookies.</p>
 <h2>Why we use it</h2>
-<p>Only to find you a suitable job: to contact you, arrange interviews and share your CV with employers for roles you have applied for.</p>
+<p>Only to find you work: to check your application, call you, arrange interviews, and share your details with an employer for a job you applied for. We do not sell your information.</p>
+<h2>Who can see it</h2>
+<p>Our staff, in our own internal system, each only as far as their role needs (for example, the people who call applicants or run interviews). Opening a CV or certificate, and downloading personal details, is recorded. Employers see your details only for the jobs you applied for.</p>
+<h2>Services we use</h2>
+<p>The website runs on Cloudflare, which carries the pages and the applications to us. Job photos are loaded from Unsplash, so your browser connects to it to show them. If you contact us on WhatsApp, WhatsApp's own terms apply to that chat.</p>
 <h2>How long we keep it</h2>
-<p>We keep your details while we're helping you find work. Ask us at any time to see, correct or delete what we hold about you.</p>
+<p>We keep your application in our records so we can contact you about this and future jobs. Ask us at any time to see, correct or delete what we hold about you, and we will.</p>
 <h2>Your rights</h2>
-<p>Under Rwanda's law on the protection of personal data and privacy (Law No. 058/2021), you can ask to access, correct or delete your personal data, or object to how it is used. Email <a href="mailto:${site.email}">${site.email}</a>.</p>
+<p>Under Rwanda's law on the protection of personal data and privacy (Law No. 058/2021), you can ask to access, correct or delete your personal data, or object to how it is used. Email <a href="mailto:${site.email}">${site.email}</a> or call us.</p>
 <p class="muted">Last updated ${TODAY}.</p>
 </article></div>`;
   return page({ pageId: 'privacy', canonical: '/privacy/', title: `Privacy — ${site.name}`, desc: `How ${site.name} handles the information you share with us.`, body });
