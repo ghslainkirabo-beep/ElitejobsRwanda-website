@@ -2345,3 +2345,45 @@ a.tg-r:active{transform:scale(.985)}
   --lg:rgba(44,44,48,.52);--lg-strong:rgba(38,38,42,.78)}
 
 :root[data-theme="dark"] .ctile.ct-ask{--a:#1E293B;--b:#070B16}
+/* motion: a saved item flies into Saved, and the Saved tab answers with a small bounce */
+.sv-fly{position:fixed;z-index:9999;width:26px;height:26px;pointer-events:none;color:var(--brand,#7C3AED);filter:drop-shadow(0 6px 12px color-mix(in srgb,var(--brand,#7C3AED) 45%,transparent));will-change:transform,opacity}
+.sv-fly svg{width:100%;height:100%;fill:currentColor}
+.sv-land{animation:svLand .65s cubic-bezier(.34,1.56,.64,1)}
+.sv-land svg{animation:svLandIc .65s cubic-bezier(.34,1.56,.64,1)}
+@keyframes svLand{0%{transform:none}35%{transform:translateY(-3px) scale(1.06)}100%{transform:none}}
+@keyframes svLandIc{0%{transform:none}35%{transform:scale(1.3)}100%{transform:none}}
+.fact b[data-count],.kc-num b[data-count]{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.sv-land,.sv-land svg{animation:none}}
+/* ==========================================================================
+   Motion pack: weather type, cards that sell on hover, specs that pin on,
+   grab-and-throw roles, the footer that climbs. Motion only; calm mode skips it.
+   ========================================================================== */
+.mo-w{display:inline-block;white-space:nowrap}
+.mo-c{display:inline-block;opacity:0;filter:blur(10px);transform:translate(calc(var(--x) * .6em),-.5em) rotate(calc(var(--x) * 18deg)) scale(1.15)}
+.mo-go .mo-c{animation:moSnow 1.25s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 26ms)}
+@keyframes moSnow{60%{filter:blur(0)}to{opacity:1;filter:none;transform:none}}
+.mo-card{position:relative;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.job:hover .mo-card{transition-duration:.15s}
+.kc.mo-card:hover{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition-duration:.15s}
+.mo-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;transition:opacity .35s;
+  background:radial-gradient(42% 52% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.34),rgba(255,255,255,0) 70%);mix-blend-mode:soft-light}
+.job:hover .mo-sheen,.kc:hover .mo-sheen{opacity:1}
+.job:hover .go{transform:translateY(-2px);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.mo-cover img{animation:moSettle 1.6s cubic-bezier(.16,1,.3,1) both}
+.mo-cover .t>*{animation:moRise .9s cubic-bezier(.16,1,.3,1) both}.mo-cover .t>:nth-child(2){animation-delay:.12s}
+@keyframes moSettle{from{transform:scale(1.12);filter:blur(6px) saturate(1.2)}to{transform:none;filter:none}}
+@keyframes moRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.mo-pin{opacity:0;transform:translateX(-14px)}
+.mo-pin.on{opacity:1;transform:none;transition:opacity .5s ease calc(var(--k) * 90ms),transform .6s cubic-bezier(.34,1.56,.64,1) calc(var(--k) * 90ms)}
+.mo-pin svg :is(path,circle){stroke-dasharray:1;stroke-dashoffset:1}
+.mo-pin.on svg circle{stroke-dashoffset:0;transition:stroke-dashoffset .5s ease calc(var(--k) * 90ms + .1s)}
+.mo-pin.on svg path{stroke-dashoffset:0;transition:stroke-dashoffset .35s ease calc(var(--k) * 90ms + .45s)}
+@media (hover:hover) and (pointer:fine){.orbit .chip a{cursor:grab;touch-action:none}.orbit .chip a.mo-drag{cursor:grabbing;box-shadow:0 18px 40px -16px rgba(0,0,0,.35),var(--shadow)}}
+.chips.mo-hold,.chips.mo-hold .chip a{animation-play-state:paused}
+.ft{position:relative;overflow:hidden}
+.ft-word{pointer-events:none;user-select:none;text-align:center;line-height:.78;margin:28px 0 -0.12em;font-weight:820;letter-spacing:-.065em;font-size:clamp(72px,17vw,260px);
+  opacity:.14}
+.ft-word span{display:inline-block;padding:0 .04em;background:linear-gradient(180deg,var(--ink) 10%,color-mix(in srgb,var(--ink) 0%,transparent) 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@supports (animation-timeline:view()){.ft-word span{display:inline-block;animation:moClimb linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
+@keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}

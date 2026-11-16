@@ -275,8 +275,8 @@ function home() {
       <button class="btn btn-g" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button>
     </div>
     <div class="facts">
-      <span class="fact"><b>${jobs.length}</b><span data-i18n="facts.roles">open roles</span></span>
-      <span class="fact"><b>${counts}</b><span data-i18n="facts.areas">job areas</span></span>
+      <span class="fact"><b data-count="${jobs.length}">${jobs.length}</b><span data-i18n="facts.roles">open roles</span></span>
+      <span class="fact"><b data-count="${counts}">${counts}</b><span data-i18n="facts.areas">job areas</span></span>
       <span class="fact"><b>Kigali</b><span data-i18n="facts.where">and across Rwanda</span></span>
     </div>
   </div>
@@ -482,7 +482,7 @@ function fieldCard(c, i, h = 3) {
   <div class="kc-bento" aria-hidden="true">
     <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=320&h=440&q=60">` : ''}</span>
     <span class="kc-t kc-job"><small>${open ? 'Open now' : 'Kind of work'}</small><b data-kc-a>${esc(ex[0] || c.name)}</b></span>
-    <span class="kc-t kc-num"><b>${n}</b><small>kinds of work</small></span>
+    <span class="kc-t kc-num"><b data-count="${n}">${n}</b><small>kinds of work</small></span>
     <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" src="${ph[1]}?auto=format&fit=crop&w=240&h=200&q=60">` : ''}<i>${icon(c.ic)}</i></span>
     <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
   </div>

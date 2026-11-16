@@ -169,12 +169,103 @@ function toggleSave(btn) {
   buzz(on ? [10, 30, 14] : 8);
   setSaved(on ? [id, ...saved] : saved.filter(x => x !== id));
   btn.classList.remove('pop'); void btn.offsetWidth; if (on) btn.classList.add('pop');
+  if (on) flyToSaved(btn);
   let name;
   if (id.startsWith('p:')) name = id.slice(2).split('|')[1];
   else if (id.startsWith('f:')) { const h = $('.kf-title'); name = h ? h.textContent : 'Field' }
   else { const j = (window.JOBS || []).find(j => j.id === id); name = j ? j.t : 'Job' }
   const L = document.documentElement.lang in SV_MSG.saved ? document.documentElement.lang : 'en';
   toast(on ? name + SV_MSG.saved[L] : SV_MSG.gone[L]);
+}
+
+// a saved item flies into Saved: a small heart leaves the button and lands on the Saved tab (or the top bar on wide screens)
+function flyToSaved(btn) {
+  if (reduce || !btn.animate) return;
+  const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden' };
+  const target = [...$$('.tabbar a[data-tab="saved"]'), ...$$('a[href="/saved/"]')].find(vis);
+  const a = btn.getBoundingClientRect(); if (!a.width) return;
+  let bx, by; if (target) { const t = target.getBoundingClientRect(); bx = t.left + t.width / 2; by = t.top + Math.min(t.height / 2, 18) } else { const h = $('header') ; const t = h ? h.getBoundingClientRect() : { right: innerWidth - 40, top: 10, height: 50 }; bx = t.right - 60; by = t.top + t.height / 2 }
+  const ax = a.left + a.width / 2, ay = a.top + a.height / 2, dx = bx - ax, dy = by - ay;
+  const h = document.createElement('div'); h.className = 'sv-fly'; h.innerHTML = HEART; h.style.left = ax + 'px'; h.style.top = ay + 'px';
+  document.body.append(h);
+  const lift = Math.min(-60, dy * .35 - 80);
+  const anim = h.animate([
+    { transform: 'translate(-50%,-50%) translate(0,0) scale(.6)', opacity: 0 },
+    { transform: `translate(-50%,-50%) translate(${dx * .18}px,${lift * .55}px) scale(1.25)`, opacity: 1, offset: .22 },
+    { transform: `translate(-50%,-50%) translate(${dx * .55}px,${lift + dy * .3}px) scale(1)`, opacity: 1, offset: .58 },
+    { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.35)`, opacity: .9 }
+  ], { duration: 820, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+  anim.onfinish = () => { h.remove(); if (target) { target.classList.remove('sv-land'); void target.offsetWidth; target.classList.add('sv-land'); setTimeout(() => target.classList.remove('sv-land'), 700) } };
+  anim.oncancel = () => h.remove();
+}
+
+// ---------------- motion pack (ideas from premium store sites, made for jobs) ----------------
+// Everything here is motion only: no content changes. Urgent adverts are never touched. Calm mode (reduced motion) skips it all.
+const MO = { fine: matchMedia('(hover:hover) and (pointer:fine)').matches };
+const isUrgent = el => !!el.closest('.urgent,.u-all,.u-pinbar,.ushare,.usheet,.ua,.uj');
+function afterIntro(fn) {
+  const h = document.documentElement; if (!h.classList.contains('intro') || h.classList.contains('intro-done')) return fn();
+  const mo = new MutationObserver(() => { if (!h.classList.contains('intro') || h.classList.contains('intro-done')) { mo.disconnect(); fn() } });
+  mo.observe(h, { attributes: true, attributeFilter: ['class'] });
+}
+function initMotion(root) {
+  if (reduce) return;
+  moWeather(root); moCards(root); moPins(root); moThrow(root); moFooter();
+}
+// type that moves like weather: the home headline settles letter by letter, like snow
+function moWeather(root) {
+  const h = $('.hero .display', root); if (!h || h.querySelector('.mo-c')) return;
+  const txt = h.textContent.trim(); let i = 0;
+  h.innerHTML = `<span class="sr">${esc(txt)}</span><span aria-hidden="true">` + txt.split(/(\s+)/).map(w => /^\s+$/.test(w) ? ' ' :
+    `<span class="mo-w">${[...w].map(ch => `<span class="mo-c" style="--i:${i++};--x:${(Math.random() * 2 - 1).toFixed(2)}">${esc(ch)}</span>`).join('')}</span>`).join('') + '</span>';
+  afterIntro(() => requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add('mo-go'))));
+}
+// every card sells on hover: the photo tilts toward the pointer and catches the light
+function moCards(root) {
+  if (!MO.fine) return;
+  $$('.job .ph, .kc', root).forEach(c => {
+    if (c.dataset.mo || isUrgent(c)) return; c.dataset.mo = 1; c.classList.add('mo-card');
+    if (!c.querySelector(':scope > .mo-sheen')) c.insertAdjacentHTML('beforeend', '<span class="mo-sheen" aria-hidden="true"></span>');
+    const host = c.closest('.job') || c;
+    host.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      c.style.setProperty('--rx', ((.5 - y) * 7).toFixed(2) + 'deg'); c.style.setProperty('--ry', ((x - .5) * 9).toFixed(2) + 'deg') });
+    host.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg') });
+  });
+}
+// specs pin on: on a job page the photo settles, then each requirement pins on and its tick draws itself
+function moPins(root) {
+  const cover = $('.jcover', root); if (cover && !cover.dataset.mo) { cover.dataset.mo = 1; cover.classList.add('mo-cover') }
+  const items = $$('.reqs li', root).filter(li => !li.dataset.mo); if (!items.length || !('IntersectionObserver' in window)) return;
+  items.forEach((li, k) => { li.dataset.mo = 1; li.classList.add('mo-pin'); li.style.setProperty('--k', k); $$('path,circle', li).forEach(p => p.setAttribute('pathLength', '1')) });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.add('on') } }), { threshold: .6 });
+  items.forEach(li => io.observe(li));
+}
+// grab and throw: the roles orbiting the logo can be grabbed, thrown, and they spring back into orbit
+function moThrow(root) {
+  if (!MO.fine) return;
+  $$('.orbit .chip a', root).forEach(a => {
+    if (a.dataset.mo) return; a.dataset.mo = 1;
+    let dx = 0, dy = 0, vx = 0, vy = 0, sx = 0, sy = 0, lx = 0, ly = 0, lt = 0, drag = false, moved = false, raf = 0;
+    const chips = a.closest('.chips'), put = () => { a.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px` };
+    a.addEventListener('dragstart', e => e.preventDefault());
+    a.addEventListener('pointerdown', e => { if (e.button) return; cancelAnimationFrame(raf); drag = true; moved = false; vx = vy = 0;
+      sx = e.clientX - dx; sy = e.clientY - dy; lx = e.clientX; ly = e.clientY; lt = performance.now(); try { a.setPointerCapture(e.pointerId) } catch (x) {} chips.classList.add('mo-hold') });
+    a.addEventListener('pointermove', e => { if (!drag) return; dx = e.clientX - sx; dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) > 6) { moved = true; a.classList.add('mo-drag'); buzz(4) }
+      const t = performance.now(), k = Math.max(8, t - lt); vx = (e.clientX - lx) / k * 16; vy = (e.clientY - ly) / k * 16; lx = e.clientX; ly = e.clientY; lt = t; put() });
+    const up = () => { if (!drag) return; drag = false; chips.classList.remove('mo-hold'); if (!moved) { dx = dy = 0; a.style.translate = ''; return }
+      const step = () => { vx = (vx - dx * .045) * .9; vy = (vy - dy * .045) * .9; dx += vx; dy += vy; put();
+        if (Math.abs(dx) + Math.abs(dy) + Math.abs(vx) + Math.abs(vy) > .4) raf = requestAnimationFrame(step); else { dx = dy = 0; a.style.translate = ''; a.classList.remove('mo-drag') } };
+      raf = requestAnimationFrame(step) };
+    a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
+    a.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false } }, true);
+  });
+}
+// the footer climbs: a big wordmark rises as the page ends
+function moFooter() {
+  const f = $('footer.ft'); if (!f || f.querySelector('.ft-word')) return;
+  f.insertAdjacentHTML('beforeend', '<div class="ft-word" aria-hidden="true"><span>EliteJobs</span></div>');
 }
 
 // ---------------- spotlight search ----------------
@@ -946,7 +1037,7 @@ function initScenes(root) {
   if (nums.length && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, to = +el.dataset.count, t0 = performance.now();
       const step = t => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 4))); el.textContent = v; if (k < 1) requestAnimationFrame(step); else buzz(4) }; el.textContent = '0'; requestAnimationFrame(step) }), { threshold: .6 });
-    nums.forEach(n => io.observe(n));
+    afterIntro(() => nums.forEach(n => io.observe(n)));
   }
 }
 
@@ -1128,7 +1219,7 @@ function initEms(root) {
   box.addEventListener('pointerenter', () => { hold = true; clearTimeout(t) }); box.addEventListener('pointerleave', () => { hold = false; loop() });
   document.addEventListener('visibilitychange', loop);
 }
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root) }
+function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); try { initMotion(root) } catch (e) {} }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
