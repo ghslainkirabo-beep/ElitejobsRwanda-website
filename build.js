@@ -131,7 +131,7 @@ ${body}
     <a class="ft-line" href="tel:${site.phones[0].raw}">${I.phone}<span><b>${site.phones[0].display}</b><small data-i18n="c.call">Call</small></span></a>
   </div>
   <nav class="ft-col" aria-label="Footer"><h2 class="ft-h" data-i18n="ft.site">Explore</h2>
-    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a>
+    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a><a href="/terms/" data-i18n="nav.terms">Terms</a>
   </nav>
   <div class="ft-col"><h2 class="ft-h" data-i18n="ft.follow">Follow us</h2>
     <div class="ft-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="icon-btn" href="${site.social.channel.url}" rel="noopener" target="_blank" aria-label="WhatsApp channel: ${esc(site.social.channel.name)}">${icon('channel')}</a>` : ''}</div>
@@ -227,7 +227,8 @@ const orgLd = {
   '@context': 'https://schema.org', '@type': 'EmploymentAgency', name: site.name, alternateName: ['EliteJobs', 'EliteJobsRwanda'],
   url: site.url, logo: site.url + '/icons/icon-512.png', image: site.url + '/img/og.png', email: site.email,
   telephone: site.phones[0].raw, address: { '@type': 'PostalAddress', streetAddress: 'BK Arena', addressLocality: 'Kigali', addressCountry: 'RW' },
-  openingHours: site.hours.ld, areaServed: 'RW', sameAs: [site.social.instagram, site.social.tiktok, site.social.channel.url].filter(Boolean)
+  openingHours: site.hours.ld, areaServed: { '@type': 'Country', name: 'Rwanda' }, slogan: site.tagline, knowsLanguage: ['en', 'rw', 'fr'],
+  contactPoint: site.phones.map(p => ({ '@type': 'ContactPoint', telephone: p.raw, contactType: 'customer service', areaServed: 'RW', availableLanguage: ['English', 'Kinyarwanda', 'French'] })), sameAs: [site.social.instagram, site.social.tiktok, site.social.channel.url].filter(Boolean)
 };
 
 // ---------- pages ----------
@@ -696,7 +697,9 @@ function privacyPage() {
 <p><b>When you apply on this website</b>, we receive what you type and upload in the application: your name, phone and WhatsApp numbers, email, gender, date of birth, national ID number, where you live and where you want to work, the shifts and days you can work, the salary you expect, your education and work experience, three photos of you, and, if you add them, your CV and a certificate. Short applications for urgent jobs ask for less: your name, phone, where you live, your experience, when you can start, photos and, for some jobs, a CV.</p>
 <p><b>When you leave your number, message us on WhatsApp, call or email</b>, we receive what you choose to send.</p>
 <p><b>Your photos</b> are checked for the camera details saved inside the file (for example the camera model and the date taken), to help us spot edited or generated pictures. A person always makes the final decision.</p>
-<p><b>On your device</b>, this site remembers a few things only in your own browser: the jobs you saved, the jobs you already applied for, your language, light or dark look, the ticks on a job's "Before you apply" list, and the details you typed in an application, so your next application is filled in for you. These stay on your device and are not sent to us; clearing your browser's data for this site removes them. This website does not use advertising trackers and does not set cookies.</p>
+<p><b>On your device</b>, this site remembers a few things only in your own browser: the jobs you saved, the jobs you already applied for, your language, light or dark look, the ticks on a job's "Before you apply" list, and the details you typed in an application, so your next application is filled in for you. These stay on your device and are not sent to us; clearing your browser's data for this site removes them.</p>
+<p><b>If you make an account</b>, we keep your name, your phone number, your password (stored scrambled, so nobody, not even our staff, can read it), the details you add to your profile and the CV you make or upload. To prove the phone is yours, our office sends you a code by SMS; the website forgets the code once it is used. Your account shows how far your applications have gone; the website only receives the step (for example "interview"), never notes about you.</p>
+<p><b>Cookies.</b> When you sign in, the website sets one cookie that keeps you signed in. It is needed for the account to work and is removed when you sign out. This website does not use advertising trackers or advertising cookies. We count visits with Cloudflare Web Analytics, which does not use cookies and does not follow you to other sites.</p>
 <h2>Why we use it</h2>
 <p>Only to find you work: to check your application, call you, arrange interviews, and share your details with an employer for a job you applied for. We do not sell your information.</p>
 <h2>Who can see it</h2>
@@ -704,12 +707,55 @@ function privacyPage() {
 <h2>Services we use</h2>
 <p>The website runs on Cloudflare, which carries the pages and the applications to us. Job photos are loaded from Unsplash, so your browser connects to it to show them. If you contact us on WhatsApp, WhatsApp's own terms apply to that chat.</p>
 <h2>How long we keep it</h2>
-<p>We keep your application in our records so we can contact you about this and future jobs. Ask us at any time to see, correct or delete what we hold about you, and we will.</p>
+<p>We keep your application in our records so we can contact you about this and future jobs. Ask us at any time to see, correct or delete what we hold about you, and we will. You can also delete your website account yourself, in My account.</p>
 <h2>Your rights</h2>
 <p>Under Rwanda's law on the protection of personal data and privacy (Law No. 058/2021), you can ask to access, correct or delete your personal data, or object to how it is used. Email <a href="mailto:${site.email}">${site.email}</a> or call us.</p>
 <p class="muted">Last updated ${TODAY}.</p>
 </article></div>`;
   return page({ pageId: 'privacy', canonical: '/privacy/', title: `Privacy — ${site.name}`, desc: `How ${site.name} handles the information you share with us.`, body });
+}
+function termsPage() {
+  const body = `<div class="wrap"><article class="prose">
+<h1>Terms of use</h1>
+<p>These terms explain how ${esc(site.name)} works with the people who use this website: people looking for work and businesses looking for staff. By using the website you agree to them. If something here is unclear, call or write to us before you go on.</p>
+<h2>Who we are</h2>
+<p>${esc(site.name)} is a recruitment agency in Kigali, Rwanda. We find work for job seekers and find staff for employers. Our office is at BK Arena, Kigali. You can reach us at <a href="mailto:${site.email}">${site.email}</a> or ${esc(site.phones[0].display)}.</p>
+<h2>Looking for work</h2>
+<ul>
+<li>Give true details. Your name, phone number, experience and documents must be your own and correct. Photos must be real photos of you, not edited or made by a computer.</li>
+<li>We check what you send. If details are false, we can stop the application and close the account.</li>
+<li>Applying does not promise you a job. We call the people who fit, arrange interviews, and the employer makes the final choice.</li>
+<li>We may limit how many applications one person can send, so every application gets real attention. If you reach the limit, the website tells you, and our office explains what you can do.</li>
+<li>Be on time for interviews we arrange, or tell us early if you cannot come.</li>
+</ul>
+<h2>Your account</h2>
+<ul>
+<li>One account per person, made with your own phone number.</li>
+<li>Keep your password to yourself. Nobody from ${esc(site.name)} will ever ask for it or for your SMS code.</li>
+<li>Nobody may enter or use another person's account.</li>
+<li>You can delete your account at any time in My account.</li>
+</ul>
+<h2>Hiring staff</h2>
+<ul>
+<li>Jobs you ask us to fill must be real, legal and paid as agreed with the person you hire.</li>
+<li>Use the details of the people we send you only to hire for that job. Do not share them or use them for anything else.</li>
+<li>We agree the details of our service with each employer before we start.</li>
+</ul>
+<h2>Not allowed</h2>
+<ul>
+<li>Posting or sending fake jobs or fake applications.</li>
+<li>Copying the website's job lists or people's details with programs, or trying to break into the website.</li>
+<li>Using the ${esc(site.name)} name to ask anyone for money. We never ask for money through a phone number or account that is not on this website. If someone does, tell us.</li>
+</ul>
+<h2>The website</h2>
+<p>We work to keep the jobs and information on this website correct and up to date, but a job can close or change before we update it. The ${esc(site.name)} name, logo and the words and pictures we made belong to us; job photos come from Unsplash under its licence.</p>
+<h2>Your information</h2>
+<p>How we collect and protect your information is explained on our <a href="/privacy/">Privacy</a> page.</p>
+<h2>Changes and law</h2>
+<p>We may update these terms; the date below shows the latest version. These terms follow the laws of Rwanda.</p>
+<p class="muted">Last updated ${TODAY}.</p>
+</article></div>`;
+  return page({ pageId: 'terms', canonical: '/terms/', title: `Terms of use — ${site.name}`, desc: `The rules for using ${site.name}: applying for work, your account, hiring staff, and what is not allowed.`, body });
 }
 function offlinePage() {
   const body = `<div class="wrap"><article class="prose"><h1 data-i18n="off.h">You're offline</h1><p data-i18n="off.p">Pages you opened before still work. Connect to the internet to see the latest jobs.</p><p><a class="btn btn-p" href="/" data-i18n="nav.home">Home</a></p></article></div>`;
@@ -825,16 +871,33 @@ copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
+  'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
 pages['careers/index.html'] = careersIndex(); careers.forEach((c, i) => { pages[`careers/${c.slug}/index.html`] = careerPage(c, i); });
 pages['guides/index.html'] = guidesIndex(); guides.forEach((g, i) => { pages[`guides/${g.slug}/index.html`] = guidePage(g, i); });
 for (const [rel, html] of Object.entries(pages)) write(rel, html);
+// for AI assistants (ChatGPT, Claude, Perplexity…): a plain summary of who we are and where things are, built from the same data as the pages
+fs.writeFileSync(path.join(OUT, 'llms.txt'), [
+  `# ${site.name}`, '',
+  `> ${site.name} is a recruitment agency in ${site.city}, Rwanda. It finds work for job seekers and staff for employers, mostly in hospitality, cleaning, security, driving and other everyday work, across ${careers.length} fields. Job seekers apply on the website in English, Kinyarwanda or French; a person from the team calls them and interviews take place at the office.`, '',
+  `- Office: ${site.address}`, `- Open: ${site.hours.days}, ${site.hours.time}`, `- Phone: ${site.phones.map(p => p.display).join(', ')}`, `- WhatsApp: ${site.whatsapp.map(w => w.display).join(', ')}`, `- Email: ${site.email}`,
+  `- Instagram: ${site.social.instagram}`, `- TikTok: ${site.social.tiktok}`, '',
+  '## Main pages', '',
+  `- [Open jobs](${site.url}/jobs/): every open job, searchable, with how to apply`,
+  `- [Careers](${site.url}/careers/): what each kind of work involves and how to start`,
+  `- [Guides](${site.url}/guides/): writing a CV, interviews, the first week, staying safe from job scams`,
+  `- [For employers](${site.url}/employers/): how to ask for staff`,
+  `- [Where is my application?](${site.url}/status/): check the step an application has reached`,
+  `- [My account](${site.url}/account/): applications, profile and CV for job seekers`,
+  `- [Contact](${site.url}/contact/)`, `- [Privacy](${site.url}/privacy/)`, `- [Terms](${site.url}/terms/)`, '',
+  '## Fields of work', '', ...careers.map(c => `- [${c.name || c.title || c.slug}](${site.url}/careers/${c.slug}/)`), '',
+  '## Guides', '', ...guides.map(g => `- [${g.title}](${site.url}/guides/${g.slug}/)`), ''
+].join('\n'));
 
 // search engines
-const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/account/', '/status/', '/privacy/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
+const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 // Kinyarwanda and French copies of every page (/rw/…, /fr/…): the same page with its interface words translated,
 // so Google can show each language to the people searching in it. Words without a translation stay in English.
 const T18 = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();
