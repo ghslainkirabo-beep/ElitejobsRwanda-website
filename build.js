@@ -326,6 +326,12 @@ ${urgentBlock()}
 
 ${pathsBlock()}
 
+<section class="sec jr-sec" aria-labelledby="jr-h"><div class="wrap">
+  <div class="sec-head"><h2 id="jr-h" class="h2" data-i18n="jr.h">From application to placement</h2><p class="muted" data-i18n="jr.p">What happens after you apply, step by step. You can follow every step yourself.</p></div>
+  <ol class="jr"><li><i aria-hidden="true">1</i><h3 data-i18n="jr.s1">Apply</h3><p data-i18n="jr.s1p">Online in four short steps, or on WhatsApp. It takes a few minutes.</p></li><li><i aria-hidden="true">2</i><h3 data-i18n="jr.s2">We call you</h3><p data-i18n="jr.s2p">A real person from our team calls to talk about the job. Not a machine.</p></li><li><i aria-hidden="true">3</i><h3 data-i18n="jr.s3">Interview</h3><p data-i18n="jr.s3p">You meet our interview team at our office, BK Arena in Kigali.</p></li><li><i aria-hidden="true">4</i><h3 data-i18n="jr.s4">Result</h3><p data-i18n="jr.s4p">We tell you the result, whether it is yes or not this time.</p></li><li><i aria-hidden="true">5</i><h3 data-i18n="jr.s5">Placed</h3><p data-i18n="jr.s5p">If it is a fit, we introduce you to the employer and you start.</p></li></ol>
+  <p class="jr-go"><a class="btn btn-p" href="/status/" data-i18n="jr.st">Where is my application?</a> <a class="btn btn-g" href="/account/" data-i18n="jr.ac">Open my account</a></p>
+</div></section>
+
 <section class="sec sk-sec" aria-labelledby="cx-hh"><div class="wrap">
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
   <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="${tileStyle(c)};--k:${i}">
@@ -878,6 +884,8 @@ careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage
 pages['careers/index.html'] = careersIndex(); careers.forEach((c, i) => { pages[`careers/${c.slug}/index.html`] = careerPage(c, i); });
 pages['guides/index.html'] = guidesIndex(); guides.forEach((g, i) => { pages[`guides/${g.slug}/index.html`] = guidePage(g, i); });
 for (const [rel, html] of Object.entries(pages)) write(rel, html);
+// for "Jobs for you" in My account: every field, the kinds of work in it, and the open jobs pages
+fs.writeFileSync(path.join(OUT, 'match.json'), JSON.stringify({ fields: careers.map(c => ({ s: c.slug, n: c.name, ic: c.ic, r: posOf(c), j: careerJobs(c).map(j => ({ id: j.id, t: j.title, l: j.location })) })) }));
 // for AI assistants (ChatGPT, Claude, Perplexity…): a plain summary of who we are and where things are, built from the same data as the pages
 fs.writeFileSync(path.join(OUT, 'llms.txt'), [
   `# ${site.name}`, '',

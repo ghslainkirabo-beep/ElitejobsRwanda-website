@@ -62,6 +62,10 @@ async function setup(db) {
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
   const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB']].filter(c => !cols.includes(c[0]));
   for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
+  // vf: the phone was proven (SMS code, or a code from our office). Accounts made before this column existed were all proven by SMS.
+  const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
+  if (!ucols.includes('gsub')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN gsub TEXT`).run(); } catch (e) {} }
+  if (!ucols.includes('vf')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN vf INTEGER DEFAULT 0`).run(); await db.prepare(`UPDATE users SET vf=1 WHERE ok=1`).run(); } catch (e) {} }
   ready = true;
 }
 const SAL = new Set(['month', 'week', 'day', 'hour', 'job']);
@@ -125,7 +129,7 @@ export async function onRequest(ctx) {
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
     if (parts[0] === 'inquire' && parts.length === 1 && m === 'POST') return inquire(req, db);
-    if (parts[0] === 'account') return account(req, db, parts);
+    if (parts[0] === 'account') return account(req, db, parts, env);
     if (parts[0] === 'status' && parts.length === 1 && m === 'POST') {
       const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `st:${ip}:${Math.floor(now() / 36e5)}`;
       const hit = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -204,7 +208,8 @@ export async function onRequest(ctx) {
       }
       // SMS codes for job seeker accounts: the Hub sends them from the office, then tells us; the plain code is forgotten at once
       if (parts[1] === 'sms-out' && parts.length === 2 && m === 'GET') {
-        const r = await db.prepare(`SELECT phone,why,plain,t FROM smscodes WHERE plain IS NOT NULL AND t>? ORDER BY t LIMIT 50`).bind(now() - 30 * 6e4).all();
+        if (!smsOn(env)) return json({ sms: [], off: true });
+        const r = await db.prepare(`SELECT phone,why,plain,t FROM smscodes WHERE plain IS NOT NULL AND why NOT IN ('office','email','msignup') AND t>? ORDER BY t LIMIT 50`).bind(now() - 30 * 6e4).all();
         return json({ sms: r.results.map(x => ({ phone: '0' + x.phone, why: x.why, code: x.plain, t: x.t })) });
       }
       if (parts[1] === 'sms-out' && parts[2] === 'ack' && m === 'POST') {
@@ -215,14 +220,21 @@ export async function onRequest(ctx) {
       // a CV made by our staff in the Hub's CV studio: it appears in the person's account, if they have one with this phone
       if (parts[1] === 'account-cv' && parts.length === 2 && m === 'POST') {
         const b = await req.json().catch(() => ({})), ph = nine(b.phone); if (!ph) return bad('No phone.');
-        const u = await db.prepare(`SELECT id,profile FROM users WHERE phone=? AND ok=1`).bind(ph).first(); if (!u) return json({ ok: true, sent: false });
+        const u = await db.prepare(`SELECT id,profile FROM users WHERE phone=? AND ok=1 AND vf=1`).bind(ph).first(); if (!u) return json({ ok: true, sent: false });
         const raw = JSON.stringify(b.d || {}); if (raw.length > 40000) return bad('Too large.');
         let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
         pr.hubcv = { d: JSON.parse(raw.replace(/[<>]/g, ' ')), tpl: clean(b.tpl, 20), fin: clean(b.fin, 20), t: now() };
         await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run(); return json({ ok: true, sent: true });
       }
+      if (parts[1] === 'reset-code' && m === 'POST') {
+        const b = await req.json().catch(() => ({})), ph = nine(b.phone); if (!ph) return bad('Write the person’s phone number.');
+        const u = await db.prepare(`SELECT id,name FROM users WHERE phone=?`).bind(ph).first(); if (!u) return bad('No website account uses this number.', 404);
+        const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+        await db.prepare(`INSERT OR REPLACE INTO smscodes (phone,code,why,t,tries,plain) VALUES (?,?,?,?,0,NULL)`).bind(ph, await sha('c:' + ph + code), 'office', now()).run();
+        return json({ ok: true, code, name: u.name, mins: 30 });
+      }
       if (parts[1] === 'accounts' && parts.length === 2 && m === 'GET') {
-        const r = await db.prepare(`SELECT COUNT(*) n, SUM(ok) v FROM users`).first(); return json({ total: r.n || 0, verified: r.v || 0 });
+        const r = await db.prepare(`SELECT COUNT(*) n, SUM(vf) v FROM users`).first(); return json({ total: r.n || 0, verified: r.v || 0, sms: smsOn(env) });
       }
       if (parts[1] === 'status' && parts.length === 2 && m === 'POST') {
         const b = await req.json().catch(() => ({})), ops = [];
@@ -290,12 +302,12 @@ export async function onRequest(ctx) {
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const sha = async t => hex(await crypto.subtle.digest('SHA-256', enc.encode(t)));
 async function pbk(pass, salt) { const k = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, k, 256)); }
-const nicePhone = k => '0' + k.slice(0, 3) + ' ' + k.slice(3, 6) + ' ' + k.slice(6);
+const nicePhone = k => k ? '0' + k.slice(0, 3) + ' ' + k.slice(3, 6) + ' ' + k.slice(6) : '';
 const cookie = (v, age) => `ejs=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
 async function me(req, db) {
   const m = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejs=([a-f0-9]{64})/); if (!m) return null;
   const s = await db.prepare(`SELECT uid FROM sessions WHERE k=? AND exp>?`).bind(await sha(m[1]), now()).first(); if (!s) return null;
-  return db.prepare(`SELECT id,phone,name,ok,created,profile,cv_name FROM users WHERE id=?`).bind(s.uid).first();
+  return db.prepare(`SELECT id,phone,name,ok,vf,gsub,created,profile,cv_name,(salt IS NOT NULL AND salt!='') AS haspw FROM users WHERE id=?`).bind(s.uid).first();
 }
 async function limit(db, key, max) {
   const k = `ac:${key}:${Math.floor(now() / 36e5)}`, h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -320,20 +332,85 @@ async function startSession(db, uid, extra = {}) {
   await db.batch([db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), uid, now() + 60 * 864e5), db.prepare(`DELETE FROM sessions WHERE exp<?`).bind(now())]);
   return json({ ok: true, ...extra }, 200, { 'Set-Cookie': cookie(t, 60 * 86400) });
 }
-const PROF = ['email', 'district', 'want', 'skills', 'about', 'gender', 'born', 'edu'];
-async function account(req, db, parts) {
+const PROF = ['email', 'district', 'want', 'skills', 'about', 'gender', 'born', 'edu', 'fields', 'roles', 'shift', 'start', 'exp', 'langs', 'done'];
+const PROF_LONG = { about: 500, skills: 300, roles: 400, fields: 200 };
+// SMS codes for accounts: off until the office has SMS credit. Turn on with the Cloudflare setting SMS_CODES = on.
+// While off, accounts open without a code; a number not proven by SMS (vf=0) never shows what the office holds for that number.
+const smsOn = env => !!env && env.SMS_CODES === 'on';
+// email codes (free): sent with Resend once the Cloudflare setting RESEND_API_KEY exists. Used to reset a password.
+const mailOn = env => !!env && !!env.RESEND_API_KEY;
+async function sendMail(env, to, subject, text, html) {   // env.MAIL_API is only for tests
+  const r = await fetch(env.MAIL_API || 'https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM || 'Elite Jobs Rwanda <no-reply@elitejobsrwanda.com>', to: [to], subject, text, ...(html ? { html } : {}) }) }).catch(() => null);
+  return !!(r && r.ok);
+}
+const maskMail = e => { const [a, d] = String(e).split('@'); return (a.length <= 2 ? a[0] + '•' : a.slice(0, 2) + '•'.repeat(Math.min(6, a.length - 2))) + '@' + d };
+// a 6-digit code by email (one a minute at most). why: 'msignup' to open the account, 'email' to set a new password.
+async function mailCode(db, env, phone, email, why) {
+  const old = await db.prepare(`SELECT t FROM smscodes WHERE phone=?`).bind(phone).first();
+  if (old && now() - old.t < 60e3) return { sent: false, wait: Math.max(1, Math.ceil((60e3 - (now() - old.t)) / 1e3)) };
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  await db.prepare(`INSERT OR REPLACE INTO smscodes (phone,code,why,t,tries,plain) VALUES (?,?,?,?,0,NULL)`).bind(phone, await sha('c:' + phone + code), why, now()).run();
+  const what = why === 'msignup' ? 'to open your account' : 'to set a new password';
+  const ok = await sendMail(env, email, `${code} is your Elite Jobs Rwanda code`,
+    `Hello,\n\nYour code ${what} on elitejobsrwanda.com is ${code}. It works for 30 minutes.\n\nIf you didn’t ask for this, ignore this email. Never share this code.\n\nElite Jobs Rwanda · BK Arena, Kigali · +250 782 091 442`,
+    `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1d1d1f"><p style="font-size:15px">Hello,</p><p style="font-size:15px">Your code ${what} on elitejobsrwanda.com:</p><p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:18px 0;color:#0A7A5A">${code}</p><p style="font-size:14px;color:#555">It works for 30 minutes. If you didn’t ask for this, ignore this email. Never share this code.</p><p style="font-size:13px;color:#888;margin-top:28px">Elite Jobs Rwanda · BK Arena, Kigali · +250 782 091 442</p></div>`);
+  if (!ok) await db.prepare(`DELETE FROM smscodes WHERE phone=?`).bind(phone).run();
+  return { sent: ok, wait: 60 };
+}
+async function account(req, db, parts, env) {
   const m = req.method, act = parts[1] || '', ip = req.headers.get('CF-Connecting-IP') || 'local';
   const body = m === 'POST' && act !== 'cv' ? await req.json().catch(() => ({})) : {};
+  if (act === 'cfg' && m === 'GET') return json({ google: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), sms: smsOn(env), mail: mailOn(env) });
+  // Sign in with Google: works once GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in Cloudflare. We only read the name and the email Google confirmed.
+  if (act === 'google') {
+    if (!env || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return Response.redirect(new URL('/account/', req.url), 302);
+    const back = new URL('/api/account/google/back', req.url).href, go = (to, set) => new Response(null, { status: 302, headers: { Location: to, ...(set ? { 'Set-Cookie': set } : {}) } });
+    if (!parts[2]) {
+      const st = hex(crypto.getRandomValues(new Uint8Array(16)));
+      const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: back, response_type: 'code', scope: 'openid email profile', state: st, prompt: 'select_account' });
+      return go('https://accounts.google.com/o/oauth2/v2/auth?' + q, `ejg=${st}; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+    }
+    const url = new URL(req.url), st = url.searchParams.get('state') || '', ck = ((req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejg=([a-f0-9]{32})/) || [])[1];
+    const clear = 'ejg=; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+    if (!ck || !sameSecret(st, ck) || !url.searchParams.get('code')) return go('/account/?g=fail', clear);
+    const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: back, grant_type: 'authorization_code' }) }).catch(() => null);
+    const tj = tr && tr.ok ? await tr.json().catch(() => ({})) : {};
+    let g = {}; try { g = JSON.parse(atob(String(tj.id_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) } catch (e) {}
+    if (!g.sub || g.aud !== env.GOOGLE_CLIENT_ID || !g.email || g.email_verified === false) return go('/account/?g=fail', clear);
+    const email = String(g.email).toLowerCase().slice(0, 120), gname = clean(g.name || email.split('@')[0], 60);
+    const cur = await me(req, db).catch(() => null);
+    let u = await db.prepare(`SELECT id FROM users WHERE gsub=?`).bind(g.sub).first(), next = '/account/';
+    if (!u && cur) { await db.prepare(`UPDATE users SET gsub=? WHERE id=?`).bind(g.sub, cur.id).run(); return go('/account/?g=linked', clear) }   // signed in already: Google is added to this account
+    if (!u) {
+      const id = rid('JS'), pr = { email }; await db.prepare(`INSERT INTO users (id,phone,name,pass,salt,ok,vf,gsub,created,profile) VALUES (?,NULL,?,'','',1,0,?,?,?)`).bind(id, gname, g.sub, now(), JSON.stringify(pr)).run();
+      u = { id }; next = '/account/?g=new';
+    }
+    const t = hex(crypto.getRandomValues(new Uint8Array(32)));
+    await db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), u.id, now() + 60 * 864e5).run();
+    const h = new Headers({ Location: next }); h.append('Set-Cookie', cookie(t, 60 * 86400)); h.append('Set-Cookie', clear);
+    return new Response(null, { status: 302, headers: h });
+  }
   if (act === 'signup' && m === 'POST') {
     if (!await limit(db, 'su:' + ip, 10)) return bad('Too many tries from this connection. Try again in an hour.', 429);
     const name = clean(body.name, 60), phone = nine(body.phone), pass = String(body.password || '');
     if (name.length < 3 || !/\s/.test(name)) return bad('Write your first and last name.');
     if (!phone || !/^7[2389]\d{7}$/.test(phone)) return bad('Write a Rwandan phone number, like 0788 123 456.');
     if (pass.length < 6) return bad('Choose a password of at least 6 characters.');
+    const email = clean(body.email, 120).toLowerCase(); if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return bad('Check your email address.');
+    if (!email && mailOn(env) && !smsOn(env)) return bad('Write your email address: we send your code there.');
     const ex = await db.prepare(`SELECT id,ok FROM users WHERE phone=?`).bind(phone).first();
     if (ex && ex.ok) return bad('This number already has an account. Sign in, or use “Forgot password”.', 409);
     const salt = hex(crypto.getRandomValues(new Uint8Array(16))), id = ex ? ex.id : rid('JS');
-    await db.prepare(`INSERT OR REPLACE INTO users (id,phone,name,pass,salt,ok,created,profile) VALUES (?,?,?,?,?,0,?,?)`).bind(id, phone, name, await pbk(pass, salt), salt, now(), '{}').run();
+    const on = smsOn(env);
+    await db.prepare(`INSERT OR REPLACE INTO users (id,phone,name,pass,salt,ok,vf,created,profile) VALUES (?,?,?,?,?,?,0,?,?)`).bind(id, phone, name, await pbk(pass, salt), salt, on ? 0 : 1, now(), JSON.stringify(email ? { email } : {})).run();
+    if (!on && mailOn(env)) {                                                          // codes by email: the account opens once the code from the email is typed
+      await db.prepare(`UPDATE users SET ok=0 WHERE id=?`).bind(id).run();
+      const r = await mailCode(db, env, phone, email, 'msignup');
+      if (!r.sent && r.wait === 60) return bad('We couldn’t send the email. Check the address and try again.', 502);
+      return json({ ok: true, verify: true, via: 'email', to: maskMail(email), phone: nicePhone(phone) });
+    }
+    if (!on) return startSession(db, id);                                              // no codes at all yet: the account opens at once
     await newCode(db, phone, 'signup');
     return json({ ok: true, verify: true, phone: nicePhone(phone) });
   }
@@ -341,21 +418,36 @@ async function account(req, db, parts) {
     const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
     if (!await limit(db, 'vf:' + phone, 12)) return bad('Too many tries. Try again in an hour.', 429);
     const u = await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first(); if (!u) return bad('Create your account first.', 404);
+    const why = ((await db.prepare(`SELECT why FROM smscodes WHERE phone=?`).bind(phone).first()) || {}).why;
     const e = await checkCode(db, phone, body.code); if (e) return bad(e);
     if (body.password) { const pass = String(body.password); if (pass.length < 6) return bad('Choose a password of at least 6 characters.'); const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
       await db.batch([db.prepare(`UPDATE users SET pass=?,salt=? WHERE id=?`).bind(await pbk(pass, salt), salt, u.id), db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id)]); }
-    await db.prepare(`UPDATE users SET ok=1 WHERE id=?`).bind(u.id).run();
+    await db.prepare(why === 'email' || why === 'msignup' ? `UPDATE users SET ok=1 WHERE id=?` : `UPDATE users SET ok=1,vf=1 WHERE id=?`).bind(u.id).run();   // SMS or a code from our office proves the phone; an email code does not
     return startSession(db, u.id);
   }
   if (act === 'resend' && m === 'POST') {
+    if (!smsOn(env)) {
+      if (!mailOn(env)) return json({ ok: true, sent: false, wait: 60, office: true });
+      const phone = nine(body.phone), u = phone && await db.prepare(`SELECT id,profile FROM users WHERE phone=?`).bind(phone).first();
+      if (!await limit(db, 'rs:' + ip, 10)) return bad('Too many tries. Try again in an hour.', 429);
+      let pr = {}; try { pr = JSON.parse((u && u.profile) || '{}') } catch (e) {}
+      if (!u || !pr.email) return json({ ok: true, sent: true, wait: 60 });            // the same answer for every number
+      const r = await mailCode(db, env, phone, pr.email, body.why === 'reset' ? 'email' : 'msignup'); return json({ ok: true, sent: r.sent, wait: r.wait });
+    }
     const phone = nine(body.phone), u = phone && await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first();
     if (!await limit(db, 'rs:' + ip, 10)) return bad('Too many tries. Try again in an hour.', 429);
-    if (u) await newCode(db, phone, body.why === 'reset' ? 'reset' : 'signup');
-    return json({ ok: true });                                                         // same answer either way: nobody learns which numbers have accounts
+    let wait = 60;
+    if (u && !await newCode(db, phone, body.why === 'reset' ? 'reset' : 'signup')) { const o = await db.prepare(`SELECT t FROM smscodes WHERE phone=?`).bind(phone).first(); wait = o ? Math.max(1, Math.ceil((60e3 - (now() - o.t)) / 1e3)) : 60; return json({ ok: true, sent: false, wait }) }
+    return json({ ok: true, sent: true, wait });                                        // a number without an account gets the same answer: nobody learns which numbers have accounts
   }
   if (act === 'forgot' && m === 'POST') {
     const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
     if (!await limit(db, 'fg:' + ip, 8)) return bad('Too many tries. Try again in an hour.', 429);
+    if (!smsOn(env)) {                                                                // no SMS yet: a code by email if the account has one, otherwise our office gives it
+      if (mailOn(env)) { const u = await db.prepare(`SELECT id,profile FROM users WHERE phone=?`).bind(phone).first(); let pr = {}; try { pr = JSON.parse((u && u.profile) || '{}') } catch (e) {}
+        if (u && pr.email) await mailCode(db, env, phone, pr.email, 'email'); }
+      return json({ ok: true, office: true, mail: mailOn(env), phone: nicePhone(phone) });   // the same answer for every number: nobody learns which have accounts or emails
+    }
     const u = await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first(); if (u) await newCode(db, phone, 'reset');
     return json({ ok: true, phone: nicePhone(phone) });
   }
@@ -363,8 +455,11 @@ async function account(req, db, parts) {
     const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
     if (!await limit(db, 'li:' + ip, 30) || !await limit(db, 'lp:' + phone, 10)) return bad('Too many tries. Try again in an hour, or use “Forgot password”.', 429);
     const u = await db.prepare(`SELECT id,pass,salt,ok FROM users WHERE phone=?`).bind(phone).first();
-    if (!u || u.pass !== await pbk(String(body.password || ''), u.salt)) return bad('The phone number or password is not right.', 401);
-    if (!u.ok) { await newCode(db, phone, 'signup'); return json({ ok: true, verify: true, phone: nicePhone(phone) }); }
+    if (!u || !u.salt || u.pass !== await pbk(String(body.password || ''), u.salt)) return bad('The phone number or password is not right.', 401);
+    if (!u.ok && smsOn(env)) { await newCode(db, phone, 'signup'); return json({ ok: true, verify: true, phone: nicePhone(phone) }); }
+    if (!u.ok && mailOn(env)) { const pr = JSON.parse((await db.prepare(`SELECT profile FROM users WHERE id=?`).bind(u.id).first()).profile || '{}');
+      if (pr.email) { await mailCode(db, env, phone, pr.email, 'msignup'); return json({ ok: true, verify: true, via: 'email', to: maskMail(pr.email), phone: nicePhone(phone) }); } }
+    if (!u.ok) await db.prepare(`UPDATE users SET ok=1 WHERE id=?`).bind(u.id).run();
     return startSession(db, u.id);
   }
   if (act === 'logout' && m === 'POST') {
@@ -375,15 +470,25 @@ async function account(req, db, parts) {
   const u = await me(req, db); if (!u || !u.ok) return bad('Sign in first.', 401);
   if (act === 'me' && m === 'GET') {
     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
-    const st = await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind(await sha('ejs:' + u.phone + '|acct').then(h => h.slice(0, 32))).first();
+    const proven = !!u.vf;                                                              // not proven: the office's records for this number stay hidden
+    const st = proven ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind(await sha('ejs:' + u.phone + '|acct').then(h => h.slice(0, 32))).first() : null;
     let apps = []; try { apps = st ? JSON.parse(st.data) : [] } catch (e) {}
+    if (!proven) delete pr.hubcv;
     const q = await quotaLeft(db, u.phone);
-    return json({ ok: true, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '' }, profile: pr, apps, updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: q.plan || null, unlimited: q.left > 9000 } : null });
+    return json({ ok: true, proven, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps, updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null });
+  }
+  if (act === 'phone' && m === 'POST') {                                              // a Google account adds its phone number (needed to apply and to follow applications)
+    if (u.phone) return bad('This account already has a phone number.');
+    const phone = nine(body.phone); if (!phone || !/^7[2389]\d{7}$/.test(phone)) return bad('Write a Rwandan phone number, like 0788 123 456.');
+    const ex = await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first();
+    if (ex) return bad('This number already has an account. Sign out, sign in with that number and its password, then use “Continue with Google” to join them.', 409);
+    await db.prepare(`UPDATE users SET phone=? WHERE id=?`).bind(phone, u.id).run(); return json({ ok: true, phone: nicePhone(phone) });
   }
   if (act === 'profile' && m === 'POST') {
-    const pr = {}; for (const k of PROF) pr[k] = clean(body[k], k === 'about' ? 500 : k === 'skills' ? 300 : 80);
+    let old = {}; try { old = JSON.parse(u.profile || '{}') } catch (e) {}
+    const pr = { ...old }; for (const k of PROF) if (body[k] !== undefined) pr[k] = clean(body[k], PROF_LONG[k] || 80);
     if (pr.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(pr.email)) return bad('Check your email address.');
-    const name = clean(body.name, 60); if (name.length < 3) return bad('Write your full name.');
+    const name = body.name === undefined ? u.name : clean(body.name, 60); if (name.length < 3) return bad('Write your full name.');
     await db.prepare(`UPDATE users SET name=?,profile=? WHERE id=?`).bind(name, JSON.stringify(pr), u.id).run(); return json({ ok: true });
   }
   if (act === 'cv' && m === 'POST') {
@@ -404,7 +509,7 @@ async function account(req, db, parts) {
   }
   if (act === 'delete' && m === 'POST') {
     const r = await db.prepare(`SELECT pass,salt FROM users WHERE id=?`).bind(u.id).first();
-    if (r.pass !== await pbk(String(body.password || ''), r.salt)) return bad('The password is not right.', 401);
+    if (r.salt ? r.pass !== await pbk(String(body.password || ''), r.salt) : String(body.password || '').trim().toUpperCase() !== 'DELETE') return bad(r.salt ? 'The password is not right.' : 'Type DELETE to confirm.', 401);
     await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
     return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
   }
@@ -412,7 +517,7 @@ async function account(req, db, parts) {
 }
 // a signed-in job seeker applying with their own (SMS-proven) phone: their account CV goes with the application if they didn't attach one
 async function accountFor(req, db, phone) {
-  const u = await me(req, db).catch(() => null); if (!u || !u.ok || u.phone !== nine(phone)) return null;
+  const u = await me(req, db).catch(() => null); if (!u || !u.ok || !u.vf || u.phone !== nine(phone)) return null;
   const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first();
   return { id: u.id, cv: r && r.cv ? { mime: r.cv_mime, name: r.cv_name || 'CV', data: new Uint8Array(r.cv) } : null };
 }
