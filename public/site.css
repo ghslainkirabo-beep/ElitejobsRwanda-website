@@ -2660,3 +2660,68 @@ a.tg-r:active{transform:scale(.985)}
 @media(max-width:560px){.cb-two,.cb-lang{grid-template-columns:1fr}}
 .cb-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cb-lang{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.cb-form .ac-f input,.cb-form .ac-f textarea,.cb-form .ac-f select,.ac-pf .ac-f input{width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:560px){.cb-two,.cb-lang{grid-template-columns:minmax(0,1fr)}}
+
+/* ==========================================================================
+   Calm & professional (Nov 2026): soft grey page, off-white panels, black text,
+   one green — only on what you can tap. No bands, no glows. Urgent hiring keeps its own pinned look.
+   ========================================================================== */
+:root{--hills:#0A7A5A}
+:root:not([data-theme="dark"]){--brand:#0A7A5A;--brand-hi:#0C8C68;--neon:#0A7A5A;--paper:#EEEEF1;--mist:#E0E0E5;--line:#D3D3D9;--glass:rgba(238,238,241,.8);--lg:rgba(238,238,241,.6);--lg-strong:rgba(238,238,241,.82);--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -16px rgba(0,0,0,.12)}
+:root[data-theme="dark"]{--brand:#30C48D;--brand-hi:#4FD3A2;--neon:#30C48D}
+:root:not([data-theme="dark"]) body{background:#E4E4E8}
+:root:not([data-theme="dark"]) .btn-p:not(:is(.urgent,.u-all,.u-pinbar,.ushare,.usheet,.ua,.uj) *){background:#0A7A5A;box-shadow:none}
+:root:not([data-theme="dark"]) .btn-p:not(:is(.urgent,.u-all,.u-pinbar,.ushare,.usheet,.ua,.uj) *):hover{background:#0C8C68}
+.hub{background:#0A7A5A;box-shadow:0 20px 50px -24px rgba(0,0,0,.35)}
+.hub::after{display:none}
+.glow{display:none}
+.in-coin{background:#0A7A5A!important;box-shadow:0 18px 40px -20px rgba(0,0,0,.3)!important}
+.chip i{background:#0A7A5A!important}
+.orbit .ring{border-color:rgba(0,0,0,.08)}
+.inq-art,.ac-mark,.ac-av,.cn-door-n{background:#0A7A5A}
+.ac-dual .ac-blade{background:#1D1D1F}
+.ac-dual .ac-blade::after{opacity:.12}
+.jv{--jv-acc:#0A7A5A}:root[data-theme="dark"] .jv{--jv-acc:#30C48D}
+.jv-hero{background:linear-gradient(160deg,#1D1D1F,#2C2C2E)!important}
+.jv-apply{background:#0A7A5A!important;box-shadow:none!important}
+.job .ph,.jcover{background:#E5E5EA}
+.st-card.is-win .st-track li:is(.done,.now) i{background:#0A7A5A!important;border-color:#0A7A5A!important;box-shadow:0 0 0 2px #0A7A5A!important}
+.st-card.is-win .st-track li:is(.done,.now)::before{background:#0A7A5A!important}.st-card.is-win .st-say{color:#0A7A5A;font-weight:600}
+
+/* Open jobs: a clean index on white, like a settings list */
+.fx{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.6fr);gap:clamp(32px,5vw,80px);align-items:start}
+.fx-side{position:sticky;top:110px;display:grid;gap:16px}
+.fx-side h2{margin:0;font-size:clamp(34px,4vw,48px);line-height:1.05;letter-spacing:-.03em;color:#1D1D1F}
+.fx-side p{margin:0;color:#6E6E73;font-size:17px;line-height:1.5;max-width:34ch}
+.fx-search input{flex:1;min-width:0;border:0;background:none;font:inherit;color:#1D1D1F;outline:none}.fx-search:focus-within{box-shadow:inset 0 0 0 2px #0A7A5A}
+.fx-search{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:12px;background:#EEEEF1;box-shadow:inset 0 0 0 1px #D3D3D9;color:#86868B;font-size:15px}
+.fx-search svg{width:17px;height:17px}
+.fx-tot{display:flex;gap:28px;margin-top:4px}.fx-tot b{display:block;font-size:28px;letter-spacing:-.03em;color:#1D1D1F;font-variant-numeric:tabular-nums}.fx-tot span{font-size:13px;color:#86868B}
+.fx-all{justify-self:start;color:#0A7A5A;font-weight:600;text-decoration:none;font-size:15px;display:inline-flex;align-items:center;gap:4px}
+.fx-all i{display:none}
+.fx-list{list-style:none;margin:0;padding:6px 0;background:#EEEEF1;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fx-list li{position:relative}.fx-list li+li::before{content:'';position:absolute;top:0;left:92px;right:22px;height:1px;background:#D3D3D9}
+.fx-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto 20px;gap:18px;align-items:center;padding:14px 22px;color:#1D1D1F;text-decoration:none;transition:background .2s}
+.fx-row:hover{background-color:#E8E8EC}
+.fx-th{width:52px;height:52px;border-radius:12px;overflow:hidden;background:#E4E4E8;display:grid;place-items:center;color:#6E6E73}
+.fx-th img{width:100%;height:100%;object-fit:cover}
+.fx-th{position:relative}.fx-th svg{width:22px;height:22px}.fx-th img{position:absolute;inset:0}
+.fx-t .fx-n{display:block;margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:#1D1D1F}
+.fx-t small{display:block;margin-top:3px;color:#86868B;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-m{display:flex;align-items:center;gap:14px;font-size:14px;color:#86868B;white-space:nowrap}
+.fx-open{color:#0A7A5A;font-weight:600}
+.fx-go{color:#C7C7CC;display:grid;place-items:center}
+.fx-row:hover .fx-go{color:#86868B}
+@media(max-width:900px){.fx{grid-template-columns:1fr}.fx-side{position:static}.fx-row{grid-template-columns:44px minmax(0,1fr) 16px;padding:12px 16px}.fx-th{width:44px;height:44px}.fx-m{grid-column:2;grid-row:2}.fx-go{grid-row:1/3;grid-column:3}.fx-list li+li::before{left:76px;right:16px}}
+
+:root:not([data-theme="dark"]) .fx-th{background:#E0E0E5}
+.fx-side .h2{margin:0}
+.fx-full{margin-top:18px}
+.fx-two{display:grid;grid-template-columns:1fr 1fr;column-gap:0;margin-top:22px}
+.fx-two li+li::before{left:92px}
+.fx-two li:nth-child(2)::before{display:none}
+@media(min-width:901px){.fx-two li:nth-child(odd){border-right:1px solid #D3D3D9}}
+@media(max-width:900px){.fx-two{grid-template-columns:1fr}.fx-two li:nth-child(2)::before{display:block}}
+:root[data-theme="dark"] .fx-list{background:var(--paper)}:root[data-theme="dark"] .fx-t .fx-n,:root[data-theme="dark"] .fx-side h2,:root[data-theme="dark"] .fx-tot b{color:var(--ink)}
+:root[data-theme="dark"] .fx-list li+li::before{background:var(--line)}:root[data-theme="dark"] .fx-search{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}:root[data-theme="dark"] .fx-search input{color:var(--ink)}
+:root[data-theme="dark"] .fx-row:hover{background-color:var(--mist)}:root[data-theme="dark"] .fx-th{background:var(--mist)}:root[data-theme="dark"] .fx-open,:root[data-theme="dark"] .fx-all{color:#30C48D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx-list{background:var(--paper)}:root:not([data-theme="light"]) .fx-t .fx-n,:root:not([data-theme="light"]) .fx-side h2,:root:not([data-theme="light"]) .fx-tot b{color:var(--ink)}:root:not([data-theme="light"]) .fx-list li+li::before{background:var(--line)}:root:not([data-theme="light"]) .fx-search{background:var(--paper)}:root:not([data-theme="light"]) .fx-search input{color:var(--ink)}:root:not([data-theme="light"]) .fx-open,:root:not([data-theme="light"]) .fx-all{color:#30C48D}}

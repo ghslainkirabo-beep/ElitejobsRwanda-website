@@ -65,7 +65,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ['en', 'rw', 'fr'].map(l => `\n<link rel="alternate" hreflang="${l}" href="${site.url}${l === 'en' ? '' : '/' + l}${canonical || '/'}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${url}">`}
-<meta name="theme-color" content="#F5F5F7" data-theme-color>
+<meta name="theme-color" content="#E4E4E8" data-theme-color>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -304,11 +304,16 @@ ${urgentBlock()}
   <p class="sr">${esc(STATEMENT)}</p>
 </div></section>
 
-<section class="sec kc-sec" id="jobs" aria-labelledby="jobs-h"><div class="wrap">
-  <div class="sec-head"><h2 id="jobs-h" class="h2" data-i18n="jobs.h">Open jobs</h2><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>.</p></div>
-  <div class="kc-grid">${careers.slice(0, 8).map(fieldCard).join('')}</div>
-  <p class="kc-all"><a class="btn btn-p" href="/jobs/"><span data-i18n="kc.all">See all fields</span> (${careers.length})</a></p>
-</div></section>
+<section class="sec fx-sec" id="jobs" aria-labelledby="jobs-h"><div class="wrap"><div class="fx">
+  <div class="fx-side">
+    <h2 id="jobs-h" class="h2" data-i18n="jobs.h">Open jobs</h2>
+    <p data-i18n="fx.p">${careers.length} fields of work in Kigali and across Rwanda. Pick yours to see every position and who is hiring now.</p>
+    <form class="fx-search" action="/jobs/" role="search">${I.search}<label class="sr" for="fx-q">Find any job</label><input id="fx-q" name="q" type="search" placeholder="Find any job: waiter, driver, cashier…" autocomplete="off"></form>
+    <div class="fx-tot"><div><b>${jobs.length}</b><span data-i18n="fx.now">open now</span></div><div><b>${totalPos}</b><span data-i18n="kc.k">kinds of work</span></div><div><b>${careers.length}</b><span data-i18n="kc.f">fields</span></div></div>
+    <a class="fx-all" href="/jobs/"><span data-i18n="kc.all">See all fields</span> (${careers.length})</a>
+  </div>
+  <ul class="fx-list">${careers.slice(0, 8).map(c => fieldRow(c, `/jobs/field/${c.slug}/`)).join('')}</ul>
+</div></div></section>
 
 <section class="sec" aria-labelledby="m-h"><div class="wrap">
   <div class="match">
@@ -325,12 +330,10 @@ ${urgentBlock()}
 
 ${pathsBlock()}
 
-<section class="sec sk-sec" aria-labelledby="cx-hh"><div class="wrap">
+<section class="sec fx-sec fx-careers" aria-labelledby="cx-hh"><div class="wrap">
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
-  <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="${tileStyle(c)};--k:${i}">
-    <div class="sk-l"><span class="sk-ic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
-    <div class="sk-r" aria-hidden="true">${fieldPhotos(c).length ? `<div class="sk-ph">${fieldPhotos(c).slice(0, 3).map(u => `<span><img alt="" loading="lazy" decoding="async" src="${u}?auto=format&fit=crop&w=360&h=460&q=60"></span>`).join('')}</div>` : ''}<div class="sk-chips">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></div></a>`).join('')}</div>
-  <div class="cta-row" style="margin-top:28px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
+  <ul class="fx-list fx-two">${careers.slice(0, 8).map(c => fieldRow(c, `/careers/${c.slug}/`)).join('')}</ul>
+  <div class="cta-row" style="margin-top:24px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
 </div></section>
 <section class="sec nm-sec" aria-label="Elite Jobs in numbers"><div class="wrap nm">
   ${[[jobs.length, 'open jobs right now', '/jobs/'], [totalPos, 'kinds of work we place', '/careers/'], [careers.length, 'career fields', '/careers/'], [guides.length, 'free guides', '/guides/']].map(([n, l, u]) => `<a class="nm-i" href="${u}"><b data-count="${n}">${n}</b><span>${esc(l)}</span></a>`).join('')}
@@ -481,6 +484,16 @@ function fieldPhotos(c) {
   return [...new Set(out)].slice(0, 6);
 }
 function fieldExamples(c) { const open = careerJobs(c).map(j => j.title); return [...new Set([...open, ...posOf(c)])].slice(0, 12); }
+// a field as one calm row: photo (or its icon), name, its main jobs, what's open, how many kinds of work
+const CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function fieldRow(c, href, h = 3) {
+  const ex = fieldExamples(c), ph = fieldPhotos(c), open = careerJobs(c).length, n = posOf(c).length;
+  return `<li><a class="fx-row" href="${href}" data-fx-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}">
+  <span class="fx-th" aria-hidden="true">${icon(c.ic)}${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=160&h=160&q=60">` : ''}</span>
+  <span class="fx-t"><h${h} class="fx-n">${esc(c.name)}</h${h}><small>${esc(ex.slice(0, 4).join(' · '))}</small></span>
+  <span class="fx-m">${open ? `<span class="fx-open"><span data-i18n-n="${open}">${open}</span> <span data-i18n="fx.open">open</span></span>` : ''}<span>${n} <span data-i18n="kc.k">kinds of work</span></span></span>
+  <span class="fx-go">${CHEV}</span></a></li>`;
+}
 function fieldCard(c, i, h = 3) {
   const ex = fieldExamples(c), ph = fieldPhotos(c), open = careerJobs(c).length, n = posOf(c).length;
   const data = esc(JSON.stringify({ ex, ph }));
@@ -497,10 +510,10 @@ function fieldCard(c, i, h = 3) {
 }
 function jobsPage() {
   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
-  const body = `<section class="sec kc-sec" style="padding-top:92px" aria-labelledby="jh"><div class="wrap">
-  <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
-  <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
-  <div class="kc-grid" data-kc-grid>${careers.map((c, i) => fieldCard(c, i, 2)).join('')}</div>
+  const body = `<section class="sec fx-sec fx-page" style="padding-top:92px" aria-labelledby="jh"><div class="wrap">
+  <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field to see every position inside it:</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
+  <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job: waiter, driver, cashier…" autocomplete="off"></label>
+  <ul class="fx-list fx-full" data-kc-grid>${careers.map(c => fieldRow(c, `/jobs/field/${c.slug}/`, 2)).join('')}</ul>
   <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px">${I.msg}<span data-i18n="cta.msg">Message us</span></button></div>
 </div></section>`;
   return page({ pageId: 'jobs', canonical: '/jobs/', title: `Open jobs in Kigali and Rwanda — ${careers.length} fields — ${site.name}`, desc: `${careers.length} fields and ${total} kinds of work: ${careers.slice(0, 6).map(c => c.name).join(', ')} and more. ${jobs.length} open now. Apply in four short chapters.`, body,
@@ -805,7 +818,7 @@ function guidePage(g, i) {
 function notFound() {
   const body = `<section class="sec" style="padding-top:92px"><div class="wrap">
   <div class="sec-head"><h1 class="h2">This page isn't here.</h1><p class="muted">The job may have been filled, or the link is wrong. Search for the work you want, or pick a field.</p></div>
-  <form class="cx-search kc-search" action="/jobs/" method="get" role="search">${I.search}<label class="sr" for="nf-q">Find any job</label><input id="nf-q" name="q" type="search" placeholder="Find any job — waiter, driver…" autocomplete="off"></form>
+  <form class="cx-search kc-search" action="/jobs/" method="get" role="search">${I.search}<label class="sr" for="nf-q">Find any job</label><input id="nf-q" name="q" type="search" placeholder="Find any job: waiter, driver, cashier…" autocomplete="off"></form>
   <div class="kc-grid">${careers.slice(0, 8).map((c, i) => fieldCard(c, i, 2)).join('')}</div>
   <p class="kc-all"><a class="btn btn-p" href="/jobs/"><span data-i18n="kc.all">See all fields</span> (${careers.length})</a></p>
 </div></section>`;
@@ -860,7 +873,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nSitema
 // installable app
 write('manifest.webmanifest', JSON.stringify({
   name: site.name, short_name: 'EliteJobs', description: 'Open jobs in Kigali. Apply in minutes.', id: '/', start_url: '/?source=app', scope: '/',
-  display: 'standalone', background_color: '#F5F5F7', theme_color: '#F5F5F7', lang: 'en',
+  display: 'standalone', background_color: '#E4E4E8', theme_color: '#E4E4E8', lang: 'en',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
