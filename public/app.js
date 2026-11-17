@@ -400,7 +400,7 @@ async function loadUrgent(force) {
 }
 // 0 = Monday … 6 = Sunday. Each day has its own way of advertising; it changes by itself at 00:00 and loops every week.
 // ?stage=0…6 in the address previews another day.
-function urgMotion() { const q = new URLSearchParams(location.search).get('stage'); return q !== null && /^[0-6]$/.test(q) ? +q : (new Date().getDay() + 6) % 7 }
+function urgMotion() { const q = new URLSearchParams(location.search).get('stage'); return q !== null && /^[0-7]$/.test(q) ? +q : 7 }   // 7: the liquid glass lens, every day
 const UST_NAMES = ['Duo', 'Cinema', 'Deck', 'Poster', 'Orbit', 'Bento', 'Spotlight'];
 // the picture of a post, for backgrounds and the cards beside the main one
 function urgPic(p) { if (!p) return ''; if (p.kind !== 'card') return p.img || ''; const ph = ejPhotos(EJ_TPL[p.tpl] ? p.tpl : 'gen', p.title, p.meta); return ph[0] ? ph[0].u : '' }
@@ -446,6 +446,130 @@ const UST = [
     <div class="s6-bottom">${U_TEXT('b')}<div class="c1-row">${U_APPLY('l')}${U_CLOCK('r')}</div>${U_DOTS}</div>
     <ul class="s6-ring" data-u-list aria-label="All urgent jobs"></ul></div>`
 ];
+
+// ---- the liquid glass lens (every day): a row of every urgent job, a glass lens lands on one, and everything about it shows below ----
+const UL_T = {
+  en: { pay: 'Pay', a: { month: 'a month', day: 'a day', week: 'a week', hour: 'an hour' }, neg: 'negotiable', atInt: 'At interview', negot: 'Negotiable', place: 'Place', left: 'Time left to apply', d1: 'day', dN: 'days', who: 'Who can apply', women: 'Women', men: 'Men', any: 'Anyone', need: 'Needed', nneed: 'Not needed', ppl1: 'person', pplN: 'people', needed: 'Needed', work: 'Work', cv: 'CV', dip: 'Diploma', exp: 'Experience', edu: 'Education', get: 'You also get', ask: 'They ask for', poster: 'See the full poster', prev: 'Previous', next: 'Next', listen: 'Listen to this job', call: 'Call us', of: 'of', snd: 'Click sound' },
+  fr: { pay: 'Salaire', a: { month: 'par mois', day: 'par jour', week: 'par semaine', hour: 'de l’heure' }, neg: 'négociable', atInt: 'À l’entretien', negot: 'Négociable', place: 'Lieu', left: 'Temps pour postuler', d1: 'jour', dN: 'jours', who: 'Qui peut postuler', women: 'Femmes', men: 'Hommes', any: 'Tout le monde', need: 'Demandé', nneed: 'Pas demandé', ppl1: 'personne', pplN: 'personnes', needed: 'Recherchées', work: 'Travail', cv: 'CV', dip: 'Diplôme', exp: 'Expérience', edu: 'Études', get: 'Vous recevez aussi', ask: 'Ils demandent', poster: 'Voir l’affiche entière', prev: 'Précédent', next: 'Suivant', listen: 'Écouter cette offre', call: 'Nous appeler', of: 'sur', snd: 'Son des clics' },
+  rw: { pay: 'Umushahara', a: { month: 'ku kwezi', day: 'ku munsi', week: 'ku cyumweru', hour: 'ku isaha' }, neg: 'biraganirwaho', atInt: 'Mu kiganiro', negot: 'Biraganirwaho', place: 'Aho ari', left: 'Igihe gisigaye cyo gusaba', d1: 'umunsi', dN: 'iminsi', who: 'Abemerewe gusaba', women: 'Abagore', men: 'Abagabo', any: 'Bose', need: 'Irakenewe', nneed: 'Ntikenewe', ppl1: 'umuntu', pplN: 'abantu', needed: 'Bakenewe', work: 'Akazi', cv: 'CV', dip: 'Impamyabumenyi', exp: 'Uburambe', edu: 'Amashuri', get: 'Uzabona kandi', ask: 'Basaba', poster: 'Reba ifoto yose y’itangazo', prev: 'Ibanza', next: 'Ikurikira', listen: 'Umva aka kazi', call: 'Duhamagare', of: 'kuri', snd: 'Ijwi rito' } };
+const ulT = () => UL_T[lang] || UL_T.en;
+const UL_I = { pay: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>', pin: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', ppl: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.2c2.4.2 4 1.8 4.5 4.8"/>',
+  clk: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', who: '<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20c.8-4 3.3-6 6.5-6s5.7 2 6.5 6"/>', doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 15.5h5"/>', cap: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.5"/>',
+  food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16.5 3c-1.7 1.4-2.5 3.6-2.5 6.5h3V21"/>', star: '<path d="M12 4l2.3 5 5.2.5-4 3.5 1.2 5.2L12 15.6 7.3 18.2 8.5 13l-4-3.5 5.2-.5z"/>', chk: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  tel: '<path d="M6.5 3.5l3 .5 1.3 4-2 1.5a11 11 0 0 0 5.7 5.7l1.5-2 4 1.3.5 3a2 2 0 0 1-2 2.3A17 17 0 0 1 4.2 5.5a2 2 0 0 1 2.3-2z"/>', spark: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', bag: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5M3.5 12.5h17"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', l: '<path d="M15 6l-6 6 6 6"/>', r: '<path d="M9 6l6 6-6 6"/>', snd: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>' };
+const ulIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UL_I[k]}</svg>`;
+const ulNice = t => String(t || '').toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
+const ulDays = p => Math.max(0, Math.ceil((p.expires - Date.now()) / 864e5));
+const ulPlace = p => (p.kind === 'card' && p.meta && p.meta.loc) || p.place || 'Kigali';
+const ulPic = p => p.kind === 'card' ? urgPic(p) : (p.thumb || p.img || '');
+function ulPay(p) {
+  const L = ulT(), m = p.meta;
+  if (!m || (!m.salMin && !m.salMax)) return { b: /negot/i.test(p.text || '') ? L.negot : L.atInt, s: L.pay };
+  const f = n => n.toLocaleString('en-US');
+  return { b: (m.salMin && m.salMax ? f(m.salMin) + '–' + f(m.salMax) : f(m.salMin || m.salMax)) + ' RWF', s: L.pay + ', ' + (L.a[m.per] || L.a.month) + (m.neg ? ', ' + L.neg : '') };
+}
+function ulFacts(p) {
+  const L = ulT(), m = p.meta || {}, r = p.rules || {}, d = ulDays(p), pay = ulPay(p), out = [];
+  out.push(['pay', esc(pay.b), pay.s, 'yes']);
+  out.push(['pin', esc(ulNice(ulPlace(p))), L.place]);
+  out.push(['clk', `<span class="ul-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="z" cx="12" cy="12" r="9" stroke-dasharray="56.5" stroke-dashoffset="${(56.5 * (1 - Math.min(1, d / 30))).toFixed(1)}"/></svg>${d} ${d === 1 ? L.d1 : L.dN}</span>`, L.left, d <= 3 ? 'warn' : '']);
+  out.push(['who', r.gender === 'f' ? L.women : r.gender === 'm' ? L.men : L.any, L.who]);
+  if (m.openings) out.push(['ppl', m.openings + ' ' + (m.openings === 1 ? L.ppl1 : L.pplN), L.needed]);
+  if (m.type) out.push(['bag', esc(m.type), L.work]);
+  out.push(['doc', r.cv ? L.need : L.nneed, L.cv, r.cv ? 'yes' : 'no']);
+  out.push(['cap', r.dip ? L.need : L.nneed, L.dip, r.dip ? 'yes' : 'no']);
+  if (m.exp) out.push(['spark', esc(m.exp), L.exp]);
+  if (m.edu) out.push(['cap', esc(m.edu), L.edu]);
+  return out;
+}
+function ulSay(p) {
+  const r = p.rules || {}, m = p.meta || {}, pay = ulPay(p), d = ulDays(p), fr = lang === 'fr';
+  if (fr) return [ulNice(p.title) + ', à ' + ulNice(ulPlace(p)) + '.', pay.b.includes('RWF') ? 'Le salaire est de ' + pay.b.replace('–', ' à ').replace('RWF', 'francs rwandais') + ', ' + pay.s.replace(/^[^,]*, /, '') + '.' : 'Le salaire se décide à l’entretien.',
+    r.gender === 'f' ? 'Seules les femmes peuvent postuler.' : r.gender === 'm' ? 'Seuls les hommes peuvent postuler.' : 'Tout le monde peut postuler.', r.cv ? 'Apportez votre CV.' : 'Aucun CV demandé.', r.dip ? 'Un diplôme est demandé.' : '',
+    'Il reste ' + d + ' jours pour postuler. Appuyez sur Postuler.'].filter(Boolean).join(' ');
+  const pe = ulPay(Object.assign({}, p)), en = (() => { const L = UL_T.en, mm = p.meta; if (!mm || (!mm.salMin && !mm.salMax)) return 'The pay is agreed at the interview.'; const f = n => n.toLocaleString('en-US'); return 'The pay is ' + (mm.salMin && mm.salMax ? f(mm.salMin) + ' to ' + f(mm.salMax) : f(mm.salMin || mm.salMax)) + ' Rwandan francs ' + (L.a[mm.per] || L.a.month) + (mm.neg ? ', negotiable' : '') + '.' })(); void pe;
+  return [ulNice(p.title) + ', in ' + ulNice(ulPlace(p)) + '.', en, r.gender === 'f' ? 'Only women can apply.' : r.gender === 'm' ? 'Only men can apply.' : 'Anyone can apply.', r.cv ? 'Bring your CV.' : 'No CV is needed.', r.dip ? 'A diploma is needed.' : '',
+    (m.ben || []).length ? 'You also get: ' + m.ben.join(', ') + '.' : '', m.openings > 1 ? m.openings + ' people are needed.' : '', 'You have ' + d + ' days left to apply. Press Apply now.'].filter(Boolean).join(' ');
+}
+// a soft click, like the iPhone picker (it also works on iPhones, which don't let websites vibrate)
+let ulAC = null, ulSound = true; try { ulSound = localStorage.getItem('ej-ul-snd') !== '0' } catch (e) {}
+const ulClick = (v = 1) => { if (!ulSound || reduce) return; try { if (!ulAC || ulAC.state !== 'running') return; const o = ulAC.createOscillator(), g = ulAC.createGain(); o.type = 'square'; o.frequency.value = 1700; g.gain.setValueAtTime(.04 * v, ulAC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ulAC.currentTime + .018); o.connect(g).connect(ulAC.destination); o.start(); o.stop(ulAC.currentTime + .02) } catch (e) {} };
+addEventListener('pointerdown', () => { try { ulAC = ulAC || new (window.AudioContext || window.webkitAudioContext)(); ulAC.resume() } catch (e) {} }, { once: true });
+const UL_STAGE = () => `<div class="ust ust-7"><div class="ul-stage" data-ul-stage><div class="ul-top"><span class="ul-count" data-ul-count></span></div>
+  <div class="ul-track" data-ul-track aria-hidden="true"></div><div class="ul-shadow" data-ul-shadow aria-hidden="true"></div>
+  <div class="ul-lens" data-ul-lens><div class="ul-core" role="button" tabindex="0" data-u-open><span class="sr">Apply: </span><div class="ul-ph ul-a"></div><div class="ul-ph ul-b"></div><div class="ul-lt" data-ul-lt></div></div><div class="ul-spec" aria-hidden="true"></div><div class="ul-rim" aria-hidden="true"></div><span class="ul-urg" data-i18n="u.tag">Hiring today</span></div>
+  <div class="ul-nav"><button type="button" class="ul-btn" data-ul-step="-1">${ulIc('l')}<span data-ul-l="prev"></span></button><button type="button" class="ul-btn" data-ul-step="1"><span data-ul-l="next"></span>${ulIc('r')}</button><button type="button" class="ul-btn ul-snd" data-ul-snd aria-pressed="${ulSound}">${ulIc('snd')}</button></div></div>
+  <div class="ul-body" data-ul-body aria-live="polite"></div></div>`;
+let ulPos = 0, ulFlip = 0, ulSpeaking = false;
+function ulBuild(box) {
+  const tr = $('[data-ul-track]', box); if (!tr || !URG) return;
+  const all = URG.concat(URG).concat(URG);
+  tr.innerHTML = all.map(p => { const u = ulPic(p); return `<div class="ul-cd"${u ? ` style="background-image:url('${String(u).replace(/'/g, '%27')}')"` : ''}><b>${esc(ulNice(p.title))}</b></div>` }).join('');
+  ulPos = URG.length + urgIdx; ulMove(box, false);
+}
+function ulMove(box, anim) {
+  const st = $('[data-ul-stage]', box), tr = $('[data-ul-track]', box); if (!st || !tr || !tr.children.length) return;
+  const c = tr.children[0].getBoundingClientRect(), w = c.width + 20, W = st.getBoundingClientRect().width;
+  tr.style.transition = anim && !reduce ? 'transform 1.05s cubic-bezier(.3,1.22,.4,1)' : 'none';
+  tr.style.transform = `translateX(${W / 2 - (ulPos * w + w / 2 - 10)}px)`;
+  [...tr.children].forEach((e, q) => e.classList.toggle('near', Math.abs(q - ulPos) === 1));
+}
+function ulPaint(box, p) {
+  const L = ulT(), lens = $('[data-ul-lens]', box), body = $('[data-ul-body]', box); if (!lens || !body) return;
+  const a = $('.ul-ph.on', lens) || $('.ul-ph.ul-a', lens), b = a.classList.contains('ul-a') ? $('.ul-ph.ul-b', lens) : $('.ul-ph.ul-a', lens), u = urgPic(p);
+  b.style.backgroundImage = u ? `url("${String(u).replace(/"/g, '%22')}")` : ''; a.classList.remove('on'); b.classList.add('on'); lens.classList.toggle('ul-flyer', p.kind !== 'card');
+  $('[data-ul-lt]', box).innerHTML = `<small>${esc(String(ulPlace(p)).toUpperCase())}</small><b>${esc(ulNice(p.title))}</b>`;
+  $('[data-ul-count]', box).textContent = (urgIdx + 1) + ' ' + L.of + ' ' + URG.length;
+  $$('[data-ul-l]', box).forEach(el => el.textContent = L[el.dataset.ulL]);
+  const m = p.meta || {}, desc = [m.desc, p.kind !== 'card' ? p.text : ''].filter(Boolean).join(' ').trim();
+  body.innerHTML = `<div class="ul-swap">${p.kind !== 'card' && p.img ? `<div><button type="button" class="ul-chip" data-ul-poster>${ulIc('full')}${L.poster}</button></div>` : ''}
+    <div class="ul-title"><h3>${esc(ulNice(p.title))}</h3><p>${ulIc('pin')}${esc(ulNice(ulPlace(p)))}</p></div>
+    <div class="ul-facts">${ulFacts(p).map(f => `<div class="ul-fact ${f[3] || ''}"><span class="ul-ic">${ulIc(f[0])}</span><span><b>${f[1]}</b><small>${f[2]}</small></span></div>`).join('')}</div>
+    ${(m.ben || []).length ? `<div class="ul-sec"><h4>${L.get}</h4><div class="ul-ticks">${m.ben.map(x => `<span>${ulIc(/meal|food|lunch|ifunguro/i.test(x) ? 'food' : 'star')}${esc(x)}</span>`).join('')}</div></div>` : ''}
+    ${(m.req || []).length ? `<div class="ul-sec"><h4>${L.ask}</h4><div class="ul-ticks">${m.req.map(x => `<span>${ulIc('chk')}${esc(x)}</span>`).join('')}</div></div>` : ''}
+    ${desc ? `<p class="ul-desc">${esc(desc)}</p>` : ''}
+    <div class="ul-bar"><button class="btn btn-p ul-apply" type="button" data-ul-apply><span data-i18n="u.apply">Apply now</span></button><button type="button" class="ul-round" data-ul-listen aria-label="${L.listen}">${ulIc('spk')}</button><a class="ul-round" href="tel:+250782091442" aria-label="${L.call}">${ulIc('tel')}</a></div></div>`;
+  applyLang(body);
+  if (ulSpeaking) { try { speechSynthesis.cancel() } catch (e) {} ulSpeaking = false }
+}
+function ulGo(box, from, to, animate) {
+  const n = URG.length; let step = to - from; if (step > n / 2) step -= n; if (step < -n / 2) step += n;
+  const lens = $('[data-ul-lens]', box); if (!lens) return;
+  if (!$('[data-ul-track]', box).children.length) ulBuild(box);
+  if (animate && step && !reduce && lens.animate) {
+    ulPos += step; buzz(5); ulClick(.8);
+    lens.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.07,.93) translateY(6px)', offset: .25 }, { transform: 'scale(.96,1.05) translateY(-4px)', offset: .55 }, { transform: 'scale(1.015,.99)', offset: .8 }, { transform: 'scale(1,1)' }], { duration: 1000, easing: 'cubic-bezier(.3,.9,.3,1)' });
+    const sh = $('[data-ul-shadow]', box); sh && sh.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25,.8)' }, { transform: 'scale(1)' }], { duration: 1000 });
+    ulFlip ^= 1; $('.ul-spec', lens).style.setProperty('--sx', ulFlip ? '340%' : '0%');
+    ulMove(box, true);
+    setTimeout(() => { ulPaint(box, URG[urgIdx]); buzz(14); ulClick(1.4); if (ulPos < n || ulPos >= 2 * n) { ulPos = ((ulPos % n) + n) % n + n; setTimeout(() => ulMove(box, false), 750) } }, 380);
+  } else { ulPos = n + urgIdx; ulMove(box, false); ulPaint(box, URG[urgIdx]) }
+}
+function ulWire(box) {
+  if (box.__ul) return; box.__ul = true;
+  let sx = 0, sy = 0;
+  box.addEventListener('pointerdown', e => { if (e.target.closest('[data-ul-stage]')) { sx = e.clientX; sy = e.clientY } });
+  box.addEventListener('pointerup', e => { if (!e.target.closest('[data-ul-stage]') || e.target.closest('button')) return; const d = e.clientX - sx; if (Math.abs(d) > 30 && Math.abs(d) > Math.abs(e.clientY - sy)) { urgPaused = false; showUrgent(document, urgIdx + (d < 0 ? 1 : -1), true) } });
+  box.addEventListener('click', e => {
+    const st = e.target.closest('[data-ul-step]'); if (st) { showUrgent(document, urgIdx + +st.dataset.ulStep, true); return }
+    if (e.target.closest('[data-ul-snd]')) { ulSound = !ulSound; try { localStorage.setItem('ej-ul-snd', ulSound ? '1' : '0') } catch (x) {} e.target.closest('[data-ul-snd]').setAttribute('aria-pressed', String(ulSound)); return }
+    if (e.target.closest('[data-ul-apply]')) { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); return }
+    if (e.target.closest('[data-ul-poster]')) { const p = URG[urgIdx]; ulPoster(p.img); return }
+    const ls = e.target.closest('[data-ul-listen]'); if (ls) {
+      if (!('speechSynthesis' in window)) return;
+      if (ulSpeaking) { speechSynthesis.cancel(); ulSpeaking = false; ls.classList.remove('on'); return }
+      const u = new SpeechSynthesisUtterance(ulSay(URG[urgIdx])); u.lang = lang === 'fr' ? 'fr-FR' : 'en-GB'; u.rate = .92; u.onend = () => { ulSpeaking = false; ls.classList.remove('on') };
+      speechSynthesis.speak(u); ulSpeaking = true; ls.classList.add('on'); urgPaused = true; buzz(10);
+    }
+  });
+  addEventListener('resize', () => { if (urgDay === 7) ulMove(box, false) });
+}
+function ulPoster(src) {
+  let el = $('#ulposter'); if (!el) { el = document.createElement('div'); el.id = 'ulposter'; el.className = 'ul-poster'; el.innerHTML = '<img alt="">'; el.addEventListener('click', () => el.classList.remove('on')); document.body.append(el) }
+  $('img', el).src = src; el.classList.add('on');
+}
+UST[7] = UL_STAGE;
 let urgDuoHTML = null;
 function urgStage(box, d) {
   const st = $('.stage', box); if (!st) return;
@@ -490,7 +614,7 @@ function urgPlan(root) {
     const box = $('[data-urgent]', root); if (!box || !box.isConnected) return;
     if (urgPaused || document.hidden || $('#ua').classList.contains('on') || ($('#usheet') && $('#usheet').classList.contains('on')) || ($('#ushare') && $('#ushare').classList.contains('on'))) { urgRot = setTimeout(go, 300); return }
     showUrgent(root, urgIdx + 1, true); buzz(4);
-  }, p.kind === 'card' ? 15000 : 2000);
+  }, urgDay === 7 ? 5000 : p.kind === 'card' ? 15000 : 2000);
 }
 function showUrgent(root, i, animate) {
   const box = $('[data-urgent]', root); if (!box || !URG.length) return;
@@ -513,6 +637,7 @@ function showUrgent(root, i, animate) {
     if (cardKind && !reduce) { let f = 0; urgFr = setInterval(() => { const c = $('[data-u-card]', box); if (!c || !c.isConnected) return clearInterval(urgFr); f = 1 - f; ejPhotoSwap(c, f); buzz(2) }, 3500) }
   };
   box.style.setProperty('--dw', (p.kind === 'card' ? 15 : 2) + 's');
+  if (urgDay === 7) { const was = box.__ulIdx === undefined ? urgIdx : box.__ulIdx; box.__ulIdx = urgIdx; fill(); ulWire(box); ulGo(box, was, urgIdx, animate); urgPlan(root); if (urgPinned) urgPinBar(box); return }
   if (animate && !reduce) {
     document.documentElement.dataset.uMotion = String(urgDay);
     const li = $$('[data-u-list] button', box)[urgIdx];
@@ -796,7 +921,7 @@ async function initUrgent(root, force) {
   clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
-  urgDay = urgMotion(); urgStage(box, urgDay);
+  urgDay = urgMotion(); urgStage(box, urgDay); box.__ulIdx = undefined; if (urgDay === 7) ulBuild(box);
   urgAllBtn(box); urgShareBtns(box); urgPinned = false; urgPinBar(box);
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
   $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}" aria-label="${esc(p.title)}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.thumb || p.img)}" alt="" decoding="async">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
