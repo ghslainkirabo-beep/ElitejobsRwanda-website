@@ -82,7 +82,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EliteJobs">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=${VERSION}">
+<link rel="stylesheet" href="/site.${VERSION}.css?v=${VERSION}">
 <script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#0B1120'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other';try{if(/^\\/((rw|fr)\\/)?$/.test(location.pathname)&&!sessionStorage.getItem('ej-intro')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro')}catch(e){}})()</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
@@ -194,7 +194,7 @@ ${body}
   <p class="spot-hint"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
 </div></div>
 <script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
-<script src="/app.js?v=${VERSION}" defer></script>
+<script src="/app.${VERSION}.js?v=${VERSION}" defer></script>
 </body>
 </html>`;
 }
@@ -255,7 +255,7 @@ function film(rec) {
 }
 function filmPage() {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Elite Jobs film</title>
-<link rel="stylesheet" href="/site.css?v=${VERSION}"><style>html,body{margin:0;height:100%;background:#000}body{display:grid;place-items:center}.ejf{width:100vw;height:100vh;border-radius:0;aspect-ratio:auto}</style></head>
+<link rel="stylesheet" href="/site.${VERSION}.css?v=${VERSION}"><style>html,body{margin:0;height:100%;background:#000}body{display:grid;place-items:center}.ejf{width:100vw;height:100vh;border-radius:0;aspect-ratio:auto}</style></head>
 <body>${film(true)}<script>const f=document.querySelector('[data-ejf]');if(!/rec/.test(location.search)){f.classList.add('play');f.addEventListener('animationend',()=>{},{once:true})}else f.classList.add('play')</script></body></html>`;
 }
 
@@ -940,7 +940,8 @@ write('manifest.webmanifest', JSON.stringify({
   shortcuts: [{ name: 'Open jobs', url: '/jobs/' }, { name: 'Contact', url: '/contact/' }]
 }, null, 2));
 // the service worker gets the build version, so each publish refreshes the cache
-write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/jobs/', '/contact/', '/employers/', '/offline.html', `/site.css?v=${VERSION}`, `/app.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=g1', '/img/logo-mark.svg'])));
+fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`));
+write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/jobs/', '/contact/', '/employers/', '/offline.html', `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=g1', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
 // Content security policy: only our own scripts run — each inline script and the three picture fallbacks are allowed by their exact fingerprint
 const CSP = (() => {
@@ -956,5 +957,5 @@ const CSP = (() => {
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://images.unsplash.com", "font-src 'self'", "connect-src 'self' https://images.unsplash.com https://cloudflareinsights.com",
     "media-src 'self' blob:", "worker-src 'self'", "manifest-src 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
 })();
-write('_headers', `/*\n  Content-Security-Policy: ${CSP}\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/site.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/app.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/icons/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/og/*\n  Cache-Control: public, max-age=604800\n\n/rw.json\n  Cache-Control: public, max-age=86400\n\n/sw.js\n  Cache-Control: no-cache\n`);
+write('_headers', `/*\n  Content-Security-Policy: ${CSP}\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/site.css\n  Cache-Control: public, max-age=3600\n\n/app.js\n  Cache-Control: public, max-age=3600\n\n/site.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/app.*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/icons/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/og/*\n  Cache-Control: public, max-age=604800\n\n/rw.json\n  Cache-Control: public, max-age=86400\n\n/sw.js\n  Cache-Control: no-cache\n`);
 console.log(`Built ${Object.keys(pages).length} pages (version ${VERSION}) into dist/`);
