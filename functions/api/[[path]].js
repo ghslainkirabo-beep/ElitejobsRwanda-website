@@ -60,7 +60,7 @@ async function setup(db) {
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT']].filter(c => !cols.includes(c[0]));
+  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB']].filter(c => !cols.includes(c[0]));
   for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   ready = true;
 }
@@ -107,16 +107,19 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
-        return json({ posts: r.results.map(({ hasimg, meta, kind, positions, rules, ...p }) => {
+        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
+        return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
-          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, rules: readRules(rules), img: hasimg ? `/api/urgent/img/${p.id}` : null };
+          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, rules: readRules(rules), img: hasimg ? `/api/urgent/img/${p.id}` : null, thumb: hasthumb ? `/api/urgent/img/${p.id}?s=t` : (hasimg ? `/api/urgent/img/${p.id}` : null) };
         }) }, 200, { 'Cache-Control': 'public, max-age=20' });
       }
       if (parts[1] === 'img' && parts[2] && m === 'GET') {
-        const p = await db.prepare(`SELECT mime,img FROM posts WHERE id=?`).bind(parts[2]).first();
+        const small = new URL(req.url).searchParams.get('s') === 't';
+        const p = await db.prepare(`SELECT mime,img,tmime,thumb FROM posts WHERE id=?`).bind(parts[2]).first();
         if (!p || !p.img) return bad('Not found', 404);
+        if (small && p.thumb) return new Response(new Uint8Array(p.thumb), { headers: { 'Content-Type': p.tmime, 'Cache-Control': 'public, max-age=31536000, immutable' } });
+        if (small) return new Response(new Uint8Array(p.img), { headers: { 'Content-Type': p.mime, 'Cache-Control': 'public, max-age=600' } });   // no small copy yet: the full flyer, kept only briefly so the small one is used once it exists
         return new Response(new Uint8Array(p.img), { headers: { 'Content-Type': p.mime, 'Cache-Control': 'public, max-age=31536000, immutable' } });
       }
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
@@ -149,7 +152,7 @@ export async function onRequest(ctx) {
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules FROM posts ORDER BY created DESC LIMIT 200`).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts ORDER BY created DESC LIMIT 200`).all();
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }
@@ -167,8 +170,10 @@ export async function onRequest(ctx) {
         const expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5);
         if (expires <= now()) return bad('Choose when this post ends.');
         const id = clean(b.id, 40) || rid('UJ');
+        const th = !card && b.thumb && IMG.test(b.thumb.mime || '') && b.thumb.b64 ? b64(b.thumb.b64) : null;
         await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta,positions,rules) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?,?)`)
           .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null, card ? null : JSON.stringify((Array.isArray(b.positions) ? b.positions : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 12)), JSON.stringify(cleanRules(b.rules))).run();
+        if (th && th.length < 3e5) await db.prepare(`UPDATE posts SET tmime=?,thumb=? WHERE id=?`).bind(b.thumb.mime, th, id).run();
         return json({ ok: true, id });
       }
       // change a live post without taking it down: longer life, salary, place, text, the rules for applicants
@@ -185,6 +190,13 @@ export async function onRequest(ctx) {
         const rules = b.rules ? JSON.stringify(cleanRules(b.rules)) : p.rules;
         await db.prepare(`UPDATE posts SET title=?,expires=?,meta=?,text=?,place=?,rules=? WHERE id=?`).bind(title, expires, meta, text, place, rules, p.id).run();
         return json({ ok: true, id: p.id, expires });
+      }
+      if (parts[1] === 'posts' && parts[3] === 'thumb' && m === 'POST') {   // a small copy of the flyer for the urgent list; the full flyer still opens when tapped
+        const b = await req.json().catch(() => ({}));
+        if (!IMG.test(b.mime || '') || !b.b64) return bad('Send a JPG, PNG or WebP.');
+        const th = b64(b.b64); if (th.length > 3e5) return bad('The small copy is too large.');
+        await db.prepare(`UPDATE posts SET tmime=?,thumb=? WHERE id=? AND img IS NOT NULL`).bind(b.mime, th, parts[2]).run();
+        return json({ ok: true });
       }
       if (parts[1] === 'posts' && parts[3] === 'remove' && m === 'POST') {
         await db.prepare(`DELETE FROM posts WHERE id=?`).bind(parts[2]).run();

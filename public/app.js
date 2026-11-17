@@ -799,7 +799,7 @@ async function initUrgent(root, force) {
   urgDay = urgMotion(); urgStage(box, urgDay);
   urgAllBtn(box); urgShareBtns(box); urgPinned = false; urgPinBar(box);
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
-  $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}" aria-label="${esc(p.title)}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.img)}" alt="">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
+  $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li><button type="button" data-u-go="${k}" aria-label="${esc(p.title)}">${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.thumb || p.img)}" alt="" decoding="async">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
   $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); if (+b.dataset.uGo !== urgIdx) showUrgent(root, +b.dataset.uGo, true) }));
   $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) }); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) } } }) });
   ejLiquidInit();
@@ -864,7 +864,7 @@ const UA_DUP = { en: 'You already applied for this job. We have your application
 function openApply(p) {
   if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null]; UA.docs = { cv: null, dip: null };
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
-  { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.img }
+  { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.thumb || p.img }
   posInit(); posPreset(p); $('[data-ua-memno]').hidden = true;
   { const R = uaRules(), fr = $('[data-ua-for]'); fr.hidden = R.gender === 'any'; fr.textContent = R.gender === 'f' ? 'This job is for women' : R.gender === 'm' ? 'This job is for men' : '';
     $$('[data-ua-doc]', f).forEach(d => { const k = d.dataset.uaDoc; d.classList.remove('has'); $('[data-ua-req]', d).textContent = R[k] ? ' *' : ' (optional)'; $('[data-ua-docname]', d).textContent = 'PDF, Word or a photo — up to 2 MB' }) }
