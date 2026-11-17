@@ -563,7 +563,7 @@ function urgSheetOpen() {
   $('[data-us-date]', el).textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const u = urgPic(URG[urgIdx]); $('[data-us-wall]', el).style.backgroundImage = u ? `url("${u.replace(/"/g, '%22')}")` : '';
   $('[data-us-list]', el).innerHTML = URG.map((p, k) => `<li style="--i:${Math.min(k, 12)}"><button type="button" class="us-n" data-us-pick="${k}"${k === urgIdx ? ' aria-current="true"' : ''}>
-    <span class="us-app"><img src="/img/logo.svg" alt="" width="38" height="38"></span>
+    <span class="us-app"><img src="/img/logo.svg?v=g1" alt="" width="38" height="38"></span>
     <span class="us-t"><span class="us-top"><b>Elite Jobs</b><em>${esc(leftTxt(p.expires - Date.now()))} left</em></span>
       <strong>${esc(p.title)}</strong><small>${esc([p.role, p.place || (p.meta && p.meta.loc)].filter(Boolean).join(' · ') || 'Urgent job')} · Tap to see the job</small></span>
     <span class="us-th">${urgNb(p)}</span></button></li>`).join('');
