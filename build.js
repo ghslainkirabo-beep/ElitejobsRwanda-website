@@ -493,10 +493,10 @@ function fieldCard(c, i, h = 3) {
   const data = esc(JSON.stringify({ ex, ph }));
   return `<a class="kc" href="/jobs/field/${c.slug}/" style="${tileStyle(c)};--d:${(i % 6) * 0.35}s" data-kc="${data}" data-kc-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}">
   <div class="kc-bento" aria-hidden="true">
-    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" loading="lazy" decoding="async" src="${ph[0]}?auto=format&fit=crop&w=320&h=440&q=60">` : ''}</span>
+    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" ${i < 2 && h === 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${i >= 4 && h === 2 ? 'data-src' : 'src'}="${ph[0]}?auto=format&fit=crop&w=320&h=440&q=60">` : ''}</span>
     <span class="kc-t kc-job"><small>${open ? 'Open now' : 'Kind of work'}</small><b data-kc-a>${esc(ex[0] || c.name)}</b></span>
     <span class="kc-t kc-num"><b data-count="${n}">${n}</b><small>kinds of work</small></span>
-    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" src="${ph[1]}?auto=format&fit=crop&w=240&h=200&q=60">` : ''}<i>${icon(c.ic)}</i></span>
+    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" ${i >= 4 && h === 2 ? 'data-src' : 'src'}="${ph[1]}?auto=format&fit=crop&w=240&h=200&q=60">` : ''}<i>${icon(c.ic)}</i></span>
     <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
   </div>
   <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h${h} class="kc-h">${esc(c.name)}</h${h}><p>${open ? `<b>${open}</b> open now · ` : ''}${n} <span data-i18n="kc.k">kinds of work</span></p></div>

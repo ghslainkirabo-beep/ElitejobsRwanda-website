@@ -326,8 +326,9 @@ function initPaths(root) {
     $('[data-trail]', root).innerHTML = route.map(r => `<a href="/jobs/${r}/">${esc(name(r))}</a>`).join('<span aria-hidden="true">\u2192</span>');
   };
   nodes.forEach(n => n.addEventListener('click', () => { buzz(); pick(n.dataset.node) }));
-  draw(); pick(nodes[0].dataset.node);
-  addEventListener('resize', draw); box.addEventListener('scroll', draw, { passive: true });
+  let drawn = false; const first = () => { if (drawn) return; drawn = true; draw(); pick(nodes[0].dataset.node) };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); first() } }, { rootMargin: '300px' }); io.observe(box) } else first();
+  addEventListener('resize', () => drawn && draw()); box.addEventListener('scroll', draw, { passive: true });
   if (document.fonts) document.fonts.ready.then(draw);
 }
 
@@ -509,11 +510,9 @@ function ulBuild(box) {
   ulPos = URG.length + urgIdx; ulMove(box, false);
 }
 function ulMove(box, anim) {
-  const st = $('[data-ul-stage]', box), tr = $('[data-ul-track]', box); if (!st || !tr || !tr.children.length) return;
-  const c = tr.children[0].getBoundingClientRect(), w = c.width + 20, W = st.getBoundingClientRect().width;
-  tr.style.transition = anim && !reduce ? 'transform 1.05s cubic-bezier(.3,1.22,.4,1)' : 'none';
-  tr.style.transform = `translateX(${W / 2 - (ulPos * w + w / 2 - 10)}px)`;
-  [...tr.children].forEach((e, q) => e.classList.toggle('near', Math.abs(q - ulPos) === 1));
+  const tr = $('[data-ul-track]', box); if (!tr || !tr.children.length) return;   // the place is worked out by CSS (--p), so nothing waits for the page to be measured
+  tr.style.transition = anim && !reduce ? 'transform 1.05s cubic-bezier(.3,1.22,.4,1)' : 'none'; tr.style.setProperty('--p', ulPos);
+  const k = tr.children; for (let q = Math.max(0, ulPos - 3); q < Math.min(k.length, ulPos + 4); q++) k[q].classList.toggle('near', Math.abs(q - ulPos) === 1);
 }
 function ulPaint(box, p) {
   const L = ulT(), lens = $('[data-ul-lens]', box), body = $('[data-ul-body]', box); if (!lens || !body) return;
@@ -563,7 +562,7 @@ function ulWire(box) {
       speechSynthesis.speak(u); ulSpeaking = true; ls.classList.add('on'); urgPaused = true; buzz(10);
     }
   });
-  addEventListener('resize', () => { if (urgDay === 7) ulMove(box, false) });
+  
 }
 function ulPoster(src) {
   let el = $('#ulposter'); if (!el) { el = document.createElement('div'); el.id = 'ulposter'; el.className = 'ul-poster'; el.innerHTML = '<img alt="">'; el.addEventListener('click', () => el.classList.remove('on')); document.body.append(el) }
@@ -917,7 +916,7 @@ document.addEventListener('click', e => {
   setTimeout(() => { urgSheetClose(); urgPin(k) }, reduce ? 0 : 160);
 });
 async function initUrgent(root, force) {
-  const box = $('[data-urgent]', root); await loadUrgent(force); if (!box) return;
+  const box = $('[data-urgent]', root); await loadUrgent(force); setTimeout(ntCheck, 2200); if (!box) return;
   clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
   if (!URG.length) { box.hidden = true; return }
   box.hidden = false;
@@ -996,7 +995,7 @@ function openApply(p) {
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = p.kind === 'card' && UA_DONE.has(p, p.title) ? (UA_DUP[lang] || UA_DUP.en) : '';
   lastFocus = document.activeElement;
-  const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0) };
+  const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0); afUrgent() };
   buzz(10); vt(show);
   setTimeout(() => { const i = $('[data-ua-form] [name="name"]'); i && i.focus() }, 350);
 }
@@ -1229,7 +1228,10 @@ function initFields(root) {
   if (find) { const none = $('[data-kc-none]', root); setTimeout(() => { const q0 = new URLSearchParams(location.search).get('q'); if (q0 && find.isConnected) { find.value = q0.slice(0, 60); find.dispatchEvent(new Event('input')) } }); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); rows.forEach(r => { const ok = !q || r.dataset.fxQ.includes(q); r.parentNode.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
   const kf = $('[data-kf-q]', root);
   if (kf) { const none = $('[data-kf-none]', root); kf.addEventListener('input', () => { const q = kf.value.trim().toLowerCase(); let n = 0; $$('.kf-pos', root).forEach(b => { const ok = !q || b.dataset.kfP.includes(q); b.parentNode.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
-  $$('.kc-ph img, .kc-ph2 img, .kf-photos img, .uj-pic img, .sk-ph img, .fx-th img', root).forEach(im => { const gone = () => (im.closest('.uj-pic, .sk-ph span') || im).remove(); if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
+  // photos further down wait until the person scrolls near them, so the first ones arrive first on a slow connection
+  const later = $$('img[data-src]', root), wake = im => { im.src = im.dataset.src; im.removeAttribute('data-src') };
+  if (later.length) { if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); wake(e.target) } }), { rootMargin: '300px 0px' }); later.forEach(im => io.observe(im)) } else later.forEach(wake) }
+  $$('.kc-ph img, .kc-ph2 img, .kf-photos img, .uj-pic img, .sk-ph img, .fx-th img', root).forEach(im => { const gone = () => (im.closest('.uj-pic, .sk-ph span') || im).remove(); if (im.getAttribute('src') && im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone) });
   if (!cards.length) return;
   cards.forEach(c => c.addEventListener('click', () => buzz(6)));
   if (reduce) { cards.forEach(c => c.classList.add('is-still')); return }
@@ -1241,7 +1243,7 @@ function initFields(root) {
     const fill = () => {
       const n = d.ex.length; if (n > 1) { const first = d.ex[(st.k * 4) % n]; a.textContent = first; const rest = []; for (let o = 1; o < n && rest.length < 3; o++) { const x = d.ex[(st.k * 4 + o) % n]; if (x !== first && !rest.includes(x)) rest.push(x) } b.textContent = rest.join('\n') }
       const swap = (el, u) => { if (!el) return; const pre = new Image(); pre.onload = () => { if (c.isConnected && el.isConnected) el.src = u }; pre.src = u };
-      if (d.ph.length > 1) { swap(img, d.ph[st.k % d.ph.length] + sz); swap(img2, d.ph[(st.k + 1) % d.ph.length] + '?auto=format&fit=crop&w=240&h=200&q=60') }
+      if (d.ph.length > 1 && !slowNet() && ejLooked && !img.dataset.src) { swap(img, d.ph[st.k % d.ph.length] + sz); swap(img2, d.ph[(st.k + 1) % d.ph.length] + '?auto=format&fit=crop&w=240&h=200&q=60') }
     };
     st.step = () => {
       st.t = null; if (!c.isConnected || !st.vis || st.hold) return;
@@ -1627,14 +1629,53 @@ function initAccount(root = document) {
     AC.busy = false; acPaint(); if (AC.err) { acShake(box); const o = box.querySelector('[data-otp-i]'); if (o && (AC.v === 'verify' || AC.v === 'reset')) o.focus() } else if (AC.v === 'verify' || AC.v === 'reset') { const o = box.querySelector('[data-otp-i]'); o && o.focus() }
   });
 }
-// signed in: application forms fill themselves (only empty boxes, only from what the person saved)
-document.addEventListener('focusin', e => {
-  const f = e.target.closest && e.target.closest('form'); if (!f || f.dataset.acFilled || !f.closest('.oa,[data-ua-form],.ua')) return;
-  let c = null; try { c = JSON.parse(localStorage.getItem('ej-acct') || 'null') } catch (x) {} if (!c) return; f.dataset.acFilled = 1;
-  const [first, ...rest] = c.name.split(' '), put = (n, v) => { const i = f.querySelector(`input[name="${n}"]`); if (i && !i.value && v) { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) } };
-  put('name', c.name); put('first', first); put('last', rest.join(' ')); put('phone', c.phone); put('email', c.email);
-});
-
+// signed in: pressing Apply fills the form from the account and its CV (only empty boxes; nothing is ever overwritten).
+// What can't come from the account (ID number, photos, date of birth…) stays for the person to add.
+const AF_T = { en: { h: 'Filled from your account', p: 'Check it, then add what’s missing.', n: n => n + ' answers added' }, fr: { h: 'Rempli depuis votre compte', p: 'Vérifiez, puis ajoutez ce qui manque.', n: n => n + ' réponses ajoutées' }, rw: { h: 'Byujujwe hakoreshejwe konti yawe', p: 'Bigenzure, hanyuma wongereho ibibura.', n: n => 'Ibisubizo ' + n + ' byongewemo' } };
+let afMe = null, afT = 0;
+async function afAccount() {
+  if (afMe && Date.now() - afT < 60e3) return afMe;
+  let c = null; try { c = JSON.parse(localStorage.getItem('ej-acct') || 'null') } catch (x) {} if (!c) return null;   // only ask the server when this phone has signed in before
+  try { const r = await fetch('/api/account/me', { credentials: 'same-origin' }); if (!r.ok) { if (r.status === 401) acCache(null); return null } afMe = await r.json(); afT = Date.now(); return afMe } catch (e) { return null }
+}
+function afFacts(D) {
+  const u = D.user || {}, P = D.profile || {}, C = P.cvd || {}, xs = (C.experience || []).filter(x => x && (x.role || x.org)), es = (C.education || []).filter(x => x && (x.title || x.school));
+  const [first, ...rest] = String(u.name || C.name || '').trim().split(/\s+/);
+  const level = (() => { const t = [P.edu, ...es.map(e => e.title)].join(' ').toLowerCase();
+    if (/master|msc|mba|phd/.test(t)) return 'master'; if (/bachelor|degree|licen|\bdeg\b|a0/.test(t)) return 'bachelor'; if (/diploma|\bdip\b|a1/.test(t)) return 'diploma'; if (/tvet|certificate|vocational/.test(t)) return 'tvet';
+    if (/a.?level|s6|\bsec\b|secondary/.test(t)) return 'alevel'; if (/o.?level|s3/.test(t)) return 'olevel'; if (/primary|\bpri\b|p6/.test(t)) return 'primary'; return '' })();
+  const ym = v => { const m = String(v || '').match(/(\d{4})(?:[-/.](\d{1,2}))?/); return m ? m[1] + '-' + String(m[2] || '01').padStart(2, '0') : '' };
+  return { first: first || '', last: rest.join(' '), name: u.name || C.name || '', phone: u.phone || C.phone || '', email: P.email || C.email || '', district: ({ gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: '' }[P.district] ?? P.district) || C.location || '', about: C.summary || P.about || '', skills: (C.skills || []).join(', ') || P.skills || '',
+    level, school: (es[0] && es[0].school) || '', jobs: xs.slice(0, 3).map(x => ({ at: x.org || '', role: x.role || '', from: ym(x.from), to: /now|present|today|ubu/i.test(x.to || '') ? '' : ym(x.to), now: !x.to || /now|present|today|ubu/i.test(x.to) })),
+    noexp: P.exp === 'none' && !xs.length, exp: P.exp || '', start: P.start || '' };
+}
+function afBanner(host, n) {
+  if (!host || !n) return; const T = AF_T[lang] || AF_T.en; let b = $('.af-note', host);
+  if (!b) { b = document.createElement('div'); b.className = 'af-note'; b.setAttribute('role', 'status'); host.prepend(b) }
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><span><b>${T.h}</b> · ${T.n(n)}. ${T.p}</span>`;
+  buzz([4, 40, 6]);
+}
+// the urgent form (3 steps)
+async function afUrgent() {
+  const D = await afAccount(); if (!D) return; const f = $('[data-ua-form]'); if (!f || !$('#ua').classList.contains('on')) return; const A = afFacts(D); let n = 0;
+  const put = (name, v) => { const el = f.querySelector(`[name="${name}"]`); if (!el || !v || el.value) return; if (el.tagName === 'SELECT') { const o = [...el.options].find(o => o.value && (o.value === v || o.text === v)); if (!o) return; el.value = o.value } else el.value = v; el.classList.add('af-on'); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); n++ };
+  put('name', A.name); put('phone', A.phone); put('email', A.email); put('lives', A.district); put('about', A.about || A.skills);
+  put('education', { primary: 'Primary', olevel: 'Secondary', alevel: 'Secondary', tvet: 'TVET or diploma', diploma: 'TVET or diploma', bachelor: 'Bachelor’s degree', master: 'Bachelor’s degree' }[A.level] || '');
+  put('experience', A.noexp ? 'None yet' : { y1: 'Less than 1 year', y3: '1–2 years', y4: 'More than 5 years' }[A.exp] || '');
+  if (A.jobs[0]) put('lastJob', A.jobs[0].at);
+  put('start', { now: 'Today', w2: 'Next week' }[A.start] || '');
+  afBanner($('.ua-in', $('#ua')) || f, n);
+}
+// the open-jobs form (4 chapters): it keeps its answers in OA.v, so the answers go there and the chapter is drawn again
+async function afOpen() {
+  const D = await afAccount(); if (!D || !OA) return; const A = afFacts(D), v = OA.v; let n = 0;
+  const put = (k, val) => { if (!val || (v[k] && String(v[k]).trim())) return; v[k] = val; n++ };
+  put('first', A.first); put('last', A.last); put('phone', A.phone.replace(/^0/, '').replace(/\s+/g, ' ')); put('email', A.email); put('edu', A.level); put('school', A.school);
+  if ((RWGEO || []).some(p => p.d.some(d => d.n === A.district))) put('live_d', A.district);
+  const blank = !(v.exp || []).some(x => x && (x.at || x.role));
+  if (blank && A.jobs.length) { v.exp = A.jobs.map(x => ({ ...x })); v.noexp = false; n += A.jobs.length } else if (blank && A.noexp && !v.noexp) { v.noexp = true; n++ }
+  OA.filled = n; oaRender();
+}
 // ---------- CV maker (in My account): the same 7 templates our office uses; the finished CV becomes the account CV ----------
 const CVB_T = {
   en: { h: 'Make my CV', p: 'Fill it in once. Pick a look. Download it as a PDF, and it goes with every application you send while signed in.', make: 'Make my CV', edit: 'Edit my CV', look: 'Look', colour: 'Colour', you: 'You', title: 'Job title, e.g. Waiter', loc: 'Where you live', sum: 'About you (2–3 sentences)', exp: 'Work experience', role: 'Role', org: 'Company or place', place: 'Town', from: 'From (e.g. 2022)', to: 'To (or “Now”)', what: 'What you did (one thing per line)', edu: 'Education', school: 'School', dip: 'Diploma or course', skills: 'Skills (separate with commas)', langs: 'Languages', lang: 'Language', level: 'Level', certs: 'Certificates (one per line)', refs: 'References', rname: 'Name', rrole: 'Role and company', rphone: 'Phone', add: '+ Add', rm: 'Remove', save: 'Save and use as my CV', pdf: 'Download PDF', busy: 'Making your PDF…', done: 'Saved. This CV now goes with your applications.', back: '‹ My account', prev: 'Preview' },
@@ -1718,7 +1759,62 @@ document.addEventListener('click', async e => {
   CVB.busy = false; acPaint(); cvbPreview();
 });
 const acHasCv = () => { try { return !!(JSON.parse(localStorage.getItem('ej-acct') || 'null') || {}).cv } catch (e) { return false } };
-function initPage(root = document) { initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+
+// ---------------- "a new urgent job fits you" — a notification banner on phone, tablet and computer ----------------
+// It only uses what is on this device or in the person's own account: the jobs they wanted (account profile and CV),
+// what they saved, the job pages they opened and what they applied for. Nothing is sent anywhere to decide it.
+const NT_T = {
+  en: { now: 'now', fit: n => n ? n + ', a new urgent job fits you' : 'A new urgent job fits you', more: n => 'and ' + n + ' more', newN: n => n + ' new urgent job' + (n > 1 ? 's' : '') + ' since your last visit', fy: 'for you', see: 'See it', all: 'See them', close: 'Close', pay: 'From', ends: 'Ends in' },
+  fr: { now: 'maintenant', fit: n => n ? n + ', une nouvelle offre urgente vous correspond' : 'Une nouvelle offre urgente vous correspond', more: n => 'et ' + n + ' autre' + (n > 1 ? 's' : ''), newN: n => n + ' nouvelle' + (n > 1 ? 's' : '') + ' offre' + (n > 1 ? 's' : '') + ' urgente' + (n > 1 ? 's' : '') + ' depuis votre dernière visite', fy: 'pour vous', see: 'Voir', all: 'Les voir', close: 'Fermer', pay: 'À partir de', ends: 'Se termine dans' },
+  rw: { now: 'ubu', fit: n => n ? n + ', hari akazi kihutirwa gashya kagukwiye' : 'Hari akazi kihutirwa gashya kagukwiye', more: n => 'n’akandi ' + n, newN: n => 'Akazi kihutirwa gashya ' + n + ' kuva uheruka hano', fy: 'bikugenewe', see: 'Kareba', all: 'Bireba', close: 'Funga', pay: 'Guhera', ends: 'Birangira mu' } };
+const ntT = () => NT_T[lang] || NT_T.en;
+const ntWords = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(and|the|for|with|des|les|job|jobs|work|staff|urgent|need|needed)$/.test(w)).map(ntStem);
+const ntStem = w => { w = w.replace(/ress$/, 'er').replace(/s$/, ''); return w.length > 5 ? w.replace(/(woman|man|maid)$/, '') : w };   // waitress = waiter, barmaid = barman
+function ntInterests() {
+  const out = new Set(), add = t => ntWords(t).forEach(w => out.add(w));
+  try { getSaved().forEach(id => add(String(id).replace(/^[a-z]+:/, '').replace(/-/g, ' '))) } catch (e) {}
+  try { Object.keys(UA_DONE.get()).forEach(k => add(k.split('|')[1])) } catch (e) {}
+  try { (JSON.parse(localStorage.getItem('ej-viewed') || '[]')).forEach(add) } catch (e) {}
+  if (afMe) { const P = afMe.profile || {}, C = P.cvd || {}; add(P.roles); add(P.want); add(C.title); (C.experience || []).forEach(x => add(x.role)); String(P.fields || '').split(',').forEach(f => add(f.replace(/-/g, ' '))) }
+  return out;
+}
+function ntRemember() {   // the job pages someone opens tell us what they like
+  const m = location.pathname.match(/^\/(?:rw\/|fr\/)?(?:jobs|careers)\/(?:field\/)?([a-z0-9-]+)\/?$/); if (!m) return;
+  try { const v = JSON.parse(localStorage.getItem('ej-viewed') || '[]').filter(x => x !== m[1]); v.unshift(m[1].replace(/-/g, ' ')); localStorage.setItem('ej-viewed', JSON.stringify(v.slice(0, 20))) } catch (e) {}
+}
+let ntDone = false;
+async function ntCheck() {
+  if (ntDone || !URG || !URG.length) return; ntDone = true;
+  let seen = null; try { seen = JSON.parse(localStorage.getItem('ej-useen') || 'null') } catch (e) {}
+  const ids = URG.map(p => p.id);
+  try { localStorage.setItem('ej-useen', JSON.stringify({ t: Date.now(), ids: [...new Set(ids.concat(seen ? seen.ids : []))].slice(0, 300) })) } catch (e) {}
+  if (!seen) return;                                                   // first visit: the urgent section is right there; nothing to announce
+  const fresh = URG.filter(p => !seen.ids.includes(p.id) && p.expires > Date.now()); if (!fresh.length) return;
+  try { if (localStorage.getItem('ej-acct')) await afAccount() } catch (e) {}
+  const like = ntInterests(), fits = fresh.filter(p => ntWords([p.title, ...(p.positions || []), p.meta && p.meta.cat].join(' ')).some(w => like.has(w)));
+  const L = ntT(), first = afMe && afMe.user ? String(afMe.user.name).split(' ')[0] : '';
+  if (fits.length) ntShow(L.fit(first), fits[0], fits.length - 1, true); else ntShow(L.newN(fresh.length), fresh[0], 0, false);
+}
+function ntShow(head, p, more, fit) {
+  if (!p || $('#ejnote')) return; const L = ntT(), m = p.meta || {}, pic = urgPic(p);
+  const pay = m.salMin ? L.pay + ' ' + m.salMin.toLocaleString('en-US') + ' RWF' : '', place = (p.kind === 'card' && m.loc) || p.place || '';
+  const el = document.createElement('div'); el.id = 'ejnote'; el.className = 'ej-note' + (fit ? ' fit' : ''); el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `<div class="ejn-top"><img src="/img/logo.svg?v=g1" alt="" width="20" height="20"><b>Elite Jobs</b>${fit ? `<i>· ${L.fy}</i>` : ''}<span>${L.now}</span><button type="button" class="ejn-x" data-ejn-x aria-label="${L.close}">×</button></div>
+    <div class="ejn-body"><div><strong>${esc(head)}</strong><p>${esc(ulNice ? ulNice(p.title) : p.title)}${place ? ' · ' + esc(ulNice ? ulNice(place) : place) : ''}${pay ? ' · ' + esc(pay) : ''}</p><small>${L.ends} ${esc(leftTxt(p.expires - Date.now()))}${more > 0 ? ' · ' + esc(L.more(more)) : ''}</small></div>${pic ? `<span class="ejn-pic" style="background-image:url('${String(pic).replace(/'/g, '%27')}')"></span>` : ''}</div>
+    <div class="ejn-act"><button type="button" class="btn btn-p" data-ejn-go>${more > 0 && !fit ? L.all : L.see}</button></div>`;
+  document.body.append(el); requestAnimationFrame(() => el.classList.add('on')); buzz([8, 60, 8]);
+  let y0 = null; const close = () => { el.classList.remove('on'); el.classList.add('off'); setTimeout(() => el.remove(), 450) };
+  const t = setTimeout(close, 12000);
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-ejn-x]')) { clearTimeout(t); return close() }
+    if (e.target.closest('[data-ejn-go]')) { clearTimeout(t); close(); const k = URG.indexOf(p), box = $('[data-urgent]');
+      if (box && k >= 0) { box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); setTimeout(() => { if (k !== urgIdx) showUrgent(document, k, true) }, 450) } else location.href = '/j/' + encodeURIComponent(p.id) }
+  });
+  el.addEventListener('pointerenter', () => clearTimeout(t));
+  el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, { passive: true });
+  el.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 < -30) { y0 = null; clearTimeout(t); close() } }, { passive: true });
+}
+function initPage(root = document) { ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
@@ -1727,6 +1823,10 @@ function markNav() {
 // ---------------- app-like navigation (SPA) with magic move ----------------
 const cache = new Map();
 const same = a => a && a.origin === location.origin && !a.hasAttribute('download') && a.target !== '_blank' && !/\.(xml|txt|png|jpg|svg|pdf|webmanifest)$/.test(a.pathname);
+// a slow or data-saving connection: skip the extras, keep what matters
+let ejLooked = false; ['scroll', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { ejLooked = true }, { once: true, passive: true }));   // photos start changing only once someone is looking around
+const slowNet = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) };
+try { history.scrollRestoration = 'manual' } catch (e) {}
 async function fetchPage(url) {
   if (cache.has(url)) return cache.get(url);
   const p = fetch(url, { credentials: 'same-origin' }).then(r => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.text() });
@@ -1761,7 +1861,7 @@ if (OS === 'android') document.addEventListener('pointerdown', e => {
 // going back slides the other way (iOS) / fades through (Android)
 addEventListener('popstate', () => { document.documentElement.dataset.dir = 'back'; setTimeout(() => delete document.documentElement.dataset.dir, 900) });
 async function go(url, push = true) {
-  let html;
+  let html; if (push) try { history.replaceState({ ...(history.state || {}), y: scrollY }, '') } catch (e) {}   // remember where we were, for Back
   NAVBAR.start();
   try { html = await fetchPage(url) } catch (e) { location.href = url; return } finally { NAVBAR.done() }
   const doc = new DOMParser().parseFromString(html, 'text/html'), nm = $('main', doc);
@@ -1776,8 +1876,8 @@ async function go(url, push = true) {
     document.body.className = doc.body.className;
     $('main').replaceWith(document.adoptNode(nm));
     if (push) history.pushState({}, '', url);
-    const h = new URL(url, location.href).hash;
-    if (h && $(h)) $(h).scrollIntoView(); else window.scrollTo(0, 0);
+    const h = new URL(url, location.href).hash, back = !push && history.state && history.state.y;
+    if (h && $(h)) $(h).scrollIntoView(); else window.scrollTo(0, back || 0);
     initPage($('main')); shellUpdate();
   };
   closeDrawer();
@@ -2090,7 +2190,7 @@ function openApp(title, kind) {
   oaFocus = document.activeElement;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
   try { history.pushState({ oa: 1 }, '') } catch (e) {}
-  oaGeo().catch(() => {}).finally(() => { oaRender(); setTimeout(() => { const f = $('#oa input:not([type=hidden]),#oa select'); f && f.focus({ preventScroll: true }) }, 80) });
+  oaGeo().catch(() => {}).finally(() => { oaRender(); afOpen(); setTimeout(() => { const f = $('#oa input:not([type=hidden]),#oa select'); f && f.focus({ preventScroll: true }) }, 80) });
   oaRender();
 }
 let oaBack = false;
@@ -2103,7 +2203,8 @@ function oaClose(fromBack) {
 // remember the easy fields on this phone (never the ID number, files or photos)
 function oaKeep() { if (!OA) return; const v = OA.v; try { localStorage.setItem('ej-me2', JSON.stringify({ first: v.first, last: v.last, phone: v.phone, hasWa: v.hasWa, wa: v.wa, email: v.email, gender: v.gender, born: v.born, member: v.member, live_d: v.live_d, live_s: v.live_s, edu: v.edu, school: v.school })) } catch (e) {} }
 const oaAge = b => { if (!/^\d{4}-\d{2}-\d{2}$/.test(b || '')) return 0; return Math.floor((Date.now() - Date.parse(b)) / 31557600000) };
-function oaRender() {
+function oaRender() { oaRender0(); if (OA && OA.filled && OA.step === 0) afBanner($('#oa form'), OA.filled) }
+function oaRender0() {
   const el = $('#oa'); if (!el || !OA) return; const T = oT(), v = OA.v, c = OA.ctx, f = $('form', el), s = OA.step;
   if (OA.done) { f.innerHTML = `<i class="inq-grab" aria-hidden="true"></i><div class="inq-done"><span class="inq-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${esc(OA.done.again ? '✓' : T.ok)}</h2><p>${esc(OA.done.again ? T.again : T.okp(OA.done.nice))}</p><button class="btn btn-g" type="button" data-oa-close>${esc(T.close)}</button></div>`; return }
   const seg = (name, opts, cur) => `<div class="oa-seg" role="radiogroup">${opts.map(([k, l]) => `<label class="${cur === k ? 'on' : ''}"><input type="radio" name="${name}" value="${k}" ${cur === k ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>`;

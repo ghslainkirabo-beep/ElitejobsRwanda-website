@@ -226,6 +226,15 @@ export async function onRequest(ctx) {
         pr.hubcv = { d: JSON.parse(raw.replace(/[<>]/g, ' ')), tpl: clean(b.tpl, 20), fin: clean(b.fin, 20), t: now() };
         await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run(); return json({ ok: true, sent: true });
       }
+      if (parts[1] === 'members' && parts.length === 2 && m === 'GET') {
+        const r = await db.prepare(`SELECT id,phone,name,ok,vf,gsub,created,profile,cv_name,(cv IS NOT NULL) AS hascv FROM users ORDER BY created DESC LIMIT 5000`).all();
+        return json({ members: r.results.map(u => { let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {} delete pr.hubcv;
+          return { id: u.id, phone: u.phone ? '0' + u.phone : '', name: u.name, ok: !!u.ok, proven: !!u.vf, google: !!u.gsub, since: u.created, profile: pr, cv: u.hascv ? (u.cv_name || 'CV') : '' } }), t: now() });
+      }
+      if (parts[1] === 'member-cv' && parts[2] && m === 'GET') {
+        const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(parts[2]).first(); if (!r || !r.cv) return bad('No CV.', 404);
+        return new Response(new Uint8Array(r.cv), { headers: { 'Content-Type': r.cv_mime, 'X-Name': encodeURIComponent(r.cv_name || 'CV'), 'Cache-Control': 'no-store' } });
+      }
       if (parts[1] === 'reset-code' && m === 'POST') {
         const b = await req.json().catch(() => ({})), ph = nine(b.phone); if (!ph) return bad('Write the person’s phone number.');
         const u = await db.prepare(`SELECT id,name FROM users WHERE phone=?`).bind(ph).first(); if (!u) return bad('No website account uses this number.', 404);
@@ -516,10 +525,13 @@ async function account(req, db, parts, env) {
   return bad('Not found', 404);
 }
 // a signed-in job seeker applying with their own (SMS-proven) phone: their account CV goes with the application if they didn't attach one
+// a signed-in job seeker applying: the application is tagged with their account (mid), so the Hub's "Website members" shows it.
+// Their own account CV goes with it when they applied with their own number and attached none. acct=1 only when that number was proven.
 async function accountFor(req, db, phone) {
-  const u = await me(req, db).catch(() => null); if (!u || !u.ok || !u.vf || u.phone !== nine(phone)) return null;
-  const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first();
-  return { id: u.id, cv: r && r.cv ? { mime: r.cv_mime, name: r.cv_name || 'CV', data: new Uint8Array(r.cv) } : null };
+  const u = await me(req, db).catch(() => null); if (!u || !u.ok) return null;
+  const same = !!u.phone && u.phone === nine(phone);
+  const r = same ? await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first() : null;
+  return { id: u.id, proven: same && !!u.vf, cv: r && r.cv ? { mime: r.cv_mime, name: r.cv_name || 'CV', data: new Uint8Array(r.cv) } : null };
 }
 // ---------------- an application from the website ----------------
 // posts that ended or were taken down are deleted for good (their flyer image too) — nothing is kept
@@ -634,7 +646,7 @@ async function inquire(req, db) {
   const id = rid('IQ');
   const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
     name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, callt, salary, edu, school: g('school', 100), exp, noexp,
-    acct: acct ? 1 : 0, checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
+    acct: acct && acct.proven ? 1 : 0, mid: acct ? acct.id : '', checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
   await db.batch([
     db.prepare(`INSERT INTO inquiries (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),
     ...await Promise.all(files.map(async ([key, file]) => db.prepare(`INSERT INTO inq_files (inq_id,k,mime,name,size,data) VALUES (?,?,?,?,?,?)`).bind(id, key, file.type, clean(file.name, 80), file.size, new Uint8Array(await file.arrayBuffer())))),
@@ -674,7 +686,7 @@ async function apply(req, db) {
   if (data.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email)) return bad('Check your email address, or leave it empty.');
   if (!data.consent) return bad('Please agree that we can use your details for this job.');
   // documents: the CV is n=3, the diploma or certificate n=4. The post decides which are required.
-  const docs = [], acct = await accountFor(req, db, data.phone); data.acct = acct ? 1 : 0;
+  const docs = [], acct = await accountFor(req, db, data.phone); data.acct = acct && acct.proven ? 1 : 0; data.mid = acct ? acct.id : '';
   for (const [k, n, label] of [['cv', 3, 'your CV'], ['dip', 4, 'your diploma or certificate']]) {
     const d = form.get(k);
     if (d && typeof d !== 'string' && d.size) {
