@@ -2110,7 +2110,10 @@ function ntShow(head, p, more, fit) {
   el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, { passive: true });
   el.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 < -30) { y0 = null; clearTimeout(t); close() } }, { passive: true });
 }
-function initPage(root = document) { ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+// a shared position link (/p/NAME → /jobs/?pos=NAME) opens that position's page at once
+let jvDeepDone = false;
+function jvDeep() { if (jvDeepDone) return; jvDeepDone = true; const n = new URLSearchParams(location.search).get('pos'); if (!n || n.length > 80) return; const t = n.trim(); setTimeout(() => { const job = (window.JOBS || []).find(j => j.t.toLowerCase() === t.toLowerCase()); jvOpen({ title: job ? job.t : t, kind: job ? 'job' : 'position', job }, () => openApp(job ? job.t : t, job ? undefined : 'position')) }, 400) }
+function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
@@ -2458,7 +2461,7 @@ async function jvOpen(ctx, go) {
    <p class="jv-note">${esc(T.note)}</p>
   </div>
   <footer class="jv-foot"><button type="button" class="jv-apply" data-jv-apply><span>${esc(T.apply)}</span>${JV_ARROW}</button></footer>`;
-  JV = { go, ctx, title, g, url: job ? location.origin + '/jobs/' + job.id + '/' : p ? location.origin + '/#urgent' : location.href.split('#')[0] };
+  JV = { go, ctx, title, g, url: job ? location.origin + '/jobs/' + job.id + '/' : p ? shUrl(p) : location.origin + '/p/' + encodeURIComponent(String(title).replace(/ /g, '-')) };   // every job shares its own link, never the whole field
   syncSaved(el);
   const sc = $('.jv-scroll', el), hero = $('.jv-hero', el);
   sc.onscroll = () => { el.classList.toggle('scrolled', sc.scrollTop > hero.offsetHeight - 70) };
