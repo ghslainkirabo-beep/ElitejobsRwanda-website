@@ -1486,7 +1486,8 @@ function acHome() {
     <section class="ac-card ac-apps"><h2>${acT('apps')}</h2><p class="muted">${acT('appsP')}</p><div class="ac-list">${apps}</div>${D.updated ? `<p class="muted ac-small">${acT('upd', { d: new Date(D.updated).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>` : ''}</section>
     <aside class="ac-side">
       <section class="ac-card ac-plan"><h2>${q ? acT('plan') : (s => s[0].toUpperCase() + s.slice(1))(acT('sent'))}</h2><div class="ac-pl">${plan}</div></section>
-      <section class="ac-card ac-cvc"><h2>${acT('cv')}</h2><button class="btn btn-p cb-open" data-cvb-open>✨ ${cbT(P.cvd ? 'edit' : 'make')}</button>${u.cv ? `<p class="ac-cvn">📄 ${esc(u.cv)}</p><div class="ac-row"><a class="btn btn-g" href="/api/account/cv" target="_blank" rel="noopener">${acT('cvSee')}</a><label class="btn btn-g">${acT('cvNew')}<input type="file" data-ac-cv accept=".pdf,.doc,.docx,image/*" hidden></label></div>` : `<p class="muted">${acT('cvNone')}</p><label class="btn btn-p">${acT('cvUp')}<input type="file" data-ac-cv accept=".pdf,.doc,.docx,image/*" hidden></label>`}</section>
+      ${cpCard()}
+      <section class="ac-card ac-own"><h2>${acT('cv')}</h2>${u.cv ? `<p class="ac-cvn">📄 ${esc(u.cv)}</p><div class="ac-row"><a class="btn btn-g" href="/api/account/cv" target="_blank" rel="noopener">${acT('cvSee')}</a><label class="btn btn-g">${acT('cvNew')}<input type="file" data-ac-cv accept=".pdf,.doc,.docx,image/*" hidden></label></div>` : `<p class="muted">${acT('cvNone')}</p><label class="btn btn-p">${acT('cvUp')}<input type="file" data-ac-cv accept=".pdf,.doc,.docx,image/*" hidden></label>`}</section>
       ${P.hubcv ? `<section class="ac-card ac-hub"><h2>${acT('hub')}</h2><p class="muted">${acT('hubP', { d: acDay(P.hubcv.t) })}</p><div class="ac-row"><button class="btn btn-p" data-cvb-hub>${acT('hubUse')}</button></div></section>` : ''}
       <section class="ac-card"><h2>${acT('sv')}</h2><p class="muted">${acT('svN', { n: sv })}</p><a class="btn btn-g" href="/saved/">${acT('svSee')}</a></section>
     </aside>
@@ -1583,8 +1584,8 @@ function onWire(box) {
     if (a === 'fin') { await onSave(true); const g = box.querySelector('.ac-go'); if (g) { g.classList.add('is-done'); buzz(10); await new Promise(r => setTimeout(r, 450)) } AC.v = 'home'; await acLoad(); scrollTo({ top: 0, behavior: 'smooth' }) }
   });
 }
-function acPaint() { const box = $('[data-acct]'); if (!box || !AC.v) return; box.innerHTML = AC.v === 'home' ? acHome() : AC.v === 'setup' ? acSetup() : AC.v === 'cv' && CVB.d ? cvbView() : acAuth(); box.classList.toggle('is-home', AC.v === 'home' || AC.v === 'cv'); const f = box.querySelector('form input:not([type=hidden])'); if (AC.v !== 'home' && f && !AC.focused) { AC.focused = 1 } }
-async function acLoad() { try { AC.me = await acApi('me'); if (AC.v !== 'cv' && AC.v !== 'setup') AC.v = 'home'; acCache({ name: AC.me.user.name, phone: AC.me.user.phone, email: (AC.me.profile || {}).email || '', cv: !!AC.me.user.cv }) } catch (e) { AC.v = AC.v && AC.v !== 'home' ? AC.v : 'login'; if (e.status === 401) acCache(null) } acPaint() }
+function acPaint() { const box = $('[data-acct]'); if (!box || !AC.v) return; box.innerHTML = AC.v === 'home' ? acHome() : AC.v === 'setup' ? acSetup() : AC.v === 'cv' && CVB.d ? cvbView() : AC.v === 'plans' && AC.me ? cpPlansView() : AC.v === 'letter' && AC.me ? clView() : AC.v === 'abroad' && AC.me ? abView() : AC.v === 'prep' && AC.me ? ipView() : acAuth(); if (AC.v === 'letter') clPreview(); box.classList.toggle('is-home', AC.v === 'home' || AC.v === 'cv'); const f = box.querySelector('form input:not([type=hidden])'); if (AC.v !== 'home' && f && !AC.focused) { AC.focused = 1 } }
+async function acLoad() { try { AC.me = await acApi('me'); if (!['cv', 'setup', 'plans', 'letter', 'abroad', 'prep'].includes(AC.v)) AC.v = 'home'; acCache({ name: AC.me.user.name, phone: AC.me.user.phone, email: (AC.me.profile || {}).email || '', cv: !!AC.me.user.cv }) } catch (e) { AC.v = AC.v && AC.v !== 'home' ? AC.v : 'login'; if (e.status === 401) acCache(null) } acPaint() }
 function initAccount(root = document) {
   const box = $('[data-acct]', root); if (!box || box.dataset.on) return; box.dataset.on = 1; acReact(box); onWire(box);
   fetch('/api/account/cfg').then(r => r.json()).then(c => { AC.cfg = c; if (AC.v && AC.v !== 'home' && AC.v !== 'setup') acPaint() }).catch(() => {});
@@ -1597,7 +1598,8 @@ function initAccount(root = document) {
       setTimeout(() => { const i = dual.querySelector((a === 'login' ? '.ac-pin' : '.ac-pup') + ' input'); i && i.focus({ preventScroll: true }) }, 700); return }
     const seg = b.closest('.ac-seg'); if (seg && (a === 'login' || a === 'signup')) { if (AC.v === a) return; seg.dataset.v = a; buzz(6); AC.v = a; return setTimeout(acPaint, 230) }
     if (['login', 'signup', 'forgot'].includes(a)) { AC.v = a; return acPaint() }
-    if (a === 'home') { AC.v = 'home'; CVB.msg = ''; return acPaint() }
+    if (a === 'home') { AC.v = 'home'; CVB.msg = ''; CP.msg = ''; CP.sheet = null; return acPaint() }
+    if (['plans', 'letter', 'abroad', 'prep'].includes(a)) { if (a !== 'plans') CP.msg = ''; AC.v = a; CL.msg = ''; acPaint(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (a === 'letter') clMain().then(d => { clD = d }); return }
     if (a === 'resend') { if (AC.until > Date.now()) return; try { const r = await acApi('resend', { phone: AC.phone, why: AC.v === 'reset' ? 'reset' : 'signup' }); if (r.sent !== false) AC.ok = acT('resent'); acWait(r.wait || 60) } catch (x) { AC.err = x.message } acPaint(); const o = box.querySelector('[data-otp-i]'); o && o.focus(); return }
     if (a === 'logout') { await acApi('logout', {}).catch(() => {}); acCache(null); AC.me = null; AC.v = 'login'; return acPaint() }
   });
@@ -1686,9 +1688,12 @@ const CVB = { d: null, tpl: 'horizon', fin: 'starlight', busy: false, msg: '' };
 const CVB_LV = ['Native', 'Fluent', 'Very good', 'Good', 'Basic'];
 let cvbEng = null; const cvbEngine = () => cvbEng || (cvbEng = new Promise((ok, no) => { if (window.EJCV) return ok(window.EJCV); const s = document.createElement('script'); s.src = '/cv/engine.js?v=2'; s.onload = () => ok(window.EJCV); s.onerror = () => { cvbEng = null; no(new Error('The CV templates could not load. Check your connection.')) }; document.head.append(s) }));
 let cvbFont = null; async function cvbFontData() { if (cvbFont) return cvbFont; const b = await (await fetch('/cv/font.woff2')).blob(); return cvbFont = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b) }) }
-function cvbStart(hub) {
+async function cvbStart(hub, o = {}) {
   const D = AC.me, P = D.profile || {}, u = D.user;
   if (hub && P.hubcv) P.cvd = P.hubcv.d, P.cvt = P.hubcv.tpl, P.cvf = P.hubcv.fin;
+  // which CV: one you saved (open it again for free), or a new one (it takes a place in your plan when you download or send it)
+  CVB.id = o.id || (o.fresh ? 'c' + Math.random().toString(36).slice(2, 10) : (P.cvd ? 'legacy' : 'c' + Math.random().toString(36).slice(2, 10))); CVB.kind = 'std';
+  if (o.id) { try { const c = await acApi('cvget?id=' + encodeURIComponent(o.id)); P.cvd = c.d; P.cvt = c.tpl; P.cvf = c.fin; CVB.kind = c.kind || 'std' } catch (e) {} }
   CVB.d = P.cvd ? JSON.parse(JSON.stringify(P.cvd)) : { name: u.name, title: P.want || '', phone: u.phone, email: P.email || '', location: P.district || '', summary: P.about || '', photo: '',
     experience: [{ role: '', org: '', place: '', from: '', to: '', about: '', points: [] }], education: [{ title: '', school: '', from: '', to: '' }], skills: String(P.skills || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 14),
     languages: [{ name: 'Kinyarwanda', level: 'Native' }, { name: 'English', level: 'Good' }], certificates: [], references: [] };
@@ -1700,9 +1705,11 @@ const cbTa = (path, label, v, rows = 3) => `<label class="ac-f ac-wide"><span>${
 function cvbView() {
   const d = CVB.d, E = window.EJCV, sec = (k, h, body, addable) => `<section class="cb-sec"><div class="cb-sh"><h3>${h}</h3>${addable ? `<button type="button" class="ac-link" data-cvb-add="${k}">${cbT('add')}</button>` : ''}</div>${body}</section>`;
   const rm = (k, i) => `<button type="button" class="ac-link cb-rm" data-cvb-rm="${k}|${i}">${cbT('rm')}</button>`;
+  const S = cpS(), own = (S.ids || []).includes(CVB.id), canGet = own || S.left > 0, had = own ? KLV[(S.kinds || {})[CVB.id] || 'std'] : 0, lk = k => k !== 'std' && KLV[k] > S.lv && KLV[k] > had;
   return `<button class="ac-link cb-back" data-ac="home">${cbT('back')}</button><header class="cb-head"><div><h1>${cbT('h')}</h1><p class="muted">${cbT('p')}</p></div></header>
+  <div class="cb-kinds" role="radiogroup">${['std', 'abroad', 'global'].map(k => `<button type="button" class="cb-kind ${CVB.kind === k ? 'on' : ''} ${lk(k) ? 'locked' : ''}" data-cvb-kind="${k}" aria-pressed="${CVB.kind === k}"><b>${lk(k) ? '🔒 ' : ''}${cpT('k_' + k)}</b>${k === 'std' ? '' : `<small>${cpT(k === 'abroad' ? 'withP' : 'withD')}</small>`}</button>`).join('')}</div>
   <div class="cb-grid"><div class="cb-form">
-    ${E ? `<section class="cb-sec"><h3>${cbT('look')}</h3><div class="cb-chips">${Object.entries(E.NAMES).map(([k, n]) => `<button type="button" class="cb-chip ${CVB.tpl === k ? 'on' : ''}" data-cvb-tpl="${k}">${esc(n)}</button>`).join('')}</div>
+    ${E && CVB.kind !== 'global' ? `<section class="cb-sec"><h3>${cbT('look')}</h3><div class="cb-chips">${Object.entries(E.NAMES).map(([k, n]) => `<button type="button" class="cb-chip ${CVB.tpl === k ? 'on' : ''}" data-cvb-tpl="${k}">${esc(n)}</button>`).join('')}</div>
       <h3 class="cb-h2">${cbT('colour')}</h3><div class="cb-chips">${Object.entries(E.FINISHES).map(([k, f]) => `<button type="button" class="cb-sw ${CVB.fin === k ? 'on' : ''}" data-cvb-fin="${k}" style="--c:${f.acc}" aria-label="${esc(f.name)}"><i></i>${esc(f.name)}</button>`).join('')}</div></section>` : ''}
     ${sec('', cbT('you'), `<div class="cb-two">${cbIn('name', acT('name'), d.name, 'maxlength="60"')}${cbIn('title', cbT('title'), d.title, 'maxlength="60"')}${cbIn('phone', acT('phone'), d.phone, 'maxlength="30"')}${cbIn('email', acT('email'), d.email, 'maxlength="80" type="email"')}${cbIn('location', cbT('loc'), d.location, 'maxlength="60"')}${cbTa('summary', cbT('sum'), d.summary)}</div>`)}
     ${sec('experience', cbT('exp'), d.experience.map((e, i) => `<div class="cb-item"><div class="cb-two">${cbIn(`experience.${i}.role`, cbT('role'), e.role)}${cbIn(`experience.${i}.org`, cbT('org'), e.org)}${cbIn(`experience.${i}.place`, cbT('place'), e.place)}<div class="cb-two">${cbIn(`experience.${i}.from`, cbT('from'), e.from, 'maxlength="12"')}${cbIn(`experience.${i}.to`, cbT('to'), e.to, 'maxlength="12"')}</div>${cbTa(`experience.${i}.points`, cbT('what'), (e.points || []).join('\n'))}</div>${rm('experience', i)}</div>`).join(''), d.experience.length < 4)}
@@ -1711,17 +1718,18 @@ function cvbView() {
     ${sec('languages', cbT('langs'), d.languages.map((l, i) => `<div class="cb-lang">${cbIn(`languages.${i}.name`, cbT('lang'), l.name)}<label class="ac-f"><span>${cbT('level')}</span><select data-cvb="languages.${i}.level">${CVB_LV.map(x => `<option ${l.level === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${rm('languages', i)}</div>`).join(''), d.languages.length < 5)}
     ${sec('', cbT('certs').split(' (')[0], cbTa('certificates', cbT('certs'), d.certificates.join('\n'), 2))}
     ${sec('references', cbT('refs'), d.references.map((r, i) => `<div class="cb-item"><div class="cb-two">${cbIn(`references.${i}.name`, cbT('rname'), r.name)}${cbIn(`references.${i}.role`, cbT('rrole'), r.role)}${cbIn(`references.${i}.phone`, cbT('rphone'), r.phone)}</div>${rm('references', i)}</div>`).join(''), d.references.length < 3)}
-  </div><aside class="cb-side"><div class="cb-pv"><iframe data-cvb-frame title="${cbT('prev')}" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
+  </div><aside class="cb-side"><div class="cb-pv ${canGet ? '' : 'is-prev'}" ${canGet ? '' : `data-prev="${cpT('prev')}"`}><iframe data-cvb-frame title="${cbT('prev')}" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
     <div class="cb-act"><button class="btn btn-p" data-cvb-save ${CVB.busy ? 'disabled' : ''}>${CVB.busy ? cbT('busy') : cbT('save')}</button><button class="btn btn-g" data-cvb-pdf ${CVB.busy ? 'disabled' : ''}>${cbT('pdf')}</button></div>
     ${CVB.msg ? `<p class="${CVB.ok ? 'ac-ok' : 'ac-err'}" role="status">${esc(CVB.msg)}</p>` : ''}</aside></div>`;
 }
 const cvbClean = () => { const d = JSON.parse(JSON.stringify(CVB.d)); d.experience = d.experience.filter(e => e.role || e.org); d.education = d.education.filter(e => e.title || e.school); d.languages = d.languages.filter(l => l.name); d.references = d.references.filter(r => r.name); d.experience.forEach(e => { e.about = ''; e.points = (e.points || []).filter(Boolean).slice(0, 5) }); return d };
-let cvbT0 = null; function cvbPreview() { clearTimeout(cvbT0); cvbT0 = setTimeout(async () => { const fr = $('[data-cvb-frame]'); if (!fr || !window.EJCV) return; fr.srcdoc = window.EJCV.renderCV(cvbClean(), CVB.tpl, CVB.fin, await cvbFontData()); const pv = fr.parentElement; pv.style.setProperty('--s', pv.clientWidth / 794) }, 180) }
+let cvbT0 = null; function cvbPreview() { clearTimeout(cvbT0); cvbT0 = setTimeout(async () => { const fr = $('[data-cvb-frame]'); if (!fr || !window.EJCV) return; fr.srcdoc = cvbHtml(await cvbFontData()); const pv = fr.parentElement; pv.style.setProperty('--s', pv.clientWidth / 794) }, 180) }
 addEventListener('resize', () => { const pv = $('.cb-pv'); if (pv) pv.style.setProperty('--s', pv.clientWidth / 794) });
 function cvbSet(path, v) { const ks = path.split('.'); let o = CVB.d; while (ks.length > 1) o = o[ks.shift()]; const k = ks[0];
   if (k === 'skills' && o === CVB.d) o.skills = v.split(',').map(x => x.trim()).filter(Boolean).slice(0, 14); else if (k === 'certificates' && o === CVB.d) o.certificates = v.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6); else if (k === 'points') o.points = v.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5); else o[k] = v.slice(0, 600) }
-async function cvbPdf() {
-  await cvbEngine(); const font = await cvbFontData(), html = window.EJCV.renderCV(cvbClean(), CVB.tpl, CVB.fin, font);
+const cvbHtml = font => CVB.kind === 'global' ? cvGlobalHtml(cvbClean(), (window.EJCV.FINISHES[CVB.fin] || { acc: '#5B489D' }).acc) : window.EJCV.renderCV(CVB.kind === 'abroad' ? cvAbroad(cvbClean()) : cvbClean(), CVB.tpl, CVB.fin, font);
+async function cvbPdf(html0) {
+  if (!html0) await cvbEngine(); const font = html0 ? '' : await cvbFontData(), html = html0 || cvbHtml(font);
   const doc = new DOMParser().parseFromString(html, 'text/html'), css = [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n'), body = new XMLSerializer().serializeToString(doc.body).replace(/^<body[^>]*>|<\/body>$/g, '');
   const W = 794, H = 1123, S = 3, ff = (css.match(/@font-face\{[^}]*\}/) || [''])[0];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * S}" height="${H * S}" viewBox="0 0 ${W} ${H}"><defs><style>${ff}</style></defs><foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" class="cvr"><style>${css}</style>${body}</div></foreignObject></svg>`;
@@ -1750,14 +1758,296 @@ document.addEventListener('click', async e => {
   if (t.dataset.cvbFin) { CVB.fin = t.dataset.cvbFin; acPaint(); return cvbPreview() }
   const save = t.dataset.cvbSave != null; CVB.busy = true; CVB.msg = ''; acPaint(); cvbPreview();
   try {
-    const pdf = await cvbPdf();
-    if (save) { await acApi('cvdata', { d: cvbClean(), tpl: CVB.tpl, fin: CVB.fin }); const fd = new FormData(); fd.append('cv', new File([pdf], cvbName(), { type: 'application/pdf' })); await acApi('cv', fd);
+    try { await acApi('cvslot', { id: CVB.id, kind: CVB.kind }) }
+    catch (x) { if (x.status !== 402) throw x; CVB.busy = false; await cpRefresh(); CP.msg = cpS().ended ? cpT('usedUp') : CVB.kind !== 'std' && cpS().left ? cpT('needLv', { p: CVB.kind === 'abroad' ? 'Platinum' : 'Diamond' }) : cpT('needPlan'); AC.v = 'plans'; acPaint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    const pdf = CVB.kind === 'global' ? txtPdf(cvGlobalBlocks(cvbClean())) : await cvbPdf();
+    if (save) { await acApi('cvdata', { id: CVB.id, kind: CVB.kind, d: cvbClean(), tpl: CVB.tpl, fin: CVB.fin }); const fd = new FormData(); fd.append('cv', new File([pdf], cvbName(), { type: 'application/pdf' })); await acApi('cv', fd);
       AC.me = await acApi('me'); acCache({ name: AC.me.user.name, phone: AC.me.user.phone, email: (AC.me.profile || {}).email || '', cv: !!AC.me.user.cv }); CVB.ok = true; CVB.msg = cbT('done') }
-    else { const u = URL.createObjectURL(pdf), a = document.createElement('a'); a.href = u; a.download = cvbName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); CVB.msg = '' }
+    else { const u = URL.createObjectURL(pdf), a = document.createElement('a'); a.href = u; a.download = cvbName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); CVB.msg = ''; await cpRefresh() }
     buzz(10);
   } catch (x) { CVB.ok = false; CVB.msg = x.message }
   CVB.busy = false; acPaint(); cvbPreview();
 });
+// ---------------- CV plans: Silver · Platinum · Diamond ----------------
+// Pay on the website only, signed in, with the PIN on your own phone (the website never sees the PIN). Paying again adds to what is left.
+// A plan ends when its CVs are used (cover letters last until their own number is used). The server decides everything; this only shows it.
+const CP_T = {
+  en: { h: 'Choose your CV plan', p: 'Make your CV with the same designs our office uses. Pay once — every CV in your plan is yours to download, edit and send with your applications.', tryB: 'Try it free.', tryP: 'Fill it in and see your CV before you pay. You pay only to download and send it.',
+    cvs: '{n} CVs', lets: '{n} cover letters', plusP: 'everything in Silver, plus', plusD: 'everything in Platinum, plus', s1: 'All 7 of our CV designs, every colour', s2: 'Download as PDF, edit as often as you like', s3: 'Sent with every application you make here',
+    p1: 'Work-abroad CV — the format employers outside Rwanda expect', p2: 'Work-abroad checklist: passport, criminal record, contract, staying safe', d1: 'Global standard CV and letter — real text that hiring software anywhere can read', d2: 'Interview prep for every job you apply to',
+    choose: 'Choose {p}', about: 'about {r} RWF', most: 'Most complete', note: 'Prices are in US dollars. You pay in Rwandan francs at today’s rate, shown before you pay. A plan ends when its CVs are used. Paying again adds to what you have left.',
+    payH: 'Pay for {p}', to: 'To ELITEJOBSRWANDA LTD', num: 'Pay with this number', nets: 'MTN MoMo or Airtel Money', pay: 'Pay {r} RWF', off: 'Paying on the website opens very soon. You can try the CV maker free now.', cancel: 'Not now',
+    waitB: 'Check your phone.', waitP: 'Type your mobile money PIN to approve {r} RWF. Your plan opens the moment the payment goes through.', safe: 'You type your PIN only on your phone. Elite Jobs never sees it.',
+    failH: 'The payment didn’t go through', failP: 'Nothing was taken. Check you have enough money on this number, then try again.', again: 'Try again', okH: '{p} is on', okP: 'You have {c} CVs and {l} cover letters ready.', okGo: 'Make my CV', paid: 'Paid {r} RWF · ELITEJOBSRWANDA LTD',
+    card: 'CV plan', none: 'No plan yet', noneP: 'Try the CV maker free. Choose a plan to download your CVs and send them with your applications.', plans: 'See the plans', make: 'Make a new CV', left: '{n} of {t} CVs left', letLeft: '{n} cover letters left',
+    ended: 'Your {p} plan is used up', endedP: 'Your CVs stay yours to open and download. Pay again to make new ones — what you pay is added.', payAgain: 'Pay again', more: 'Add more', mine: 'My CVs', open: 'Open', main: 'Sent with applications',
+    letter: 'Cover letter', abroad: 'Work abroad', prep: 'Interview prep', withP: 'With Platinum or Diamond', withD: 'With Diamond', back: '← My account',
+    k_std: 'Standard', k_abroad: 'Work abroad', k_global: 'Global standard', prev: 'Preview — choose a plan to download', needPlan: 'Choose a plan to download or send this CV.', needLv: 'This kind of CV comes with {p}.', usedUp: 'All the CVs in your plan are used. Pay again to make more.',
+    lH: 'Cover letter', lP: 'Type the job and the company. We write the letter from your CV — read it, change what you like, then download it.', lJob: 'Job you are applying for', lCo: 'Company', lMgr: 'Name of the person (optional)', lTown: 'Town of the company',
+    lLang: 'Language', lFmt: 'Format', fA: 'Classic', fD: 'Global standard (for abroad)', lWrite: 'Write my letter', lText: 'Your letter — change anything you like', lDl: 'Download PDF', lNeed: 'Make your CV first — the letter uses it.', lNone: 'No cover letters left. Pay again to add more.',
+    aH: 'Working abroad: your checklist', aP: 'What to prepare before you accept a job outside Rwanda. Tick each one as you go — your ticks stay on this phone.', src: 'Sources',
+    iH: 'Interview prep', iP: 'Questions employers often ask, with a tip for each. Practise saying your answers out loud.', iNone: 'Apply for a job, or add a job title to your CV, and its questions appear here.', tips: 'On the day', bring: 'What to bring' },
+  fr: { h: 'Choisissez votre formule CV', p: 'Créez votre CV avec les modèles de notre bureau. Payez une fois — chaque CV de votre formule est à vous : téléchargez-le, modifiez-le, envoyez-le avec vos candidatures.', tryB: 'Essayez gratuitement.', tryP: 'Remplissez-le et voyez votre CV avant de payer. Vous payez seulement pour le télécharger et l’envoyer.',
+    cvs: '{n} CV', lets: '{n} lettres de motivation', plusP: 'tout Silver, plus', plusD: 'tout Platinum, plus', s1: 'Nos 7 modèles de CV, toutes les couleurs', s2: 'En PDF, modifiable autant que vous voulez', s3: 'Envoyé avec chaque candidature faite ici',
+    p1: 'CV pour l’étranger — le format attendu hors du Rwanda', p2: 'Liste pour partir travailler : passeport, casier judiciaire, contrat, sécurité', d1: 'CV et lettre au standard international — du vrai texte lisible par les logiciels de recrutement', d2: 'Préparation d’entretien pour chaque poste',
+    choose: 'Choisir {p}', about: 'environ {r} RWF', most: 'La plus complète', note: 'Prix en dollars américains. Vous payez en francs rwandais au taux du jour, affiché avant de payer. Une formule se termine quand ses CV sont utilisés. Payer à nouveau s’ajoute à ce qui reste.',
+    payH: 'Payer {p}', to: 'À ELITEJOBSRWANDA LTD', num: 'Payer avec ce numéro', nets: 'MTN MoMo ou Airtel Money', pay: 'Payer {r} RWF', off: 'Le paiement sur le site ouvre très bientôt. Vous pouvez essayer le créateur de CV gratuitement.', cancel: 'Pas maintenant',
+    waitB: 'Regardez votre téléphone.', waitP: 'Tapez votre code mobile money pour approuver {r} RWF. Votre formule s’ouvre dès que le paiement passe.', safe: 'Vous tapez votre code seulement sur votre téléphone. Elite Jobs ne le voit jamais.',
+    failH: 'Le paiement n’est pas passé', failP: 'Rien n’a été prélevé. Vérifiez votre solde sur ce numéro, puis réessayez.', again: 'Réessayer', okH: '{p} est activée', okP: 'Vous avez {c} CV et {l} lettres de motivation.', okGo: 'Créer mon CV', paid: 'Payé {r} RWF · ELITEJOBSRWANDA LTD',
+    card: 'Formule CV', none: 'Pas encore de formule', noneP: 'Essayez le créateur de CV gratuitement. Choisissez une formule pour télécharger vos CV et les envoyer.', plans: 'Voir les formules', make: 'Créer un nouveau CV', left: '{n} CV sur {t} restants', letLeft: '{n} lettres restantes',
+    ended: 'Votre formule {p} est épuisée', endedP: 'Vos CV restent à vous. Payez à nouveau pour en créer d’autres — ce que vous payez s’ajoute.', payAgain: 'Payer à nouveau', more: 'Ajouter', mine: 'Mes CV', open: 'Ouvrir', main: 'Envoyé avec les candidatures',
+    letter: 'Lettre de motivation', abroad: 'Travailler à l’étranger', prep: 'Préparer l’entretien', withP: 'Avec Platinum ou Diamond', withD: 'Avec Diamond', back: '← Mon compte',
+    k_std: 'Standard', k_abroad: 'Étranger', k_global: 'Standard international', prev: 'Aperçu — choisissez une formule pour télécharger', needPlan: 'Choisissez une formule pour télécharger ou envoyer ce CV.', needLv: 'Ce type de CV est inclus avec {p}.', usedUp: 'Tous les CV de votre formule sont utilisés. Payez à nouveau pour en créer.',
+    lH: 'Lettre de motivation', lP: 'Écrivez le poste et l’entreprise. Nous rédigeons la lettre à partir de votre CV — relisez, changez ce que vous voulez, puis téléchargez.', lJob: 'Poste visé', lCo: 'Entreprise', lMgr: 'Nom de la personne (facultatif)', lTown: 'Ville de l’entreprise',
+    lLang: 'Langue', lFmt: 'Format', fA: 'Classique', fD: 'Standard international (étranger)', lWrite: 'Rédiger ma lettre', lText: 'Votre lettre — changez ce que vous voulez', lDl: 'Télécharger le PDF', lNeed: 'Créez d’abord votre CV — la lettre l’utilise.', lNone: 'Plus de lettres. Payez à nouveau pour en ajouter.',
+    aH: 'Travailler à l’étranger : votre liste', aP: 'Ce qu’il faut préparer avant d’accepter un emploi hors du Rwanda. Cochez au fur et à mesure — vos coches restent sur ce téléphone.', src: 'Sources',
+    iH: 'Préparer l’entretien', iP: 'Les questions fréquentes, avec un conseil pour chacune. Entraînez-vous à répondre à voix haute.', iNone: 'Postulez à un emploi, ou ajoutez un métier à votre CV, et ses questions apparaîtront ici.', tips: 'Le jour J', bring: 'À apporter' },
+  rw: { h: 'Hitamo ifatabuguzi rya CV', p: 'Kora CV yawe ukoresheje imiterere ibiro byacu bikoresha. Ishyura rimwe — buri CV iri mu ifatabuguzi ryawe ni iyawe: uyikuramo, uyihindura, uyohereza n’ubusabe bwawe.', tryB: 'Gerageza ku buntu.', tryP: 'Yuzuze urebe CV yawe mbere yo kwishyura. Wishyura gusa iyo uyikuramo cyangwa uyohereza.',
+    cvs: 'CV {n}', lets: 'Amabaruwa {n} yo gusaba akazi', plusP: 'ibya Silver byose, wongeyeho', plusD: 'ibya Platinum byose, wongeyeho', s1: 'Imiterere 7 ya CV yacu, amabara yose', s2: 'Uyikuramo nka PDF, uyihindura igihe cyose', s3: 'Ijyana n’ubusabe bwose ukoreye hano',
+    p1: 'CV yo gukora mu mahanga — imiterere abakoresha bo hanze y’u Rwanda bategereje', p2: 'Urutonde rwo kujya gukora mu mahanga: pasiporo, icyemezo cy’uko utakatiwe, amasezerano, umutekano', d1: 'CV n’ibaruwa by’urwego mpuzamahanga — inyandiko porogaramu z’abakoresha zisoma', d2: 'Kwitegura ikiganiro kuri buri kazi usabye',
+    choose: 'Hitamo {p}', about: 'hafi {r} RWF', most: 'Byuzuye kurusha', note: 'Ibiciro biri mu madolari. Wishyura mu mafaranga y’u Rwanda ku gaciro k’uyu munsi, kerekanwa mbere yo kwishyura. Ifatabuguzi rirangira iyo CV zaryo zikoreshejwe. Kongera kwishyura byiyongera ku byo usigaranye.',
+    payH: 'Ishyura {p}', to: 'Kuri ELITEJOBSRWANDA LTD', num: 'Ishyura ukoresheje iyi nimero', nets: 'MTN MoMo cyangwa Airtel Money', pay: 'Ishyura {r} RWF', off: 'Kwishyura kuri uru rubuga biraza vuba. Ushobora kugerageza ku buntu ubu.', cancel: 'Si ubu',
+    waitB: 'Reba kuri telefoni yawe.', waitP: 'Andika umubare w’ibanga wa mobile money wemeze {r} RWF. Ifatabuguzi rifunguka ako kanya kwishyura bimaze gukunda.', safe: 'Umubare w’ibanga uwandika kuri telefoni yawe gusa. Elite Jobs ntiwubona na rimwe.',
+    failH: 'Kwishyura ntibyakunze', failP: 'Nta mafaranga yavuyeho. Reba ko ufite amafaranga ahagije kuri iyi nimero, wongere ugerageze.', again: 'Ongera ugerageze', okH: '{p} irakora', okP: 'Ufite CV {c} n’amabaruwa {l} byiteguye.', okGo: 'Kora CV yanjye', paid: 'Yishyuwe {r} RWF · ELITEJOBSRWANDA LTD',
+    card: 'Ifatabuguzi rya CV', none: 'Nta fatabuguzi', noneP: 'Gerageza gukora CV ku buntu. Hitamo ifatabuguzi kugira ngo ukuremo CV zawe kandi uzohereze.', plans: 'Reba amafatabuguzi', make: 'Kora CV nshya', left: 'CV {n} kuri {t} zisigaye', letLeft: 'Amabaruwa {n} asigaye',
+    ended: 'Ifatabuguzi rya {p} ryarangiye', endedP: 'CV zawe zikomeza kuba izawe. Ongera wishyure kugira ngo ukore izindi — ibyo wishyuye byiyongera.', payAgain: 'Ongera wishyure', more: 'Ongeraho', mine: 'CV zanjye', open: 'Fungura', main: 'Ijyana n’ubusabe',
+    letter: 'Ibaruwa isaba akazi', abroad: 'Gukora mu mahanga', prep: 'Kwitegura ikiganiro', withP: 'Muri Platinum cyangwa Diamond', withD: 'Muri Diamond', back: '← Konti yanjye',
+    k_std: 'Isanzwe', k_abroad: 'Mu mahanga', k_global: 'Mpuzamahanga', prev: 'Igerageza — hitamo ifatabuguzi kugira ngo uyikuremo', needPlan: 'Hitamo ifatabuguzi kugira ngo ukuremo cyangwa wohereze iyi CV.', needLv: 'Ubu bwoko bwa CV buboneka muri {p}.', usedUp: 'CV zose z’ifatabuguzi ryawe zakoreshejwe. Ongera wishyure kugira ngo ukore izindi.',
+    lH: 'Ibaruwa isaba akazi', lP: 'Andika akazi n’ikigo. Twandika ibaruwa dukoresheje CV yawe — yisome, uhindure icyo ushaka, hanyuma uyikuremo.', lJob: 'Akazi usaba', lCo: 'Ikigo', lMgr: 'Izina ry’umuntu (si ngombwa)', lTown: 'Umujyi ikigo kirimo',
+    lLang: 'Ururimi', lFmt: 'Imiterere', fA: 'Isanzwe', fD: 'Mpuzamahanga (mu mahanga)', lWrite: 'Nyandikira ibaruwa', lText: 'Ibaruwa yawe — hindura icyo ushaka', lDl: 'Kuramo PDF', lNeed: 'Banza ukore CV yawe — ibaruwa irayikoresha.', lNone: 'Nta mabaruwa asigaye. Ongera wishyure.',
+    aH: 'Gukora mu mahanga: urutonde rwawe', aP: 'Ibyo gutegura mbere yo kwemera akazi hanze y’u Rwanda. Kanda kuri buri kimwe uko ugenda — ibyo wakanzeho bigumaho kuri iyi telefoni.', src: 'Aho byavuye',
+    iH: 'Kwitegura ikiganiro', iP: 'Ibibazo abakoresha bakunze kubaza, n’inama kuri buri kimwe. Itoze gusubiza mu ijwi riranguruye.', iNone: 'Saba akazi, cyangwa wongere izina ry’akazi muri CV yawe, maze ibibazo byako bigaragare hano.', tips: 'Ku munsi w’ikiganiro', bring: 'Ibyo uzazana' }
+};
+const cpT = (k, o) => { let s = (CP_T[lang] || CP_T.en)[k] || CP_T.en[k] || k; for (const [a, b] of Object.entries(o || {})) s = s.split('{' + a + '}').join(esc(String(b))); return s };
+const CPL = { silver: { n: 'Silver', usd: '$1.50', lv: 1 }, platinum: { n: 'Platinum', usd: '$5', lv: 2 }, diamond: { n: 'Diamond', usd: '$10', lv: 3 } };
+const CP_GEM = { silver: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>', platinum: '<path d="M12 3l8 5v8l-8 5-8-5V8z"/>', diamond: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/>' };
+const cpGem = k => `<svg class="cp-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${CP_GEM[k]}</svg>`;
+const cpS = () => (AC.me && AC.me.cvplan) || { total: 0, used: 0, left: 0, lv: 0, letters: 0, ids: [], cvs: [], prices: null, pay: false };
+const cpRwf = k => { const p = cpS().prices; return p && p.plans[k] ? p.plans[k].rwf : 0 };
+const cpNum = n => Number(n || 0).toLocaleString('en-US');
+const CP = { sheet: null, msg: '' };   // the pay window: { plan, step: 'form' | 'wait' | 'done' | 'fail', id, rwf, err }
+async function cpRefresh() { try { AC.me.cvplan = await acApi('cvplan') } catch (e) {} }
+
+// the three plans (the page and the window share it)
+function cpPlansView() {
+  const card = (k, list, plus) => `<div class="cp-plan cp-${k}"><i class="cp-sheen" aria-hidden="true"></i>${k === 'diamond' ? `<span class="cp-tag">${cpT('most')}</span>` : ''}
+    <div class="cp-row"><span class="cp-name">${cpGem(k)}${CPL[k].n}</span><span class="cp-price"><b>${CPL[k].usd}</b>${cpRwf(k) ? `<small>${cpT('about', { r: cpNum(cpRwf(k)) })}</small>` : ''}</span></div>
+    <p class="cp-cvs">${cpT('cvs', { n: { silver: 3, platinum: 5, diamond: 10 }[k] })} · ${cpT('lets', { n: { silver: 3, platinum: 5, diamond: 10 }[k] })}${plus ? ` · ${cpT(plus)}` : ''}</p>
+    <ul>${list.map(x => `<li>${cpT(x)}</li>`).join('')}</ul><button class="btn cp-btn" type="button" data-cp-pick="${k}">${cpT('choose', { p: CPL[k].n })}</button></div>`;
+  return `<button class="ac-link cb-back" data-ac="home">${cpT('back')}</button>
+  <div class="cp-wrap"><header class="cp-hd"><h1>${cpT('h')}</h1><p class="muted">${cpT('p')}</p><p class="cp-free"><span aria-hidden="true">👀</span><span><b>${cpT('tryB')}</b> ${cpT('tryP')}</span></p>${CP.msg ? `<p class="cp-msg" role="status">${esc(CP.msg)}</p>` : ''}</header>
+  <div class="cp-grid">${card('silver', ['s1', 's2', 's3'])}${card('platinum', ['p1', 'p2'], 'plusP')}${card('diamond', ['d1', 'd2'], 'plusD')}</div><p class="cp-note">${cpT('note')}</p></div>${cpSheet()}`;
+}
+// the pay window: amount, number, PIN on the phone, result
+function cpSheet() {
+  const s = CP.sheet; if (!s) return ''; const P = CPL[s.plan], r = cpNum(s.rwf || cpRwf(s.plan)), S = cpS();
+  let inner;
+  if (s.step === 'wait') inner = `<div class="cp-wait" role="status"><i class="cp-ring" aria-hidden="true"></i><div><b>${cpT('waitB')}</b> ${cpT('waitP', { r })}</div></div><p class="cp-safe">🔒 ${cpT('safe')}</p>`;
+  else if (s.step === 'done') inner = `<div class="cp-done"><svg class="cp-tick" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38"/><path d="M26 43.5l11 11 22-24"/></svg><h2>${cpT('okH', { p: P.n })}</h2><p>${cpT('okP', { c: S.left, l: S.letters })}</p>
+      <div class="cp-meter" aria-hidden="true">${Array.from({ length: Math.min(10, S.left) }, (_, i) => `<i style="--d:${i * 90}ms"></i>`).join('')}</div><button class="btn btn-p" type="button" data-cp-go>${cpT('okGo')}</button><p class="cp-rc">${cpT('paid', { r })}</p></div>`;
+  else if (s.step === 'fail') inner = `<div class="cp-fail"><h2>${cpT('failH')}</h2><p>${esc(s.err || cpT('failP'))}</p><button class="btn btn-p" type="button" data-cp-retry>${cpT('again')}</button></div>`;
+  else inner = `<p class="cp-amt"><b>${r} RWF</b><small>= ${P.usd}</small></p><p class="cp-to">${cpT('to')}</p>
+      ${S.pay ? `<form data-cp-form novalidate><label class="ac-f"><span>${cpT('num')}</span><span class="cp-tel"><b>+250</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="12" value="${esc(acFmt(s.phone || (AC.me && AC.me.user.phone) || ''))}"></span></label>
+      <p class="cp-nets">${cpT('nets')}</p>${s.err ? `<p class="ac-err" role="alert">${esc(s.err)}</p>` : ''}<button class="btn btn-p cp-pay" type="submit" ${s.busy ? 'disabled' : ''}>${s.busy ? SPIN : ''}${cpT('pay', { r })}</button></form><p class="cp-safe">🔒 ${cpT('safe')}</p>`
+      : `<p class="cp-off" role="status">${cpT('off')}</p>`}`;
+  const still = s.shown ? ' still' : ''; s.shown = true;
+  return `<div class="cp-dim${still}" data-cp-x></div><div class="cp-sheet${still}" role="dialog" aria-modal="true" aria-labelledby="cp-sh"><i class="cp-grab" aria-hidden="true"></i>
+    ${s.step === 'done' || s.step === 'fail' ? '' : `<div class="cp-sh"><h2 id="cp-sh">${cpT('payH', { p: P.n })}</h2><span class="cp-pill cp-${s.plan}">${cpT('cvs', { n: { silver: 3, platinum: 5, diamond: 10 }[s.plan] })}</span></div>`}
+    ${inner}${s.step === 'form' ? `<button class="ac-link cp-cancel" type="button" data-cp-x>${cpT('cancel')}</button>` : ''}</div>`;
+}
+let cpPoll = null;
+async function cpPay(phone) {
+  const s = CP.sheet; s.busy = true; s.err = ''; s.phone = phone; acPaint();
+  try { const r = await acApi('cvpay', { plan: s.plan, phone }); s.id = r.id; s.rwf = r.rwf; s.step = 'wait'; s.busy = false; acPaint(); buzz([6, 30, 6]); cpWatch() }
+  catch (x) { s.busy = false; s.err = x.message; acPaint(); buzz([10, 40, 10]) }
+}
+function cpWatch() {
+  clearTimeout(cpPoll); const s = CP.sheet; if (!s || s.step !== 'wait') return; const t0 = s.t0 || (s.t0 = Date.now());
+  cpPoll = setTimeout(async () => {
+    try { const r = await acApi('cvpay?id=' + encodeURIComponent(s.id));
+      if (r.status === 'paid') { await cpRefresh(); s.step = 'done'; buzz([6, 30, 6, 30, 14]); acPaint(); return }
+      if (r.status === 'failed') { s.step = 'fail'; s.err = ''; acPaint(); return }
+    } catch (e) {}
+    if (Date.now() - t0 > 16 * 6e4) { s.step = 'fail'; acPaint(); return }
+    cpWatch();
+  }, 2500);
+}
+
+// the plan card on the account page
+function cpCard() {
+  const S = cpS(), P = S.plan ? CPL[S.plan] : null, ended = S.ended, lastP = S.last ? CPL[S.last] : null;
+  const tools = [['letter', '✉️', 'letter', S.letters > 0, ''], ['abroad', '🌍', 'abroad', S.lv >= 2, 'withP'], ['prep', '🎤', 'prep', S.lv >= 3, 'withD']];
+  const list = S.cvs.length ? `<h3 class="cp-h3">${cpT('mine')}</h3><div class="cp-list">${S.cvs.sort((a, b) => b.t - a.t).map(c => `<button type="button" class="cp-cv" data-cvb-id="${esc(c.id)}"><b>${esc(c.title || cpT('k_' + (c.kind || 'std')))}</b><small>${cpT('k_' + (c.kind || 'std'))}${S.main === c.id ? ' · ' + cpT('main') : ''}</small><span>${cpT('open')}</span></button>`).join('')}</div>` : '';
+  const head = ended ? `<div class="cp-st cp-ended"><span class="cp-badge cp-${S.last}">${cpGem(S.last)}${lastP.n}</span><b>${cpT('ended', { p: lastP.n })}</b><p class="muted">${cpT('endedP')}${S.letters ? ' ' + cpT('letLeft', { n: S.letters }) + '.' : ''}</p><button class="btn btn-p" type="button" data-ac="plans">${cpT('payAgain')}</button></div>`
+    : P ? `<div class="cp-st"><span class="cp-badge cp-${S.plan}">${cpGem(S.plan)}${P.n}</span><b>${cpT('left', { n: S.left, t: S.total })}</b><p class="muted">${cpT('letLeft', { n: S.letters })}</p><div class="cp-bar" aria-hidden="true"><i style="width:${S.total ? 100 * S.left / S.total : 0}%"></i></div></div>`
+    : `<div class="cp-st"><b>${cpT('none')}</b><p class="muted">${cpT('noneP')}</p></div>`;
+  return `<section class="ac-card ac-cvc cp-card ${ended ? 'is-ended' : ''}"><h2>${cpT('card')}</h2>${head}
+    <div class="ac-row cp-acts"><button class="btn btn-p cb-open" type="button" data-cvb-new>✨ ${cpT('make')}</button>${ended ? '' : `<button class="btn btn-g" type="button" data-ac="plans">${P ? cpT('more') : cpT('plans')}</button>`}</div>
+    <div class="cp-tools">${tools.map(([v, ic, k, ok, lk]) => `<button type="button" class="cp-tool ${ok ? '' : 'locked'} ${ended && !ok ? 'dead' : ''}" data-ac="${ok ? v : 'plans'}"><span aria-hidden="true">${ic}</span><b>${cpT(k)}</b>${ok ? '' : `<small>🔒 ${cpT(lk || 'plans')}</small>`}</button>`).join('')}</div>${list}</section>`;
+}
+
+// ---------- a CV made for work abroad, and the global standard CV ----------
+const CEFR = { Native: 'native', Fluent: 'C1', 'Very good': 'B2', Good: 'B1', Basic: 'A2' };
+function cvAbroad(d) {
+  d = JSON.parse(JSON.stringify(d)); const p = String(d.phone || '').replace(/\D/g, '').replace(/^250/, '').replace(/^0/, '');
+  if (/^7\d{8}$/.test(p)) d.phone = '+250 ' + p.slice(0, 3) + ' ' + p.slice(3, 6) + ' ' + p.slice(6);
+  if (d.location && !/rwanda/i.test(d.location)) d.location += ', Rwanda';
+  d.languages = (d.languages || []).map(l => ({ ...l, name: l.name + (CEFR[l.level] ? ' (' + CEFR[l.level] + ')' : '') }));
+  if (d.summary && !/abroad|relocat|étranger|mahanga/i.test(d.summary)) d.summary = d.summary.replace(/\s*$/, '') + ' Ready to relocate and work abroad.';
+  return d;
+}
+const cvGlobalHtml = (d, acc) => `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;font:12.4px/1.5 Helvetica,Arial,sans-serif;color:#111}.pg{padding:64px 72px}h1{font-size:23px;margin:0}.ct{color:#333;margin:4px 0 18px}h2{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid ${acc};padding-bottom:3px;margin:18px 0 8px}.r{display:flex;justify-content:space-between;font-weight:700}.s{color:#333}ul{margin:4px 0 8px 18px;padding:0}p{margin:0 0 6px}</style></head><body><div class="pg">${cvGlobalBlocks(d).map(b => b.t === 'h1' ? `<h1>${esc(b.s)}</h1>` : b.t === 'ct' ? `<p class="ct">${esc(b.s)}</p>` : b.t === 'h2' ? `<h2>${esc(b.s)}</h2>` : b.t === 'row' ? `<div class="r"><span>${esc(b.s)}</span><span>${esc(b.r || '')}</span></div>` : b.t === 'sub' ? `<p class="s">${esc(b.s)}</p>` : b.t === 'li' ? `<ul><li>${esc(b.s)}</li></ul>` : `<p>${esc(b.s)}</p>`).join('')}</div></body></html>`;
+function cvGlobalBlocks(d) {
+  const B = [{ t: 'h1', s: d.name || '' }, { t: 'ct', s: [d.title, d.location, d.phone, d.email].filter(Boolean).join(' | ') }];
+  if (d.summary) B.push({ t: 'h2', s: 'Profile' }, { t: 'p', s: d.summary });
+  if ((d.experience || []).length) { B.push({ t: 'h2', s: 'Work experience' }); d.experience.forEach(e => { B.push({ t: 'row', s: [e.role, e.org].filter(Boolean).join(', '), r: [e.from, e.to].filter(Boolean).join(' – ') }); if (e.place) B.push({ t: 'sub', s: e.place }); (e.points || []).forEach(x => B.push({ t: 'li', s: x })) }) }
+  if ((d.education || []).length) { B.push({ t: 'h2', s: 'Education' }); d.education.forEach(e => B.push({ t: 'row', s: [e.title, e.school].filter(Boolean).join(', '), r: [e.from, e.to].filter(Boolean).join(' – ') })) }
+  if ((d.skills || []).length) B.push({ t: 'h2', s: 'Skills' }, { t: 'p', s: d.skills.join(', ') });
+  if ((d.languages || []).length) B.push({ t: 'h2', s: 'Languages' }, { t: 'p', s: d.languages.map(l => l.name + (CEFR[l.level] ? ' (' + CEFR[l.level] + ')' : '')).join(', ') });
+  if ((d.certificates || []).length) { B.push({ t: 'h2', s: 'Certificates' }); d.certificates.forEach(c => B.push({ t: 'li', s: c })) }
+  if ((d.references || []).length) { B.push({ t: 'h2', s: 'References' }); d.references.forEach(r => B.push({ t: 'p', s: [r.name, r.role, r.phone].filter(Boolean).join(', ') })) }
+  return B;
+}
+// a real text PDF (Helvetica): every word can be selected, searched and read by hiring software
+const HW = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
+const WIN = { '’': 146, '‘': 145, '“': 147, '”': 148, '–': 150, '—': 151, '•': 149, '…': 133, '€': 128 };
+const pdfCh = c => WIN[c] || (c.charCodeAt(0) < 256 ? c.charCodeAt(0) : 63);
+const pdfW = (s, z, b) => [...s].reduce((a, c) => { const k = pdfCh(c); return a + (k >= 32 && k <= 126 ? HW[k - 32] : 556) }, 0) * z / 1000 * (b ? 1.07 : 1);
+function txtPdf(blocks) {
+  const PW = 595.28, PH = 841.89, M = 56, MW = PW - 2 * M, pages = []; let ops = [], y = PH - M;
+  const esc2 = s => [...s].map(c => { const k = pdfCh(c); return k === 40 || k === 41 || k === 92 ? '\\' + String.fromCharCode(k) : String.fromCharCode(k) }).join('');
+  const page = () => { pages.push(ops); ops = []; y = PH - M };
+  const line = (s, z, b, x = M) => { if (y < M + z) page(); y -= z * 1.25; ops.push(`BT /${b ? 'F2' : 'F1'} ${z} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${esc2(s)}) Tj ET`) };
+  const wrap = (s, z, b, w = MW) => { const out = []; let cur = ''; for (const word of String(s).split(/\s+/)) { const t = cur ? cur + ' ' + word : word; if (pdfW(t, z, b) > w && cur) { out.push(cur); cur = word } else cur = t } if (cur) out.push(cur); return out };
+  for (const b of blocks) {
+    if (b.t === 'gap') { y -= b.z || 8; continue }
+    if (b.t === 'h1') { line(b.s, 19, 1); y -= 2; continue }
+    if (b.t === 'h2') { y -= 9; if (y < M + 40) page(); line(b.s.toUpperCase(), 10.5, 1); ops.push(`0.2 w ${M} ${(y - 3).toFixed(2)} m ${PW - M} ${(y - 3).toFixed(2)} l S`); y -= 5; continue }
+    if (b.t === 'row') { const rw = b.r ? pdfW(b.r, 10.5, 0) : 0; wrap(b.s, 10.5, 1, MW - rw - 12).forEach((l, i) => { line(l, 10.5, 1); if (!i && b.r) ops.push(`BT /F1 10.5 Tf ${(PW - M - rw).toFixed(2)} ${y.toFixed(2)} Td (${esc2(b.r)}) Tj ET`) }); continue }
+    if (b.t === 'li') { wrap(b.s, 10.5, 0, MW - 14).forEach((l, i) => { line(l, 10.5, 0, M + 14); if (!i) ops.push(`BT /F1 10.5 Tf ${M + 3} ${y.toFixed(2)} Td (${esc2('•')}) Tj ET`) }); continue }
+    if (b.t === 'right') { const z = 10.5; wrap(b.s, z, 0).forEach(l => line(l, z, 0, PW - M - pdfW(l, z, 0))); continue }
+    const z = b.t === 'ct' || b.t === 'sub' ? 9.8 : 10.5; wrap(b.s, z, b.t === 'b').forEach(l => line(l, z, b.t === 'b')); if (b.t === 'p') y -= 3;
+  }
+  page();
+  const enc = s => Uint8Array.from([...s].map(c => c.charCodeAt(0) & 255)), parts = [], offs = []; let len = 0; const put = s => { const b = typeof s === 'string' ? enc(s) : s; parts.push(b); len += b.length };
+  const obj = (n, s) => { offs[n] = len; put(`${n} 0 obj\n${s}\nendobj\n`) };
+  const n = pages.length, kids = pages.map((_, i) => `${5 + i * 2} 0 R`).join(' ');
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'); obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
+  obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'); obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  pages.forEach((p, i) => { const cs = p.join('\n'); obj(5 + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`); obj(6 + i * 2, `<< /Length ${enc(cs).length} >>\nstream\n${cs}\nendstream`) });
+  const xr = len, N = 5 + n * 2; put(`xref\n0 ${N}\n0000000000 65535 f \n${Array.from({ length: N - 1 }, (_, i) => String(offs[i + 1]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${N} /Root 1 0 R /Info << /Producer (Elite Jobs Rwanda) >> >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+const cpSave = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4) };
+
+// ---------- cover letters: A (classic) for everyone, D (global standard, real text) for abroad ----------
+const CL = { f: { job: '', co: '', mgr: '', town: 'Kigali', lang: lang === 'fr' ? 'fr' : 'en', fmt: 'A' }, text: '', busy: false, msg: '' };
+async function clMain() { const S = cpS(); if (!S.main) return null; try { return (await acApi('cvget?id=' + encodeURIComponent(S.main))).d } catch (e) { return null } }
+function clDraft(d, f) {
+  const fr = f.lang === 'fr', job = f.job || (fr ? 'ce poste' : 'this position'), co = f.co || (fr ? 'votre entreprise' : 'your company'), ex = (d.experience || []).filter(e => e.role || e.org), e0 = ex[0] || {};
+  const yrs = (() => { const y = ex.map(e => parseInt(String(e.from).match(/\d{4}/) || 0)).filter(Boolean); return y.length ? Math.max(1, new Date().getFullYear() - Math.min(...y)) : 0 })();
+  const langs = (d.languages || []).map(l => l.name).filter(Boolean), sk = (d.skills || []).slice(0, 4), pts = (e0.points || []).slice(0, 2);
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (fr ? ' et ' : ' and ') + a[a.length - 1];
+  const hi = f.mgr ? (fr ? `Madame, Monsieur ${f.mgr},` : `Dear ${f.mgr},`) : (fr ? 'Madame, Monsieur,' : 'Dear Hiring Manager,');
+  const P = [hi];
+  P.push(fr ? `Je vous écris pour postuler au poste de ${job} chez ${co}.${yrs ? ` J’ai ${yrs} an${yrs > 1 ? 's' : ''} d’expérience` + (e0.role ? ` comme ${e0.role.toLowerCase()}` : '') + '.' : ''}`
+    : `I am writing to apply for the ${job} position at ${co}.${yrs ? ` I have ${yrs} year${yrs > 1 ? 's' : ''} of experience` + (e0.role ? ` working as a ${e0.role.toLowerCase()}` : '') + '.' : ''}`);
+  if (e0.role || e0.org) P.push(fr ? `Actuellement${e0.org ? ' chez ' + e0.org : ''}${pts.length ? ', ' + list(pts.map(x => x.replace(/\.$/, '').toLowerCase())) + '.' : ', j’ai appris à travailler avec soin et à bien servir les gens.'}`
+    : `${e0.org ? `At ${e0.org}` : 'In my last job'}${pts.length ? ', I ' + list(pts.map(x => x.replace(/\.$/, '').replace(/^I /, '').replace(/^./, c => c.toLowerCase()))) + '.' : ', I learned to work carefully and to look after people well.'}`);
+  if (sk.length || langs.length) P.push(fr ? `${sk.length ? 'Mes points forts : ' + list(sk.map(s => s.toLowerCase())) + '. ' : ''}${langs.length ? 'Je parle ' + list(langs) + '.' : ''}`
+    : `${sk.length ? 'My strengths are ' + list(sk.map(s => s.toLowerCase())) + '. ' : ''}${langs.length ? 'I speak ' + list(langs) + '.' : ''}`);
+  P.push(fr ? 'Je serais heureux·se de mettre cette expérience à votre service. Merci de considérer ma candidature ; je suis disponible pour un entretien à tout moment.'
+    : 'I would welcome the chance to bring this experience to your team. Thank you for considering my application. I am available for an interview at any time.');
+  P.push(fr ? 'Veuillez agréer mes salutations distinguées,' : 'Yours faithfully,');
+  return P.join('\n\n');
+}
+const clDate = l => new Date().toLocaleDateString(l === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function clHtmlA(d, f, text, acc) {
+  const ps = text.split(/\n{2,}/), sign = ps.pop();
+  return `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:G;src:url(/cv/font.woff2) format("woff2");font-weight:100 900}body{margin:0}.pg{width:794px;height:1123px;padding:70px 80px;box-sizing:border-box;font:13.2px/1.62 G,system-ui,sans-serif;color:#1F1E24}.nm{font-size:34px;font-weight:700;letter-spacing:-.03em}.rl{font-size:14px;color:${acc};font-weight:600;margin-top:2px}.ct{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:#6B6680;margin-top:10px}hr{border:0;height:2px;background:linear-gradient(90deg,${acc},${acc} 70px,#E3DBCD 70px);margin:22px 0 30px}.mt{display:flex;justify-content:space-between;font-size:12px;color:#4A4650;margin-bottom:22px}.mt b{display:block;color:#1F1E24}.re{font-weight:700;margin:0 0 16px;font-size:13.5px}p{margin:0 0 11px;white-space:pre-wrap}.sg{margin-top:18px}.sg b{display:block;font-size:15px}</style></head><body><div class="pg">
+  <div class="nm">${esc(d.name || '')}</div>${d.title ? `<div class="rl">${esc(d.title)}</div>` : ''}<div class="ct">${[d.phone, d.email, d.location].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div><hr>
+  <div class="mt"><div><b>${esc(f.mgr || (f.lang === 'fr' ? 'Responsable du recrutement' : 'Hiring Manager'))}</b>${esc(f.co || '')}${f.town ? '<br>' + esc(f.town) : ''}</div><div>${clDate(f.lang)}</div></div>
+  ${f.job ? `<p class="re">${esc(f.lang === 'fr' ? 'Candidature au poste de ' + f.job : 'Application for the position of ' + f.job)}</p>` : ''}${ps.map(p => `<p>${esc(p)}</p>`).join('')}<div class="sg">${esc(sign)}<b>${esc(d.name || '')}</b></div></div></body></html>`;
+}
+function clBlocksD(d, f, text) {
+  const ps = text.split(/\n{2,}/), sign = ps.pop();
+  return [{ t: 'h1', s: d.name || '' }, { t: 'ct', s: [d.location && !/rwanda/i.test(d.location) ? d.location + ', Rwanda' : d.location, d.phone, d.email].filter(Boolean).join(' | ') }, { t: 'gap', z: 14 },
+    { t: 'right', s: clDate(f.lang) }, { t: 'p', s: f.mgr || (f.lang === 'fr' ? 'Responsable du recrutement' : 'Hiring Manager') }, { t: 'p', s: f.co || '' }, ...(f.town ? [{ t: 'p', s: f.town }] : []), { t: 'gap', z: 10 },
+    ...(f.job ? [{ t: 'b', s: (f.lang === 'fr' ? 'Objet : candidature au poste de ' : 'Re: Application for the position of ') + f.job }, { t: 'gap', z: 6 }] : []),
+    ...ps.map(p => ({ t: 'p', s: p })), { t: 'gap', z: 6 }, { t: 'p', s: sign }, { t: 'gap', z: 18 }, { t: 'p', s: d.name || '' }];
+}
+function clView() {
+  const S = cpS(), f = CL.f, abroadOk = S.lv >= 2;
+  return `<button class="ac-link cb-back" data-ac="home">${cpT('back')}</button><header class="cb-head"><div><h1>${cpT('lH')}</h1><p class="muted">${cpT('lP')}</p><p class="cp-mini">${cpT('letLeft', { n: S.letters })}</p></div></header>
+  <div class="cb-grid"><form class="cb-form cl-form" data-cl-form novalidate><section class="cb-sec"><div class="cb-two">
+    <label class="ac-f"><span>${cpT('lJob')}</span><input name="job" maxlength="60" value="${esc(f.job)}" placeholder="Waiter"></label><label class="ac-f"><span>${cpT('lCo')}</span><input name="co" maxlength="80" value="${esc(f.co)}"></label>
+    <label class="ac-f"><span>${cpT('lMgr')}</span><input name="mgr" maxlength="60" value="${esc(f.mgr)}"></label><label class="ac-f"><span>${cpT('lTown')}</span><input name="town" maxlength="40" value="${esc(f.town)}"></label></div>
+    <div class="cl-seg"><span>${cpT('lLang')}</span>${[['en', 'English'], ['fr', 'Français']].map(([k, l]) => `<button type="button" class="cb-chip ${f.lang === k ? 'on' : ''}" data-cl-lang="${k}">${l}</button>`).join('')}</div>
+    <div class="cl-seg"><span>${cpT('lFmt')}</span><button type="button" class="cb-chip ${f.fmt === 'A' ? 'on' : ''}" data-cl-fmt="A">${cpT('fA')}</button><button type="button" class="cb-chip ${f.fmt === 'D' ? 'on' : ''} ${abroadOk ? '' : 'locked'}" data-cl-fmt="D">${abroadOk ? '' : '🔒 '}${cpT('fD')}</button></div>
+    <button class="btn btn-g" type="button" data-cl-write>✨ ${cpT('lWrite')}</button></section>
+    <section class="cb-sec"><label class="ac-f ac-wide"><span>${cpT('lText')}</span><textarea name="text" rows="14" data-cl-text>${esc(CL.text)}</textarea></label></section></form>
+  <aside class="cb-side"><div class="cb-pv"><iframe data-cl-frame title="${cpT('lH')}" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
+    <div class="cb-act"><button class="btn btn-p" type="button" data-cl-dl ${CL.busy || !CL.text ? 'disabled' : ''}>${CL.busy ? SPIN : ''}${cpT('lDl')}</button></div>${CL.msg ? `<p class="ac-err" role="status">${esc(CL.msg)}</p>` : ''}</aside></div>`;
+}
+let clT0 = null, clD = null;
+function clPreview() { clearTimeout(clT0); clT0 = setTimeout(async () => { const fr = $('[data-cl-frame]'); if (!fr) return; const d = clD || {}; fr.srcdoc = CL.f.fmt === 'D' ? cvGlobalLetter(d, CL.f, CL.text) : clHtmlA(d, CL.f, CL.text || ' ', (window.EJCV && EJCV.FINISHES[(cpS().cvs.find(c => c.id === cpS().main) || {}).fin || 'starlight'] || { acc: '#5B489D' }).acc); const pv = fr.parentElement; pv.style.setProperty('--s', pv.clientWidth / 794) }, 160) }
+const cvGlobalLetter = (d, f, text) => `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;font:12.6px/1.55 Helvetica,Arial,sans-serif;color:#111}.pg{padding:72px 84px}h1{font-size:22px;margin:0}p{margin:0 0 10px;white-space:pre-wrap}.r{text-align:right}</style></head><body><div class="pg">${clBlocksD(d, f, text || ' ').map(b => b.t === 'h1' ? `<h1>${esc(b.s)}</h1>` : b.t === 'gap' ? `<div style="height:${b.z}px"></div>` : b.t === 'right' ? `<p class="r">${esc(b.s)}</p>` : b.t === 'b' ? `<p><b>${esc(b.s)}</b></p>` : `<p>${esc(b.s)}</p>`).join('')}</div></body></html>`;
+
+// ---------- the work-abroad checklist (Platinum and Diamond) ----------
+const AB = {
+  en: [['Passport', 'Valid for at least 6 months after the day you travel. Apply on IremboGov.'], ['Criminal record certificate', 'Issued by the National Public Prosecution Authority (NPPA). Apply on IremboGov: 1,200 RWF, about 21 days. Many employers abroad ask for it.'], ['Medical check and vaccinations', 'Some countries ask for a medical report or a yellow fever vaccination card. Ask the employer which ones they need.'], ['A written contract before you travel', 'Get it in writing, in a language you understand: the job, the pay, the hours, and who pays the ticket and the housing. Never travel on a promise.'], ['Never pay for a job offer', 'Be careful with anyone who asks you for money to get you a job abroad. Ask for the employer’s full name and address, and check them.'], ['Copies for your family', 'Leave copies of your passport, visa and contract, and the employer’s address and phone number, with someone you trust at home.'], ['Your embassy’s number', 'Write down the phone number of Rwanda’s embassy in the country you go to, and keep it with you.'], ['Keep your own passport', 'Nobody should take your passport from you. If an employer keeps it, that is a warning sign.']],
+  fr: [['Passeport', 'Valable au moins 6 mois après la date du voyage. Demandez-le sur IremboGov.'], ['Extrait de casier judiciaire', 'Délivré par l’Autorité nationale de poursuite judiciaire (NPPA). Demande sur IremboGov : 1 200 RWF, environ 21 jours. Beaucoup d’employeurs à l’étranger le demandent.'], ['Visite médicale et vaccins', 'Certains pays demandent un certificat médical ou la carte de vaccination contre la fièvre jaune. Demandez à l’employeur.'], ['Un contrat écrit avant de partir', 'Par écrit, dans une langue que vous comprenez : le poste, le salaire, les horaires, qui paie le billet et le logement. Ne partez jamais sur une promesse.'], ['Ne payez jamais pour une offre d’emploi', 'Méfiez-vous de quiconque vous demande de l’argent pour un emploi à l’étranger. Demandez le nom et l’adresse de l’employeur et vérifiez-les.'], ['Des copies pour votre famille', 'Laissez une copie du passeport, du visa, du contrat et l’adresse de l’employeur à une personne de confiance.'], ['Le numéro de votre ambassade', 'Notez le numéro de l’ambassade du Rwanda dans le pays où vous allez.'], ['Gardez votre passeport', 'Personne ne doit vous prendre votre passeport. Si un employeur le garde, c’est un signal d’alarme.']],
+  rw: [['Pasiporo', 'Igomba kuba ifite agaciro nibura amezi 6 nyuma y’umunsi ugenda. Yisabe kuri IremboGov.'], ['Icyemezo cy’uko utakatiwe n’inkiko', 'Gitangwa n’Ubushinjacyaha Bukuru (NPPA). Gisabwa kuri IremboGov: 1,200 RWF, iminsi nka 21. Abakoresha benshi bo mu mahanga barakibaza.'], ['Isuzuma ry’ubuzima n’inkingo', 'Ibihugu bimwe bisaba icyemezo cy’ubuzima cyangwa ikarita y’urukingo rw’umuriro w’umuhondo. Baza umukoresha ibyo akeneye.'], ['Amasezerano yanditse mbere yo kugenda', 'Ayandikwe mu rurimi wumva: akazi, umushahara, amasaha, n’uwishyura itike n’icumbi. Ntukagende ku isezerano ry’umunwa.'], ['Ntukishyure ngo uhabwe akazi', 'Wirinde umuntu wese ugusaba amafaranga ngo akubonere akazi mu mahanga. Saba izina n’aderesi by’umukoresha, ubigenzure.'], ['Kopi zisigarana umuryango', 'Siga kopi za pasiporo, viza n’amasezerano, na aderesi y’umukoresha ku muntu wizera mu rugo.'], ['Nimero ya ambasade', 'Andika nimero ya ambasade y’u Rwanda mu gihugu ugiyemo, uyigendane.'], ['Bika pasiporo yawe', 'Nta muntu ugomba kukwaka pasiporo yawe. Umukoresha uyigumana ni ikimenyetso cyo kwitondera.']]
+};
+const AB_WARN = { en: 'Rwandans have been trafficked after fake job offers, including to Southeast Asia. If something feels wrong — a job that seems too good, no contract, your passport taken — stop and ask for help before you go.', fr: 'Des Rwandais ont été victimes de traite après de fausses offres d’emploi, notamment vers l’Asie du Sud-Est. Si quelque chose semble anormal — une offre trop belle, pas de contrat, passeport confisqué — arrêtez-vous et demandez de l’aide avant de partir.', rw: 'Hari Abanyarwanda bacurujwe nyuma y’ibinyoma by’akazi, harimo no muri Aziya y’Amajyepfo y’Iburasirazuba. Niba hari ikintu kidasobanutse — akazi keza bikabije, nta masezerano, bakwatse pasiporo — hagarara usabe ubufasha mbere yo kugenda.' };
+function abView() {
+  let tk = {}; try { tk = JSON.parse(localStorage.getItem('ej-abroad') || '{}') } catch (e) {}
+  const L = AB[lang] || AB.en;
+  return `<button class="ac-link cb-back" data-ac="home">${cpT('back')}</button><div class="cp-doc"><h1>${cpT('aH')}</h1><p class="muted">${cpT('aP')}</p>
+  <ol class="ab-list">${L.map(([h, p], i) => `<li><label class="ab-i ${tk[i] ? 'on' : ''}"><input type="checkbox" data-ab="${i}" ${tk[i] ? 'checked' : ''}><span class="ab-box" aria-hidden="true"></span><span><b>${esc(h)}</b><small>${esc(p)}</small></span></label></li>`).join('')}</ol>
+  <p class="ab-warn">⚠️ ${esc(AB_WARN[lang] || AB_WARN.en)}</p>
+  <p class="cp-src">${cpT('src')}: <a href="https://support.irembo.gov.rw/en/support/solutions/articles/47001147721-how-to-apply-for-a-criminal-record-certificate" target="_blank" rel="noopener">IremboGov — criminal record certificate</a> · <a href="https://www.newtimes.co.rw/article/26149/news/rwanda/rwanda-steps-up-repatriation-of-citizens-trafficked-to-southeast-asia" target="_blank" rel="noopener">The New Times — trafficking to Southeast Asia</a></p></div>`;
+}
+// ---------- interview prep (Diamond): the questions for each job they applied to, and the job on their CV ----------
+let IP = null;
+function ipView() {
+  const G = window.EJGUIDE; if (!G) { jvGuide().then(() => { if (AC.v === 'prep') acPaint() }).catch(() => {}); return `<p class="muted">${SPIN}</p>` }
+  const S = cpS(), D = AC.me || {}, titles = [...new Set([...(D.apps || []).map(a => a.title || a.pos || '').filter(Boolean), ...S.cvs.map(c => c.title).filter(Boolean)])].slice(0, 12);
+  if (!IP || !titles.includes(IP)) IP = titles[0] || '';
+  const g = IP ? G.build(IP) : null;
+  return `<button class="ac-link cb-back" data-ac="home">${cpT('back')}</button><div class="cp-doc"><h1>${cpT('iH')}</h1><p class="muted">${cpT('iP')}</p>
+  ${titles.length ? `<div class="cb-chips">${titles.map(t => `<button type="button" class="cb-chip ${t === IP ? 'on' : ''}" data-ip="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <ol class="ip-list">${g.interview.map(x => `<li><details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details></li>`).join('')}</ol>
+  <div class="ip-two"><section><h3>${cpT('tips')}</h3><ul>${g.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section><section><h3>${cpT('bring')}</h3><ul>${g.bring.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section></div>` : `<p class="cp-empty">${cpT('iNone')}</p>`}</div>`;
+}
+
+// ---------- clicks and typing ----------
+document.addEventListener('click', async e => {
+  if (!$('[data-acct]')) return; const t = e.target;
+  const pick = t.closest('[data-cp-pick]'); if (pick) { CP.sheet = { plan: pick.dataset.cpPick, step: 'form' }; buzz(8); acPaint(); setTimeout(() => { const i = $('.cp-sheet input'); i && i.focus({ preventScroll: true }) }, 350); return }
+  if (t.closest('[data-cp-x]')) { clearTimeout(cpPoll); CP.sheet = null; acPaint(); return }
+  if (t.closest('[data-cp-retry]')) { CP.sheet = { plan: CP.sheet.plan, step: 'form', phone: CP.sheet.phone }; acPaint(); return }
+  if (t.closest('[data-cp-go]')) { CP.sheet = null; CP.msg = ''; return cvbStart(false, { fresh: true }) }
+  if (t.closest('[data-cvb-new]')) return cvbStart(false, { fresh: true });
+  const op = t.closest('[data-cvb-id]'); if (op) return cvbStart(false, { id: op.dataset.cvbId });
+  const ck = t.closest('[data-cvb-kind]'); if (ck && CVB.d) { const k = ck.dataset.cvbKind, S = cpS(); if (k !== 'std' && KLV[k] > S.lv && KLV[k] > ((S.ids || []).includes(CVB.id) ? KLV[(S.kinds || {})[CVB.id] || 'std'] : 0)) { CP.msg = cpT('needLv', { p: k === 'abroad' ? 'Platinum' : 'Diamond' }); AC.v = 'plans'; acPaint(); return } CVB.kind = k; acPaint(); return cvbPreview() }
+  if (t.closest('[data-cl-write]')) { clRead(); clD = await clMain(); if (!clD) { CL.msg = cpT('lNeed'); return acPaint() } CL.msg = ''; CL.text = clDraft(clD, CL.f); acPaint(); return clPreview() }
+  const cl = t.closest('[data-cl-lang],[data-cl-fmt]'); if (cl) { clRead(); if (cl.dataset.clLang) CL.f.lang = cl.dataset.clLang; if (cl.dataset.clFmt) { if (cl.dataset.clFmt === 'D' && cpS().lv < 2) { CP.msg = cpT('needLv', { p: 'Platinum' }); AC.v = 'plans'; return acPaint() } CL.f.fmt = cl.dataset.clFmt } if (cl.dataset.clLang && clD) CL.text = clDraft(clD, CL.f); acPaint(); return clPreview() }
+  if (t.closest('[data-cl-dl]')) {
+    clRead(); if (!CL.text.trim()) return; CL.busy = true; CL.msg = ''; acPaint();
+    try { await acApi('cvletter', { kind: CL.f.fmt === 'D' ? 'global' : 'std' }); const d = clD || await clMain() || {}, name = (String(d.name || 'Cover').replace(/[\\/:*?"<>|]/g, '') + ' cover letter.pdf');
+      const pdf = CL.f.fmt === 'D' ? txtPdf(clBlocksD(d, CL.f, CL.text)) : await cvbPdf(clHtmlA(d, CL.f, CL.text, '#5B489D')); cpSave(pdf, name); await cpRefresh(); buzz(10) }
+    catch (x) { CL.msg = x.status === 402 ? cpT('lNone') : x.message }
+    CL.busy = false; acPaint(); return clPreview();
+  }
+  const ip = t.closest('[data-ip]'); if (ip) { IP = ip.dataset.ip; acPaint(); return }
+});
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-cp-form]'); if (!f) return; e.preventDefault(); const ph = acNine(f.elements.phone.value); if (!/^7[2389]\d{7}$/.test(ph)) { CP.sheet.err = acT ? (lang === 'fr' ? 'Écrivez un numéro rwandais, comme 0788 123 456.' : lang === 'rw' ? 'Andika nimero yo mu Rwanda, nka 0788 123 456.' : 'Write a Rwandan number, like 0788 123 456.') : ''; return acPaint() } cpPay(ph) });
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('[data-cl-form]')) { clRead(); clPreview() } });
+document.addEventListener('change', e => { const a = e.target.dataset && e.target.dataset.ab; if (a === undefined) return; let tk = {}; try { tk = JSON.parse(localStorage.getItem('ej-abroad') || '{}') } catch (x) {} tk[a] = e.target.checked; try { localStorage.setItem('ej-abroad', JSON.stringify(tk)) } catch (x) {} e.target.closest('.ab-i').classList.toggle('on', e.target.checked); buzz(4) });
+function clRead() { const f = $('[data-cl-form]'); if (!f) return; ['job', 'co', 'mgr', 'town'].forEach(k => { CL.f[k] = f.elements[k].value.trim() }); CL.text = f.elements.text.value }
+const KLV = { std: 1, abroad: 2, global: 3 };
+
 const acHasCv = () => { try { return !!(JSON.parse(localStorage.getItem('ej-acct') || 'null') || {}).cv } catch (e) { return false } };
 
 // ---------------- "a new urgent job fits you" — a notification banner on phone, tablet and computer ----------------
