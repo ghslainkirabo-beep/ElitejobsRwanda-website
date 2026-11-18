@@ -111,7 +111,7 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 40`).bind(now()).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
         return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
@@ -156,7 +156,7 @@ export async function onRequest(ctx) {
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts ORDER BY created DESC LIMIT 200`).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }

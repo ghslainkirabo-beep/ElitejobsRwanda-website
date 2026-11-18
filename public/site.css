@@ -1422,7 +1422,7 @@ a.cn-row:hover{background:color-mix(in srgb,var(--purple) 6%,var(--paper));trans
 .oa-doc{position:relative;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1.5px dashed var(--line);background:var(--paper);cursor:pointer}
 .oa-doc.has{border-style:solid;border-color:#34c759}
 .oa-doc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.oa-doc b{display:block;font-size:15px}.oa-doc small{display:block;font-size:12.5px;color:var(--ink-3);word-break:break-all}
+.oa-doc b{display:block;font-size:15px}.oa-doc small{display:block;font-size:12.5px;color:var(--ink-3);overflow-wrap:anywhere}
 .oa-doc-ic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mist);color:var(--purple);font-size:20px}
 .oa-doc.has .oa-doc-ic{background:#34c759;color:#fff}
 .oa-foot{display:flex;justify-content:space-between;gap:10px;position:sticky;bottom:-20px;margin:0 -26px -20px;padding:12px 26px 18px;background:linear-gradient(transparent,color-mix(in srgb,var(--paper) 96%,transparent) 30%)}
@@ -2936,3 +2936,11 @@ a.tg-r:active{transform:scale(.985)}
 :root[data-theme="dark"] .ejn-top b,:root[data-theme="dark"] .ejn-x{color:#F5F5F7}:root[data-theme="dark"] .ejn-x{background:rgba(255,255,255,.1)}:root[data-theme="dark"] .ejn-body p{color:#C7C7CC}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ej-note{background:rgba(40,40,44,.82);color:#F5F5F7}:root:not([data-theme="light"]) .ejn-top b{color:#F5F5F7}:root:not([data-theme="light"]) .ejn-body p{color:#C7C7CC}}
 @media (prefers-reduced-motion:reduce){.ej-note{transition:opacity .2s}}
+
+/* apply form: three lists for the date of birth, what to have ready, and the mistake shown at its field */
+.oa-3{display:grid;grid-template-columns:.8fr 1.4fr 1fr;gap:8px}
+.oa-need{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--purple) 8%,var(--paper));color:var(--ink-2);font-size:14.5px;line-height:1.45}
+.oa-bad input:not([type=radio]):not([type=checkbox]),.oa-bad select,.oa-bad .oa-seg,.oa-bad .oa-tray-b,.oa-shots.oa-bad,.oa-doc.oa-bad,.inq-mem.oa-bad{border-color:#C8102E!important;box-shadow:0 0 0 3px rgba(200,16,46,.14)}
+.oa-fe{margin:-4px 0 12px;color:#B00E28;font-size:14px;font-weight:600;line-height:1.4}
+@media (prefers-color-scheme:dark){.oa-fe{color:#FF8A9B}}
+:root[data-theme=dark] .oa-fe{color:#FF8A9B}

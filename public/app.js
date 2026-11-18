@@ -1947,10 +1947,39 @@ const OA_ERR = {
   expBad: { en: 'Check the workplace, role and dates for each job you listed.', rw: 'Reba aho wakoze, icyo wakoraga n’amatariki.', fr: 'Vérifiez l’employeur, le poste et les dates.' },
   cv: { en: 'Add your CV — a PDF, Word file or a clear photo of it.', rw: 'Ongeraho CV yawe — PDF, Word cyangwa ifoto yayo igaragara neza.', fr: 'Ajoutez votre CV — PDF, Word ou une photo nette.' },
   photos: { en: 'Add 3 real photos of yourself.', rw: 'Ongeraho amafoto 3 nyayo yawe.', fr: 'Ajoutez 3 vraies photos de vous.' },
-  cv: { en: 'Add your CV.', rw: 'Ongeraho CV yawe.', fr: 'Ajoutez votre CV.' },
   consent: { en: 'Tick the box to confirm, then send.', rw: 'Kanda akazu wemeze, hanyuma wohereze.', fr: 'Cochez la case pour confirmer, puis envoyez.' }
 };
-const oE = (k, ...a) => { const v = (OA_ERR[k] || {})[lang] || OA_ERR[k].en; return typeof v === 'function' ? v(...a) : v };
+const OA_X = {
+  en: { same: 'Same place as where I live', ready: 'Have these ready', idr: 'your national ID number', ph3: '3 photos of you', cvr: 'your CV', d: 'Day', m: 'Month', y: 'Year', mo: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] },
+  rw: { same: 'Aho ntuye ni ho nifuza gukorera', ready: 'Tegura ibi', idr: 'nimero y’indangamuntu yawe', ph3: 'amafoto 3 yawe', cvr: 'CV yawe', d: 'Umunsi', m: 'Ukwezi', y: 'Umwaka', mo: ['Mutarama', 'Gashyantare', 'Werurwe', 'Mata', 'Gicurasi', 'Kamena', 'Nyakanga', 'Kanama', 'Nzeri', 'Ukwakira', 'Ugushyingo', 'Ukuboza'] },
+  fr: { same: 'Au même endroit que là où j’habite', ready: 'Préparez', idr: 'votre numéro de carte d’identité', ph3: '3 photos de vous', cvr: 'votre CV', d: 'Jour', m: 'Mois', y: 'Année', mo: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] }
+};
+const oX = () => OA_X[lang] || OA_X.en;
+// where each mistake is on screen: Continue takes the person to that field and says what to fix right beside it
+let oaLastKey = '';
+const OA_AT = { names: v => (v.first || '').length < 2 ? 'first' : 'last', phone: 'phone', wa: 'wa', email: 'email', emailTemp: 'email', emailDomain: 'email', gender: 'gender', genderJob: 'gender', born: v => !v.bd ? 'born_d' : !v.bm ? 'born_m' : 'born_y', id: 'idno',
+  live: v => v.live_d ? 'live_s' : 'live_d', work: v => v.work_d ? 'work_s' : 'work_d', shift: 'shift', avail: 'avail', salary: '@[data-oa-tray=salary]', edu: 'edu', exp: 'at', expBad: 'at', photos: '@.oa-shots', cv: '@.oa-doc', consent: 'consent' };
+function oaFlag(key, msg) {
+  const f = $('#oa form'); if (!f || !OA) return; oaUnflag();
+  let n = OA_AT[key]; if (typeof n === 'function') n = n(OA.v);
+  const el = !n ? null : n[0] === '@' ? $(n.slice(1), f) : $(`[name="${n}"]`, f);
+  if (!el) { const e = $('[data-oa-err]'); if (e) e.textContent = msg; return }
+  const box = el.closest('.oa-dob, .inq-f, .oa-shots, .oa-doc, .inq-mem, .oa-tog, fieldset') || el;
+  box.classList.add('oa-bad'); box.insertAdjacentHTML('afterend', `<p class="oa-fe" role="alert">${esc(msg)}</p>`);
+  box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  if (/^(INPUT|SELECT)$/.test(el.tagName) && !/^(radio|checkbox|file)$/.test(el.type)) setTimeout(() => el.focus({ preventScroll: true }), 350);
+}
+function oaUnflag() { $$('#oa .oa-fe').forEach(x => x.remove()); $$('#oa .oa-bad').forEach(x => x.classList.remove('oa-bad')) }
+// date of birth as three simple lists (a phone calendar means scrolling back many years)
+function oaDob(v) {
+  const X = oX(), [y0, m0, d0] = String(v.born || '').split('-'), y = v.by || y0 || '', m = v.bm || String(+m0 || ''), d = v.bd || String(+d0 || ''), top = new Date().getFullYear() - 16;
+  const o = (val, lab, cur) => `<option value="${val}" ${String(cur) === String(val) ? 'selected' : ''}>${lab}</option>`;
+  return `<select name="born_d" aria-label="${X.d}">${o('', X.d, d)}${Array.from({ length: 31 }, (_, i) => o(i + 1, i + 1, d)).join('')}</select>
+    <select name="born_m" aria-label="${X.m}">${o('', X.m, m)}${X.mo.map((l, i) => o(i + 1, l, m)).join('')}</select>
+    <select name="born_y" aria-label="${X.y}">${o('', X.y, y)}${Array.from({ length: 56 }, (_, i) => o(top - i, top - i, y)).join('')}</select>`;
+}
+function oaNeed() { const X = oX(); return `<p class="oa-need">${X.ready}: ${[X.idr, X.ph3, cvNeeded(OA.ctx) ? X.cvr : ''].filter(Boolean).join(' · ')}</p>` }
+const oE = (k, ...a) => { oaLastKey = k; const v = (OA_ERR[k] || {})[lang] || OA_ERR[k].en; return typeof v === 'function' ? v(...a) : v };
 
 // ---- genuine photos: images only; screenshots, AI-made and filter-app photos are refused ----
 // Read from the file itself before it is made smaller: EXIF camera details, editing software, C2PA / IPTC "made by AI" labels.
@@ -2201,7 +2230,7 @@ function oaClose(fromBack) {
   oaFocus && oaFocus.focus && oaFocus.focus({ preventScroll: true });
 }
 // remember the easy fields on this phone (never the ID number, files or photos)
-function oaKeep() { if (!OA) return; const v = OA.v; try { localStorage.setItem('ej-me2', JSON.stringify({ first: v.first, last: v.last, phone: v.phone, hasWa: v.hasWa, wa: v.wa, email: v.email, gender: v.gender, born: v.born, member: v.member, live_d: v.live_d, live_s: v.live_s, edu: v.edu, school: v.school })) } catch (e) {} }
+function oaKeep() { if (!OA) return; const v = OA.v; try { localStorage.setItem('ej-me2', JSON.stringify({ first: v.first, last: v.last, phone: v.phone, hasWa: v.hasWa, wa: v.wa, email: v.email, gender: v.gender, born: v.born, member: v.member, live_d: v.live_d, live_s: v.live_s, same: v.same, edu: v.edu, school: v.school })) } catch (e) {} }
 const oaAge = b => { if (!/^\d{4}-\d{2}-\d{2}$/.test(b || '')) return 0; return Math.floor((Date.now() - Date.parse(b)) / 31557600000) };
 function oaRender() { oaRender0(); if (OA && OA.filled && OA.step === 0) afBanner($('#oa form'), OA.filled) }
 function oaRender0() {
@@ -2216,14 +2245,15 @@ function oaRender0() {
       ${v.hasWa ? '' : `<label class="inq-f"><span>${T.wa}</span><span class="inq-tel"><b>+250</b><input name="wa" type="tel" inputmode="tel" maxlength="16" placeholder="788 123 456" value="${esc(v.wa || '')}"></span></label>`}
       <label class="inq-f"><span>${T.email}</span><span class="oa-em"><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com" value="${esc(v.email || '')}"><i class="oa-emst ${OA.emOk === true ? 'ok' : OA.emOk === false ? 'no' : ''}" aria-hidden="true"></i></span></label>
       <div class="inq-f"><span>${T.gender}</span>${seg('gender', [['f', T.f], ['m', T.m]], v.gender)}${gReq}</div>
-      <div class="oa-2"><label class="inq-f"><span>${T.born} ${oaAge(v.born) ? `<small class="oa-age">${T.age(oaAge(v.born))}</small>` : ''}</span><input name="born" type="date" max="${new Date(Date.now() - 16 * 31557600000).toISOString().slice(0, 10)}" min="${new Date(Date.now() - 71 * 31557600000).toISOString().slice(0, 10)}" value="${esc(v.born || '')}"></label>
-      <label class="inq-f"><span>${T.id}</span><input name="idno" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="1 1998 8 0012345 0 12" value="${esc(v.idno || '')}"></label></div>
+      <div class="inq-f oa-dob"><span>${T.born} ${oaAge(v.born) ? `<small class="oa-age">${T.age(oaAge(v.born))}</small>` : ''}</span><div class="oa-3">${oaDob(v)}</div></div>
+      
+      <label class="inq-f"><span>${T.id}</span><input name="idno" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="1 1998 8 0012345 0 12" value="${esc(v.idno || '')}"></label>
       <p class="oa-warn" data-oa-idw hidden></p>
       <label class="inq-mem"><input type="checkbox" name="member" ${v.member ? 'checked' : ''}><span class="inq-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>${T.member}</b><small>${T.memberP}</small></span></label>`,
     () => `<fieldset class="oa-place"><legend>${T.live}</legend><div class="oa-2"><label class="inq-f"><span>${T.district}</span><select name="live_d">${oaDistricts(v.live_d)}</select></label><label class="inq-f"><span>${T.sector}</span><select name="live_s" ${v.live_d ? '' : 'disabled'}>${oaSectors(v.live_d, v.live_s)}</select></label></div></fieldset>
-      <fieldset class="oa-place"><legend>${T.work}</legend><div class="oa-2"><label class="inq-f"><span>${T.district}</span><select name="work_d">${oaDistricts(v.work_d)}</select></label><label class="inq-f"><span>${T.sector}</span><select name="work_s" ${v.work_d ? '' : 'disabled'}>${oaSectors(v.work_d, v.work_s, true)}</select></label></div></fieldset>
+      <fieldset class="oa-place"><legend>${T.work}</legend><label class="oa-tog"><input type="checkbox" name="same" ${v.same !== false ? 'checked' : ''}><i aria-hidden="true"></i><span>${oX().same}</span></label>${v.same !== false ? '' : `<div class="oa-2"><label class="inq-f"><span>${T.district}</span><select name="work_d">${oaDistricts(v.work_d)}</select></label><label class="inq-f"><span>${T.sector}</span><select name="work_s" ${v.work_d ? '' : 'disabled'}>${oaSectors(v.work_d, v.work_s, true)}</select></label></div>`}</fieldset>
       <div class="inq-f"><span>${T.shift}</span>${seg('shift', Object.entries(T.shifts), v.shift)}</div>
-      <div class="inq-f"><span>${T.avail}</span><div class="oa-chips">${Object.entries(T.avails).map(([k, l]) => `<label class="${v.avail.includes(k) ? 'on' : ''}"><input type="checkbox" name="avail" value="${k}" ${v.avail.includes(k) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div></div>
+      <div class="inq-f"><span>${T.avail}</span><div class="oa-chips" role="radiogroup">${Object.entries(T.avails).map(([k, l]) => `<label class="${v.avail[0] === k ? 'on' : ''}"><input type="radio" name="avail" value="${k}" ${v.avail[0] === k ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div></div>
       <div class="inq-f"><span>${T.callt}</span><div class="oa-seg oa-callt" role="radiogroup">${Object.entries(T.callts).map(([k, l]) => `<label class="${(v.callt || 'any') === k ? 'on' : ''}"><input type="radio" name="callt" value="${k}" ${(v.callt || 'any') === k ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div><small class="oa-hint">${T.calltP}</small></div>
       <div class="inq-f"><span>${T.salary}</span>${oaTray('salary', salAllowed(c).map(([r, i]) => [String(i), salLabel(r) + ' RWF']), v.salary, T.salPick)}<small class="oa-help">${T.salNote}</small></div>`,
     () => `<div class="oa-2"><label class="inq-f"><span>${T.edu}</span><select name="edu"><option value="">—</option>${Object.entries(T.edus).map(([k, l]) => `<option value="${k}" ${v.edu === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="inq-f"><span>${T.school}</span><input name="school" maxlength="100" value="${esc(v.school || '')}"></label></div>
@@ -2245,7 +2275,7 @@ function oaRender0() {
   f.innerHTML = `<i class="inq-grab" aria-hidden="true"></i><button class="inq-x" type="button" data-oa-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <header class="inq-head"><span class="inq-art" aria-hidden="true">${art}</span><div><small>${esc(c.kind === 'job' ? [c.cat, c.loc].filter(Boolean).join(' · ') : c.kind === 'position' ? (lang === 'rw' ? 'Umwanya' : lang === 'fr' ? 'Poste' : 'Position') : 'Elite Jobs Rwanda')}</small><h2 id="oa-t">${esc(c.kind === 'general' ? T.hg : c.title)}</h2></div></header>
     <ol class="oa-steps" aria-label="Chapters">${T.ch.map((n, i) => `<li class="${i < s ? 'done' : ''}" ${i === s ? 'aria-current="step"' : ''}><span>${i < s ? '✓' : i + 1}</span><b>${esc(n)}</b></li>`).join('')}</ol>
-    <div class="oa-body" data-oa-body>${ch[s]()}</div>
+    <div class="oa-body" data-oa-body>${s === 0 ? oaNeed() : ''}${ch[s]()}</div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="inq-err" data-oa-err role="alert">${esc(OA.err || '')}</p>
     <div class="oa-foot">${s ? `<button type="button" class="btn btn-g" data-oa-back>${T.back}</button>` : '<span></span>'}<button type="submit" class="btn btn-p" ${OA.busy ? 'disabled aria-busy="true"' : ''}>${OA.busy ? SPIN + T.sending : s < 3 ? T.next : T.send}</button></div>`;
@@ -2267,7 +2297,9 @@ function oaRead() {
   // copy what is on screen into OA.v (each chapter only has its own fields)
   const f = $('#oa form'); if (!f || !OA) return; const v = OA.v, val = n => f.elements[n] ? f.elements[n].value.trim() : undefined;
   ['first', 'last', 'phone', 'wa', 'email', 'born', 'idno', 'live_d', 'live_s', 'work_d', 'work_s', 'edu', 'school'].forEach(n => { const x = val(n); if (x !== undefined) v[n] = x });
-  ['hasWa', 'member', 'noexp', 'consent'].forEach(n => { if (f.elements[n] && f.elements[n].type === 'checkbox') v[n] = f.elements[n].checked });
+  ['hasWa', 'member', 'noexp', 'consent', 'same'].forEach(n => { if (f.elements[n] && f.elements[n].type === 'checkbox') v[n] = f.elements[n].checked });
+  if (f.elements.born_y) { v.bd = val('born_d'); v.bm = val('born_m'); v.by = val('born_y'); const dt = new Date(+v.by, +v.bm - 1, +v.bd); v.born = v.bd && v.bm && v.by && dt.getDate() === +v.bd ? `${v.by}-${v.bm.padStart(2, '0')}-${v.bd.padStart(2, '0')}` : '' }
+  if (v.same !== false && f.elements.same) { v.work_d = v.live_d; v.work_s = v.live_s }
   const r = $$('input[name=gender]', f).find(x => x.checked); if (r) v.gender = r.value;
   const sh = $$('input[name=shift]', f).find(x => x.checked); if (sh) v.shift = sh.value;
   const sl = $$('input[name=salary]', f).find(x => x.checked); if (sl) v.salary = sl.value;
@@ -2291,6 +2323,7 @@ async function oaValidate(s) {
   }
   if (s === 1) {
     if (!v.live_d || !v.live_s) return oE('live');
+    if (v.same !== false) { v.work_d = v.live_d; v.work_s = v.live_s }
     if (!v.work_d || !v.work_s) return oE('work');
     if (!v.shift) return oE('shift');
     if (!v.avail.length) return oE('avail');
@@ -2314,7 +2347,7 @@ async function oaNext() {
   const sb = $('#oa [type=submit]'), wait = setTimeout(() => { if (sb && !sb.querySelector('.spin')) { sb.insertAdjacentHTML('afterbegin', SPIN); sb.setAttribute('aria-busy', 'true') } }, 150);
   const m = await oaValidate(OA.step);
   clearTimeout(wait); if (sb) { const sp = sb.querySelector('.spin'); if (sp) sp.remove(); sb.removeAttribute('aria-busy') }
-  if (m) { OA.err = m; buzz([10, 40, 10]); const e = $('[data-oa-err]'); if (e) e.textContent = m; return }
+  if (m) { buzz([10, 40, 10]); oaFlag(oaLastKey, m); return }
   if (OA.step < 3) { OA.step++; oaKeep(); buzz(6); oaSwap(); return }
   oaSend();
 }
@@ -2348,12 +2381,12 @@ function oaClick(e) {
   const tr = t.closest('[data-oa-tray]'); if (tr) { oaRead(); OA.tray = OA.tray === tr.dataset.oaTray ? null : tr.dataset.oaTray; buzz(4); oaRender(); return }
   const rm = t.closest('[data-oa-rm]'); if (rm) { oaRead(); OA.v.exp.splice(+rm.dataset.oaRm, 1); buzz(6); return oaRender() }
 }
-function oaInput(e) { if (!OA) return; const n = e.target.name; if (n === 'idno' || n === 'born') { oaRead(); oaIdWarn() } if (OA.err) { OA.err = ''; const x = $('[data-oa-err]'); if (x) x.textContent = '' } if (n === 'email') { OA.emOk = null; const i = $('.oa-emst'); if (i) i.className = 'oa-emst' } }
+function oaInput(e) { if (!OA) return; const n = e.target.name; const bx = e.target.closest && e.target.closest('.oa-bad'); if (bx) { bx.classList.remove('oa-bad'); const fe = bx.nextElementSibling; if (fe && fe.classList.contains('oa-fe')) fe.remove() } if (n === 'idno' || n === 'born') { oaRead(); oaIdWarn() } if (OA.err) { OA.err = ''; const x = $('[data-oa-err]'); if (x) x.textContent = '' } if (n === 'email') { OA.emOk = null; const i = $('.oa-emst'); if (i) i.className = 'oa-emst' } }
 async function oaChange(e) {
   const t = e.target; if (!OA) return;
   if (t.name === 'email' && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.value.trim())) oaEmail(t.value);
   if (t.name === 'salary') { oaRead(); OA.tray = null; buzz(6); oaRender(); const b = $('[data-oa-tray=salary]'); b && b.focus(); return }
-  if (['hasWa', 'noexp', 'now', 'live_d', 'work_d', 'gender', 'shift', 'avail', 'callt', 'born'].includes(t.name)) { oaRead(); if (t.name === 'live_d') OA.v.live_s = ''; if (t.name === 'work_d') OA.v.work_s = ''; if (t.name === 'noexp' && !OA.v.noexp && !OA.v.exp.length) OA.v.exp = [{}]; buzz(4); oaRender(); return }
+  if (['hasWa', 'noexp', 'now', 'live_d', 'work_d', 'gender', 'shift', 'avail', 'callt', 'born', 'born_d', 'born_m', 'born_y', 'same'].includes(t.name)) { oaRead(); if (t.name === 'live_d') OA.v.live_s = ''; if (t.name === 'work_d') OA.v.work_s = ''; if (t.name === 'noexp' && !OA.v.noexp && !OA.v.exp.length) OA.v.exp = [{}]; buzz(4); oaRender(); return }
   if (t.dataset.oaPhoto !== undefined && t.files[0]) {
     const i = +t.dataset.oaPhoto, file = t.files[0]; OA.checks[i] = { busy: true }; oaRender();
     const seen = OA.checks.filter((c, k) => k !== i && c && c.hash).map(c => c.hash), ck = await photoCheck(file, seen);
