@@ -56,7 +56,11 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS st (h TEXT PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS qused (id TEXT PRIMARY KEY, h TEXT, t INTEGER)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS inq_files (inq_id TEXT, k TEXT, mime TEXT, name TEXT, size INTEGER, data BLOB, PRIMARY KEY (inq_id, k))`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS inq_files (inq_id TEXT, k TEXT, mime TEXT, name TEXT, size INTEGER, data BLOB, PRIMARY KEY (inq_id, k))`),
+    // CV plans: one row per payment. A plan opens only when its row is 'paid' (mobile money said so, or Admin confirmed it in the Hub).
+    db.prepare(`CREATE TABLE IF NOT EXISTS cvpay (id TEXT PRIMARY KEY, uid TEXT, phone TEXT, plan TEXT, usd REAL, rwf INTEGER, rate REAL, via TEXT, net TEXT, ref TEXT, xref TEXT, status TEXT, created INTEGER, done INTEGER, by TEXT, note TEXT)`),
+    db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS cvpay_ref ON cvpay(ref)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER)`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
@@ -242,6 +246,17 @@ export async function onRequest(ctx) {
         await db.prepare(`INSERT OR REPLACE INTO smscodes (phone,code,why,t,tries,plain) VALUES (?,?,?,?,0,NULL)`).bind(ph, await sha('c:' + ph + code), 'office', now()).run();
         return json({ ok: true, code, name: u.name, mins: 30 });
       }
+      // CV plan payments: the Hub lists them; Admin confirms a payment made with the code after checking the mobile money statement
+      if (parts[1] === 'cvpays' && parts.length === 2 && m === 'GET') {
+        const r = await db.prepare(`SELECT c.id,c.plan,c.usd,c.rwf,c.rate,c.via,c.net,c.ref,c.status,c.created,c.done,c.by,c.note,c.phone,u.name FROM cvpay c LEFT JOIN users u ON u.id=c.uid ORDER BY c.created DESC LIMIT 300`).all();
+        return json({ pays: r.results.map(x => ({ ...x, phone: '0' + x.phone })), code: PAY_CODE });
+      }
+      if (parts[1] === 'cvpays' && parts.length === 4 && m === 'POST' && (parts[3] === 'ok' || parts[3] === 'no')) {
+        const b = await req.json().catch(() => ({})), ok = parts[3] === 'ok';
+        const r = await db.prepare(`UPDATE cvpay SET status=?,done=?,by=?,note=? WHERE id=? AND status='pending'`).bind(ok ? 'paid' : 'rejected', now(), clean(b.by, 60), clean(b.note, 120), parts[2]).run();
+        if (!r.meta.changes) return bad('This payment was already handled.', 409);
+        return json({ ok: true });
+      }
       if (parts[1] === 'accounts' && parts.length === 2 && m === 'GET') {
         const r = await db.prepare(`SELECT COUNT(*) n, SUM(vf) v FROM users`).first(); return json({ total: r.n || 0, verified: r.v || 0, sms: smsOn(env) });
       }
@@ -370,7 +385,7 @@ async function mailCode(db, env, phone, email, why) {
 async function account(req, db, parts, env) {
   const m = req.method, act = parts[1] || '', ip = req.headers.get('CF-Connecting-IP') || 'local';
   const body = m === 'POST' && act !== 'cv' ? await req.json().catch(() => ({})) : {};
-  if (act === 'cfg' && m === 'GET') return json({ google: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), sms: smsOn(env), mail: mailOn(env) });
+  if (act === 'cfg' && m === 'GET') return json({ google: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), sms: smsOn(env), mail: mailOn(env), momo: momoOn(env) });
   // Sign in with Google: works once GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in Cloudflare. We only read the name and the email Google confirmed.
   if (act === 'google') {
     if (!env || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return Response.redirect(new URL('/account/', req.url), 302);
@@ -483,8 +498,10 @@ async function account(req, db, parts, env) {
     const st = proven ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind(await sha('ejs:' + u.phone + '|acct').then(h => h.slice(0, 32))).first() : null;
     let apps = []; try { apps = st ? JSON.parse(st.data) : [] } catch (e) {}
     if (!proven) delete pr.hubcv;
+    if (pr.cvfree === undefined) { pr.cvfree = pr.cvd ? 1 : 0; if (pr.cvd) pr.cvused = ['legacy']; await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run() }
+    const cvplan = await cvState(db, u, pr); cvplan.momo = momoOn(env); cvplan.prices = await cvPrices(db);
     const q = await quotaLeft(db, u.phone);
-    return json({ ok: true, proven, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps, updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null });
+    return json({ ok: true, proven, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps, updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
   }
   if (act === 'phone' && m === 'POST') {                                              // a Google account adds its phone number (needed to apply and to follow applications)
     if (u.phone) return bad('This account already has a phone number.');
@@ -509,8 +526,52 @@ async function account(req, db, parts, env) {
   if (act === 'cvdata' && m === 'POST') {
     const raw = JSON.stringify(body.d || {}); if (raw.length > 30000) return bad('Your CV is too long. Shorten some parts.');
     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
-    pr.cvd = JSON.parse(raw.replace(/[<>]/g, ' ')); pr.cvt = clean(body.tpl, 20); pr.cvf = clean(body.fin, 20);
+    // a CV is saved only into a place the person's plan gave them (see cvslot); the "main" one goes with applications
+    const id = clean(body.id || 'legacy', 24), kind = KINDS[body.kind] ? body.kind : 'std';
+    if (!(pr.cvused || []).includes(id)) return bad('Choose a CV plan first.', 402);
+    const d = JSON.parse(raw.replace(/[<>]/g, ' ')); pr.cvs = pr.cvs || {}; pr.cvs[id] = { d, tpl: clean(body.tpl, 20), fin: clean(body.fin, 20), kind, t: now() };
+    if (body.main !== false) { pr.cvd = d; pr.cvt = clean(body.tpl, 20); pr.cvf = clean(body.fin, 20); pr.cvmain = id }
     await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run(); return json({ ok: true });
+  }
+  // ---- CV plans ----
+  if (act === 'cvplan' && m === 'GET') { let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {} const st = await cvState(db, u, pr); st.momo = momoOn(env); st.prices = await cvPrices(db); return json(st) }
+  if (act === 'cvpay' && m === 'POST') {
+    const plan = CVP[body.plan] ? body.plan : ''; if (!plan) return bad('Choose Silver, Platinum or Diamond.');
+    if (!await limit(db, 'cp:' + u.id, 12)) return bad('Too many tries. Try again in an hour.', 429);
+    const phone = nine(body.phone || u.phone); if (!phone || !/^7[2389]\d{7}$/.test(phone)) return bad('Write the mobile money number you pay with, like 0788 123 456.');
+    const rate = await usdRate(db), rwf = rwfOf(CVP[plan].usd, rate), id = rid('CP');
+    const ref = clean(body.ref, 40).replace(/\s+/g, '');
+    if (ref) {                                                                           // paid with the code: the team checks the transaction ID in the Hub
+      if (!/^[A-Za-z0-9.\-]{6,40}$/.test(ref)) return bad('Type the transaction ID from your mobile money message (letters and numbers).');
+      try { await db.prepare(`INSERT INTO cvpay (id,uid,phone,plan,usd,rwf,rate,via,net,ref,status,created) VALUES (?,?,?,?,?,?,?,'code',?,?,'pending',?)`).bind(id, u.id, phone, plan, CVP[plan].usd, rwf, rate, clean(body.net, 10) || 'mtn', ref, now()).run() }
+      catch (e) { return bad('This transaction ID was already sent. If you paid twice, call us.', 409) }
+      return json({ ok: true, id, mode: 'code', rwf });
+    }
+    if (!momoOn(env) || (body.net && body.net !== 'mtn')) return json({ ok: false, mode: 'code', rwf, code: PAY_CODE, payee: PAY_NAME });
+    const xref = crypto.randomUUID();
+    const r = await momo(env, 'requesttopay', { method: 'POST', headers: { 'X-Reference-Id': xref }, body: JSON.stringify({ amount: String(rwf), currency: env.MOMO_CUR || 'RWF', externalId: id, payer: { partyIdType: 'MSISDN', partyId: '250' + phone }, payerMessage: 'Elite Jobs Rwanda CV ' + plan, payeeNote: plan + ' ' + id }) }).catch(() => null);
+    if (!r || r.status !== 202) return json({ ok: false, mode: 'code', rwf, code: PAY_CODE, payee: PAY_NAME, why: 'Mobile money did not send the message. Pay with the code instead.' });
+    await db.prepare(`INSERT INTO cvpay (id,uid,phone,plan,usd,rwf,rate,via,net,xref,status,created) VALUES (?,?,?,?,?,?,?,'momo','mtn',?,'pending',?)`).bind(id, u.id, phone, plan, CVP[plan].usd, rwf, rate, xref, now()).run();
+    return json({ ok: true, id, mode: 'auto', rwf });
+  }
+  if (act === 'cvpay' && m === 'GET') {
+    let row = await db.prepare(`SELECT * FROM cvpay WHERE id=? AND uid=?`).bind(new URL(req.url).searchParams.get('id') || '', u.id).first(); if (!row) return bad('Not found', 404);
+    row = await momoCheck(db, env, row); return json({ id: row.id, plan: row.plan, status: row.status, rwf: row.rwf, via: row.via });
+  }
+  // a new CV takes one place in the plan; editing a CV you already have is free
+  if (act === 'cvslot' && m === 'POST') {
+    let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {} const st = await cvState(db, u, pr);
+    const id = clean(body.id, 24), kind = KINDS[body.kind] ? body.kind : 'std'; if (!/^[\w-]{3,24}$/.test(id)) return bad('Bad CV.');
+    if (KINDS[kind] > st.lv && !(kind === 'std' && st.free && id === 'legacy')) return json({ ok: false, need: Object.keys(CVP).find(k => CVP[k].lv === KINDS[kind]) }, 402);
+    pr.cvused = pr.cvused || [];
+    if (!pr.cvused.includes(id)) { if (pr.cvused.length >= st.total) return json({ ok: false, full: true, need: st.lv ? null : 'silver' }, 402); pr.cvused.push(id); await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run() }
+    return json({ ok: true, used: pr.cvused.length, total: st.total });
+  }
+  if (act === 'cvletter' && m === 'POST') {
+    let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {} const st = await cvState(db, u, pr);
+    if (st.lv < 2) return json({ ok: false, need: 'platinum' }, 402);
+    if (st.letters !== 'all') { if (st.letters <= 0) return json({ ok: false, full: true, need: 'diamond' }, 402); pr.cvlet = (pr.cvlet || 0) + 1; await db.prepare(`UPDATE users SET profile=? WHERE id=?`).bind(JSON.stringify(pr), u.id).run() }
+    return json({ ok: true });
   }
   if (act === 'cv' && m === 'GET') {
     const r = await db.prepare(`SELECT cv,cv_mime,cv_name FROM users WHERE id=?`).bind(u.id).first(); if (!r || !r.cv) return bad('No CV yet.', 404);
@@ -524,6 +585,54 @@ async function account(req, db, parts, env) {
   }
   return bad('Not found', 404);
 }
+// ---------------- CV plans ----------------
+// Silver $1.50 = 3 CVs · Platinum $5 = 5 CVs + work-abroad CV, cover letters, work-abroad checklist · Diamond $10 = 10 CVs + global standard CV, unlimited cover letters, interview prep.
+// Prices are in dollars; people pay in francs at the day's rate, worked out here (never trusted from the browser).
+const CVP = { silver: { usd: 1.5, cvs: 3, lv: 1, letters: 0 }, platinum: { usd: 5, cvs: 5, lv: 2, letters: 5 }, diamond: { usd: 10, cvs: 10, lv: 3, letters: 9999 } };
+const PAY_CODE = '02123241', PAY_NAME = 'ELITEJOBSRWANDA LTD';
+async function usdRate(db) {
+  const r = await db.prepare(`SELECT v,t FROM kv WHERE k='usdrwf'`).first().catch(() => null);
+  if (r && now() - r.t < 12 * 36e5) return +r.v;
+  try {
+    const j = await (await fetch('https://open.er-api.com/v6/latest/USD', { cf: { cacheTtl: 3600 } })).json(), v = j && j.rates && +j.rates.RWF;
+    if (v > 800 && v < 4000) { await db.prepare(`INSERT OR REPLACE INTO kv (k,v,t) VALUES ('usdrwf',?,?)`).bind(String(v), now()).run(); return v }
+  } catch (e) {}
+  return r ? +r.v : 1475;                                                              // the last known rate, or the rate on 17 Nov 2026
+}
+const rwfOf = (usd, rate) => Math.ceil(usd * rate / 10) * 10;
+async function cvPrices(db) { const rate = await usdRate(db); return { rate, code: PAY_CODE, payee: PAY_NAME, plans: Object.fromEntries(Object.entries(CVP).map(([k, p]) => [k, { usd: p.usd, rwf: rwfOf(p.usd, rate), cvs: p.cvs }])) } }
+// what this account may do: CVs it can make, how many it used, the best plan it has, letters left
+async function cvState(db, u, pr) {
+  const rows = (await db.prepare(`SELECT id,plan,rwf,status,via,created,done FROM cvpay WHERE uid=? ORDER BY created DESC LIMIT 50`).bind(u.id).all()).results;
+  const paid = rows.filter(r => r.status === 'paid' && CVP[r.plan]);
+  const lv = paid.reduce((a, r) => Math.max(a, CVP[r.plan].lv), 0), plan = Object.keys(CVP).find(k => CVP[k].lv === lv) || null;
+  const free = pr.cvfree ? 1 : 0;                                                       // a CV made before plans existed stays free
+  return { plan, lv, total: paid.reduce((a, r) => a + CVP[r.plan].cvs, 0) + free, free, used: (pr.cvused || []).length, ids: pr.cvused || [],
+    letters: lv >= 3 ? 'all' : Math.max(0, paid.reduce((a, r) => a + CVP[r.plan].letters, 0) - (pr.cvlet || 0)),
+    pending: rows.filter(r => r.status === 'pending').map(r => ({ id: r.id, plan: r.plan, rwf: r.rwf, via: r.via, t: r.created })),
+    paid: paid.map(r => ({ id: r.id, plan: r.plan, rwf: r.rwf, t: r.done })), momo: false };
+}
+// MTN MoMo "request to pay": on only when IT sets MOMO_USER, MOMO_KEY, MOMO_SUB (and MOMO_ENV / MOMO_BASE) in Cloudflare
+const momoOn = env => !!(env && env.MOMO_USER && env.MOMO_KEY && env.MOMO_SUB);
+let momoTok = null;
+async function momo(env, path, opt = {}) {
+  const base = (env.MOMO_BASE || 'https://proxy.momoapi.mtn.com').replace(/\/$/, ''), sub = env.MOMO_SUB;
+  if (!momoTok || momoTok.exp < now()) {
+    const r = await fetch(base + '/collection/token/', { method: 'POST', headers: { Authorization: 'Basic ' + btoa(env.MOMO_USER + ':' + env.MOMO_KEY), 'Ocp-Apim-Subscription-Key': sub } });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) throw new Error('Mobile money did not answer. Pay with the code instead.');
+    momoTok = { t: j.access_token, exp: now() + ((+j.expires_in || 3600) - 60) * 1000 };
+  }
+  return fetch(base + '/collection/v1_0/' + path, { ...opt, headers: { Authorization: 'Bearer ' + momoTok.t, 'X-Target-Environment': env.MOMO_ENV || 'mtnrwanda', 'Ocp-Apim-Subscription-Key': sub, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+}
+async function momoCheck(db, env, row) {
+  if (row.status !== 'pending' || row.via !== 'momo' || !row.xref || !momoOn(env)) return row;
+  const r = await momo(env, 'requesttopay/' + row.xref).catch(() => null); const j = r && r.ok ? await r.json().catch(() => ({})) : {};
+  if (j.status === 'SUCCESSFUL' && Math.round(+j.amount) >= row.rwf) { await db.prepare(`UPDATE cvpay SET status='paid',done=?,ref=?,by='MTN MoMo' WHERE id=? AND status='pending'`).bind(now(), clean(j.financialTransactionId || row.xref, 40), row.id).run(); return { ...row, status: 'paid' } }
+  if (j.status === 'FAILED' || j.status === 'REJECTED' || (now() - row.created > 15 * 6e4)) { await db.prepare(`UPDATE cvpay SET status='failed',done=?,note=? WHERE id=? AND status='pending'`).bind(now(), clean(j.reason || 'Not approved in time', 80), row.id).run(); return { ...row, status: 'failed' } }
+  return row;
+}
+const KINDS = { std: 1, abroad: 2, global: 3 };   // the plan a kind of CV needs
+
 // a signed-in job seeker applying with their own (SMS-proven) phone: their account CV goes with the application if they didn't attach one
 // a signed-in job seeker applying: the application is tagged with their account (mid), so the Hub's "Website members" shows it.
 // Their own account CV goes with it when they applied with their own number and attached none. acct=1 only when that number was proven.

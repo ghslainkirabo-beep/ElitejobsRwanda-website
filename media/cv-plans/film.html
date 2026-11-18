@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CV plans film</title>
+<style>
+@font-face{font-family:"Geist";src:url(Geist-Variable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+body{font-family:Geist,system-ui,sans-serif;color:#F5F5F7;-webkit-font-smoothing:antialiased;position:relative}
+.sc{position:absolute;inset:0}
+/* light behind things */
+.aura{position:absolute;border-radius:50%;filter:blur(90px);opacity:0}
+/* 1 intro */
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-.045em}
+#i1{top:400px;font-size:132px}
+#i2{top:560px;font-size:46px;font-weight:600;color:#86868B;letter-spacing:-.02em}
+/* 2 the three finishes */
+#stage{position:absolute;left:0;right:0;top:250px;height:600px;perspective:1800px;perspective-origin:50% 40%}
+.card{position:absolute;left:50%;top:150px;width:460px;height:290px;margin-left:-230px;border-radius:30px;padding:30px 32px;transform-style:preserve-3d;overflow:hidden;box-shadow:0 50px 90px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.6)}
+.card .nm{font-size:34px;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:12px}
+.card .nm svg{width:34px;height:34px}
+.card .cv{position:absolute;left:32px;bottom:28px;font-size:22px;font-weight:600;opacity:.75}
+.card .pr{position:absolute;right:32px;bottom:22px;font-size:52px;font-weight:750;letter-spacing:-.04em}
+.card .lg{position:absolute;right:30px;top:30px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px;background:rgba(0,0,0,.08)}
+.c1{background:linear-gradient(135deg,#FDFDFF 0%,#D5D7DE 38%,#F4F5F8 58%,#B9BCC6 100%);color:#1C1C1E}
+.c2{background:linear-gradient(135deg,#F7F3EC 0%,#D3C9B8 40%,#F1ECE3 60%,#B3A792 100%);color:#2A2419}
+.c3{background:radial-gradient(130% 110% at 85% 0%,#33476E 0%,#0F1A2E 55%,#05080F 100%);color:#F2F6FF}
+.c3 .lg{background:rgba(255,255,255,.12)}
+.shine{position:absolute;inset:-60% -80%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%);mix-blend-mode:soft-light;pointer-events:none}
+.c3 .shine{background:linear-gradient(110deg,transparent 44%,rgba(160,200,255,.45) 50%,transparent 56%);mix-blend-mode:screen}
+.cap{position:absolute;left:0;right:0;top:820px;text-align:center}
+.cap b{display:block;font-size:64px;letter-spacing:-.04em}
+.cap span{display:block;font-size:30px;color:#A1A1A6;margin-top:10px;font-weight:500}
+/* devices (plain, no brand shapes) */
+.dev{position:absolute;transform-origin:50% 50%}
+.phone{width:426px;height:880px;border-radius:64px;background:#1D1D1F;padding:18px;box-shadow:0 0 0 2px #3A3A3C,0 60px 120px -40px rgba(0,0,0,.95)}
+.phone .scr{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;background:#fff}
+.phone .cam{position:absolute;top:30px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0B0B0C;box-shadow:inset 0 0 0 2px #222;z-index:5}
+.tab{width:868px;height:1228px;border-radius:52px;background:#1D1D1F;padding:24px;box-shadow:0 0 0 2px #3A3A3C,0 60px 120px -40px rgba(0,0,0,.95)}
+.tab .scr{width:820px;height:1180px;border-radius:30px;overflow:hidden;background:#fff}
+.lap{width:1520px}
+.lap .lid{width:1520px;height:968px;border-radius:30px 30px 6px 6px;background:#1D1D1F;padding:34px 40px;box-shadow:0 0 0 2px #3A3A3C}
+.lap .scr{width:1440px;height:900px;overflow:hidden;background:#fff;border-radius:4px}
+.lap .base{width:1720px;height:34px;margin-left:-100px;border-radius:0 0 26px 26px;background:linear-gradient(#C7C8CC,#8E9096);box-shadow:0 40px 80px -20px rgba(0,0,0,.9)}
+iframe{border:0;display:block;background:#fff}
+.side{position:absolute;left:150px;width:720px}
+.side b{display:block;font-size:84px;line-height:1.02;letter-spacing:-.045em}
+.side span{display:block;font-size:32px;color:#A1A1A6;margin-top:20px;line-height:1.35;font-weight:500}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(10,122,90,.85),rgba(10,122,90,0) 65%);filter:blur(20px);opacity:0}
+/* end */
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#end .e{width:110px;height:110px;border-radius:30px;background:#fff;color:#000;display:grid;place-items:center;font-size:62px;font-weight:800}
+#end h2{font-size:96px;letter-spacing:-.05em;margin-top:34px}
+#end p{font-size:32px;color:#A1A1A6;margin-top:14px}
+.tiers{display:flex;gap:16px;margin-top:40px}
+.tiers span{padding:16px 26px;border-radius:99px;font-size:26px;font-weight:650}
+#end small{margin-top:46px;font-size:20px;color:#6E6E73}
+</style></head><body>
+<div class="aura" id="au1" style="left:560px;top:180px;width:800px;height:700px;background:radial-gradient(circle,#3B4F86,transparent 70%)"></div>
+<div class="aura" id="au2" style="left:1050px;top:120px;width:760px;height:820px;background:radial-gradient(circle,#0A7A5A,transparent 70%)"></div>
+<div class="aura" id="au3" style="left:300px;top:250px;width:1300px;height:700px;background:radial-gradient(circle,#5B489D,transparent 70%)"></div>
+
+<div class="sc" id="s1"><p class="big" id="i1">Your CV.</p><p class="big" id="i2">Now in three finishes.</p></div>
+
+<div class="sc" id="s2"><div id="stage">
+ <div class="card c1" id="k1"><i class="shine"></i><span class="lg">e</span><span class="nm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></svg>Silver</span><span class="cv">3 CVs</span><span class="pr">$1.50</span></div>
+ <div class="card c2" id="k2"><i class="shine"></i><span class="lg">e</span><span class="nm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 5v8l-8 5-8-5V8z"/></svg>Platinum</span><span class="cv">5 CVs</span><span class="pr">$5</span></div>
+ <div class="card c3" id="k3"><i class="shine"></i><span class="lg">e</span><span class="nm"><svg viewBox="0 0 24 24" fill="none" stroke="#BFD4FF" stroke-width="1.8"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/></svg>Diamond</span><span class="cv">10 CVs</span><span class="pr">$10</span></div>
+</div>
+ <div class="cap" id="cp1"><b>Silver.</b><span>3 CVs, all seven of our designs.</span></div>
+ <div class="cap" id="cp2"><b>Platinum.</b><span>5 CVs, plus a CV made for work abroad.</span></div>
+ <div class="cap" id="cp3"><b>Diamond.</b><span>10 CVs, plus a global standard CV any hiring software can read.</span></div>
+</div>
+
+<div class="sc" id="s3">
+ <div class="glow" id="glow" style="left:1100px;top:230px"></div>
+ <div class="side" id="t1" style="top:390px"><b>Choose your plan.</b><span>Try it free first. Pay only to download and send.</span></div>
+ <div class="side" id="t2" style="top:390px"><b>Pay with mobile money.</b><span>Type your number. Tap Pay.</span></div>
+ <div class="side" id="t3" style="top:390px"><b>Approve on your phone.</b><span>Your PIN, your money, your phone.</span></div>
+ <div class="side" id="t4" style="top:390px"><b>It opens at once.</b><span>No waiting. No office visit. Your CVs are ready.</span></div>
+ <div class="dev phone" id="ph"><span class="cam"></span><div class="scr"><iframe id="fp" src="proto.html" width="390" height="844"></iframe></div></div>
+</div>
+
+<div class="sc" id="s6">
+ <div class="dev lap" id="lap"><div class="lid"><div class="scr"><iframe id="fl" src="proto.html" width="1440" height="900"></iframe></div></div><div class="base"></div></div>
+ <div class="dev tab" id="tab"><div class="scr"><iframe id="ft" src="proto.html" width="820" height="1180"></iframe></div></div>
+ <div class="dev phone" id="ph2"><span class="cam"></span><div class="scr"><iframe id="fp2" src="proto.html" width="390" height="844"></iframe></div></div>
+ <div class="cap" id="cp6" style="top:930px"><b style="font-size:58px">On every screen you have.</b></div>
+</div>
+
+<div id="end"><span class="e">e</span><h2>CV plans</h2><p>Elite Jobs Rwanda · pay with mobile money, start at once</p>
+ <div class="tiers"><span style="background:linear-gradient(135deg,#FDFDFF,#B9BCC6);color:#1C1C1E">Silver $1.50</span><span style="background:linear-gradient(135deg,#F7F3EC,#B3A792);color:#2A2419">Platinum $5</span><span style="background:linear-gradient(135deg,#33476E,#0F1A2E);color:#F2F6FF;box-shadow:inset 0 0 0 1.5px #5E8BFF">Diamond $10</span></div>
+ <small>Preview · in My account on elitejobsrwanda.com</small></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E='cubic-bezier(.22,1,.36,1)',IO='cubic-bezier(.65,0,.35,1)',SP='cubic-bezier(.34,1.25,.5,1)';
+const A=[];const an=(el,kf,o)=>{o=Object.assign({fill:'both',easing:E},o);if(kf.length>2){kf=kf.map(k=>Object.assign({easing:o.easing},k));o.easing='linear'}const a=el.animate(kf,o);a.pause();A.push(a);return a};
+const show=(el,a,b,fi=500,fo=500,from='translateY(30px)',to='translateY(-20px)')=>an(el,[{opacity:0,transform:from},{opacity:1,transform:'none',offset:fi/(b-a)},{opacity:1,transform:'none',offset:1-fo/(b-a)},{opacity:0,transform:to}],{delay:a,duration:b-a});
+// scene windows (whole groups fade so nothing leaks)
+const win=(el,a,b,f=400)=>an(el,[{opacity:0},{opacity:1,offset:f/(b-a)},{opacity:1,offset:1-f/(b-a)},{opacity:0}],{delay:a,duration:b-a,easing:'linear'});
+win($('#s1'),0,3700,10);win($('#s2'),3500,10000,500);win($('#s3'),9600,28000,500);win($('#s6'),27600,34200,600);
+// 1 intro: one line, then the next
+show($('#i1'),300,3500,800,500,'translateY(40px) scale(.96)','scale(1.04)');
+show($('#i2'),1300,3500,800,500);
+an($('#au3'),[{opacity:0},{opacity:.55,offset:.4},{opacity:0}],{delay:0,duration:3800,easing:'linear'});
+// 2 the cards: fan, each one lifts in turn, then line up
+const K=[$('#k1'),$('#k2'),$('#k3')];
+const fan=['translate3d(-380px,40px,-200px) rotateY(32deg) rotateZ(-6deg)','translate3d(0,0,-120px) rotateY(0deg)','translate3d(380px,40px,-200px) rotateY(-32deg) rotateZ(6deg)'];
+const up=['translate3d(-250px,-20px,180px) rotateY(14deg) rotateX(6deg)','translate3d(0,-30px,220px) rotateX(8deg)','translate3d(250px,-20px,180px) rotateY(-14deg) rotateX(6deg)'];
+const line=['translate3d(-500px,40px,0)','translate3d(0,40px,0)','translate3d(500px,40px,0)'];
+K.forEach((k,i)=>{const L=5000+i*1300;
+ an(k,[{transform:'translate3d(0,500px,-900px) rotateX(70deg)',opacity:0},{transform:fan[i],opacity:1}],{delay:3600+i*220,duration:1300,easing:E});
+ an(k,[{transform:fan[i]},{transform:up[i],offset:.3},{transform:up[i],offset:.7},{transform:fan[i]}],{delay:L,duration:1300,easing:IO,fill:'none'});
+ an(k,[{transform:fan[i]},{transform:line[i]}],{delay:8700,duration:900,easing:IO,fill:'forwards'});
+ an($('.shine',k),[{transform:'translateX(-55%)'},{transform:'translateX(55%)'}],{delay:L+150,duration:1100,easing:IO,fill:'none'});
+ an($('.shine',k),[{transform:'translateX(-55%)'},{transform:'translateX(55%)'}],{delay:8900+i*150,duration:1000,easing:IO,fill:'none'});
+ show($('#cp'+(i+1)),L,L+1300,350,350,'translateY(24px)','translateY(-12px)');
+});
+// the fan and the lift both animate transform: keep the latest one in charge
+an($('#au1'),[{opacity:0},{opacity:.6,offset:.3},{opacity:.6,offset:.8},{opacity:0}],{delay:3600,duration:6300,easing:'linear'});
+// 3 the phone: rises in tilted, turns to face us, then the camera moves in on paying
+const ph=$('#ph');
+an(ph,[{transform:'translate(1150px,1100px) rotateX(38deg) rotateZ(-8deg) scale(.9)',opacity:0},{transform:'translate(1150px,100px) scale(1)',opacity:1}],{delay:9600,duration:1600,easing:E});
+an(ph,[{transform:'translate(1150px,100px) scale(1)'},{transform:'translate(1120px,-150px) scale(1.3)'}],{delay:15100,duration:1300,easing:IO,fill:'forwards'});
+an(ph,[{transform:'translate(1120px,-150px) scale(1.3)'},{transform:'translate(1150px,100px) scale(1)'}],{delay:24200,duration:1200,easing:IO,fill:'forwards'});
+an($('#au2'),[{opacity:0},{opacity:.5,offset:.1},{opacity:.5,offset:.9},{opacity:0}],{delay:9600,duration:18400,easing:'linear'});
+show($('#t1'),10200,15200,700,450,'translateX(-30px)','translateX(-20px)');
+show($('#t2'),15600,21000,600,450,'translateX(-30px)','translateX(-20px)');
+show($('#t3'),21200,24600,500,450,'translateX(-30px)','translateX(-20px)');
+show($('#t4'),24800,27800,500,450,'translateX(-30px)','translateX(-20px)');
+an($('#glow'),[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.25)',offset:.35},{opacity:.35,transform:'scale(1)'}],{delay:24900,duration:2400,easing:E});
+// 6 every screen
+an($('#lap'),[{transform:'translate(-60px,190px) scale(.5)',opacity:0},{transform:'translate(-60px,109px) scale(.5)',opacity:1}],{delay:27700,duration:1100,easing:E});
+an($('#tab'),[{transform:'translate(896px,60px) scale(.45)',opacity:0},{transform:'translate(896px,-31px) scale(.45)',opacity:1}],{delay:28000,duration:1100,easing:E});
+an($('#ph2'),[{transform:'translate(1467px,290px) scale(.5)',opacity:0},{transform:'translate(1467px,200px) scale(.5)',opacity:1}],{delay:28300,duration:1100,easing:E});
+show($('#cp6'),28800,34000,700,500,'translateY(24px)','translateY(-10px)');
+// 7 end
+an($('#end'),[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{delay:34200,duration:4600,easing:'linear'});
+an($('#end .e'),[{transform:'scale(.7)'},{transform:'none'}],{delay:34300,duration:900,easing:SP});
+an($('#end .tiers'),[{transform:'translateY(20px)',opacity:0},{transform:'none',opacity:1}],{delay:34900,duration:800});
+window.DUR=38800;
+const fr=id=>$(id).contentWindow;
+window.frame=t=>{A.forEach(a=>{a.currentTime=t});
+ // the screens inside the devices run the real preview, kept in step with the film
+ try{fr('#fp').frame(Math.max(0,Math.min(19800,t-8000)))}catch(e){}
+ const g=Math.max(0,Math.min(6000,t-27500));
+ try{fr('#fl').frame(g)}catch(e){}try{fr('#ft').frame(g)}catch(e){}try{fr('#fp2').frame(g?19600:0)}catch(e){}
+};
+window.ready=()=>Promise.all(['#fp','#fl','#ft','#fp2'].map(id=>new Promise(ok=>{const f=$(id);const chk=()=>{try{if(f.contentWindow.frame)return ok()}catch(e){}setTimeout(chk,50)};chk()})));
+</script></body></html>
