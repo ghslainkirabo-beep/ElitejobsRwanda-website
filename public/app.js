@@ -1786,6 +1786,7 @@ const CP_T = {
     lH: 'Cover letter', lP: 'Type the job and the company. We write the letter from your CV — read it, change what you like, then download it.', lJob: 'Job you are applying for', lCo: 'Company', lMgr: 'Name of the person (optional)', lTown: 'Town of the company',
     lLang: 'Language', lFmt: 'Format', fA: 'Classic', fD: 'Global standard (for abroad)', lWrite: 'Write my letter', lText: 'Your letter — change anything you like', lDl: 'Download PDF', lNeed: 'Make your CV first — the letter uses it.', lNone: 'No cover letters left. Pay again to add more.',
     aH: 'Working abroad: your checklist', aP: 'What to prepare before you accept a job outside Rwanda. Tick each one as you go — your ticks stay on this phone.', src: 'Sources',
+    soon: 'Coming soon', soonP: 'Silver, Platinum and Diamond CV plans open very soon. You will pay with MTN MoMo or Airtel Money, right here.', soonMine: 'Your CVs are still yours — open them below.',
     iH: 'Interview prep', iP: 'Questions employers often ask, with a tip for each. Practise saying your answers out loud.', iNone: 'Apply for a job, or add a job title to your CV, and its questions appear here.', tips: 'On the day', bring: 'What to bring' },
   fr: { h: 'Choisissez votre formule CV', p: 'Créez votre CV avec les modèles de notre bureau. Payez une fois — chaque CV de votre formule est à vous : téléchargez-le, modifiez-le, envoyez-le avec vos candidatures.', tryB: 'Essayez gratuitement.', tryP: 'Remplissez-le et voyez votre CV avant de payer. Vous payez seulement pour le télécharger et l’envoyer.',
     cvs: '{n} CV', lets: '{n} lettres de motivation', plusP: 'tout Silver, plus', plusD: 'tout Platinum, plus', s1: 'Nos 7 modèles de CV, toutes les couleurs', s2: 'En PDF, modifiable autant que vous voulez', s3: 'Envoyé avec chaque candidature faite ici',
@@ -1801,6 +1802,7 @@ const CP_T = {
     lH: 'Lettre de motivation', lP: 'Écrivez le poste et l’entreprise. Nous rédigeons la lettre à partir de votre CV — relisez, changez ce que vous voulez, puis téléchargez.', lJob: 'Poste visé', lCo: 'Entreprise', lMgr: 'Nom de la personne (facultatif)', lTown: 'Ville de l’entreprise',
     lLang: 'Langue', lFmt: 'Format', fA: 'Classique', fD: 'Standard international (étranger)', lWrite: 'Rédiger ma lettre', lText: 'Votre lettre — changez ce que vous voulez', lDl: 'Télécharger le PDF', lNeed: 'Créez d’abord votre CV — la lettre l’utilise.', lNone: 'Plus de lettres. Payez à nouveau pour en ajouter.',
     aH: 'Travailler à l’étranger : votre liste', aP: 'Ce qu’il faut préparer avant d’accepter un emploi hors du Rwanda. Cochez au fur et à mesure — vos coches restent sur ce téléphone.', src: 'Sources',
+    soon: 'Bientôt disponible', soonP: 'Les formules CV Silver, Platinum et Diamond ouvrent très bientôt. Vous paierez avec MTN MoMo ou Airtel Money, ici même.', soonMine: 'Vos CV restent à vous — ouvrez-les ci-dessous.',
     iH: 'Préparer l’entretien', iP: 'Les questions fréquentes, avec un conseil pour chacune. Entraînez-vous à répondre à voix haute.', iNone: 'Postulez à un emploi, ou ajoutez un métier à votre CV, et ses questions apparaîtront ici.', tips: 'Le jour J', bring: 'À apporter' },
   rw: { h: 'Hitamo ifatabuguzi rya CV', p: 'Kora CV yawe ukoresheje imiterere ibiro byacu bikoresha. Ishyura rimwe — buri CV iri mu ifatabuguzi ryawe ni iyawe: uyikuramo, uyihindura, uyohereza n’ubusabe bwawe.', tryB: 'Gerageza ku buntu.', tryP: 'Yuzuze urebe CV yawe mbere yo kwishyura. Wishyura gusa iyo uyikuramo cyangwa uyohereza.',
     cvs: 'CV {n}', lets: 'Amabaruwa {n} yo gusaba akazi', plusP: 'ibya Silver byose, wongeyeho', plusD: 'ibya Platinum byose, wongeyeho', s1: 'Imiterere 7 ya CV yacu, amabara yose', s2: 'Uyikuramo nka PDF, uyihindura igihe cyose', s3: 'Ijyana n’ubusabe bwose ukoreye hano',
@@ -1816,6 +1818,7 @@ const CP_T = {
     lH: 'Ibaruwa isaba akazi', lP: 'Andika akazi n’ikigo. Twandika ibaruwa dukoresheje CV yawe — yisome, uhindure icyo ushaka, hanyuma uyikuremo.', lJob: 'Akazi usaba', lCo: 'Ikigo', lMgr: 'Izina ry’umuntu (si ngombwa)', lTown: 'Umujyi ikigo kirimo',
     lLang: 'Ururimi', lFmt: 'Imiterere', fA: 'Isanzwe', fD: 'Mpuzamahanga (mu mahanga)', lWrite: 'Nyandikira ibaruwa', lText: 'Ibaruwa yawe — hindura icyo ushaka', lDl: 'Kuramo PDF', lNeed: 'Banza ukore CV yawe — ibaruwa irayikoresha.', lNone: 'Nta mabaruwa asigaye. Ongera wishyure.',
     aH: 'Gukora mu mahanga: urutonde rwawe', aP: 'Ibyo gutegura mbere yo kwemera akazi hanze y’u Rwanda. Kanda kuri buri kimwe uko ugenda — ibyo wakanzeho bigumaho kuri iyi telefoni.', src: 'Aho byavuye',
+    soon: 'Biraza vuba', soonP: 'Amafatabuguzi ya CV — Silver, Platinum na Diamond — araza vuba. Uzishyura ukoresheje MTN MoMo cyangwa Airtel Money, hano nyine.', soonMine: 'CV zawe ziracyari izawe — zifungure hasi.',
     iH: 'Kwitegura ikiganiro', iP: 'Ibibazo abakoresha bakunze kubaza, n’inama kuri buri kimwe. Itoze gusubiza mu ijwi riranguruye.', iNone: 'Saba akazi, cyangwa wongere izina ry’akazi muri CV yawe, maze ibibazo byako bigaragare hano.', tips: 'Ku munsi w’ikiganiro', bring: 'Ibyo uzazana' }
 };
 const cpT = (k, o) => { let s = (CP_T[lang] || CP_T.en)[k] || CP_T.en[k] || k; for (const [a, b] of Object.entries(o || {})) s = s.split('{' + a + '}').join(esc(String(b))); return s };
@@ -1835,8 +1838,8 @@ function cpPlansView() {
     <p class="cp-cvs">${cpT('cvs', { n: { silver: 3, platinum: 5, diamond: 10 }[k] })} · ${cpT('lets', { n: { silver: 3, platinum: 5, diamond: 10 }[k] })}${plus ? ` · ${cpT(plus)}` : ''}</p>
     <ul>${list.map(x => `<li>${cpT(x)}</li>`).join('')}</ul><button class="btn cp-btn" type="button" data-cp-pick="${k}">${cpT('choose', { p: CPL[k].n })}</button></div>`;
   return `<button class="ac-link cb-back" data-ac="home">${cpT('back')}</button>
-  <div class="cp-wrap"><header class="cp-hd"><h1>${cpT('h')}</h1><p class="muted">${cpT('p')}</p><p class="cp-free"><span aria-hidden="true">👀</span><span><b>${cpT('tryB')}</b> ${cpT('tryP')}</span></p>${CP.msg ? `<p class="cp-msg" role="status">${esc(CP.msg)}</p>` : ''}</header>
-  <div class="cp-grid">${card('silver', ['s1', 's2', 's3'])}${card('platinum', ['p1', 'p2'], 'plusP')}${card('diamond', ['d1', 'd2'], 'plusD')}</div><p class="cp-note">${cpT('note')}</p></div>${cpSheet()}`;
+  <div class="cp-wrap"><header class="cp-hd"><h1>${cpT('h')}</h1><p class="muted">${cpT('p')}</p>${cpS().pay ? `<p class="cp-free"><span aria-hidden="true">👀</span><span><b>${cpT('tryB')}</b> ${cpT('tryP')}</span></p>` : `<div class="cp-soon-top"><span class="cp-soon">${cpT('soon')}</span><p>${cpT('soonP')}</p></div>`}${CP.msg ? `<p class="cp-msg" role="status">${esc(CP.msg)}</p>` : ''}</header>
+  <div class="cp-gridwrap ${cpS().pay ? '' : 'is-soon'}"><div class="cp-grid" ${cpS().pay ? '' : 'inert aria-hidden="true"'}>${card('silver', ['s1', 's2', 's3'])}${card('platinum', ['p1', 'p2'], 'plusP')}${card('diamond', ['d1', 'd2'], 'plusD')}</div></div><p class="cp-note">${cpT('note')}</p></div>${cpS().pay ? cpSheet() : ''}`;
 }
 // the pay window: amount, number, PIN on the phone, result
 function cpSheet() {
@@ -1881,6 +1884,9 @@ function cpCard() {
   const head = ended ? `<div class="cp-st cp-ended"><span class="cp-badge cp-${S.last}">${cpGem(S.last)}${lastP.n}</span><b>${cpT('ended', { p: lastP.n })}</b><p class="muted">${cpT('endedP')}${S.letters ? ' ' + cpT('letLeft', { n: S.letters }) + '.' : ''}</p><button class="btn btn-p" type="button" data-ac="plans">${cpT('payAgain')}</button></div>`
     : P ? `<div class="cp-st"><span class="cp-badge cp-${S.plan}">${cpGem(S.plan)}${P.n}</span><b>${cpT('left', { n: S.left, t: S.total })}</b><p class="muted">${cpT('letLeft', { n: S.letters })}</p><div class="cp-bar" aria-hidden="true"><i style="width:${S.total ? 100 * S.left / S.total : 0}%"></i></div></div>`
     : `<div class="cp-st"><b>${cpT('none')}</b><p class="muted">${cpT('noneP')}</p></div>`;
+  if (!S.pay) return `<section class="ac-card ac-cvc cp-card is-soon"><h2>${cpT('card')} <span class="cp-soon">${cpT('soon')}</span></h2>
+    <div class="cp-soon-box"><div class="cp-soon-blur" aria-hidden="true"><div class="cp-st"><span class="cp-badge cp-platinum">${cpGem('platinum')}Platinum</span><b>${cpT('left', { n: 5, t: 5 })}</b><p class="muted">${cpT('letLeft', { n: 5 })}</p></div><div class="cp-tools">${[['✉️', 'letter'], ['🌍', 'abroad'], ['🎤', 'prep']].map(([ic, k]) => `<span class="cp-tool"><span>${ic}</span><b>${cpT(k)}</b></span>`).join('')}</div></div>
+    <p class="cp-soon-msg">${cpT('soonP')}</p></div>${S.cvs.length ? `<p class="muted cp-mini2">${cpT('soonMine')}</p>` + list : ''}</section>`;
   return `<section class="ac-card ac-cvc cp-card ${ended ? 'is-ended' : ''}"><h2>${cpT('card')}</h2>${head}
     <div class="ac-row cp-acts"><button class="btn btn-p cb-open" type="button" data-cvb-new>✨ ${cpT('make')}</button>${ended ? '' : `<button class="btn btn-g" type="button" data-ac="plans">${P ? cpT('more') : cpT('plans')}</button>`}</div>
     <div class="cp-tools">${tools.map(([v, ic, k, ok, lk]) => `<button type="button" class="cp-tool ${ok ? '' : 'locked'} ${ended && !ok ? 'dead' : ''}" data-ac="${ok ? v : 'plans'}"><span aria-hidden="true">${ic}</span><b>${cpT(k)}</b>${ok ? '' : `<small>🔒 ${cpT(lk || 'plans')}</small>`}</button>`).join('')}</div>${list}</section>`;
@@ -2024,11 +2030,11 @@ function ipView() {
 // ---------- clicks and typing ----------
 document.addEventListener('click', async e => {
   if (!$('[data-acct]')) return; const t = e.target;
-  const pick = t.closest('[data-cp-pick]'); if (pick) { CP.sheet = { plan: pick.dataset.cpPick, step: 'form' }; buzz(8); acPaint(); setTimeout(() => { const i = $('.cp-sheet input'); i && i.focus({ preventScroll: true }) }, 350); return }
+  const pick = t.closest('[data-cp-pick]'); if (pick && !cpS().pay) return; if (pick) { CP.sheet = { plan: pick.dataset.cpPick, step: 'form' }; buzz(8); acPaint(); setTimeout(() => { const i = $('.cp-sheet input'); i && i.focus({ preventScroll: true }) }, 350); return }
   if (t.closest('[data-cp-x]')) { clearTimeout(cpPoll); CP.sheet = null; acPaint(); return }
   if (t.closest('[data-cp-retry]')) { CP.sheet = { plan: CP.sheet.plan, step: 'form', phone: CP.sheet.phone }; acPaint(); return }
   if (t.closest('[data-cp-go]')) { CP.sheet = null; CP.msg = ''; return cvbStart(false, { fresh: true }) }
-  if (t.closest('[data-cvb-new]')) return cvbStart(false, { fresh: true });
+  if (t.closest('[data-cvb-new]')) { if (!cpS().pay) return; return cvbStart(false, { fresh: true }) }
   const op = t.closest('[data-cvb-id]'); if (op) return cvbStart(false, { id: op.dataset.cvbId });
   const ck = t.closest('[data-cvb-kind]'); if (ck && CVB.d) { const k = ck.dataset.cvbKind, S = cpS(); if (k !== 'std' && KLV[k] > S.lv && KLV[k] > ((S.ids || []).includes(CVB.id) ? KLV[(S.kinds || {})[CVB.id] || 'std'] : 0)) { CP.msg = cpT('needLv', { p: k === 'abroad' ? 'Platinum' : 'Diamond' }); AC.v = 'plans'; acPaint(); return } CVB.kind = k; acPaint(); return cvbPreview() }
   if (t.closest('[data-cl-write]')) { clRead(); clD = await clMain(); if (!clD) { CL.msg = cpT('lNeed'); return acPaint() } CL.msg = ''; CL.text = clDraft(clD, CL.f); acPaint(); return clPreview() }
