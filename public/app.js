@@ -344,11 +344,13 @@ function initChecklist(root) {
   bar();
 }
 async function share(title) {
-  const data = { title: title + ' \u2014 Elite Jobs Rwanda', text: `${title} job in Kigali. Apply on WhatsApp:`, url: location.href.split('#')[0] };
+  // people apply on the website now, so the message sends them there (in the visitor's language)
+  const W = { en: [`${title} job in Kigali. See it and apply on Elite Jobs Rwanda:`, 'Share this job', 'Send on WhatsApp', 'Copy link'], fr: [`Emploi de ${title} à Kigali. Voir et postuler sur Elite Jobs Rwanda :`, 'Partager cet emploi', 'Envoyer sur WhatsApp', 'Copier le lien'], rw: [`Akazi ka ${title} i Kigali. Reba kandi usabe kuri Elite Jobs Rwanda:`, 'Sangiza aka kazi', 'Ohereza kuri WhatsApp', 'Koporora umurongo'] }[lang] || [];
+  const data = { title: title + ' \u2014 Elite Jobs Rwanda', text: W[0], url: location.href.split('#')[0] };
   try { if (navigator.share) { await navigator.share(data); return } } catch (e) { if (e && e.name === 'AbortError') return }
-  openSheet('Share this job', [
-    { label: 'Send on WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(data.text + ' ' + data.url)}`, ext: true, icon: WA_ICON },
-    { label: 'Copy link', href: data.url, icon: '', copy: true }
+  openSheet(W[1], [
+    { label: W[2], href: `https://wa.me/?text=${encodeURIComponent(data.text + ' ' + data.url)}`, ext: true, icon: WA_ICON },
+    { label: W[3], href: data.url, icon: '', copy: true }
   ]);
   const c = $('#sheet-list a[href="' + data.url + '"]'); if (c) c.addEventListener('click', ev => { ev.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(data.url).then(() => { closeSheet(); toast('Link copied') }, () => {}) }, { once: true });
 }
