@@ -2326,7 +2326,7 @@ async function initAbroad(root) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
-  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } w.dataset.on = sw.dataset.sw; w.classList.add('moving'); setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
+  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); w.dataset.on = sw.dataset.sw; w.classList.add('moving'); setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
   const go = e.target.closest('a[href^="#ab-"]'); if (go) { e.preventDefault(); const t = $(go.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
     const land = smooth => { const y = t.getBoundingClientRect().top + scrollY - 80; scrollTo({ top: Math.max(0, y), behavior: smooth && !reduce ? 'smooth' : 'auto' }) };
     land(true); [700, 1400].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 80) > 40) land(false) }, ms));
@@ -2378,6 +2378,17 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
   document.addEventListener('keydown', e => { const w = e.target.closest && e.target.closest('[data-ab-sw]'); if (!w) return;
     if (e.key === 'ArrowRight' && w.dataset.on !== 'ab') { e.preventDefault(); side(w, 'ab') } else if (e.key === 'ArrowLeft' && w.dataset.on !== 'rw') { e.preventDefault(); side(w, 'rw') } });
 })();
+// the flight: a small plane takes off from Rwanda, climbs over the switch leaving a contrail, and lands on Abroad — and flies home the other way
+function abFly(w, to) {
+  if (reduce) return; const r = w.getBoundingClientRect(), half = (r.width - 6) / 2, h = r.height, y = h / 2, a = 3 + half / 2, b = 3 + half * 1.5, home = to === 'rw';
+  const x0 = home ? b : a, x1 = home ? a : b, lift = Math.max(10, h * .42), d = `M${x0} ${y} C ${x0 + (x1 - x0) * .3} ${y}, ${x0 + (x1 - x0) * .45} ${y - lift}, ${(x0 + x1) / 2} ${y - lift} S ${x1 - (x1 - x0) * .15} ${y}, ${x1} ${y}`;
+  $$('.ab-fly', w).forEach(n => n.remove());
+  const f = document.createElement('span'); f.className = 'ab-fly'; f.setAttribute('aria-hidden', 'true');
+  f.innerHTML = `<svg class="ab-trail" viewBox="0 0 ${r.width} ${h}" width="${r.width}" height="${h}"><path d="${d}" pathLength="100"/></svg><span class="ab-pl" style="offset-path:path('${d}')"><svg viewBox="0 0 24 24"><path transform="rotate(90 12 12)" fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>`;
+  w.append(f); w.classList.add('flying', 'air'); buzz([2, 60, 3, 380, 6]);
+  const pl = $('.ab-pl', f), done = () => { w.classList.remove('air'); setTimeout(() => { f.remove(); w.classList.remove('flying') }, 500) };   // the thumb turns solid the moment the plane lands
+  pl.addEventListener('animationend', done, { once: true }); setTimeout(() => { if (f.isConnected && w.classList.contains('air') && !document.getAnimations().some(x => x.effect && x.effect.target === pl)) done() }, 1600);
+}
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
