@@ -815,7 +815,15 @@ function termsPage() {
   return page({ pageId: 'terms', canonical: '/terms/', title: `Terms of use — ${site.name}`, desc: `The rules for using ${site.name}: applying for work, your account, hiring staff, and what is not allowed.`, body });
 }
 function offlinePage() {
-  const body = `<div class="wrap"><article class="prose"><h1 data-i18n="off.h">You're offline</h1><p data-i18n="off.p">Pages you opened before still work. Connect to the internet to see the latest jobs.</p><p><a class="btn btn-p" href="/" data-i18n="nav.home">Home</a></p></article></div>`;
+  // shown when the app or site is opened without internet on a page that was never opened before
+  const body = `<section class="off-page" data-off-page><div class="off-card">
+  <div class="off-art" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="off-ring" cx="60" cy="60" r="54"/><g class="off-wifi" fill="none" stroke-linecap="round"><path d="M28 50a46 46 0 0 1 64 0"/><path d="M38 61a31 31 0 0 1 44 0"/><path d="M48 72a16 16 0 0 1 24 0"/><circle cx="60" cy="83" r="4.5" fill="currentColor" stroke="none"/></g><path class="off-cut" d="M33 33 87 87"/></svg></div>
+  <h1 data-i18n="off.h2">You’re offline.</h1>
+  <p data-i18n="off.p2">Elite Jobs needs the internet to show new jobs and send applications. The pages you opened before still work — they are below.</p>
+  <div class="off-acts"><button class="btn btn-p" type="button" data-off-retry><span data-i18n="off.retry">Try again</span></button></div>
+  <div class="off-saved" data-off-saved hidden><h2 data-i18n="off.saved">Saved on this device</h2><div class="off-list" data-off-list></div></div>
+  <p class="off-auto"><i aria-hidden="true"></i><span data-i18n="off.auto">This page reconnects by itself when the internet is back.</span></p>
+</div></section>`;
   return page({ pageId: 'offline', canonical: '/offline.html', title: `Offline — ${site.name}`, desc: 'You are offline.', body, noindex: true });
 }
 
@@ -1001,7 +1009,7 @@ write('manifest.webmanifest', JSON.stringify({
 }, null, 2));
 // the service worker gets the build version, so each publish refreshes the cache
 fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`));
-write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/jobs/', '/contact/', '/employers/', '/offline.html', `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=g1', '/img/logo-mark.svg'])));
+write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/?source=app', '/jobs/', '/abroad/', '/careers/', '/saved/', '/contact/', '/employers/', '/offline', '/icons/icon-192.png', '/img/globe.svg', ...require(path.join(ROOT, 'public/countries.js')).LIST.map(c => `/flags/${c.code.toLowerCase()}.svg`), `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=g1', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
 // Content security policy: only our own scripts run — each inline script and the three picture fallbacks are allowed by their exact fingerprint
 const CSP = (() => {

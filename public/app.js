@@ -30,7 +30,7 @@ const T = {
     'emp.h': 'Mukeneye abakozi? Tubwire abo mushaka.', 'emp.1': 'Abakozi bo mu tubari, resitora, amahoteli, ibiro, abacuruzi n’abashoferi', 'emp.2': 'Dushaka abakandida, tukabagenzura, tukaboherereza abatoranyijwe', 'emp.3': 'Umuntu umwe cyangwa itsinda ryose, i Kigali no mu Rwanda hose', 'emp.wa': 'Saba abakozi kuri WhatsApp', 'emp.mail': 'Twandikire kuri email',
     'c.h': 'Tuvugane', 'c.p': 'Twandikire, uduhamagare cyangwa utwoherereze email. Dusubiza mu masaha y’akazi, kuva ku wa mbere kugeza ku wa gatandatu.', 'c.call': 'Hamagara', 'c.email': 'Ohereza CV kuri email', 'c.cv': 'Ohereza CV kuri email',
     'job.what': 'Akazi', 'job.need': 'Ibyo usabwa', 'job.more': 'Indi myanya isa nawo', 'job.apply': 'Saba uyu mwanya', 'job.applyp': 'Saba mu bice 4 bigufi. Turaguhamagara — nta WhatsApp ikenewe.',
-    'off.h': 'Nta interineti ufite', 'off.p': 'Impapuro wafunguye mbere ziracyakora. Jya kuri interineti urebe imyanya mishya.',
+    'off.h2': 'Nta interineti ufite.', 'off.p2': 'Elite Jobs ikenera interineti kugira ngo yerekane akazi gashya kandi yohereze ubusabe. Impapuro wafunguye mbere ziracyakora — ziri hepfo.', 'off.retry': 'Ongera ugerageze', 'off.saved': 'Byabitswe kuri iki gikoresho', 'off.auto': 'Uru rupapuro rwisubiza ubwarwo interineti nigaruka.', 'off.h': 'Nta interineti ufite', 'off.p': 'Impapuro wafunguye mbere ziracyakora. Jya kuri interineti urebe imyanya mishya.',
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
@@ -48,7 +48,7 @@ const T = {
     'emp.h': 'Besoin de personnel ? Dites-nous qui vous cherchez.', 'emp.1': 'Personnel de bar, restaurant, hôtel, bureau, vente et chauffeurs', 'emp.2': 'Nous trouvons et vérifions les candidats, puis vous envoyons une sélection', 'emp.3': 'Une personne ou une équipe entière, à Kigali et dans tout le Rwanda', 'emp.wa': 'Demander du personnel sur WhatsApp', 'emp.mail': 'Nous écrire',
     'c.h': 'Parlons-en', 'c.p': 'Écrivez, appelez ou envoyez un e-mail. Nous répondons aux heures de bureau, du lundi au samedi.', 'c.call': 'Appeler', 'c.email': 'Envoyer votre CV', 'c.cv': 'Envoyer votre CV',
     'job.what': 'Le poste', 'job.need': 'Ce qu’il faut', 'job.more': 'Postes similaires', 'job.apply': 'Postuler à ce poste', 'job.applyp': 'Postulez en 4 courtes étapes. Nous vous rappelons — pas besoin de WhatsApp.',
-    'off.h': 'Vous êtes hors ligne', 'off.p': 'Les pages déjà ouvertes fonctionnent. Connectez-vous pour voir les dernières offres.',
+    'off.h2': 'Vous êtes hors ligne.', 'off.p2': 'Elite Jobs a besoin d’internet pour montrer les nouvelles offres et envoyer les candidatures. Les pages déjà ouvertes fonctionnent encore — elles sont ci-dessous.', 'off.retry': 'Réessayer', 'off.saved': 'Enregistré sur cet appareil', 'off.auto': 'Cette page se reconnecte toute seule quand internet revient.', 'off.h': 'Vous êtes hors ligne', 'off.p': 'Les pages déjà ouvertes fonctionnent. Connectez-vous pour voir les dernières offres.',
     'sheet.wa': 'Choisissez un numéro WhatsApp', 'sheet.call': 'Choisissez un numéro à appeler'
   }
 };
@@ -3134,8 +3134,32 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInstall
 function toast(msg) { $$('.toast').forEach(o => o.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 3200) }
 if ('serviceWorker' in navigator && window.isSecureContext) {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-  addEventListener('offline', () => toast(lang === 'en' ? 'You’re offline. Pages you opened still work.' : t('off.h')));
 }
+// ---- no internet: a pill at the top says so on every page; when the internet is back it turns green and the page refreshes itself ----
+const NET_T = { en: ['Offline', 'showing saved pages', 'Back online'], fr: ['Hors ligne', 'pages enregistrées', 'De retour en ligne'], rw: ['Nta interineti', 'impapuro zabitswe', 'Interineti yagarutse'] };
+const netT = () => NET_T[lang] || NET_T.en;
+const WIFI_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5a11 11 0 0 1 15 0M7.3 12.6a7 7 0 0 1 9.4 0M10 15.6a3 3 0 0 1 4 0"/><circle cx="12" cy="18.6" r="1.1"/><path d="M4 4l16 16"/></svg>';
+function netPill(state) {
+  let el = $('#net'); if (!el) { el = document.createElement('div'); el.id = 'net'; el.className = 'net'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.append(el) }
+  const T = netT();
+  if (state === 'off') { el.className = 'net on'; el.innerHTML = `${WIFI_OFF}<b>${esc(T[0])}</b><span>· ${esc(T[1])}</span>` }
+  else if (state === 'back') { el.className = 'net on back'; el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5a11 11 0 0 1 15 0M7.3 12.6a7 7 0 0 1 9.4 0M10 15.6a3 3 0 0 1 4 0"/><circle cx="12" cy="18.6" r="1.1"/></svg><b>${esc(T[2])}</b>`; setTimeout(() => el.classList.remove('on'), 2200) }
+}
+function offPage() {   // the offline screen: list the pages saved on this device, try again, reconnect by itself
+  const box = $('[data-off-page]'); if (!box || !('caches' in window)) return;
+  caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys())))).then(all => {
+    const seen = new Set(), list = [];
+    all.flat().forEach(r => { const u = new URL(r.url); if (u.origin !== location.origin || !/\/$/.test(u.pathname) || u.search || seen.has(u.pathname)) return; seen.add(u.pathname); list.push(u.pathname) });
+    const name = p => ({ '/': 'Home', '/jobs/': 'Open jobs', '/abroad/': 'Jobs abroad', '/careers/': 'Careers', '/saved/': 'Saved', '/contact/': 'Contact', '/employers/': 'For employers', '/account/': 'My account', '/guides/': 'Guides' }[bare(p)] || bare(p).split('/').filter(Boolean).pop().replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()));
+    const L = list.sort((a, b) => (a === '/') ? -1 : (b === '/') ? 1 : a.localeCompare(b)).slice(0, 14);
+    if (L.length) { $('[data-off-list]', box).innerHTML = L.map(p => `<a href="${esc(p)}">${esc(name(p))}</a>`).join(''); $('[data-off-saved]', box).hidden = false }
+  }).catch(() => {});
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-off-retry]')) { buzz(6); location.reload() } });
+addEventListener('offline', () => netPill('off'));
+addEventListener('online', () => { netPill('back'); if ($('[data-off-page]')) setTimeout(() => location.reload(), 900) });
+if (!navigator.onLine) addEventListener('DOMContentLoaded', () => netPill('off'));
+setTimeout(() => { if (!navigator.onLine) netPill('off'); offPage() }, 0);
 
 initPage(); shellUpdate();
 /*LIQUID:START — shared by the Hub and the website: smart template choice + liquid job cards*/

@@ -3345,3 +3345,35 @@ html[lang=rw] .ab-sw{--w:40px}html[lang=rw] .ab-o .ab-t{position:absolute;width:
 @keyframes ins-nudge{50%{transform:translateY(6px) rotate(45deg)}}
 @media (prefers-reduced-motion:reduce){.ins-in,.ins-bg{transition:none}.ins-arrow{animation:none}}
 .drawer-install{width:100%;justify-content:center;margin:6px 0 10px}
+
+/* no internet: a pill drops from the top of the screen on every page */
+.net{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:95;display:flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:999px;
+  background:rgba(28,28,30,.92);color:#fff;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  transform:translate(-50%,90px);transition:transform .55s cubic-bezier(.2,1.2,.3,1),background .3s;pointer-events:none;white-space:nowrap}
+.net.on{transform:translate(-50%,0)}
+.net svg{width:18px;height:18px;fill:none;stroke:#FFB4A9;stroke-width:2;stroke-linecap:round}.net svg circle{fill:#FFB4A9;stroke:none}
+.net b{font-weight:650}.net span{opacity:.72}
+.net.back{background:rgba(10,122,90,.95)}.net.back svg{stroke:#fff}.net.back svg circle{fill:#fff}
+@media (max-width:900px){.net{bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.net{transition:none}}
+/* the offline screen */
+.off-page{min-height:calc(100vh - 220px);display:grid;place-items:center;padding:110px 16px 60px}
+.off-card{width:min(520px,100%);text-align:center;background:var(--paper);border-radius:32px;padding:clamp(26px,5vw,44px);box-shadow:inset 0 0 0 .5px var(--line),0 30px 60px -40px rgba(0,0,0,.35)}
+.off-art{width:120px;height:120px;margin:0 auto 18px;color:#0A7A5A}
+.off-art svg{width:100%;height:100%;overflow:visible}
+.off-ring{fill:color-mix(in srgb,#0A7A5A 8%,transparent);stroke:color-mix(in srgb,#0A7A5A 22%,transparent);stroke-width:1.5}
+.off-wifi{stroke:currentColor;stroke-width:7;opacity:.9}
+.off-wifi path{animation:off-pulse 2.4s ease-in-out infinite}.off-wifi path:nth-child(2){animation-delay:.2s}.off-wifi path:nth-child(3){animation-delay:.4s}
+@keyframes off-pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.off-cut{stroke:#B42318;stroke-width:7;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:off-cut .7s .4s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes off-cut{to{stroke-dashoffset:0}}
+.off-card h1{font-size:clamp(30px,5vw,40px);letter-spacing:-.03em;margin:0 0 10px}
+.off-card>p{color:var(--ink-3);line-height:1.55;margin:0 auto;max-width:40ch}
+.off-acts{margin:20px 0 6px}.off-acts .btn{min-width:180px;justify-content:center}
+.off-saved{margin-top:22px;text-align:left}.off-saved h2{font-size:14px;color:var(--ink-3);font-weight:600;margin:0 0 10px;text-align:center}
+.off-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.off-list a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:var(--mist);color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}
+.off-list a:hover{box-shadow:inset 0 0 0 1.5px #0A7A5A}
+.off-auto{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 0;font-size:13.5px;color:var(--ink-3)}
+.off-auto i{width:8px;height:8px;border-radius:50%;background:#E5A100;animation:off-pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.off-wifi path,.off-auto i{animation:none;opacity:1}.off-cut{animation:none;stroke-dashoffset:0}}
