@@ -3174,3 +3174,7 @@ body.menu-on .msg-dock,body:has(#oa.on) .msg-dock,body:has(#ua.on) .msg-dock,bod
 @media (max-width:760px){.ab-job{grid-template-columns:44px minmax(0,1fr);padding:16px}.ab-flag{width:44px;height:44px;border-radius:13px}.ab-job .ab-go{grid-column:1/-1;justify-content:center;width:100%}.ab-empty,.ab-ready{grid-template-columns:1fr}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ab-ready div::before{background:#0E2A21;color:#7CF0C2}:root:not([data-theme=light]) .ab-tag{background:#3A1512;color:#FFB4A9}:root:not([data-theme=light]) .ab-job .pay{color:#5FD3A5}}
 :root[data-theme=dark] .ab-ready div::before{background:#0E2A21;color:#7CF0C2}:root[data-theme=dark] .ab-tag{background:#3A1512;color:#FFB4A9}:root[data-theme=dark] .ab-job .pay{color:#5FD3A5}
+
+.ab-err{margin:0;color:#B42318;font-size:14px;font-weight:600;min-height:0}.ab-err:empty{display:none}
+.ab-sent{padding:18px 20px;border-radius:18px;background:#EEF7F3;color:#064E3A;font-weight:600;line-height:1.5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ab-sent{background:#0E2A21;color:#BFF0DD}}:root[data-theme=dark] .ab-sent{background:#0E2A21;color:#BFF0DD}

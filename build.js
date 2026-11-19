@@ -689,9 +689,14 @@ function abroadPage() {
   <h2 class="ab-h2" data-i18n="ab.now">Hiring abroad now</h2><p class="ab-sub" data-i18n="ab.nowp">Tap a job to read all of it before you apply.</p>
   <div class="ab-list" data-ab-list hidden></div>
   <div class="ab-empty" data-ab-empty hidden><div><h3 data-i18n="ab.none">No jobs abroad are open right now.</h3><p data-i18n="ab.nonep">New jobs abroad appear here first. Tell us where you would like to work and we will contact you when a job there opens.</p></div>
-    <form class="ab-ask" data-ab-ask><label><span data-i18n="ab.where">Where would you like to work?</span><select name="c" data-ab-sel required></select></label>
+    <form class="ab-ask" data-ab-ask novalidate><label><span data-i18n="ab.where">Where would you like to work?</span><select name="c" data-ab-sel required></select></label>
     <label><span data-i18n="ab.what">The work you do</span><input name="w" maxlength="60" placeholder="Waiter, driver, caregiver…" required></label>
-    <button class="btn btn-p" type="submit">${I.msg}<span data-i18n="ab.send">Send on WhatsApp</span></button></form></div>
+    <label><span data-i18n="ab.name">First and last name</span><input name="n" maxlength="60" autocomplete="name" required></label>
+    <label><span data-i18n="ab.phone">Phone number</span><input name="p" type="tel" inputmode="tel" autocomplete="tel" placeholder="0788 123 456" required></label>
+    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <p class="ab-err" data-ab-err role="alert"></p>
+    <button class="btn btn-p" type="submit"><span data-i18n="ab.send">Send to our team</span></button></form>
+    <div class="ab-sent" data-ab-sent hidden></div></div>
   <h2 class="ab-h2" data-i18n="ab.ready">Before you go</h2><p class="ab-sub" data-i18n="ab.readyp">What every person going to work abroad should have ready.</p>
   <div class="ab-ready" data-ab-ready></div>
 </div></section>`;

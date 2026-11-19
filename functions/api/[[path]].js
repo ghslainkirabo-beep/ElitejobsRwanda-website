@@ -40,6 +40,7 @@ async function setup(db) {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, title TEXT, role TEXT, text TEXT, place TEXT, created INTEGER, expires INTEGER, removed INTEGER DEFAULT 0, mime TEXT, img BLOB, w INTEGER, h INTEGER, by TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS apps (id TEXT PRIMARY KEY, post_id TEXT, created INTEGER, data TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS abroadask (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS photos (app_id TEXT, n INTEGER, mime TEXT, data BLOB, PRIMARY KEY (app_id, n))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)`),
     // one row per person per job: a one-way fingerprint of the phone / ID number, never the number itself
@@ -144,6 +145,19 @@ export async function onRequest(ctx) {
       if (parts[1] === 'apply' && m === 'POST') return apply(req, db);
     }
     if (parts[0] === 'inquire' && parts.length === 1 && m === 'POST') return inquire(req, db);
+    if (parts[0] === 'abroad' && parts[1] === 'ask' && m === 'POST') {   // "Tell us where you would like to work" on the Abroad page
+      const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `abr:${ip}:${Math.floor(now() / 36e5)}`;
+      const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first(); if (h && h.n >= 6) return bad('Too many messages from this connection. Please try again in an hour.', 429);
+      const b = await req.json().catch(() => ({})); if (clean(b.website)) return json({ ok: true });
+      const name = clean(b.name, 60), phone = rwPhone(b.phone), country = CTRY.code(b.country), work = clean(b.work, 60);
+      if (name.split(' ').filter(Boolean).length < 2) return bad('Write your first name and your last name.');
+      if (!phone) return bad('Write a Rwandan phone number, like 0788 123 456.');
+      if (!country || country === 'RW') return bad('Choose the country where you would like to work.');
+      if (work.length < 2) return bad('Write the work you do.');
+      await db.batch([db.prepare(`INSERT INTO abroadask (id,created,data) VALUES (?,?,?)`).bind(rid('AQ'), now(), JSON.stringify({ name, phone, country, work, lang: clean(b.lang, 2) })),
+        db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now())]);
+      return json({ ok: true });
+    }
     if (parts[0] === 'account') return account(req, db, parts, env);
     if (parts[0] === 'status' && parts.length === 1 && m === 'POST') {
       const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `st:${ip}:${Math.floor(now() / 36e5)}`;
@@ -299,8 +313,8 @@ export async function onRequest(ctx) {
         return json({ ok: true });
       }
       if (parts[1] === 'apps' && parts.length === 2 && m === 'GET') {
-        const r = await db.prepare(`SELECT a.id,a.post_id,a.created,a.data,p.title FROM apps a LEFT JOIN posts p ON p.id=a.post_id ORDER BY a.created ASC LIMIT 50`).all();
-        return json({ apps: r.results.map(a => ({ id: a.id, post: a.post_id, title: a.title, created: a.created, data: JSON.parse(a.data || '{}') })) });
+        const r = await db.prepare(`SELECT a.id,a.post_id,a.created,a.data,p.title,p.country FROM apps a LEFT JOIN posts p ON p.id=a.post_id ORDER BY a.created ASC LIMIT 50`).all();
+        return json({ apps: r.results.map(a => { const d = JSON.parse(a.data || '{}'); return { id: a.id, post: a.post_id, title: a.title, created: a.created, country: d.country || a.country || 'RW', data: d } }) });
       }
       if (parts[1] === 'apps' && parts[3] === 'photo' && m === 'GET') {
         const p = await db.prepare(`SELECT mime,data FROM photos WHERE app_id=? AND n=?`).bind(parts[2], Number(parts[4])).first();
@@ -324,6 +338,12 @@ export async function onRequest(ctx) {
         if (ids.length) await db.batch(ids.flatMap(id => [db.prepare(`DELETE FROM inq_files WHERE inq_id=?`).bind(id), db.prepare(`DELETE FROM inquiries WHERE id=?`).bind(id)]));
         return json({ ok: true, n: ids.length });
       }
+      // Abroad enquiries (people who want work in a country abroad): the Hub collects them every minute, then the website deletes its copy
+      if (parts[1] === 'abroad-ask' && parts.length === 2 && m === 'GET') {
+        const r = await db.prepare(`SELECT id,created,data FROM abroadask ORDER BY created ASC LIMIT 100`).all();
+        return json({ asks: r.results.map(a => ({ id: a.id, created: a.created, data: JSON.parse(a.data || '{}') })) });
+      }
+      if (parts[1] === 'abroad-ask' && parts[3] === 'ack' && m === 'POST') { await db.prepare(`DELETE FROM abroadask WHERE id=?`).bind(parts[2]).run(); return json({ ok: true }); }
       if (parts[1] === 'apps' && parts[3] === 'ack' && m === 'POST') {
         await db.batch([db.prepare(`DELETE FROM photos WHERE app_id=?`).bind(parts[2]), db.prepare(`DELETE FROM apps WHERE id=?`).bind(parts[2])]);
         return json({ ok: true });
@@ -841,13 +861,13 @@ async function apply(req, db) {
   let form; try { form = await req.formData(); } catch (e) { return bad('The form didn’t arrive. Please try again.'); }
   if (clean(form.get('website'))) return json({ ok: true, ref: 'U-OK' }); // a bot filled the hidden field
   const postId = clean(form.get('post'), 40);
-  const post = await db.prepare(`SELECT id,title,kind,positions,rules FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
+  const post = await db.prepare(`SELECT id,title,kind,positions,rules,country FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
   if (!post) return bad('This urgent job has just closed. Look at the other jobs on the site.', 410);
   const f = n => clean(form.get(n), n === 'about' ? 600 : 120);
   const data = {
     name: f('name'), phone: f('phone'), whatsapp: f('whatsapp'), idno: f('idno'), born: f('born'), lives: f('lives'),
     experience: f('experience'), lastJob: f('lastJob'), education: f('education'), languages: f('languages'), start: f('start'), about: f('about'),
-    consent: form.get('consent') === 'yes', position: clean(form.get('position'), 60),
+    consent: form.get('consent') === 'yes', position: clean(form.get('position'), 60), country: post.country || 'RW',
     member: form.get('member') === 'yes', memberNo: form.get('member') === 'yes' ? clean(form.get('memberNo'), 30) : '',
     email: clean(form.get('email'), 120).toLowerCase(), gender: ['f', 'm'].includes(clean(form.get('gender'), 2)) ? clean(form.get('gender'), 2) : ''
   };
