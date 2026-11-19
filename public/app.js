@@ -2326,6 +2326,10 @@ async function initAbroad(root) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
+  const go = e.target.closest('a[href^="#ab-"]'); if (go) { e.preventDefault(); const t = $(go.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
+    const land = smooth => { const y = t.getBoundingClientRect().top + scrollY - 80; scrollTo({ top: Math.max(0, y), behavior: smooth && !reduce ? 'smooth' : 'auto' }) };
+    land(true); [700, 1400].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 80) > 40) land(false) }, ms));
+    try { history.replaceState(history.state, '', location.pathname + go.getAttribute('href')) } catch (x) {} if (go.getAttribute('href') === '#ab-ask') setTimeout(() => { const f = $('[data-ab-ask] select'); f && f.focus({ preventScroll: true }) }, 1500); return }
   const dc = e.target.closest('[data-ab-d]'); if (dc) { const k = dc.dataset.abD, box = $('[data-abroad]'); buzz(6);
     if (ABR.some(p => p.country === k)) { abPick = k; vt(() => abPaint(box)); $('#ab-jobs').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) }
     else { const sel = $('[data-ab-sel]', box); if (sel) sel.value = k; $('#ab-ask').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); setTimeout(() => { const w = $('[data-ab-ask] [name=w]'); w && w.focus({ preventScroll: true }) }, 600) } return }

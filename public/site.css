@@ -3150,7 +3150,7 @@ body.menu-on .msg-dock,body:has(#oa.on) .msg-dock,body:has(#ua.on) .msg-dock,bod
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ab-sent{background:#0E2A21;color:#BFF0DD}}:root[data-theme=dark] .ab-sent{background:#0E2A21;color:#BFF0DD}
 
 /* Abroad page, full version: tickets, countries with live clocks, steps, real vs fake, checklist, the ask form, employers */
-.ab-anchor{position:relative;top:-96px}
+.ab-anchor{position:relative;top:0;height:0}
 .ab-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .ab-cta .btn{height:48px;padding:0 20px;font-size:15.5px}
 .ab-b1{background:#fff;color:#0A3A3A}.ab-b1:hover{background:#EFFFF8}
