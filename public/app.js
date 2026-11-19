@@ -3160,6 +3160,41 @@ addEventListener('offline', () => netPill('off'));
 addEventListener('online', () => { netPill('back'); if ($('[data-off-page]')) setTimeout(() => location.reload(), 900) });
 if (!navigator.onLine) addEventListener('DOMContentLoaded', () => netPill('off'));
 setTimeout(() => { if (!navigator.onLine) netPill('off'); offPage() }, 0);
+// ---- the app opened with no internet: a full screen that says so, beautifully, and dissolves the moment the connection is back ----
+// It checks for real internet (Wi-Fi switched on is not enough), so a phone on Wi-Fi without data sees it too.
+const OFFX_T = { en: { h: 'You’re offline', p: 'Elite Jobs needs the internet for new jobs and to send applications. Pages you opened before are saved on this device.', retry: 'Try again', checking: 'Checking…', saved: 'Open saved pages', wait: 'Waiting for a connection', ok: 'Connected', still: 'Still no internet. Check Wi-Fi or mobile data.' },
+  fr: { h: 'Vous êtes hors ligne', p: 'Elite Jobs a besoin d’internet pour les nouvelles offres et pour envoyer les candidatures. Les pages déjà ouvertes sont enregistrées sur cet appareil.', retry: 'Réessayer', checking: 'Vérification…', saved: 'Ouvrir les pages enregistrées', wait: 'En attente de connexion', ok: 'Connecté', still: 'Toujours pas d’internet. Vérifiez le Wi-Fi ou les données mobiles.' },
+  rw: { h: 'Nta interineti ufite', p: 'Elite Jobs ikenera interineti kugira ngo ikwereke akazi gashya kandi yohereze ubusabe. Impapuro wafunguye mbere zabitswe kuri iki gikoresho.', retry: 'Ongera ugerageze', checking: 'Turagenzura…', saved: 'Fungura impapuro zabitswe', wait: 'Dutegereje interineti', ok: 'Interineti yagarutse', still: 'Nta interineti iraboneka. Reba Wi-Fi cyangwa data za telefoni.' } };
+const offT = () => OFFX_T[lang] || OFFX_T.en;
+const netOK = (ms = 3500) => new Promise(ok => { const t = setTimeout(() => ok(false), ms); fetch('/api/ping?' + Date.now(), { cache: 'no-store' }).then(r => { clearTimeout(t); ok(r.status > 0) }).catch(() => { clearTimeout(t); ok(false) }) });
+let offxWatch = null;
+function offx(show) {
+  let el = $('#offx');
+  if (!show) { if (!el) return; const T = offT(); el.classList.add('ok'); $('[data-offx-st]', el).textContent = T.ok; buzz([4, 50, 8]); clearInterval(offxWatch); setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); document.body.style.overflow = '' }, 650) }, 900); return }
+  if (el) return; const T = offT();
+  el = document.createElement('div'); el.id = 'offx'; el.className = 'offx'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'offx-h');
+  el.innerHTML = `<div class="offx-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="offx-in">
+    <div class="offx-mark" aria-hidden="true"><img src="/icons/icon-192.png" alt="" width="96" height="96"><span class="offx-sig"><svg viewBox="0 0 48 48"><path class="a3" d="M6 19a26 26 0 0 1 36 0"/><path class="a2" d="M12.5 25.5a17 17 0 0 1 23 0"/><path class="a1" d="M19 32a8 8 0 0 1 10 0"/><circle cx="24" cy="38" r="2.6"/><path class="tick" d="M15 25l6.5 6.5L34 19"/></svg></span></div>
+    <h1 id="offx-h">${esc(T.h)}</h1><p>${esc(T.p)}</p>
+    <div class="offx-b"><button type="button" class="offx-try" data-offx-try>${esc(T.retry)}</button><button type="button" class="offx-saved" data-offx-saved>${esc(T.saved)}</button></div>
+    <p class="offx-st"><i aria-hidden="true"></i><span data-offx-st>${esc(T.wait)}</span></p>
+  </div>`;
+  document.body.append(el); document.body.style.overflow = 'hidden'; requestAnimationFrame(() => el.classList.add('on'));
+  clearInterval(offxWatch); offxWatch = setInterval(async () => { if (await netOK(3000)) offx(false) }, 5000);   // keeps checking by itself
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-offx-try]'); if (t) { const T = offT(), st = $('[data-offx-st]'); t.disabled = true; t.textContent = T.checking; buzz(4);
+    const on = await netOK(); t.disabled = false; t.textContent = T.retry; if (on) { offx(false); if ($('[data-off-page]')) setTimeout(() => location.reload(), 1200) } else { st.textContent = T.still; $('#offx').classList.remove('shake'); void $('#offx').offsetWidth; $('#offx').classList.add('shake') } return }
+  if (e.target.closest('[data-offx-saved]')) { const el = $('#offx'); el.classList.add('out'); clearInterval(offxWatch); setTimeout(() => { el.remove(); document.body.style.overflow = ''; if ($('[data-off-page]')) location.href = '/' }, 500); netPill('off') }
+});
+addEventListener('online', () => { netOK().then(on => { if (on) offx(false) }) });
+// when the installed app opens (home screen, Dock, Start menu) — or any offline screen — check for real internet first
+(async () => {
+  const app = isInstalled() || /[?&]source=app/.test(location.search), offPg = !!$('[data-off-page]');
+  if (!app && !offPg && navigator.onLine) return;
+  if (!(await netOK())) offx(true);
+})();
 
 initPage(); shellUpdate();
 /*LIQUID:START — shared by the Hub and the website: smart template choice + liquid job cards*/

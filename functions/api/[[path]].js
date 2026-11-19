@@ -110,6 +110,7 @@ const LIMIT_MSG = q => `You have no applications left on your Elitejobs account$
 export async function onRequest(ctx) {
   const { request: req, env, params } = ctx;
   const parts = [].concat(params.path || []).filter(Boolean), m = req.method;
+  if (parts[0] === 'ping') return new Response('ok', { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain' } });   // the app checks it has real internet
   if (!env.DB) return bad('The website database isn’t connected yet.', 503);
   const db = env.DB; await setup(db);
   try {

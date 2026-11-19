@@ -3377,3 +3377,47 @@ html[lang=rw] .ab-sw{--w:40px}html[lang=rw] .ab-o .ab-t{position:absolute;width:
 .off-auto{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 0;font-size:13.5px;color:var(--ink-3)}
 .off-auto i{width:8px;height:8px;border-radius:50%;background:#E5A100;animation:off-pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.off-wifi path,.off-auto i{animation:none;opacity:1}.off-cut{animation:none;stroke-dashoffset:0}}
+
+/* ===== the app opened with no internet: full screen, night sky, the app icon floating with a signal that keeps searching ===== */
+.offx{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));color:#fff;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 120%,#0E6B52 0%,rgba(14,107,82,0) 60%),radial-gradient(90% 70% at 10% -10%,#1C3F66 0%,rgba(28,63,102,0) 60%),linear-gradient(170deg,#081A26 0%,#0A2A33 45%,#0A3A33 100%);
+  opacity:0;transition:opacity .45s,transform .65s cubic-bezier(.2,1,.3,1),filter .65s}
+.offx.on{opacity:1}
+.offx.out{opacity:0;transform:scale(1.06);filter:blur(10px);pointer-events:none}
+.offx-sky{position:absolute;inset:0;pointer-events:none}
+.offx-sky i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(60px);opacity:.35;animation:offx-drift 18s ease-in-out infinite alternate}
+.offx-sky i:nth-child(1){left:-20vmax;top:-25vmax;background:#2B6CB0}.offx-sky i:nth-child(2){right:-25vmax;bottom:-30vmax;background:#12A57A;animation-duration:22s}.offx-sky i:nth-child(3){left:30%;top:40%;width:30vmax;height:30vmax;background:#7CF0C2;opacity:.12;animation-duration:26s}
+@keyframes offx-drift{to{transform:translate(6vmax,4vmax) scale(1.1)}}
+.offx-in{position:relative;width:min(440px,100%);display:grid;justify-items:center;gap:0}
+.offx-mark{position:relative;width:112px;height:112px;margin-bottom:28px;animation:offx-float 5s ease-in-out infinite}
+.offx-mark img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 60px -16px rgba(0,0,0,.7),0 0 80px -10px rgba(124,240,194,.35)}
+@keyframes offx-float{50%{transform:translateY(-8px)}}
+.offx-sig{position:absolute;right:-14px;bottom:-14px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(20,30,40,.72);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 24px -8px rgba(0,0,0,.6);transition:background .4s}
+.offx-sig svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.offx-sig circle{fill:#fff;stroke:none}
+.offx-sig .a1,.offx-sig .a2,.offx-sig .a3{opacity:.22;animation:offx-search 1.8s ease-in-out infinite}
+.offx-sig .a2{animation-delay:.25s}.offx-sig .a3{animation-delay:.5s}
+@keyframes offx-search{0%,100%{opacity:.18}40%{opacity:1}}
+.offx-sig .tick{stroke:#fff;stroke-width:4;stroke-dasharray:30;stroke-dashoffset:30;opacity:0}
+.offx.ok .offx-sig{background:#12A57A}.offx.ok .offx-sig .a1,.offx.ok .offx-sig .a2,.offx.ok .offx-sig .a3,.offx.ok .offx-sig circle{opacity:0;animation:none;transition:opacity .2s}
+.offx.ok .offx-sig .tick{opacity:1;animation:offx-tick .45s .1s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes offx-tick{to{stroke-dashoffset:0}}
+.offx h1{font-size:clamp(30px,6vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:700;margin:0 0 12px;color:#fff}
+.offx-in>p{margin:0;font-size:16.5px;line-height:1.5;color:rgba(255,255,255,.74);max-width:34ch}
+.offx-b{display:grid;gap:10px;width:min(320px,100%);margin-top:30px}
+.offx-b button{height:52px;border-radius:999px;border:0;font:inherit;font-size:16.5px;font-weight:650;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .2s}
+.offx-b button:active{transform:scale(.97)}
+.offx-try{background:#fff;color:#0A2A33}.offx-try:disabled{opacity:.8}
+.offx-saved{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}.offx-saved:hover{background:rgba(255,255,255,.16)}
+.offx-b button:focus-visible{outline:2px solid #7CF0C2;outline-offset:3px}
+.offx-st{display:flex;align-items:center;gap:8px;margin:22px 0 0;font-size:14px;color:rgba(255,255,255,.66)}
+.offx-st i{width:8px;height:8px;border-radius:50%;background:#F5B544;box-shadow:0 0 0 4px rgba(245,181,68,.18);animation:off-pulse 1.6s ease-in-out infinite}
+.offx.ok .offx-st{color:#BFF0DD}.offx.ok .offx-st i{background:#7CF0C2;box-shadow:0 0 0 4px rgba(124,240,194,.2);animation:none}
+.offx.shake .offx-in{animation:offx-shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes offx-shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (min-width:900px){.offx-b{grid-template-columns:1fr 1fr;width:min(460px,100%)}.offx-mark{width:128px;height:128px}.offx-mark img{width:128px;height:128px;border-radius:30px}}
+@media (prefers-reduced-motion:reduce){.offx,.offx-sky i,.offx-mark,.offx-sig *{animation:none!important;transition:none!important}}
+.offx-mark img{border-radius:50%;box-shadow:0 24px 60px -16px rgba(0,0,0,.7),0 0 0 6px rgba(255,255,255,.06),0 0 90px -6px rgba(124,240,194,.45)}
+@media (min-width:900px){.offx-mark img{border-radius:50%}}
+.offx-sig{right:-8px;bottom:-8px}
+.offx-in>.offx-st{margin-top:24px}
