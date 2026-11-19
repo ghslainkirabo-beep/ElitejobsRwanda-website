@@ -3264,3 +3264,24 @@ body.menu-on .msg-dock,body:has(#oa.on) .msg-dock,body:has(#ua.on) .msg-dock,bod
 html[lang=fr] .ab-sw{--w:124px}
 @media (max-width:1180px){html[lang=fr] .ab-sw{--w:112px}}
 @media (max-width:900px){html[lang=fr] .ab-sw{--w:40px}}
+
+/* the switch gives a little when pressed, like iOS */
+.ab-sw.press .ab-th{transform:scale(1.06,.94);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.ab-sw.press[data-on=ab] .ab-th{transform:translateX(var(--w)) scale(1.06,.94)}
+.ab-sw.drag{cursor:grabbing}.ab-sw.drag .ab-o{transition:color .2s}
+.ab-sw[data-hov=rw] [data-sw=rw],.ab-sw[data-hov=ab] [data-sw=ab]{color:#0A3A3A}.ab-sw[data-hov=rw] [data-sw=ab],.ab-sw[data-hov=ab] [data-sw=rw]{color:rgba(255,255,255,.78)}
+.ab-sw{touch-action:pan-y;user-select:none;-webkit-user-select:none}.ab-o img,.ab-o svg{pointer-events:none;-webkit-user-drag:none}
+.ab-sw{--w:118px}
+@media (max-width:1180px){.ab-sw{--w:108px}}
+html[lang=fr] .ab-sw{--w:124px}
+@media (max-width:1180px){html[lang=fr] .ab-sw{--w:112px}}
+@media (max-width:900px){.ab-sw,html[lang=fr] .ab-sw{--w:40px}}
+
+.ab-o{-webkit-user-drag:none}
+/* while dragging, the thumb turns to clear glass (like the newest iPhone switches), so both words stay readable */
+.ab-sw.drag .ab-th{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.14));-webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.8),0 10px 22px -8px rgba(0,0,0,.55);height:42px;top:1px}
+.ab-sw.drag .ab-o{color:#fff!important}
+html[lang=rw] .ab-sw{--w:130px}
+@media (max-width:1180px){html[lang=rw] .ab-sw{--w:118px}}
+@media (max-width:900px){html[lang=rw] .ab-sw{--w:40px}}
