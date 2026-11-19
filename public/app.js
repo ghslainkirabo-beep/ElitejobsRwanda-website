@@ -2993,3 +2993,13 @@ const EJ_POS = {
 const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.entries(EJ_POS)) for (const n of v.split('|')) { const k = n.toLowerCase(); if (!m.has(k)) m.set(k, { n, c }); } return [...m.values()].sort((a, b) => a.n.localeCompare(b.n)); })();
 /*LIQUID:END*/
 })();
+
+// ---- email addresses always shown as written (repairs any "[email protected]" a host or old saved copy left behind) ----
+(() => {
+  const dec = h => { try { const k = parseInt(h.slice(0, 2), 16); let s = ''; for (let i = 2; i < h.length; i += 2) s += String.fromCharCode(parseInt(h.slice(i, i + 2), 16) ^ k); return decodeURIComponent(escape(s)) } catch (e) { return '' } };
+  const fix = () => {
+    document.querySelectorAll('.__cf_email__[data-cfemail]').forEach(el => { const t = dec(el.dataset.cfemail); if (t) el.replaceWith(document.createTextNode(t)) });
+    document.querySelectorAll('a[href*="/cdn-cgi/l/email-protection#"]').forEach(a => { const t = dec(a.getAttribute('href').split('#')[1] || ''); if (t) a.setAttribute('href', 'mailto:' + t) });
+  };
+  fix(); document.addEventListener('DOMContentLoaded', fix);
+})();
