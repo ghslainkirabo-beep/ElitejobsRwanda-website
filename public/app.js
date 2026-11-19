@@ -2326,7 +2326,7 @@ async function initAbroad(root) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
-  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } navZone(sw.dataset.sw, sw); abFly(w, sw.dataset.sw); w.dataset.on = sw.dataset.sw; w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
+  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); abLiquid(w, sw.dataset.sw, w.__fromX); w.__fromX = null; w.dataset.on = sw.dataset.sw; navRipple(sw); w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
   const jump = e.target.closest('a[href^="#ab-"]'); if (jump) { e.preventDefault(); const t = $(jump.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
     const land = smooth => { const y = t.getBoundingClientRect().top + scrollY - 80; scrollTo({ top: Math.max(0, y), behavior: smooth && !reduce ? 'smooth' : 'auto' }) };
     land(true); [700, 1400].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 80) > 40) land(false) }, ms));
@@ -2363,15 +2363,15 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
     if (!D || e.pointerId !== D.id) return; const dx = e.clientX - D.x0; if (!D.moved && Math.abs(dx) < 6) return;
     if (!D.moved) { D.moved = true; D.w.classList.add('drag'); try { D.w.setPointerCapture(e.pointerId) } catch (x) {} }
     const x = Math.max(-8, Math.min(D.half + 8, D.from + dx)), over = x > D.half / 2;   // a little rubber band past each end
-    D.th.style.transition = 'none'; D.th.style.transform = `translateX(${x}px)`;
-    const nv = $('.nav-in'); if (nv) { if (!D.nz) { D.nz = 1; navZoneOrigin(nv, D.w); nv.classList.add('nz-drag') } const z = Math.max(0, Math.min(1, x / D.half)); nv.style.setProperty('--nz', z.toFixed(3)); navLit(nv, z, false) }
+    const v = Math.abs(x - (D.lx ?? x)); D.lx = x; D.s = (D.s || 0) * .6 + Math.min(.32, v * .035) * .4;
+    D.th.style.transition = 'none'; D.th.style.transform = `translateX(${x}px) scale(${(1.16 + D.s).toFixed(3)},${(1.22 - D.s * .7).toFixed(3)})`;
     const k = over ? 'ab' : 'rw'; if (D.hover !== k) { D.hover = k; D.w.dataset.hov = k; buzz(4) }
   }, { passive: true });
   const up = e => {
     if (!D || (e.pointerId !== undefined && e.pointerId !== D.id)) return; const d = D; D = null; d.w.classList.remove('press'); delete d.w.dataset.hov;
     if (!d.moved) return;                                          // a plain tap: the link's own click does the work
-    const x = parseFloat((d.th.style.transform.match(/-?[\d.]+/) || [0])[0]); d.th.style.transition = ''; d.th.style.transform = ''; d.w.classList.remove('drag'); const nv = $('.nav-in'); if (nv) { nv.classList.remove('nz-drag'); if ((x > d.half / 2 ? 'ab' : 'rw') === d.w.dataset.on) navZone(d.w.dataset.on) }
-    d.w.__noclick = Date.now(); side(d.w, x > d.half / 2 ? 'ab' : 'rw', 'drag');
+    const x = parseFloat((d.th.style.transform.match(/-?[\d.]+/) || [0])[0]); d.th.style.transition = ''; d.th.style.transform = ''; d.w.classList.remove('drag');
+    d.w.__fromX = x; d.w.__noclick = Date.now(); side(d.w, x > d.half / 2 ? 'ab' : 'rw', 'drag');
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('[data-ab-sw]')) e.preventDefault() });
@@ -2379,23 +2379,43 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
   document.addEventListener('keydown', e => { const w = e.target.closest && e.target.closest('[data-ab-sw]'); if (!w) return;
     if (e.key === 'ArrowRight' && w.dataset.on !== 'ab') { e.preventDefault(); side(w, 'ab') } else if (e.key === 'ArrowLeft' && w.dataset.on !== 'rw') { e.preventDefault(); side(w, 'rw') } });
 })();
-function navZoneOrigin(n, w) { const o = $('[data-sw="ab"]', w); if (!o) return; const a = n.getBoundingClientRect(), b = o.getBoundingClientRect(); n.style.setProperty('--sx', (b.left + b.width / 2 - a.left).toFixed(1) + 'px') }
 // the flight: a small plane takes off from Rwanda, climbs over the switch leaving a contrail, and lands on Abroad — and flies home the other way
-// the whole navbar follows the switch: a deep-green "abroad" sky spreads across it from the side you go to, and folds back home the other way
-function navZone(k, o, now) {
-  const n = $('.nav-in'); if (!n) return; n.__zt = Date.now();
-  if (o) { const a = n.getBoundingClientRect(), b = o.getBoundingClientRect(); if (a.width) n.style.setProperty('--sx', (b.left + b.width / 2 - a.left).toFixed(1) + 'px') }
-  if (now) { n.classList.add('nz-now'); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('nz-now'))) }
-  n.style.setProperty('--nz', k === 'ab' ? 1 : 0); k === 'ab' ? (n.dataset.zone = 'ab') : delete n.dataset.zone; navLit(n, k === 'ab' ? 1 : 0, !now && !reduce);
+// liquid glass: the lens stretches toward where it is going, overshoots a touch and settles with a small wobble
+function abLiquid(w, to, from) {
+  const th = $('.ab-th', w); if (!th || reduce || !th.animate) return;
+  const r = w.getBoundingClientRect(), half = (r.width - 6) / 2, b = to === 'ab' ? half : 0, a = from != null ? Math.max(0, Math.min(half, from)) : (to === 'ab' ? 0 : half), d = b - a, s = Math.sign(d) || 1;
+  if (w.__liq) w.__liq.cancel(); w.classList.add('liq');
+  const k = (x, sx, sy, o) => ({ transform: `translateX(${x.toFixed(2)}px) scale(${sx},${sy})`, offset: o });
+  const A = th.animate([k(a, 1.12, 1.16, 0), k(a + d * .22, 1.46, .82, .26), k(a + d * .8, 1.2, .9, .52), k(b + s * 3, .9, 1.1, .7), k(b - s, 1.05, .96, .85), k(b, 1, 1, 1)], { duration: 640, easing: 'cubic-bezier(.25,.6,.3,1)' });
+  w.__liq = A; A.onfinish = A.oncancel = () => { if (w.__liq === A) { w.__liq = null; w.classList.remove('liq') } };
 }
-// each word turns white exactly when the green reaches it (and dark again when it leaves), so nothing is ever dark on dark
-const navInv = (() => { const bz = (p, q, t) => 3 * p * (1 - t) * (1 - t) * t + 3 * q * (1 - t) * t * t + t * t * t, P = []; for (let i = 0; i <= 120; i++) { const t = i / 120; P.push([bz(.62, .22, t), bz(0, 1, t)]) } return y => { for (const [x, v] of P) if (v >= y) return x; return 1 } })();
-function navLit(n, nz, anim) {
-  n.classList.add('nz-js');
-  const a = n.getBoundingClientRect(); if (!a.width) return; const sx = parseFloat(n.style.getPropertyValue('--sx')) || a.width * .92, R = 1.6 * Math.hypot(a.width, a.height) / Math.SQRT2;
-  $$('.brand,.nav-links a,.icon-btn,.lang', n).forEach(e => { const b = e.getBoundingClientRect(); if (!b.width) { e.style.transitionDelay = '0s'; e.classList.toggle('lit', nz >= .5); return } const f = Math.min(1, Math.abs(b.left + b.width / 2 - a.left - sx) / R);
-    if (anim) { e.style.transitionDelay = Math.max(0, navInv(nz ? f : 1 - f) * .7 - (nz ? .09 : .03)).toFixed(3) + 's'; e.classList.toggle('lit', !!nz) }
-    else { e.style.transitionDelay = '0s'; e.classList.toggle('lit', f < nz) } });
+// a light ripple runs through the glass navbar, starting from the side you chose
+function navRipple(o) {
+  const n = $('.nav-in'); if (!n || reduce) return; const a = n.getBoundingClientRect(), b = o.getBoundingClientRect();
+  n.style.setProperty('--sx', (b.left + b.width / 2 - a.left).toFixed(1) + 'px'); n.classList.remove('ripple'); void n.offsetWidth; n.classList.add('ripple');
+  clearTimeout(n.__rip); n.__rip = setTimeout(() => n.classList.remove('ripple'), 1100);
+}
+// the glass droplet in the navbar: it rests on the page you are on and flows to the link under your pointer
+function navDrop() {
+  $$('.nav-links').forEach(L => {
+    let dp = $('.nl-drop', L); if (!dp) { dp = document.createElement('span'); dp.className = 'nl-drop'; dp.setAttribute('aria-hidden', 'true'); L.prepend(dp); L.classList.add('has-drop');
+      L.addEventListener('pointerover', e => { const t = e.target.closest('a'); if (t && t.offsetWidth) dropTo(L, t) });
+      L.addEventListener('pointerleave', () => dropTo(L, $('a[aria-current=page]', L)));
+      L.addEventListener('focusin', e => { const t = e.target.closest('a'); if (t) dropTo(L, t) }) }
+    dropTo(L, $('a[aria-current=page]', L), true);
+  });
+}
+function dropTo(L, t, still) {
+  const dp = $('.nl-drop', L); if (!dp) return;
+  if (!t || !t.offsetWidth) { dp.classList.remove('on'); return }
+  const L1 = t.offsetLeft, R1 = L1 + t.offsetWidth, was = dp.__at, on = dp.classList.contains('on');
+  dp.__at = [L1, R1]; dp.style.transform = `translateX(${L1}px)`; dp.style.width = (R1 - L1) + 'px'; dp.classList.add('on');
+  if (still || !was || !on || reduce || !dp.animate || (was[0] === L1 && was[1] === R1)) return;
+  const [L0, R0] = was, right = L1 > L0, lead = (p, q, f) => p + (q - p) * f;
+  const f = (l, r, sy, o) => ({ transform: `translateX(${l.toFixed(1)}px) scaleY(${sy})`, width: (r - l).toFixed(1) + 'px', offset: o });
+  const K = right ? [f(L0, R0, 1, 0), f(lead(L0, L1, .12), lead(R0, R1, .78), .84, .38), f(lead(L0, L1, .92), R1 + 4, .94, .72), f(L1, R1, 1, 1)]
+                  : [f(L0, R0, 1, 0), f(lead(L0, L1, .78), lead(R0, R1, .12), .84, .38), f(L1 - 4, lead(R0, R1, .92), .94, .72), f(L1, R1, 1, 1)];
+  if (dp.__a) dp.__a.cancel(); dp.__a = dp.animate(K, { duration: 520, easing: 'cubic-bezier(.3,.7,.25,1)' });
 }
 function abFly(w, to) {
   if (reduce) return;
@@ -2422,8 +2442,8 @@ function abPrefetch() { const o = $('[data-ab-sw] [data-sw]:not([aria-current])'
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
-  setTimeout(abPrefetch, 1200);
-  $$('[data-ab-sw]').forEach(w => { const ab = p.startsWith('/abroad/'); w.dataset.on = ab ? 'ab' : 'rw'; const nz = $('.nav-in'); if (nz && (nz.dataset.zone === 'ab') !== ab) navZone(ab ? 'ab' : 'rw', $(`[data-sw="${ab ? 'ab' : 'rw'}"]`, w)); else if (nz && !(Date.now() - (nz.__zt || 0) < 1200)) navLit(nz, ab ? 1 : 0, false); $$('[data-sw]', w).forEach(o => (o.dataset.sw === 'ab') === ab ? o.setAttribute('aria-current', 'page') : o.removeAttribute('aria-current')) });
+  setTimeout(abPrefetch, 1200); requestAnimationFrame(navDrop);
+  $$('[data-ab-sw]').forEach(w => { const ab = p.startsWith('/abroad/'); w.dataset.on = ab ? 'ab' : 'rw'; $$('[data-sw]', w).forEach(o => (o.dataset.sw === 'ab') === ab ? o.setAttribute('aria-current', 'page') : o.removeAttribute('aria-current')) });
 }
 
 // ---------------- app-like navigation (SPA) with magic move ----------------
