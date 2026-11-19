@@ -1,3 +1,4 @@
+import CTRY from '../../public/countries.js';
 // /j/:id — the link people share for one urgent job.
 // Pasted into WhatsApp, Facebook, X, LinkedIn, Telegram… it shows the job's picture, title, place and pay.
 // Opened in a browser it goes straight to the job on the site (/?job=ID#urgent), where the advertising phone shows only that job.
@@ -13,7 +14,7 @@ function pay(m) {
   const a = Number(m.salMin) || 0, b = Number(m.salMax) || 0;
   if (!a && !b) return m.neg ? 'Pay negotiable' : '';
   const v = a && b && a !== b ? num(a) + ' – ' + num(b) : num(a || b);
-  return (a && b ? '' : a ? 'From ' : 'Up to ') + v + ' RWF / ' + (PER[m.per] || 'month');
+  return (a && b ? '' : a ? 'From ' : 'Up to ') + v + ' ' + (m.cur || 'RWF') + ' / ' + (PER[m.per] || 'month');
 }
 function left(ms) {
   const h = Math.max(0, Math.round(ms / 3600000));
@@ -33,17 +34,18 @@ function image(origin, p, m) {
 
 export async function onRequestGet({ request, env, params }) {
   const url = new URL(request.url), origin = url.origin, id = String(params.id || '').slice(0, 40);
-  const go = '/?job=' + encodeURIComponent(id) + '#urgent';
+  let go = '/?job=' + encodeURIComponent(id) + '#urgent';
   let p = null;
   try {
-    if (env.DB && /^[A-Za-z0-9-]+$/.test(id)) p = await env.DB.prepare('SELECT id,title,role,text,place,expires,kind,tpl,meta,(img IS NOT NULL) AS hasimg FROM posts WHERE id=? AND removed=0 AND expires>?').bind(id, Date.now()).first();
+    if (env.DB && /^[A-Za-z0-9-]+$/.test(id)) p = await env.DB.prepare('SELECT id,title,role,text,place,expires,kind,tpl,meta,country,(img IS NOT NULL) AS hasimg FROM posts WHERE id=? AND removed=0 AND expires>?').bind(id, Date.now()).first();
   } catch (e) { p = null }
   let title, desc, img;
+  if (p && p.country && p.country !== 'RW') go = '/abroad/?job=' + encodeURIComponent(id);   // a job abroad opens on the Abroad page
   if (p) {
     let m = {}; try { m = p.meta ? JSON.parse(p.meta) || {} : {} } catch (e) {}
-    const place = [p.role, p.place || m.loc].filter(Boolean).join(' in ');
+    const abroad = p.country && p.country !== 'RW', place = [p.role, [p.place || m.loc, abroad ? CTRY.name(p.country) : ''].filter(Boolean).join(', ')].filter(Boolean).join(' in ');
     const n = Number(m.openings) || 0;
-    title = 'Urgent hiring: ' + p.title;
+    title = (abroad ? 'Job abroad: ' : 'Urgent hiring: ') + p.title + (abroad ? ' — ' + CTRY.name(p.country) : '');
     desc = [place, pay(m), n > 1 ? n + ' people needed' : '', 'Ends in ' + left(p.expires - Date.now())].filter(Boolean).join(' · ') + '. Apply in 3 short steps on Elite Jobs Rwanda.';
     img = image(origin, p, m);
   } else {

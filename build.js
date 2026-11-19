@@ -102,11 +102,11 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
   <a class="icon-btn acct-btn" href="/account/" aria-label="My account" data-acct-btn>${I.user}</a>
   <button class="lang" type="button" data-lang-btn>EN<span class="sr"> — change language</span></button>
   <button class="icon-btn" type="button" data-theme-btn aria-label="Switch light or dark">${I.moon}</button>
-  <button class="btn btn-p" type="button" data-inq="" aria-label="Message us">${I.msg}<span class="lbl" data-i18n="cta.msg">Message us</span></button>
+  <a class="abroad" href="/abroad/" data-abroad-link><span class="ab-globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><ellipse class="m" cx="12" cy="12" rx="4.2" ry="9"/><ellipse class="m m2" cx="12" cy="12" rx="4.2" ry="9"/></svg></span><span class="ab-lbl"><b data-i18n="ab.nav">Abroad</b><small data-i18n="ab.navs">Jobs outside Rwanda</small></span></a>
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
 </div></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
-  <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
+  <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/abroad/" class="menu-abroad"><img src="/img/globe.svg" alt="" width="22" height="22"><span data-i18n="ab.nav">Abroad</span></a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
   <div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
@@ -131,7 +131,7 @@ ${body}
     <a class="ft-line" href="tel:${site.phones[0].raw}">${I.phone}<span><b>${site.phones[0].display}</b><small data-i18n="c.call">Call</small></span></a>
   </div>
   <nav class="ft-col" aria-label="Footer"><h2 class="ft-h" data-i18n="ft.site">Explore</h2>
-    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a><a href="/terms/" data-i18n="nav.terms">Terms</a>
+    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/abroad/" data-i18n="ab.nav2">Jobs abroad</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a><a href="/terms/" data-i18n="nav.terms">Terms</a>
   </nav>
   <div class="ft-col"><h2 class="ft-h" data-i18n="ft.follow">Follow us</h2>
     <div class="ft-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="icon-btn" href="${site.social.channel.url}" rel="noopener" target="_blank" aria-label="WhatsApp channel: ${esc(site.social.channel.name)}">${icon('channel')}</a>` : ''}</div>
@@ -194,6 +194,8 @@ ${body}
   <p class="spot-hint"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
 </div></div>
 <script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
+<button class="msg-dock" type="button" data-inq="" aria-label="Message us"><i aria-hidden="true"></i>${I.msg}<span data-i18n="cta.msg">Message us</span></button>
+<script src="/countries.js?v=${VERSION}" defer></script>
 <script src="/app.${VERSION}.js?v=${VERSION}" defer></script>
 <!--/email_off--></body>
 </html>`;
@@ -676,6 +678,25 @@ function savedPage() {
 </div></section><script type="application/json" id="sv-fields">${JSON.stringify(F).replace(/</g, '\\u003c')}</script>`;
   return page({ pageId: 'saved', canonical: '/saved/', title: `Saved — ${site.name}`, desc: 'Jobs, fields and kinds of work you saved on this device.', body, noindex: true });
 }
+function abroadPage() {
+  // the Abroad page: the jobs the office posts in the Hub with a country other than Rwanda. The list is filled live by app.js.
+  const body = `<section class="ab-page" data-abroad aria-labelledby="ab-h"><div class="wrap">
+  <div class="ab-hero"><svg class="ab-map" data-ab-map viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <h1 id="ab-h" data-i18n="ab.h">Work abroad.</h1>
+    <p data-i18n="ab.p">Jobs outside Rwanda, posted by our team in Kigali. Apply the same simple way — a person from our team calls you back.</p>
+    <span class="ab-live" data-ab-live hidden><i aria-hidden="true"></i><span></span></span></div>
+  <div class="ab-chips" data-ab-chips role="toolbar" aria-label="Countries" hidden></div>
+  <h2 class="ab-h2" data-i18n="ab.now">Hiring abroad now</h2><p class="ab-sub" data-i18n="ab.nowp">Tap a job to read all of it before you apply.</p>
+  <div class="ab-list" data-ab-list hidden></div>
+  <div class="ab-empty" data-ab-empty hidden><div><h3 data-i18n="ab.none">No jobs abroad are open right now.</h3><p data-i18n="ab.nonep">New jobs abroad appear here first. Tell us where you would like to work and we will contact you when a job there opens.</p></div>
+    <form class="ab-ask" data-ab-ask><label><span data-i18n="ab.where">Where would you like to work?</span><select name="c" data-ab-sel required></select></label>
+    <label><span data-i18n="ab.what">The work you do</span><input name="w" maxlength="60" placeholder="Waiter, driver, caregiver…" required></label>
+    <button class="btn btn-p" type="submit">${I.msg}<span data-i18n="ab.send">Send on WhatsApp</span></button></form></div>
+  <h2 class="ab-h2" data-i18n="ab.ready">Before you go</h2><p class="ab-sub" data-i18n="ab.readyp">What every person going to work abroad should have ready.</p>
+  <div class="ab-ready" data-ab-ready></div>
+</div></section>`;
+  return page({ pageId: 'abroad', canonical: '/abroad/', title: `Jobs abroad — ${site.name}`, desc: 'Jobs outside Rwanda posted by Elite Jobs Rwanda: the country, the city, the pay in local money, and how to apply. Plus what to have ready before you travel.', body });
+}
 function accountPage() {
   const body = `<section class="sec ac-page" aria-label="My account"><div class="wrap ac-wrap" data-acct><noscript><p>Turn on JavaScript to use your account.</p></noscript><div class="ac-load" aria-hidden="true"></div></div></section>`;
   return page({ pageId: 'account', canonical: '/account/', title: `My account — ${site.name}`, desc: 'Your Elite Jobs Rwanda account: your applications and their steps, your plan, your profile and CV.', body });
@@ -877,7 +898,7 @@ copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'saved/index.html': savedPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
+  'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
@@ -905,7 +926,7 @@ fs.writeFileSync(path.join(OUT, 'llms.txt'), [
 ].join('\n'));
 
 // search engines
-const urls = ['/', '/jobs/', '/careers/', '/guides/', '/employers/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
+const urls = ['/', '/jobs/', '/abroad/', '/careers/', '/guides/', '/employers/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 // Kinyarwanda and French copies of every page (/rw/…, /fr/…): the same page with its interface words translated,
 // so Google can show each language to the people searching in it. Words without a translation stay in English.
 const T18 = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();

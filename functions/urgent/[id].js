@@ -1,3 +1,4 @@
+import CTRY from '../../public/countries.js';
 // /urgent/:id/ — one urgent job on its own page, so Google can list it in job search.
 // It reads the live job from the database. When the job ends or is taken down the page answers 404,
 // and Google drops it. Shared links (/j/:id) are not changed: they still open the job on the Home page.
@@ -23,7 +24,7 @@ function pay(m) {
   const a = Number(m.salMin) || 0, b = Number(m.salMax) || 0;
   if (!a && !b) return m.neg ? 'Pay negotiable' : '';
   const v = a && b && a !== b ? num(a) + ' – ' + num(b) : num(a || b);
-  return (a && b ? '' : a ? 'From ' : 'Up to ') + v + ' RWF / ' + (PER[m.per] || 'month') + (m.neg ? ' · negotiable' : '');
+  return (a && b ? '' : a ? 'From ' : 'Up to ') + v + ' ' + (m.cur || 'RWF') + ' / ' + (PER[m.per] || 'month') + (m.neg ? ' · negotiable' : '');
 }
 function left(ms) {
   const h = Math.max(0, Math.round(ms / 3600000));
@@ -60,16 +61,16 @@ export async function onRequestGet({ request, env, params }) {
   if (!url.pathname.endsWith('/')) return Response.redirect(origin + '/urgent/' + encodeURIComponent(id) + '/', 301);
   let p = null;
   try {
-    if (env.DB && /^[A-Za-z0-9-]+$/.test(id)) p = await env.DB.prepare('SELECT id,title,role,text,place,created,expires,kind,tpl,meta,(img IS NOT NULL) AS hasimg FROM posts WHERE id=? AND removed=0 AND expires>?').bind(id, Date.now()).first();
+    if (env.DB && /^[A-Za-z0-9-]+$/.test(id)) p = await env.DB.prepare('SELECT id,title,role,text,place,created,expires,kind,tpl,meta,country,(img IS NOT NULL) AS hasimg FROM posts WHERE id=? AND removed=0 AND expires>?').bind(id, Date.now()).first();
   } catch (e) { p = null }
   if (!p) return notFound(env, origin);
 
   let m = {}; try { m = p.meta ? JSON.parse(p.meta) || {} : {} } catch (e) {}
   const ck = m.cat && m.cat !== 'gen' && CATS[m.cat] ? m.cat : CATS[p.tpl] ? p.tpl : 'gen', cat = ck === 'gen' ? '' : CATS[ck];
-  const place = p.place || m.loc || 'Kigali';
+  const abroad = p.country && p.country !== 'RW', cc = abroad ? p.country : 'RW', city = p.place || m.loc || 'Kigali', place = abroad ? city + ', ' + CTRY.name(cc) : city;
   const desc = String(m.desc || p.text || '').trim();
   const req = list(m.req), ben = list(m.ben), money = pay(m), open = Number(m.openings) || 0;
-  const img = photo(origin, p, m), apply = '/?job=' + encodeURIComponent(p.id) + '#urgent';
+  const img = photo(origin, p, m), apply = abroad ? '/abroad/?job=' + encodeURIComponent(p.id) : '/?job=' + encodeURIComponent(p.id) + '#urgent';
   const ends = new Date(p.expires).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' });
 
   const facts = [
@@ -103,16 +104,16 @@ export async function onRequestGet({ request, env, params }) {
     '@context': 'https://schema.org', '@type': 'JobPosting', title: p.title, description: ldDesc,
     datePosted: new Date(p.created || Date.now()).toISOString(), validThrough: new Date(p.expires).toISOString(),
     hiringOrganization: { '@type': 'Organization', name: 'Elite Jobs Rwanda', sameAs: origin, logo: origin + '/icons/icon-512.png' },
-    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: place, addressCountry: 'RW' } },
+    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: cc } },
     identifier: { '@type': 'PropertyValue', name: 'Elite Jobs Rwanda', value: p.id }, directApply: true
   };
   const et = employment(m.type || m.shift); if (et) ld.employmentType = et;
   if (open > 0) ld.totalJobOpenings = open;
   if (cat) ld.industry = cat;
   const a = Number(m.salMin) || 0, b = Number(m.salMax) || 0;
-  if ((a || b) && UNIT[m.per || 'month']) ld.baseSalary = { '@type': 'MonetaryAmount', currency: 'RWF', value: { '@type': 'QuantitativeValue', ...(a && b && a !== b ? { minValue: a, maxValue: b } : { value: a || b }), unitText: UNIT[m.per || 'month'] } };
+  if ((a || b) && UNIT[m.per || 'month']) ld.baseSalary = { '@type': 'MonetaryAmount', currency: m.cur || CTRY.cur(cc), value: { '@type': 'QuantitativeValue', ...(a && b && a !== b ? { minValue: a, maxValue: b } : { value: a || b }), unitText: UNIT[m.per || 'month'] } };
 
-  const title = `Urgent: ${p.title} in ${place} — Elite Jobs Rwanda`;
+  const title = `${abroad ? 'Job abroad' : 'Urgent'}: ${p.title} in ${place} — Elite Jobs Rwanda`;
   const metaDesc = [money, open > 1 ? open + ' people needed' : '', 'closes in ' + left(p.expires - Date.now())].filter(Boolean).join(' · ') + '. ' + (desc ? desc.slice(0, 120) : 'Apply in 3 short steps.');
   let tpl;
   try { tpl = await (await env.ASSETS.fetch(new Request(origin + '/urgent-tpl.html'))).text() } catch (e) { return Response.redirect(origin + apply, 302) }

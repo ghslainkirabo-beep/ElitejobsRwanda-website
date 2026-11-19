@@ -25,6 +25,7 @@
 
 import JOBS from '../../data/jobs.json';
 import RW from '../../public/rw.json';
+import CTRY from '../../public/countries.js';
 
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
 const bad = (msg, s = 400) => json({ error: msg }, s);
@@ -64,7 +65,7 @@ async function setup(db) {
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB']].filter(c => !cols.includes(c[0]));
+  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`]].filter(c => !cols.includes(c[0]));
   for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   // vf: the phone was proven (SMS code, or a code from our office). Accounts made before this column existed were all proven by SMS.
   const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
@@ -80,7 +81,7 @@ function cleanMeta(m) {
   return { cat: TPLS.has(m.cat) ? m.cat : 'gen', type: clean(m.type, 30), salMin: n(m.salMin), salMax: n(m.salMax), per: SAL.has(m.per) ? m.per : 'month', neg: !!m.neg,
     loc: clean(m.loc, 80), openings: Math.min(n(m.openings), 999) || 1, exp: clean(m.exp, 40), edu: clean(m.edu, 40), req: list(m.req, 8, 70), ben: list(m.ben, 6, 30), desc: clean(m.desc, 600),
     photos: (Array.isArray(m.photos) ? m.photos : []).map(String).filter(u => u.length < 500 && /^https:\/\/images\.unsplash\.com\/[A-Za-z0-9._~\/?&=%:+-]+$/.test(u)).slice(0, 2),
-    credit: list(m.credit, 2, 60) };
+    credit: list(m.credit, 2, 60), country: CTRY.code(m.country) || 'RW', cur: CTRY.CURS.includes(String(m.cur || '').toUpperCase()) ? String(m.cur).toUpperCase() : CTRY.cur(m.country) };
 }
 // what an urgent post asks of applicants — set when posting in the Hub: CV, diploma, and who the employer is looking for
 function cleanRules(r) { r = r || {}; return { cv: !!r.cv, dip: !!r.dip, gender: ['f', 'm'].includes(r.gender) ? r.gender : 'any' }; }
@@ -125,7 +126,7 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,country,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
         return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
@@ -170,7 +171,7 @@ export async function onRequest(ctx) {
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }
@@ -192,6 +193,7 @@ export async function onRequest(ctx) {
         await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta,positions,rules) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?,?)`)
           .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null, card ? null : JSON.stringify((Array.isArray(b.positions) ? b.positions : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 12)), JSON.stringify(cleanRules(b.rules))).run();
         if (th && th.length < 3e5) await db.prepare(`UPDATE posts SET tmime=?,thumb=? WHERE id=?`).bind(b.thumb.mime, th, id).run();
+        await db.prepare(`UPDATE posts SET country=? WHERE id=?`).bind(CTRY.code(b.country) || (meta && meta.country) || 'RW', id).run();   // Rwanda, or a country abroad (the Abroad page)
         return json({ ok: true, id });
       }
       // change a live post without taking it down: longer life, salary, place, text, the rules for applicants
@@ -206,7 +208,9 @@ export async function onRequest(ctx) {
         if (card && b.meta) { let old = {}; try { old = JSON.parse(p.meta || '{}') } catch (e) {} const nm = cleanMeta({ ...old, ...b.meta }); if (!nm.loc) return bad('Add where the job is.'); meta = JSON.stringify(nm); text = nm.desc; place = nm.loc; }
         if (!card) { if (b.text !== undefined) text = clean(b.text, 600); if (b.place !== undefined) place = clean(b.place, 80); }
         const rules = b.rules ? JSON.stringify(cleanRules(b.rules)) : p.rules;
-        await db.prepare(`UPDATE posts SET title=?,expires=?,meta=?,text=?,place=?,rules=? WHERE id=?`).bind(title, expires, meta, text, place, rules, p.id).run();
+        let country = p.country || 'RW'; if (b.country !== undefined) country = CTRY.code(b.country) || 'RW'; else if (card && b.meta && b.meta.country) country = CTRY.code(b.meta.country) || country;
+        if (card && meta) { let mm = {}; try { mm = JSON.parse(meta) } catch (e) {} if (mm.country !== country) { mm.country = country; if (!(b.meta && b.meta.cur)) mm.cur = CTRY.cur(country); meta = JSON.stringify(mm) } }
+        await db.prepare(`UPDATE posts SET title=?,expires=?,meta=?,text=?,place=?,rules=?,country=? WHERE id=?`).bind(title, expires, meta, text, place, rules, country, p.id).run();
         return json({ ok: true, id: p.id, expires });
       }
       if (parts[1] === 'posts' && parts[3] === 'thumb' && m === 'POST') {   // a small copy of the flyer for the urgent list; the full flyer still opens when tapped

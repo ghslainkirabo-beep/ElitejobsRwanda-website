@@ -16,6 +16,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 // Kinyarwanda and French texts should be checked by a native speaker before launch.
 const T = {
   rw: {
+    'ab.nav': 'Mu mahanga', 'ab.navs': 'Akazi ko hanze y’u Rwanda', 'ab.nav2': 'Akazi mu mahanga', 'ab.h': 'Kora mu mahanga.', 'ab.p': 'Akazi ko hanze y’u Rwanda, gashyirwaho n’ikipe yacu i Kigali. Saba mu buryo bumwe bworoshye — umuntu wo mu ikipe yacu araguhamagara.', 'ab.now': 'Akazi ko mu mahanga gafunguye', 'ab.nowp': 'Kanda ku kazi ugasome kose mbere yo gusaba.', 'ab.none': 'Nta kazi ko mu mahanga gafunguye ubu.', 'ab.nonep': 'Akazi gashya ko mu mahanga kagaragara hano mbere. Tubwire aho wifuza gukorera, tuzakumenyesha akazi kaho nigafunguka.', 'ab.where': 'Wifuza gukorera he?', 'ab.what': 'Akazi ukora', 'ab.send': 'Ohereza kuri WhatsApp', 'ab.ready': 'Mbere yo kugenda', 'ab.readyp': 'Ibyo umuntu wese ugiye gukora mu mahanga akwiye kuba afite.',
     'gx.p': 'Komeza umanure — iyi myanya yose irafunguye ubu.', 'gx.all': 'Reba imyanya yose ifunguye', 'nav.careers': 'Imyuga', 'nav.guides': 'Inama', 'cx.h': 'Menya imyuga yo mu Rwanda.', 'cx.p': 'Imirimo yose dushyiramo abantu: uko imeze, ibyo abakoresha basaba, n’uko watangira. Bona uwawe, hanyuma udusigire nimero yawe.', 'gd.h': 'Inama ku bashaka akazi', 'gd.p': 'Ibisomwa bigufi kandi bifatika: CV, ikiganiro cy’akazi, icyumweru cya mbere no kwirinda uburiganya.', skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Ibyo wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.see': 'Reba yose', 'u.share': 'Sangiza', 'cn.h': 'Umwuga mwiza wose utangirira ku kiganiro kimwe cy’ukuri.', 'cn.p': 'Elite Jobs Rwanda ibereyeho icyo kiganiro. Tubwire uwo uri we n’ibyo ushoboye — tuzakubwira aho ukwiye. I Kigali, kuva ku wa Mbere kugeza ku wa Gatandatu.', 'cn.d1': 'Ndashaka akazi', 'cn.d1p': 'Saba mu bice bine bigufi. Umuntu nyawe wo mu ikipe yacu araguhamagara — si imashini.', 'cn.d2': 'Ndashaka abakozi', 'cn.d2p': 'Tubwire imyanya n’umubare w’abantu. Turabashaka, tukabagenzura, tukabaha urutonde rw’abakwiye.', 'cn.d3': 'Mfite ikibazo', 'cn.d3p': 'Ubufatanye, itangazamakuru, CV yo kohereza, cyangwa ikindi. Twandikire — buri email isomwa n’umuntu.', 'cn.hire': 'Saba abakozi', 'cn.l': 'Imirongo itaziguye', 'cn.lp': 'Kuva ku wa Mbere kugeza ku wa Gatandatu, mu masaha y’akazi. Nituticyakira, turaguhamagara.', 'cn.wa': 'WhatsApp — ku bakoresha n’abafatanyabikorwa', 'cn.b': 'Ibyo twemera', 'cn.b1': 'Impano ziri hose. Amahirwe si ko ari hose.', 'cn.b1p': 'Abantu benshi basigaje gusa kumenyekanishwa ku kazi bagenewe. Ni twe tubamenyekanisha.', 'cn.b2': 'CV ni incamake. Umuntu ni inkuru.', 'cn.b2p': 'Niyo mpamvu tuguhamagara aho kugukuramo.', 'cn.b3': 'Akazi gakwiye ntikaguhemba gusa. Gahindura uwo uba we.', 'cn.b3p': 'Ntituzuza imyanya gusa. Dushyira abantu aho bakurira.', 'cn.q': 'Ikibazo si ukumenya niba witeguye akazi. Ni ukumenya niba akazi kakwiteguye.', 'cn.explore': 'Menya imyuga', 'cn.promise': 'Nimero yawe ikoreshwa gusa kukuvugisha ku kazi — ntigurishwa, ntisangizwa utabyemeye.', 'sh.h': 'Sangiza abandi aka kazi', 'sh.copy': 'Koporora umurongo', 'sh.save': 'Bika ifoto y’akazi', 'sh.saveP': 'Ifoto yo gushyira kuri status cyangwa story', 'sh.more': 'Izindi porogaramu', 'sh.moreP': 'Instagram, Snapchat n’izindi', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto n’impapuro', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Ibyo wabitse', 'saved.p': 'Akazi, ibyiciro n’imirimo wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta kintu urabika. Kanda ku mutima ku kazi, ku cyiciro cyangwa ku murimo kugira ngo ubibike hano.', 'saved.f': 'Ibyiciro', 'saved.k': 'Imirimo', 'saved.j': 'Akazi', 'kf.save': 'Bika iki cyiciro', 'kf.saved': 'Byabitswe', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga', 'nav.terms': 'Amategeko', 'c.p2': 'Umuntu nyawe arakwakira — twandikire, uduhamagare, utwoherereze email cyangwa udusure.', 'tk.chat': 'Tuganire', 'tk.tap': 'Kanda uhamagare', 'c.email2': 'Email', 'tk.visit': 'Dusure', 'tk.cb': 'Tusigire nimero — turaguhamagara', 'tk.ch': 'Kurikira channel yacu ya WhatsApp',
     'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.msg': 'Twandikire', 'cta.msgapply': 'Saba ubu', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
     'kc.p': 'Hitamo urwego. Buri karita ifite imirimo yarwo —', 'kc.f': 'inzego', 'kc.all': 'Reba inzego zose', 'kc.k': 'ubwoko bw’imirimo', 'kf.open': 'Birafunguye ubu', 'kf.openp': 'Saba mu bice bine bigufi. Turaguhamagara.', 'kf.allp': 'Kanda umwe usabe. Tubika ubusabe bwawe tukaguhamagara iyo umwanya ubonetse.', 'kf.ask': 'Ibyo abakoresha basaba', 'kf.prev': 'Urwego rubanza', 'kf.next': 'Urwego rukurikira', 'f.end': 'Saba mu bice bine bigufi.', 'f.go': 'Shakisha', 'f.again': 'Ongera urebe',
@@ -32,6 +33,7 @@ const T = {
     'sheet.wa': 'Hitamo nimero ya WhatsApp', 'sheet.call': 'Hitamo nimero yo guhamagara'
   },
   fr: {
+    'ab.nav': 'À l’étranger', 'ab.navs': 'Emplois hors du Rwanda', 'ab.nav2': 'Emplois à l’étranger', 'ab.h': 'Travailler à l’étranger.', 'ab.p': 'Des emplois hors du Rwanda, publiés par notre équipe à Kigali. Postulez de la même façon simple — une personne de notre équipe vous rappelle.', 'ab.now': 'On recrute à l’étranger', 'ab.nowp': 'Touchez une offre pour tout lire avant de postuler.', 'ab.none': 'Aucune offre à l’étranger pour le moment.', 'ab.nonep': 'Les nouvelles offres à l’étranger apparaissent ici en premier. Dites-nous où vous aimeriez travailler : nous vous contacterons quand une offre s’y ouvre.', 'ab.where': 'Où aimeriez-vous travailler ?', 'ab.what': 'Votre métier', 'ab.send': 'Envoyer sur WhatsApp', 'ab.ready': 'Avant de partir', 'ab.readyp': 'Ce que toute personne qui part travailler à l’étranger devrait avoir prêt.',
     'gx.p': 'Continuez à défiler — tous ces postes sont ouverts maintenant.', 'gx.all': 'Voir toutes les offres, avec filtres', 'nav.careers': 'Métiers', 'nav.guides': 'Guides', 'cx.h': 'Découvrez les métiers au Rwanda.', 'cx.p': 'Tous les métiers pour lesquels nous plaçons des personnes : en quoi consiste le travail, ce que demandent les employeurs et comment commencer. Trouvez le vôtre, puis écrivez-nous par message.', 'gd.h': 'Guides pour chercheurs d’emploi', 'gd.p': 'Des lectures courtes et pratiques : CV, entretiens, première semaine et sécurité.', skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Enregistrés', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.see': 'Tout voir', 'u.share': 'Partager', 'cn.h': 'Toute grande carrière commence par une conversation honnête.', 'cn.p': 'Elite Jobs Rwanda existe pour cette conversation. Dites-nous qui vous êtes et ce que vous savez faire — nous vous dirons où est votre place. Kigali, du lundi au samedi.', 'cn.d1': 'Je cherche du travail', 'cn.d1p': 'Postulez en quatre courtes étapes. Une vraie personne de notre équipe vous rappelle — pas un robot.', 'cn.d2': 'Je recrute', 'cn.d2p': 'Dites-nous les postes et le nombre de personnes. Nous les trouvons, les vérifions et vous présentons une sélection utile.', 'cn.d3': 'J’ai une question', 'cn.d3p': 'Partenariats, presse, un CV à envoyer, ou autre chose. Écrivez-nous — chaque e-mail est lu par une personne.', 'cn.hire': 'Demander du personnel', 'cn.l': 'Lignes directes', 'cn.lp': 'Du lundi au samedi, aux heures de bureau. Si nous manquons votre appel, nous rappelons.', 'cn.wa': 'WhatsApp — pour les employeurs et partenaires', 'cn.b': 'Ce que nous croyons', 'cn.b1': 'Le talent est partout. L’accès, non.', 'cn.b1p': 'La plupart des gens sont à une présentation du travail fait pour eux. Cette présentation, c’est nous.', 'cn.b2': 'Un CV est un résumé. Une personne est une histoire.', 'cn.b2p': 'C’est pourquoi nous décrochons le téléphone au lieu de vous filtrer.', 'cn.b3': 'Le bon emploi ne fait pas que payer. Il change qui vous devenez.', 'cn.b3p': 'Nous ne remplissons pas des postes. Nous plaçons des personnes là où elles grandissent.', 'cn.q': 'La question n’est pas de savoir si vous êtes prêt pour le travail. C’est de savoir si le travail est prêt pour vous.', 'cn.explore': 'Explorer les métiers', 'cn.promise': 'Votre numéro sert à vous parler de travail — jamais vendu, jamais partagé sans votre accord.', 'sh.h': 'Partager cette offre', 'sh.copy': 'Copier le lien', 'sh.save': 'Enregistrer la carte', 'sh.saveP': 'Une image pour votre statut ou story', 'sh.more': 'Autres applications', 'sh.moreP': 'Instagram, Snapchat et les autres', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Photos et documents', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Enregistrés', 'saved.p': 'Les offres, domaines et métiers enregistrés sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre, d\u2019un domaine ou d\u2019un métier pour le garder ici.', 'saved.f': 'Domaines', 'saved.k': 'Métiers', 'saved.j': 'Offres', 'kf.save': 'Enregistrer ce domaine', 'kf.saved': 'Enregistré', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité', 'nav.terms': 'Conditions', 'c.p2': 'Une vraie personne vous répond — message, appel, e-mail ou visite.', 'tk.chat': 'Discuter avec nous', 'tk.tap': 'Touchez pour appeler', 'c.email2': 'E-mail', 'tk.visit': 'Nous rendre visite', 'tk.cb': 'Laissez votre numéro — on vous appelle', 'tk.ch': 'Suivez notre chaîne WhatsApp',
     'cta.wa': 'Discuter sur WhatsApp', 'cta.msg': 'Écrivez-nous', 'cta.msgapply': 'Postuler maintenant', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
     'kc.p': 'Choisissez un domaine. Chaque carte contient ses métiers —', 'kc.f': 'domaines', 'kc.all': 'Voir tous les domaines', 'kc.k': 'types de métiers', 'kf.open': 'Ouvert maintenant', 'kf.openp': 'Postulez en quatre courtes étapes. Nous vous rappelons.', 'kf.allp': 'Touchez-en un pour postuler. Nous gardons votre candidature et vous appelons dès qu’un poste s’ouvre.', 'kf.ask': 'Ce que demandent les employeurs', 'kf.prev': 'Domaine précédent', 'kf.next': 'Domaine suivant', 'f.end': 'Postulez en quatre courtes étapes.', 'f.go': 'Rechercher', 'f.again': 'Revoir',
@@ -398,11 +400,17 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
 }
 
 // ---------------- urgent hiring (live from the website back-end) ----------------
-let URG = null, urgT = null, urgIdx = 0, urgTimer = null, urgRot = null, urgFr = null, urgPaused = false, urgDay = -1;
+let URG = null, ABR = [], urgT = null, urgIdx = 0, urgTimer = null, urgRot = null, urgFr = null, urgPaused = false, urgDay = -1;
+const CT = () => window.EJCTRY || { BY: {}, LIST: [], cur: () => 'RWF', name: () => '' };
+const ctry = c => !!CT().BY[c], ctryCur = c => CT().cur(c), ctryName = c => CT().name(c, lang === 'rw' || lang === 'fr' ? lang : 'en');
+const curOf = m => (m && m.cur) || 'RWF';
 const leftTxt = ms => { if (ms <= 0) return 'Closed'; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h >= 48 ? Math.floor(h / 24) + ' days' : h ? `${h} h ${m} min` : `${m} min` };
 async function loadUrgent(force) {
   if (!force && URG && Date.now() - urgT < 20000) return URG;
-  try { const r = await fetch('/api/urgent', { cache: 'no-store' }); URG = r.ok ? (await r.json()).posts || [] : [] } catch (e) { URG = URG || [] }
+  try { const r = await fetch('/api/urgent', { cache: 'no-store' }); const all = r.ok ? (await r.json()).posts || [] : [];
+    all.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) });
+    URG = all.filter(p => p.country === 'RW'); ABR = all.filter(p => p.country !== 'RW');   // jobs abroad live on the Abroad page only
+  } catch (e) { URG = URG || [] }
   urgT = Date.now(); $$('[data-urgent-link]').forEach(a => a.hidden = !URG.length); return URG;
 }
 // 0 = Monday … 6 = Sunday. Each day has its own way of advertising; it changes by itself at 00:00 and loops every week.
@@ -474,7 +482,7 @@ function ulPay(p) {
   const L = ulT(), m = p.meta;
   if (!m || (!m.salMin && !m.salMax)) return { b: /negot/i.test(p.text || '') ? L.negot : L.atInt, s: L.pay };
   const f = n => n.toLocaleString('en-US');
-  return { b: (m.salMin && m.salMax ? f(m.salMin) + '–' + f(m.salMax) : f(m.salMin || m.salMax)) + ' RWF', s: L.pay + ', ' + (L.a[m.per] || L.a.month) + (m.neg ? ', ' + L.neg : '') };
+  return { b: (m.salMin && m.salMax ? f(m.salMin) + '–' + f(m.salMax) : f(m.salMin || m.salMax)) + ' ' + curOf(m), s: L.pay + ', ' + (L.a[m.per] || L.a.month) + (m.neg ? ', ' + L.neg : '') };
 }
 function ulFacts(p) {
   const L = ulT(), m = p.meta || {}, r = p.rules || {}, d = ulDays(p), pay = ulPay(p), out = [];
@@ -492,10 +500,10 @@ function ulFacts(p) {
 }
 function ulSay(p) {
   const r = p.rules || {}, m = p.meta || {}, pay = ulPay(p), d = ulDays(p), fr = lang === 'fr';
-  if (fr) return [ulNice(p.title) + ', à ' + ulNice(ulPlace(p)) + '.', pay.b.includes('RWF') ? 'Le salaire est de ' + pay.b.replace('–', ' à ').replace('RWF', 'francs rwandais') + ', ' + pay.s.replace(/^[^,]*, /, '') + '.' : 'Le salaire se décide à l’entretien.',
+  if (fr) return [ulNice(p.title) + ', à ' + ulNice(ulPlace(p)) + '.', /\d/.test(pay.b) ? 'Le salaire est de ' + pay.b.replace('–', ' à ').replace(/\bRWF\b/, 'francs rwandais') + ', ' + pay.s.replace(/^[^,]*, /, '') + '.' : 'Le salaire se décide à l’entretien.',
     r.gender === 'f' ? 'Seules les femmes peuvent postuler.' : r.gender === 'm' ? 'Seuls les hommes peuvent postuler.' : 'Tout le monde peut postuler.', r.cv ? 'Apportez votre CV.' : 'Aucun CV demandé.', r.dip ? 'Un diplôme est demandé.' : '',
     'Il reste ' + d + ' jours pour postuler. Appuyez sur Postuler.'].filter(Boolean).join(' ');
-  const pe = ulPay(Object.assign({}, p)), en = (() => { const L = UL_T.en, mm = p.meta; if (!mm || (!mm.salMin && !mm.salMax)) return 'The pay is agreed at the interview.'; const f = n => n.toLocaleString('en-US'); return 'The pay is ' + (mm.salMin && mm.salMax ? f(mm.salMin) + ' to ' + f(mm.salMax) : f(mm.salMin || mm.salMax)) + ' Rwandan francs ' + (L.a[mm.per] || L.a.month) + (mm.neg ? ', negotiable' : '') + '.' })(); void pe;
+  const pe = ulPay(Object.assign({}, p)), en = (() => { const L = UL_T.en, mm = p.meta; if (!mm || (!mm.salMin && !mm.salMax)) return 'The pay is agreed at the interview.'; const f = n => n.toLocaleString('en-US'); return 'The pay is ' + (mm.salMin && mm.salMax ? f(mm.salMin) + ' to ' + f(mm.salMax) : f(mm.salMin || mm.salMax)) + (curOf(mm) === 'RWF' ? ' Rwandan francs ' : ' ' + curOf(mm) + ' ') + (L.a[mm.per] || L.a.month) + (mm.neg ? ', negotiable' : '') + '.' })(); void pe;
   return [ulNice(p.title) + ', in ' + ulNice(ulPlace(p)) + '.', en, r.gender === 'f' ? 'Only women can apply.' : r.gender === 'm' ? 'Only men can apply.' : 'Anyone can apply.', r.cv ? 'Bring your CV.' : 'No CV is needed.', r.dip ? 'A diploma is needed.' : '',
     (m.ben || []).length ? 'You also get: ' + m.ben.join(', ') + '.' : '', m.openings > 1 ? m.openings + ' people are needed.' : '', 'You have ' + d + ' days left to apply. Press Apply now.'].filter(Boolean).join(' ');
 }
@@ -2207,7 +2215,7 @@ async function ntCheck() {
 }
 function ntShow(head, p, more, fit) {
   if (!p || $('#ejnote')) return; const L = ntT(), m = p.meta || {}, pic = urgPic(p);
-  const pay = m.salMin ? L.pay + ' ' + m.salMin.toLocaleString('en-US') + ' RWF' : '', place = (p.kind === 'card' && m.loc) || p.place || '';
+  const pay = m.salMin ? L.pay + ' ' + m.salMin.toLocaleString('en-US') + ' ' + curOf(m) : '', place = (p.kind === 'card' && m.loc) || p.place || '';
   const el = document.createElement('div'); el.id = 'ejnote'; el.className = 'ej-note' + (fit ? ' fit' : ''); el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
   el.innerHTML = `<div class="ejn-top"><img src="/img/logo.svg?v=g1" alt="" width="20" height="20"><b>Elite Jobs</b>${fit ? `<i>· ${L.fy}</i>` : ''}<span>${L.now}</span><button type="button" class="ejn-x" data-ejn-x aria-label="${L.close}">×</button></div>
     <div class="ejn-body"><div><strong>${esc(head)}</strong><p>${esc(ulNice ? ulNice(p.title) : p.title)}${place ? ' · ' + esc(ulNice ? ulNice(place) : place) : ''}${pay ? ' · ' + esc(pay) : ''}</p><small>${L.ends} ${esc(leftTxt(p.expires - Date.now()))}${more > 0 ? ' · ' + esc(L.more(more)) : ''}</small></div>${pic ? `<span class="ejn-pic" style="background-image:url('${String(pic).replace(/'/g, '%27')}')"></span>` : ''}</div>
@@ -2227,10 +2235,80 @@ function ntShow(head, p, more, fit) {
 // a shared position link (/p/NAME → /jobs/?pos=NAME) opens that position's page at once
 let jvDeepDone = false;
 function jvDeep() { if (jvDeepDone) return; jvDeepDone = true; const n = new URLSearchParams(location.search).get('pos'); if (!n || n.length > 80) return; const t = n.trim(); setTimeout(() => { const job = (window.JOBS || []).find(j => j.t.toLowerCase() === t.toLowerCase()); jvOpen({ title: job ? job.t : t, kind: job ? 'job' : 'position', job }, () => openApp(job ? job.t : t, job ? undefined : 'position')) }, 400) }
-function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+// ---------------- Abroad: jobs outside Rwanda ----------------
+// The same urgent jobs the office posts in the Hub, but with a country other than Rwanda. They show only here,
+// open in the same job window and use the same application form.
+const ABT = {
+  en: { live: n => n === 1 ? '1 job open now' : n + ' jobs open now', in: k => k === 1 ? '' : ' in ' + k + ' countries', all: 'All countries', closes: d => d <= 0 ? 'Closes today' : d === 1 ? 'Closes tomorrow' : 'Closes in ' + d + ' days', apply: 'Apply', atInt: 'Pay agreed at interview', msg: (c, w) => `Hello Elite Jobs Rwanda. I would like to work abroad, in ${c}. My work: ${w}. Please tell me when a job there opens.`, choose: 'Choose a country' },
+  fr: { live: n => n === 1 ? '1 offre ouverte' : n + ' offres ouvertes', in: k => k === 1 ? '' : ' dans ' + k + ' pays', all: 'Tous les pays', closes: d => d <= 0 ? 'Ferme aujourd’hui' : d === 1 ? 'Ferme demain' : 'Ferme dans ' + d + ' jours', apply: 'Postuler', atInt: 'Salaire fixé à l’entretien', msg: (c, w) => `Bonjour Elite Jobs Rwanda. J’aimerais travailler à l’étranger, ${c}. Mon métier : ${w}. Prévenez-moi quand une offre s’y ouvre.`, choose: 'Choisir un pays' },
+  rw: { live: n => n === 1 ? 'Akazi 1 gafunguye' : 'Akazi ' + n + ' gafunguye', in: k => k === 1 ? '' : ' mu bihugu ' + k, all: 'Ibihugu byose', closes: d => d <= 0 ? 'Birangira uyu munsi' : d === 1 ? 'Birangira ejo' : 'Birangira mu minsi ' + d, apply: 'Saba', atInt: 'Umushahara wumvikanwaho mu kiganiro', msg: (c, w) => `Muraho Elite Jobs Rwanda. Nifuza gukora mu mahanga, muri ${c}. Akazi nkora: ${w}. Muzamenyeshe akazi kaho nigafunguka.`, choose: 'Hitamo igihugu' }
+};
+const abT = () => ABT[lang] || ABT.en;
+let abPick = '';
+// the route map: Kigali at the bottom, a curve to each country with jobs, a small light flying the first route
+function abMap(svg, posts) {
+  const C = CT(), K = (C.BY.RW || { ll: [-1.95, 30.06] }).ll, seen = [], live = [];
+  posts.forEach(p => { if (!seen.includes(p.country) && C.BY[p.country]) { seen.push(p.country); const c = C.BY[p.country]; live.push({ c, city: ulNice((p.meta && p.meta.loc || p.place || '').split(',')[0].trim()) || c.city }) } });
+  const dest = (live.length ? live.slice(0, 7) : ['AE', 'PL', 'CA', 'JP', 'GB'].map(k => ({ c: C.BY[k], ghost: true }))).filter(d => d.c);
+  // fit Kigali and every destination into the picture (Kigali low in the middle), so nothing runs under the heading
+  const lons = dest.map(d => d.c.ll[1]).concat(K[1]), lats = dest.map(d => d.c.ll[0]).concat(K[0]);
+  const w = Math.max(...lons.map(l => Math.abs(l - K[1]))) || 1, h = Math.max(...lats) - K[0] || 1;
+  const kx = Math.min(6, 250 / w), ky = Math.min(7, 300 / Math.max(h, 1));
+  const xy = ll => [300 + (ll[1] - K[1]) * kx, 360 - (ll[0] - K[0]) * ky], home = xy(K);
+  const arc = d => { const [x, y] = xy(d.c.ll), mx = (home[0] + x) / 2, my = (home[1] + y) / 2, len = Math.hypot(x - home[0], y - home[1]);
+    return Object.assign({}, d, { x, y, len: Math.round(len * 1.4) + 40, d: `M${home[0].toFixed(1)} ${home[1].toFixed(1)} Q ${(mx - (y - home[1]) * .2).toFixed(1)} ${(my - len * .3).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` }) };
+  const A = dest.map(arc), placed = [];
+  const label = a => { const right = a.x > 430, lx = a.x + (right ? -9 : 9); let ly = a.y - 9; while (placed.some(q => Math.abs(q[0] - lx) < 90 && Math.abs(q[1] - ly) < 16)) ly += 17; placed.push([lx, ly]);
+    return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right ? 'end' : 'start'}">${esc(a.city)}</text>` };
+  svg.innerHTML = `<path class="lat" d="M0 120H600M0 240H600M0 360H600"/>`
+    + A.map((a, i) => a.ghost ? `<path class="arc faint" d="${a.d}"/><circle class="dot" cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="2.5" opacity=".5"/>`
+      : `<path class="arc" d="${a.d}" style="--l:${a.len};animation-delay:${(i * .22).toFixed(2)}s"/><circle class="dot" cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="4"/>${label(a)}`).join('')
+    + (A[0] && !A[0].ghost ? `<circle class="plane" r="3" style="offset-path:path('${A[0].d}')"/>` : '')
+    + `<circle class="halo" cx="${home[0]}" cy="${home[1]}" r="13"/><circle class="home" cx="${home[0]}" cy="${home[1]}" r="5.5"/><text x="${home[0] + 15}" y="${home[1] + 5}">Kigali</text>`;
+}
+function abRow(p) {
+  const T = abT(), m = p.meta || {}, pay = ulPay(p), d = ulDays(p), city = (m.loc || p.place || '').trim(), cn = ctryName(p.country);
+  const where = [city && city.toLowerCase() !== cn.toLowerCase() ? city : '', cn].filter(Boolean).join(', ');
+  const money = /\d/.test(pay.b) ? `<span class="pay">${esc(pay.b)}</span> ${esc(pay.s.replace(/^[^,]*, ?/, ''))}` : esc(T.atInt);
+  return `<a class="ab-job" href="/abroad/?job=${encodeURIComponent(p.id)}" data-ab-job="${esc(p.id)}"><span class="ab-flag"><img src="/flags/${p.country.toLowerCase()}.svg" alt="" width="52" height="52" loading="lazy"></span>
+    <span><h3>${esc(ulNice(p.title))}${d <= 3 ? `<span class="ab-tag">${esc(T.closes(d))}</span>` : ''}</h3><p>${esc(where)}${m.type ? ' · ' + esc(m.type) : ''} · ${money}</p></span><span class="ab-go">${esc(T.apply)}</span></a>`;
+}
+function abPaint(box) {
+  const T = abT(), list = $('[data-ab-list]', box), chips = $('[data-ab-chips]', box), empty = $('[data-ab-empty]', box), live = $('[data-ab-live]', box);
+  const posts = ABR.slice().sort((a, b) => a.expires - b.expires), cs = [...new Set(posts.map(p => p.country))];
+  if (abPick && !cs.includes(abPick)) abPick = '';
+  abMap($('[data-ab-map]', box), posts);
+  live.hidden = !posts.length; if (posts.length) $('span', live).textContent = T.live(posts.length) + T.in(cs.length);
+  chips.hidden = cs.length < 2;
+  chips.innerHTML = `<button type="button" class="ab-chip all" data-ab-c="" aria-pressed="${!abPick}">${esc(T.all)} <b>${posts.length}</b></button>` + cs.map(c => `<button type="button" class="ab-chip" data-ab-c="${c}" aria-pressed="${abPick === c}"><img src="/flags/${c.toLowerCase()}.svg" alt="" width="24" height="24">${esc(ctryName(c))} <b>${posts.filter(p => p.country === c).length}</b></button>`).join('');
+  const show = posts.filter(p => !abPick || p.country === abPick);
+  list.hidden = !show.length; list.innerHTML = show.map(abRow).join('');
+  empty.hidden = !!posts.length;
+  const sel = $('[data-ab-sel]', box); if (sel && !sel.options.length) sel.innerHTML = `<option value="">${esc(T.choose)}</option>` + CT().LIST.filter(c => c.code !== 'RW').map(c => `<option value="${c.code}">${esc(ctryName(c.code))}</option>`).join('');
+  const rd = $('[data-ab-ready]', box); if (rd) rd.innerHTML = (AB[lang] || AB.en).map(([h, p]) => `<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('') + `<p class="ab-safe" style="grid-column:1/-1">${esc(AB_WARN[lang] || AB_WARN.en)}</p>`;
+}
+async function initAbroad(root) {
+  const box = $('[data-abroad]', root); if (!box) return;
+  await loadUrgent(true); if (!box.isConnected) return; abPaint(box);
+  const want = new URLSearchParams(location.search).get('job');   // a shared link: /j/ID → /abroad/?job=ID
+  if (want && !box.__abDone) { box.__abDone = true; const p = ABR.find(x => x.id === want);
+    if (p) setTimeout(() => jvOpen({ kind: 'urgent', post: p }, () => openApply(p)), 300); else setTimeout(() => shSay('closed'), 400);
+    try { history.replaceState(history.state, '', location.pathname) } catch (e) {} }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
+  const j = e.target.closest('[data-ab-job]'); if (j && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const p = ABR.find(x => x.id === j.dataset.abJob); if (p) { buzz(8); jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) } }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('[data-ab-ask]'); if (!f) return; e.preventDefault();
+  const c = f.elements.c.value, w = f.elements.w.value.trim(); if (!c || w.length < 2) { (c ? f.elements.w : f.elements.c).focus(); return }
+  whatsapp(abT().msg(ctryName(c), w));
+});
+function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
+  $$('[data-abroad-link]').forEach(a => p.startsWith('/abroad/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 
 // ---------------- app-like navigation (SPA) with magic move ----------------
@@ -2501,7 +2579,7 @@ function jvFind(title, hint) {
 function jvMoney(m, T) {
   if (!m) return ''; const f = v => Number(v).toLocaleString('en-US');
   const per = { month: '/ month', day: '/ day', hour: '/ hour', week: '/ week', year: '/ year', shift: '/ shift' }[m.per] || '';
-  const s = m.salMin && m.salMax ? `${f(m.salMin)}–${f(m.salMax)} RWF` : m.salMax ? `up to ${f(m.salMax)} RWF` : m.salMin ? `from ${f(m.salMin)} RWF` : '';
+  const c = curOf(m), s = m.salMin && m.salMax ? `${f(m.salMin)}–${f(m.salMax)} ${c}` : m.salMax ? `up to ${f(m.salMax)} ${c}` : m.salMin ? `from ${f(m.salMin)} ${c}` : '';
   return s ? `${s} ${per}${m.neg ? ' · ' + T.neg : ''}` : (m.neg ? T.neg : '');
 }
 // ctx: { title, kind: 'position'|'job'|'urgent', job?, post? } — go() opens the application form
@@ -2513,7 +2591,7 @@ async function jvOpen(ctx, go) {
   const fieldHint = p ? JV_CAT[m.cat] : job ? ((window.CAREERS || []).find(c => c.u === job.k) || {}).n : '';
   const where = jvFind(base, fieldHint), g = G.build(where.name, where.field);
   const rules = (p && p.rules) || {}, gender = p ? rules.gender : (job && job.g) || '';
-  const place = (p && (m.loc || p.place)) || (job && job.l) || 'Kigali';
+  const place = ((p && (m.loc || p.place)) || (job && job.l) || 'Kigali') + (p && p.country && p.country !== 'RW' ? ', ' + ctryName(p.country) : '');
   const photo = (job && job.i) ? job.i + '?auto=format&fit=crop&w=1200&q=70' : (p && p.img) || '';
   const title = p ? p.title : g.title;
   // App Store–style info strip: only real facts
@@ -2521,7 +2599,7 @@ async function jvOpen(ctx, go) {
   if (p && p.expires) info.push(['ends', T.ends.replace(/ in$| dans$| mu$/i, '') , leftTxt(p.expires - Date.now()), 'hot']);
   { const k = v => v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : String(v), per = { month: '/ month', day: '/ day', hour: '/ hour', week: '/ week', year: '/ year', shift: '/ shift' }[m.per] || '';
     const sp = m.salMin && m.salMax ? k(m.salMin) + '–' + k(m.salMax) : m.salMax ? '≤ ' + k(m.salMax) : m.salMin ? k(m.salMin) + '+' : '';
-    if (sp) info.push(['pay', T.pay, sp + ' RWF ' + per]); else if (m.neg) info.push(['pay', T.pay, T.neg]); }
+    if (sp) info.push(['pay', T.pay, sp + ' ' + curOf(m) + ' ' + per]); else if (m.neg) info.push(['pay', T.pay, T.neg]); }
   info.push(['lvl', 'Level', T.lvl[g.level] || g.level]);
   if (m.openings > 0) info.push(['open', T.open.replace(/^./, c => c.toUpperCase()), String(m.openings)]);
   if (m.type) info.push(['type', 'Type', m.type]);
@@ -2831,7 +2909,7 @@ document.addEventListener('click', e => {
   if (b.matches('[data-wa-text]')) { buzz(10); return whatsapp(b.dataset.waText) }
   if (b.matches('[data-call]')) { buzz(); return call() }
   if (b.matches('[data-theme-btn]')) { buzz(); return toggleTheme() }
-  if (b.matches('[data-lang-btn]')) { buzz(); lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('ej-lang', lang); applyLang(); initOpenNow(document); try { history.replaceState(history.state, '', loc(location.href)) } catch (e) {} return }
+  if (b.matches('[data-lang-btn]')) { buzz(); lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set('ej-lang', lang); applyLang(); initOpenNow(document); { const ab = $('[data-abroad]'); if (ab && ABR) abPaint(ab) } try { history.replaceState(history.state, '', loc(location.href)) } catch (e) {} return }
   if (b.matches('[data-menu]')) { const d = $('#drawer'), on = !d.classList.contains('on'); d.classList.toggle('on', on); b.setAttribute('aria-expanded', String(on)); if (on) $('a', d).focus(); return }
   if (b.matches('[data-close]')) { closeSheet(); closeDrawer(); closeSpot() }
   if (b.matches('[data-install]')) return install();
@@ -2904,7 +2982,7 @@ function ejPay(m) {
   const a = Number(m.salMin) || 0, b = Number(m.salMax) || 0;
   if (!a && !b) return { v: m.neg ? 'Negotiable' : 'Pay on request', u: '' };
   const v = a && b && a !== b ? ejNum(a) + ' – ' + ejNum(b) : ejNum(a || b);
-  return { v: (a && b ? '' : a ? 'From ' : 'Up to ') + v, u: 'RWF / ' + (ejPer[m.per] || 'month') + (m.neg ? ' · negotiable' : '') };
+  return { v: (a && b ? '' : a ? 'From ' : 'Up to ') + v, u: (m.cur || 'RWF') + ' / ' + (ejPer[m.per] || 'month') + (m.neg ? ' · negotiable' : '') };
 }
 // One liquid card. mini = tiny tab version (icon + title only).
 function ejCard(p, mini) {
