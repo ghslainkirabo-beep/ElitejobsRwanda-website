@@ -107,7 +107,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 </div></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
   <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/abroad/" class="menu-abroad"><img src="/img/globe.svg" alt="" width="22" height="22"><span data-i18n="ab.nav">Abroad</span></a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
-  <div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div>
+  <button type="button" class="btn btn-p install drawer-install" data-install><span data-i18n="install">Install the app</span></button><div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
 ${body}
@@ -981,14 +981,23 @@ write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nDisall
 
 // installable app
 write('manifest.webmanifest', JSON.stringify({
-  name: site.name, short_name: 'EliteJobs', description: 'Open jobs in Kigali. Apply in minutes.', id: '/', start_url: '/?source=app', scope: '/',
+  name: site.name, short_name: 'EliteJobs', description: 'Jobs in Kigali, across Rwanda and abroad. Apply in minutes; a person from our team calls you back.', id: '/', start_url: '/?source=app', scope: '/',
   display: 'standalone', background_color: '#E4E4E8', theme_color: '#E4E4E8', lang: 'en',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
     { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
   ],
-  shortcuts: [{ name: 'Open jobs', url: '/jobs/' }, { name: 'Contact', url: '/contact/' }]
+  shortcuts: [{ name: 'Open jobs', url: '/jobs/' }, { name: 'Urgent hiring', url: '/#urgent' }, { name: 'Jobs abroad', url: '/abroad/' }, { name: 'My account', url: '/account/' }],
+  categories: ['business', 'productivity'], orientation: 'any', dir: 'ltr',
+  // real screenshots of the site: Chrome shows them in its install window on Android and on computers
+  screenshots: [
+    { src: '/img/app/phone-home.webp', sizes: '1080x2340', type: 'image/webp', form_factor: 'narrow', label: 'Open jobs in Kigali' },
+    { src: '/img/app/phone-abroad.webp', sizes: '1080x2340', type: 'image/webp', form_factor: 'narrow', label: 'Jobs abroad' },
+    { src: '/img/app/wide-home.webp', sizes: '1920x1080', type: 'image/webp', form_factor: 'wide', label: 'Elite Jobs Rwanda on a computer' }
+  ],
+  // lets the site know when it is already installed on this phone or computer
+  related_applications: [{ platform: 'webapp', url: site.url + '/manifest.webmanifest' }]
 }, null, 2));
 // the service worker gets the build version, so each publish refreshes the cache
 fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`));

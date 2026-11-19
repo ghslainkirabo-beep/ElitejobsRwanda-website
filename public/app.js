@@ -3017,15 +3017,120 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeDrawer(); closeSpot() } });
 
 // ---------------- installable app (PWA) ----------------
+// One button, every device. Where the browser can install by itself (Chrome, Edge, Samsung, Android browsers…) the tap opens its own
+// install window. Everywhere else a card shows the exact steps for that browser, in the visitor's language.
 let deferred = null;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $$('[data-install]').forEach(b => b.classList.add('on')) });
-if (isIOS && !standalone) $$('[data-install]').forEach(b => b.classList.add('on'));
-async function install() {
-  if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $$('[data-install]').forEach(b => b.classList.remove('on')); return }
-  if (isIOS) openSheet('Install EliteJobs', [{ label: '1. Tap the Share button' }, { label: '2. Choose “Add to Home Screen”' }]);
+const UAx = navigator.userAgent;
+const isIOS = /iphone|ipad|ipod/i.test(UAx) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true || (() => { try { return localStorage.getItem('ej-installed') === '1' && matchMedia('(display-mode: browser)').matches === false } catch (e) { return false } })();
+const standalone = isInstalled();
+const IN_APP = [['Instagram', /Instagram/i], ['Facebook', /FBAN|FBAV|FB_IAB|FBIOS/i], ['TikTok', /musical_ly|BytedanceWebview|TikTok/i], ['Snapchat', /Snapchat/i], ['LinkedIn', /LinkedInApp/i], ['X (Twitter)', /Twitter/i], ['WeChat', /MicroMessenger/i], ['Telegram', /Telegram/i]];
+function instKind() {
+  const app = (IN_APP.find(([, r]) => r.test(UAx)) || [])[0] || (/; wv\)/.test(UAx) ? 'this app' : '');
+  if (isIOS) return app ? ['ios-inapp', app] : /CriOS|EdgiOS|FxiOS|OPiOS|GSA\//.test(UAx) ? ['ios-other'] : ['ios-safari'];
+  if (/Android/.test(UAx)) return app ? ['and-inapp', app] : /SamsungBrowser/.test(UAx) ? ['samsung'] : /HuaweiBrowser|HarmonyOS|HMSCore/.test(UAx) ? ['huawei'] : /Firefox/.test(UAx) ? ['and-firefox'] : /Chrome\//.test(UAx) && !/OPR|MiuiBrowser|XiaoMi|UCBrowser|EdgA|YaBrowser/.test(UAx) ? ['and-chrome'] : ['and-other'];
+  if (/OpenHarmony|HarmonyOS|ArkWeb/.test(UAx)) return ['huawei'];
+  if (/Edg\//.test(UAx)) return ['edge'];
+  if (/Firefox\//.test(UAx)) return ['firefox'];
+  if (/Safari\//.test(UAx) && !/Chrome|Chromium|OPR/.test(UAx)) return ['mac-safari'];
+  return ['chrome'];
 }
+const IG = {   // the small pictures used inside the steps, drawn the way each browser draws them
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7l4-4 4 4"/><path d="M7.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+  dots: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18.5" r="1.4"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>',
+  inst: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 7.5v6M9.3 10.8 12 13.5l2.7-2.7"/></svg>',
+  dock: '<svg viewBox="0 0 24 24"><rect x="3" y="15" width="18" height="5" rx="2"/><rect x="9.5" y="4" width="5" height="5" rx="1.4"/><path d="M12 9v4"/></svg>'
+};
+const igi = k => `<i class="ins-ic">${IG[k]}</i>`;
+const INS = {
+  en: { h: 'Install Elite Jobs', sub: 'Free · Opens like an app · Works without internet for pages you opened', ok: 'Done', copy: 'Copy the link', copied: 'Link copied', safari: 'Open in Safari', chrome: 'Open in Chrome', installing: 'Installing — Elite Jobs will appear with your apps.', installed: 'Elite Jobs is installed. Open it from your home screen or app list.', already: 'Elite Jobs is already installed on this device.',
+    s: {
+      'ios-safari': [`Tap the Share button ${igi('share')} at the bottom of Safari (on iPad: at the top). Don't see it? Tap ${igi('more')} first.`, `Scroll down and tap “Add to Home Screen” ${igi('plus')}.`, 'Tap “Add”. Elite Jobs is now on your home screen.'],
+      'ios-other': [`Tap the Share button ${igi('share')} next to the address bar (Firefox: tap ${igi('menu')} first, then Share).`, `Tap “Add to Home Screen” ${igi('plus')}.`, 'Tap “Add”. Older iPhone and no such option? Open this page in Safari.'],
+      'ios-inapp': ['You are inside {app}. Apps like this can’t add pages to your home screen.', `Tap ${igi('more')} at the top and choose “Open in browser” (or “Open in Safari”) — or use the button below.`, 'In Safari, tap “Install the app” again.'],
+      'and-inapp': ['You are inside {app}. Apps like this can’t install other apps.', `Tap ${igi('dots')} at the top and choose “Open in Chrome” (or “Open in browser”) — or use the button below.`, 'In Chrome, tap “Install the app” again.'],
+      'and-chrome': [`Tap ${igi('dots')} at the top right of Chrome.`, 'Tap “Install app” (or “Add to Home screen”, then “Install”).', 'Elite Jobs appears with your other apps.'],
+      'samsung': [`Tap ${igi('menu')} at the bottom of Samsung Internet — or the install icon ${igi('inst')} in the address bar.`, 'Tap “Add page to”, then “Home screen”.', 'Tap “Add”. Elite Jobs appears on your home screen.'],
+      'huawei': [`Tap ${igi('menu')} or ${igi('dots')} in the browser.`, 'Tap “Add to home screen” (on some phones it is under “Add to” or “Share”).', 'Tap “Add”. Elite Jobs appears on your home screen.'],
+      'and-firefox': [`Tap ${igi('dots')} in Firefox.`, 'Tap “Install” (or “Add to Home screen”).', 'Tap “Add”. Elite Jobs appears on your home screen.'],
+      'and-other': [`Open your browser’s menu — ${igi('dots')} or ${igi('menu')}.`, 'Tap “Install app” or “Add to home screen”.', 'Tap “Add”. No such option? Open this page in Chrome and tap “Install the app” again.'],
+      'chrome': [`Click the install icon ${igi('inst')} at the right end of the address bar.`, `No icon? Open ${igi('dots')} → “Cast, save and share” → “Install page as app”.`, 'Click “Install”. Elite Jobs opens in its own window and stays in your Start menu, Dock or app list.'],
+      'edge': [`Click the install icon ${igi('inst')} in the address bar.`, `No icon? Open ${igi('more')} → “Apps” → “Install this site as an app”.`, 'Click “Install”. Elite Jobs is added to Start and can be pinned to your taskbar.'],
+      'mac-safari': [`In the menu bar, click File → “Add to Dock” ${igi('dock')} (or the Share button ${igi('share')} → “Add to Dock”).`, 'Click “Add”. Elite Jobs opens from your Dock like any Mac app.', 'Needs macOS Sonoma or newer. On an older Mac, use Chrome or Edge.'],
+      'firefox': ['Firefox on computers can’t install websites as apps yet.', 'Open this page in Chrome or Edge, then click “Install the app”.', 'Copy the link below to open it there.']
+    } },
+  fr: { h: 'Installer Elite Jobs', sub: 'Gratuit · S’ouvre comme une application · Fonctionne sans internet pour les pages déjà ouvertes', ok: 'Terminé', copy: 'Copier le lien', copied: 'Lien copié', safari: 'Ouvrir dans Safari', chrome: 'Ouvrir dans Chrome', installing: 'Installation — Elite Jobs apparaîtra avec vos applications.', installed: 'Elite Jobs est installée. Ouvrez-la depuis l’écran d’accueil ou la liste des applications.', already: 'Elite Jobs est déjà installée sur cet appareil.',
+    s: {
+      'ios-safari': [`Touchez le bouton Partager ${igi('share')} en bas de Safari (sur iPad : en haut). Vous ne le voyez pas ? Touchez d’abord ${igi('more')}.`, `Faites défiler et touchez « Sur l’écran d’accueil » ${igi('plus')}.`, 'Touchez « Ajouter ». Elite Jobs est sur votre écran d’accueil.'],
+      'ios-other': [`Touchez le bouton Partager ${igi('share')} près de la barre d’adresse (Firefox : touchez d’abord ${igi('menu')}, puis Partager).`, `Touchez « Sur l’écran d’accueil » ${igi('plus')}.`, 'Touchez « Ajouter ». Ancien iPhone sans cette option ? Ouvrez cette page dans Safari.'],
+      'ios-inapp': ['Vous êtes dans {app}. Ces applications ne peuvent pas ajouter de page à l’écran d’accueil.', `Touchez ${igi('more')} en haut et choisissez « Ouvrir dans le navigateur » (ou « Ouvrir dans Safari ») — ou utilisez le bouton ci-dessous.`, 'Dans Safari, touchez à nouveau « Installer l’application ».'],
+      'and-inapp': ['Vous êtes dans {app}. Ces applications ne peuvent pas installer d’autres applications.', `Touchez ${igi('dots')} en haut et choisissez « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur ») — ou utilisez le bouton ci-dessous.`, 'Dans Chrome, touchez à nouveau « Installer l’application ».'],
+      'and-chrome': [`Touchez ${igi('dots')} en haut à droite de Chrome.`, 'Touchez « Installer l’application » (ou « Ajouter à l’écran d’accueil », puis « Installer »).', 'Elite Jobs apparaît avec vos autres applications.'],
+      'samsung': [`Touchez ${igi('menu')} en bas de Samsung Internet — ou l’icône d’installation ${igi('inst')} dans la barre d’adresse.`, 'Touchez « Ajouter la page à », puis « Écran d’accueil ».', 'Touchez « Ajouter ». Elite Jobs apparaît sur votre écran d’accueil.'],
+      'huawei': [`Touchez ${igi('menu')} ou ${igi('dots')} dans le navigateur.`, 'Touchez « Ajouter à l’écran d’accueil » (parfois sous « Ajouter à » ou « Partager »).', 'Touchez « Ajouter ». Elite Jobs apparaît sur votre écran d’accueil.'],
+      'and-firefox': [`Touchez ${igi('dots')} dans Firefox.`, 'Touchez « Installer » (ou « Ajouter à l’écran d’accueil »).', 'Touchez « Ajouter ». Elite Jobs apparaît sur votre écran d’accueil.'],
+      'and-other': [`Ouvrez le menu du navigateur — ${igi('dots')} ou ${igi('menu')}.`, 'Touchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».', 'Touchez « Ajouter ». Pas d’option ? Ouvrez cette page dans Chrome et touchez à nouveau « Installer l’application ».'],
+      'chrome': [`Cliquez sur l’icône d’installation ${igi('inst')} à droite de la barre d’adresse.`, `Pas d’icône ? Ouvrez ${igi('dots')} → « Caster, enregistrer et partager » → « Installer la page en tant qu’application ».`, 'Cliquez sur « Installer ». Elite Jobs s’ouvre dans sa propre fenêtre et reste dans le menu Démarrer, le Dock ou vos applications.'],
+      'edge': [`Cliquez sur l’icône d’installation ${igi('inst')} dans la barre d’adresse.`, `Pas d’icône ? Ouvrez ${igi('more')} → « Applications » → « Installer ce site en tant qu’application ».`, 'Cliquez sur « Installer ». Elite Jobs est ajoutée au menu Démarrer et peut être épinglée à la barre des tâches.'],
+      'mac-safari': [`Dans la barre de menus, cliquez sur Fichier → « Ajouter au Dock » ${igi('dock')} (ou Partager ${igi('share')} → « Ajouter au Dock »).`, 'Cliquez sur « Ajouter ». Elite Jobs s’ouvre depuis le Dock comme toute application Mac.', 'Nécessite macOS Sonoma ou plus récent. Sur un Mac plus ancien, utilisez Chrome ou Edge.'],
+      'firefox': ['Firefox sur ordinateur ne peut pas encore installer de sites comme applications.', 'Ouvrez cette page dans Chrome ou Edge, puis cliquez sur « Installer l’application ».', 'Copiez le lien ci-dessous pour l’y ouvrir.']
+    } },
+  rw: { h: 'Shyira Elite Jobs muri telefoni', sub: 'Ni ubuntu · Ifunguka nka porogaramu · Ikora nta interineti ku mapaji wafunguye', ok: 'Byarangiye', copy: 'Koporora umurongo', copied: 'Umurongo wakoporowe', safari: 'Fungura muri Safari', chrome: 'Fungura muri Chrome', installing: 'Birimo gushyirwamo — Elite Jobs iragaragara hamwe n’izindi porogaramu zawe.', installed: 'Elite Jobs yashyizwemo. Yifungure ku rupapuro rw’ibanze cyangwa mu rutonde rwa porogaramu.', already: 'Elite Jobs isanzwe iri kuri iki gikoresho.',
+    s: {
+      'ios-safari': [`Kanda buto yo Gusangiza ${igi('share')} hasi muri Safari (kuri iPad: hejuru). Ntuyibona? Banza ukande ${igi('more')}.`, `Manura ukande “Add to Home Screen” ${igi('plus')}.`, 'Kanda “Add”. Elite Jobs iri ku rupapuro rw’ibanze rwa telefoni yawe.'],
+      'ios-other': [`Kanda buto yo Gusangiza ${igi('share')} iruhande rw’aho wandikira aderesi (Firefox: banza ukande ${igi('menu')}, hanyuma Share).`, `Kanda “Add to Home Screen” ${igi('plus')}.`, 'Kanda “Add”. iPhone ishaje itagira ibyo? Fungura uru rupapuro muri Safari.'],
+      'ios-inapp': ['Uri muri {app}. Porogaramu nk’iyi ntishobora gushyira urupapuro ku rupapuro rw’ibanze.', `Kanda ${igi('more')} hejuru uhitemo “Open in browser” (cyangwa “Open in Safari”) — cyangwa ukoreshe buto iri hepfo.`, 'Muri Safari, ongera ukande “Shyira porogaramu muri telefoni”.'],
+      'and-inapp': ['Uri muri {app}. Porogaramu nk’iyi ntishobora gushyiramo izindi porogaramu.', `Kanda ${igi('dots')} hejuru uhitemo “Open in Chrome” (cyangwa “Open in browser”) — cyangwa ukoreshe buto iri hepfo.`, 'Muri Chrome, ongera ukande “Shyira porogaramu muri telefoni”.'],
+      'and-chrome': [`Kanda ${igi('dots')} hejuru iburyo muri Chrome.`, 'Kanda “Install app” (cyangwa “Add to Home screen”, hanyuma “Install”).', 'Elite Jobs iragaragara hamwe n’izindi porogaramu zawe.'],
+      'samsung': [`Kanda ${igi('menu')} hasi muri Samsung Internet — cyangwa akamenyetso ko gushyiramo ${igi('inst')} aho wandikira aderesi.`, 'Kanda “Add page to”, hanyuma “Home screen”.', 'Kanda “Add”. Elite Jobs iragaragara ku rupapuro rw’ibanze.'],
+      'huawei': [`Kanda ${igi('menu')} cyangwa ${igi('dots')} muri mushakisha.`, 'Kanda “Add to home screen” (kuri telefoni zimwe iri muri “Add to” cyangwa “Share”).', 'Kanda “Add”. Elite Jobs iragaragara ku rupapuro rw’ibanze.'],
+      'and-firefox': [`Kanda ${igi('dots')} muri Firefox.`, 'Kanda “Install” (cyangwa “Add to Home screen”).', 'Kanda “Add”. Elite Jobs iragaragara ku rupapuro rw’ibanze.'],
+      'and-other': [`Fungura menu ya mushakisha yawe — ${igi('dots')} cyangwa ${igi('menu')}.`, 'Kanda “Install app” cyangwa “Add to home screen”.', 'Kanda “Add”. Nta bihari? Fungura uru rupapuro muri Chrome wongere ukande “Shyira porogaramu muri telefoni”.'],
+      'chrome': [`Kanda akamenyetso ko gushyiramo ${igi('inst')} ku iherezo ry’aho wandikira aderesi.`, `Nta kamenyetso? Fungura ${igi('dots')} → “Cast, save and share” → “Install page as app”.`, 'Kanda “Install”. Elite Jobs ifunguka mu idirishya ryayo kandi iguma muri Start, Dock cyangwa mu rutonde rwa porogaramu.'],
+      'edge': [`Kanda akamenyetso ko gushyiramo ${igi('inst')} aho wandikira aderesi.`, `Nta kamenyetso? Fungura ${igi('more')} → “Apps” → “Install this site as an app”.`, 'Kanda “Install”. Elite Jobs ishyirwa muri Start, ushobora no kuyishyira kuri taskbar.'],
+      'mac-safari': [`Hejuru, kanda File → “Add to Dock” ${igi('dock')} (cyangwa Share ${igi('share')} → “Add to Dock”).`, 'Kanda “Add”. Elite Jobs ifunguka muri Dock nk’indi porogaramu ya Mac.', 'Bisaba macOS Sonoma cyangwa nshya. Kuri Mac ishaje, koresha Chrome cyangwa Edge.'],
+      'firefox': ['Firefox kuri mudasobwa ntirashobora gushyiramo imbuga nka porogaramu.', 'Fungura uru rupapuro muri Chrome cyangwa Edge, hanyuma ukande “Shyira porogaramu muri telefoni”.', 'Koporora umurongo uri hepfo kugira ngo uwufungurireyo.']
+    } }
+};
+const insT = () => INS[lang] || INS.en;
+function instShow() { const on = !isInstalled(); $$('[data-install]').forEach(b => b.classList.toggle('on', on)) }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; instShow() });
+addEventListener('appinstalled', () => { deferred = null; try { localStorage.setItem('ej-installed', '1') } catch (e) {} closeInstall(); toast(insT().installed); $$('[data-install]').forEach(b => b.classList.remove('on')) });
+instShow();
+try { navigator.getInstalledRelatedApps && navigator.getInstalledRelatedApps().then(a => { if (a && a.length) { try { localStorage.setItem('ej-installed', '1') } catch (e) {} $$('[data-install]').forEach(b => b.dataset.has = '1') } }).catch(() => {}) } catch (e) {}
+function closeInstall() { const c = $('#ins'); if (!c) return; c.classList.remove('on'); setTimeout(() => c.remove(), 300); document.body.style.overflow = '' }
+async function install() {
+  const T = insT();
+  if (isInstalled()) return toast(T.already);
+  if (!deferred && $('[data-install][data-has]')) return toast(T.already);
+  if (deferred) {   // the browser installs it itself: Chrome, Edge, Samsung, Opera, most Android browsers — on PC it becomes a Start-menu / Dock app
+    const d = deferred; deferred = null; try { await d.prompt(); const c = await d.userChoice; if (c && c.outcome === 'accepted') { toast(T.installing); try { localStorage.setItem('ej-installed', '1') } catch (e) {} } else deferred = d } catch (e) { deferred = null; instCard() } return
+  }
+  instCard();
+}
+function instCard() {
+  const T = insT(), [k, app] = instKind(), steps = (T.s[k] || T.s.chrome).map(x => x.replace('{app}', app && app !== 'this app' ? app : ({ fr: 'cette application', rw: 'iyi porogaramu' }[lang] || 'this app'))), url = location.origin + bare(location.pathname);
+  const btns = [];
+  if (k === 'ios-inapp') btns.push(`<a class="btn btn-p" href="x-safari-${esc(url)}">${esc(T.safari)}</a>`);
+  if (k === 'and-inapp') btns.push(`<a class="btn btn-p" href="intent://${esc(url.replace(/^https?:\/\//, ''))}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end">${esc(T.chrome)}</a>`);
+  if (/inapp|firefox/.test(k)) btns.push(`<button type="button" class="btn btn-g" data-ins-copy>${esc(T.copy)}</button>`);
+  btns.push(`<button type="button" class="btn ${btns.length ? 'btn-g' : 'btn-p'}" data-ins-x>${esc(T.ok)}</button>`);
+  $$('#ins').forEach(x => x.remove());
+  const c = document.createElement('div'); c.id = 'ins'; c.className = 'ins'; c.innerHTML = `<div class="ins-bg" data-ins-x></div><div class="ins-in" role="dialog" aria-modal="true" aria-labelledby="ins-h">
+    <div class="ins-top"><img src="/icons/icon-192.png" alt="" width="64" height="64"><div><h2 id="ins-h">${esc(T.h)}</h2><p>${esc(T.sub)}</p></div></div>
+    <ol class="ins-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    ${/^ios-(safari|other)$/.test(k) ? '<i class="ins-arrow" aria-hidden="true"></i>' : ''}<div class="ins-b">${btns.join('')}</div></div>`;
+  document.body.append(c); document.body.style.overflow = 'hidden'; requestAnimationFrame(() => c.classList.add('on')); buzz(6);
+  setTimeout(() => { const f = $('.ins-b .btn', c); f && f.focus() }, 60);
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-ins-x]')) return closeInstall();
+  const cp = e.target.closest('[data-ins-copy]'); if (cp) { const u = location.origin + bare(location.pathname); try { await navigator.clipboard.writeText(u) } catch (x) { const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select(); try { document.execCommand('copy') } catch (y) {} t.remove() } cp.textContent = '✓ ' + insT().copied; buzz(6) }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInstall() });
 function toast(msg) { $$('.toast').forEach(o => o.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 3200) }
 if ('serviceWorker' in navigator && window.isSecureContext) {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
