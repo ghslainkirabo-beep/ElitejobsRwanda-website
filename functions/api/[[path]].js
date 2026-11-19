@@ -361,10 +361,12 @@ async function checkCode(db, phone, code) {
   if (r.code !== await sha('c:' + phone + String(code || '').replace(/\D/g, ''))) { await db.prepare(`UPDATE smscodes SET tries=tries+1 WHERE phone=?`).bind(phone).run(); return 'That code is not right. Check the SMS and try again.'; }
   await db.prepare(`DELETE FROM smscodes WHERE phone=?`).bind(phone).run(); return '';
 }
-async function startSession(db, uid, extra = {}) {
+// "Keep me signed in": 60 days. Without it the cookie ends when the browser closes, and the server forgets it after 12 hours anyway.
+const keepCookie = (t, keep) => keep === false ? `ejs=${t}; Path=/; HttpOnly; Secure; SameSite=Lax` : cookie(t, 60 * 86400);
+async function startSession(db, uid, extra = {}, keep = true) {
   const t = hex(crypto.getRandomValues(new Uint8Array(32)));
-  await db.batch([db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), uid, now() + 60 * 864e5), db.prepare(`DELETE FROM sessions WHERE exp<?`).bind(now())]);
-  return json({ ok: true, ...extra }, 200, { 'Set-Cookie': cookie(t, 60 * 86400) });
+  await db.batch([db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), uid, now() + (keep === false ? 12 * 36e5 : 60 * 864e5)), db.prepare(`DELETE FROM sessions WHERE exp<?`).bind(now())]);
+  return json({ ok: true, ...extra }, 200, { 'Set-Cookie': keepCookie(t, keep) });
 }
 const PROF = ['email', 'district', 'want', 'skills', 'about', 'gender', 'born', 'edu', 'fields', 'roles', 'shift', 'start', 'exp', 'langs', 'done'];
 const PROF_LONG = { about: 500, skills: 300, roles: 400, fields: 200 };
@@ -400,12 +402,13 @@ async function account(req, db, parts, env) {
   if (act === 'google') {
     if (!env || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return Response.redirect(new URL('/account/', req.url), 302);
     const back = new URL('/api/account/google/back', req.url).href, go = (to, set) => new Response(null, { status: 302, headers: { Location: to, ...(set ? { 'Set-Cookie': set } : {}) } });
+    const url0 = new URL(req.url);
     if (!parts[2]) {
       const st = hex(crypto.getRandomValues(new Uint8Array(16)));
       const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: back, response_type: 'code', scope: 'openid email profile', state: st, prompt: 'select_account' });
-      return go('https://accounts.google.com/o/oauth2/v2/auth?' + q, `ejg=${st}; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+      return go('https://accounts.google.com/o/oauth2/v2/auth?' + q, `ejg=${st}${url0.searchParams.get('r') === '0' ? '.0' : '.1'}; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
     }
-    const url = new URL(req.url), st = url.searchParams.get('state') || '', ck = ((req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejg=([a-f0-9]{32})/) || [])[1];
+    const url = new URL(req.url), st = url.searchParams.get('state') || '', gk = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejg=([a-f0-9]{32})(?:\.([01]))?/) || [], ck = gk[1], gkeep = gk[2] !== '0';
     const clear = 'ejg=; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
     if (!ck || !sameSecret(st, ck) || !url.searchParams.get('code')) return go('/account/?g=fail', clear);
     const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: back, grant_type: 'authorization_code' }) }).catch(() => null);
@@ -421,8 +424,8 @@ async function account(req, db, parts, env) {
       u = { id }; next = '/account/?g=new';
     }
     const t = hex(crypto.getRandomValues(new Uint8Array(32)));
-    await db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), u.id, now() + 60 * 864e5).run();
-    const h = new Headers({ Location: next }); h.append('Set-Cookie', cookie(t, 60 * 86400)); h.append('Set-Cookie', clear);
+    await db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), u.id, now() + (gkeep ? 60 * 864e5 : 12 * 36e5)).run();
+    const h = new Headers({ Location: next }); h.append('Set-Cookie', keepCookie(t, gkeep)); h.append('Set-Cookie', clear);
     return new Response(null, { status: 302, headers: h });
   }
   if (act === 'signup' && m === 'POST') {
@@ -444,7 +447,7 @@ async function account(req, db, parts, env) {
       if (!r.sent && r.wait === 60) return bad('We couldn’t send the email. Check the address and try again.', 502);
       return json({ ok: true, verify: true, via: 'email', to: maskMail(email), phone: nicePhone(phone) });
     }
-    if (!on) return startSession(db, id);                                              // no codes at all yet: the account opens at once
+    if (!on) return startSession(db, id, {}, body.remember !== false);                                              // no codes at all yet: the account opens at once
     await newCode(db, phone, 'signup');
     return json({ ok: true, verify: true, phone: nicePhone(phone) });
   }
@@ -457,7 +460,7 @@ async function account(req, db, parts, env) {
     if (body.password) { const pass = String(body.password); if (pass.length < 6) return bad('Choose a password of at least 6 characters.'); const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
       await db.batch([db.prepare(`UPDATE users SET pass=?,salt=? WHERE id=?`).bind(await pbk(pass, salt), salt, u.id), db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id)]); }
     await db.prepare(why === 'email' || why === 'msignup' ? `UPDATE users SET ok=1 WHERE id=?` : `UPDATE users SET ok=1,vf=1 WHERE id=?`).bind(u.id).run();   // SMS or a code from our office proves the phone; an email code does not
-    return startSession(db, u.id);
+    return startSession(db, u.id, {}, body.remember !== false);
   }
   if (act === 'resend' && m === 'POST') {
     if (!smsOn(env)) {
@@ -494,7 +497,7 @@ async function account(req, db, parts, env) {
     if (!u.ok && mailOn(env)) { const pr = JSON.parse((await db.prepare(`SELECT profile FROM users WHERE id=?`).bind(u.id).first()).profile || '{}');
       if (pr.email) { await mailCode(db, env, phone, pr.email, 'msignup'); return json({ ok: true, verify: true, via: 'email', to: maskMail(pr.email), phone: nicePhone(phone) }); } }
     if (!u.ok) await db.prepare(`UPDATE users SET ok=1 WHERE id=?`).bind(u.id).run();
-    return startSession(db, u.id);
+    return startSession(db, u.id, {}, body.remember !== false);
   }
   if (act === 'logout' && m === 'POST') {
     const c = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejs=([a-f0-9]{64})/); if (c) await db.prepare(`DELETE FROM sessions WHERE k=?`).bind(await sha(c[1])).run();

@@ -373,13 +373,17 @@ function initBuilder(root) {
     pv.style.opacity = m ? 1 : .6; wa.disabled = !m; ml.setAttribute('aria-disabled', String(!m));
     ml.href = m ? `mailto:${S.email}?subject=${encodeURIComponent('Staff request' + (val('biz') ? ' \u2014 ' + val('biz') : ''))}&body=${encodeURIComponent(m)}` : '#';
     $('[data-b-hint]', box).hidden = !!m;
+    keepSoon('emp', () => KEEP.set('emp', { counts, biz: val('biz'), where: val('where'), when: val('when'), notes: val('notes') }));   // the employer's request is kept on this phone until sent
   };
+  { const kd = KEEP.get('emp'); if (kd) { Object.assign(counts, kd.counts || {}); for (const n of ['biz', 'where', 'when', 'notes']) { const el = $(`[name="${n}"]`, box); if (el && kd[n]) el.value = kd[n] }
+      for (const [r, n] of Object.entries(counts)) { const c = $(`[data-count="${CSS.escape(r)}"]`, box); if (c) { c.textContent = n; c.closest('.role-row') && c.closest('.role-row').classList.toggle('on', n > 0) } } } }
   $$('[data-step-role]', box).forEach(b => b.addEventListener('click', () => {
     const r = b.dataset.stepRole; counts[r] = Math.max(0, Math.min(50, (counts[r] || 0) + (+b.dataset.d)));
     $(`[data-count="${CSS.escape(r)}"]`, box).textContent = counts[r]; b.closest('.role-row').classList.toggle('on', counts[r] > 0); buzz(6); render();
   }));
   $$('input,textarea', box).forEach(i => i.addEventListener('input', render));
-  $('[data-send="wa"]', box).addEventListener('click', () => { const m = msg(); if (m) { buzz(10); whatsapp(m) } });
+  $('[data-send="wa"]', box).addEventListener('click', () => { const m = msg(); if (m) { buzz(10); whatsapp(m); setTimeout(() => KEEP.del('emp'), 1500) } });
+  $('[data-send="mail"]', box).addEventListener('click', () => { if (msg()) setTimeout(() => KEEP.del('emp'), 1500) });
   const d = $('[name="when"]', box); d.min = new Date().toISOString().slice(0, 10);
   render();
 }
@@ -997,7 +1001,7 @@ function openApply(p) {
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
   $('[data-ua-done]').hidden = true; $('[data-ua-foot]').hidden = false; $('[data-ua-err]').textContent = p.kind === 'card' && UA_DONE.has(p, p.title) ? (UA_DUP[lang] || UA_DUP.en) : '';
   lastFocus = document.activeElement;
-  const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0); afUrgent() };
+  const show = () => { const u = $('#ua'); u.classList.add('on'); u.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('.pane-l') && ($('.pane-l').style.viewTransitionName = 'none'); setChapter(0); afUrgent(); uaDraftLoad() };
   buzz(10); vt(show);
   setTimeout(() => { const i = $('[data-ua-form] [name="name"]'); i && i.focus() }, 350);
 }
@@ -1012,7 +1016,7 @@ function setChapter(n, back) {
   $$('.ua-ch', f).forEach(c => { const on = +c.dataset.ch === n; c.hidden = !on; c.classList.toggle('back', !!back) });
   $$('[data-ua-step]', f).forEach(li => { const k = +li.dataset.uaStep; li.toggleAttribute('aria-current', k === n); if (k === n) li.setAttribute('aria-current', 'step'); li.classList.toggle('done', k < n) });
   $('[data-ua-back]', f).hidden = n === 0; $('[data-ua-next]', f).hidden = n === 2; $('[data-ua-submit]', f).hidden = n !== 2;
-  $('[data-ua-err]').textContent = ''; $('.ua-body', f).scrollTop = 0;
+  $('[data-ua-err]').textContent = ''; $('.ua-body', f).scrollTop = 0; if (UA.post) keepSoon('ua', uaDraft, 100);
 }
 function checkChapter(n) {
   const f = $('[data-ua-form]'), v = k => (f.elements[k].value || '').trim(), mark = k => { f.elements[k].setAttribute('aria-invalid', 'true'); f.elements[k].focus() };
@@ -1087,7 +1091,7 @@ document.addEventListener('submit', async e => {
     if (j.limit) throw new Error(EJ_LIMIT[lang] || j.error);
     if (j.dup) { UA_DONE.add(UA.post, posValue()); throw new Error(lang === 'en' ? j.error : (UA_DUP[lang] || j.error)) }
     if (!r.ok) throw new Error(j.error || 'The application didn’t go through. Check your connection and try again.');
-    UA_DONE.add(UA.post, posValue());
+    UA_DONE.add(UA.post, posValue()); KEEP.del(uaKey());
     buzz([12, 40, 12, 40, 36]); $('[data-ua-err]').textContent = '';
     $$('.ua-ch', f).forEach(c => c.hidden = true); $('[data-ua-foot]').hidden = true; $('[data-ua-done]').hidden = false;
     $$('[data-ua-step]', f).forEach(li => { li.classList.add('done'); li.removeAttribute('aria-current') });
@@ -1408,15 +1412,18 @@ const acPw = (l, fresh) => `<div class="ac-pwbox"><label class="ac-f2 ac-pw"><in
 const acGo = (k, label) => `<button class="btn btn-p ac-go ${AC.busy === k ? 'is-busy' : ''}" ${AC.busy ? 'disabled' : ''}><span class="ac-gl">${AC.busy === k ? acT({ login: 'busy_in', signup: 'busy_up', verify: 'busy_code', reset: 'busy_code', forgot: 'busy_fg' }[k]) : label}</span><i class="ac-spin" aria-hidden="true"></i>${acTick}</button>`;
 const acErr = () => `<p class="ac-err" role="alert">${AC.err ? `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>${esc(AC.err)}` : ''}</p>${AC.ok ? `<p class="ac-ok">${esc(AC.ok)}</p>` : ''}`;
 const acOtp = () => `<div class="ac-otp" data-otp role="group" aria-label="${acT('otp')}">${[0, 1, 2, 3, 4, 5].map(i => `<input inputmode="numeric" maxlength="1" aria-label="${i + 1}" ${i ? '' : 'autocomplete="one-time-code"'} data-otp-i="${i}">`).join('')}</div><input type="hidden" name="code">`;
-const acFormIn = (err) => `<form data-acf="login" novalidate>${acTel(AC.phone)}${acPw(acT('pass'))}${err ? acErr() : ''}${acGo('login', acT('go_in'))}</form>`;
-const acFormUp = (err) => `<form data-acf="signup" novalidate>${acIn('name', acT('name'), 'text', `autocomplete="name" maxlength="60" required value="${esc(AC.name || '')}"`)}${acTel(AC.phone)}<div class="ac-pwbox">${acIn('email', acT(acMailReq() ? 'email_r' : 'email_o'), 'email', `autocomplete="email" inputmode="email" maxlength="120" value="${esc(AC.email || '')}"`)}<small class="ac-hint">${acT(acMailReq() ? 'email_rh' : 'email_h')}</small></div>${acPw(acT('pw_s'), 1)}${err ? acErr() : ''}${acGo('signup', acT('go_up'))}</form>`;
+// "Keep me signed in": ticked = 60 days on this phone; unticked = signed out when the browser closes (shared or café computers)
+const acKeepMe = () => `<label class="ac-keep"><input type="checkbox" name="remember" ${AC.remember === false ? '' : 'checked'} data-ac-keep><span class="ac-keep-b" aria-hidden="true"></span><span><b>${kpT('keepMe')}</b><small>${kpT('keepMeP')}</small></span></label>`;
+const acLastPh = () => { try { return localStorage.getItem('ej-lastph') || '' } catch (e) { return '' } };
+const acFormIn = (err) => `<form data-acf="login" novalidate>${acTel(AC.phone || acLastPh())}${acPw(acT('pass'))}${acKeepMe()}${err ? acErr() : ''}${acGo('login', acT('go_in'))}</form>`;
+const acFormUp = (err) => `<form data-acf="signup" novalidate>${acIn('name', acT('name'), 'text', `autocomplete="name" maxlength="60" required value="${esc(AC.name || '')}"`)}${acTel(AC.phone)}<div class="ac-pwbox">${acIn('email', acT(acMailReq() ? 'email_r' : 'email_o'), 'email', `autocomplete="email" inputmode="email" maxlength="120" value="${esc(AC.email || '')}"`)}<small class="ac-hint">${acT(acMailReq() ? 'email_rh' : 'email_h')}</small></div>${acPw(acT('pw_s'), 1)}${acKeepMe()}${err ? acErr() : ''}${acGo('signup', acT('go_up'))}</form>`;
 const acMailReq = () => !!(AC.cfg && AC.cfg.mail && !AC.cfg.sms);
 const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=g1" alt="" width="56" height="56">';
 function acAuth() {
   const v = AC.v;
   const tabs = v === 'login' || v === 'signup' ? `<div class="ac-seg" role="tablist" data-v="${v}"><button role="tab" aria-selected="${v === 'login'}" data-ac="login">${acT('in')}</button><button role="tab" aria-selected="${v === 'signup'}" data-ac="signup">${acT('up')}</button></div>` : '';
   const gq = new URLSearchParams(location.search).get('g');
-  const gb = AC.cfg && AC.cfg.google ? `<a class="btn ac-google" href="/api/account/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span></a><p class="ac-or"><span>${onT('or')}</span></p>` : '';
+  const gb = AC.cfg && AC.cfg.google ? `<a class="btn ac-google" href="/api/account/google${AC.remember === false ? '?r=0' : ''}" data-ac-g><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span></a><p class="ac-or"><span>${onT('or')}</span></p>` : '';
   if (gq === 'fail' && !AC.err) AC.err = onT('gfail');
   let f = '';
   if (v === 'login') f = `<h1>${acT('h_in')}</h1><p class="muted">${acT('p_in')}</p>${gb}${acFormIn(1)}<button class="ac-link" data-ac="forgot">${acT('forgot')}</button>`;
@@ -1586,7 +1593,7 @@ function onWire(box) {
     if (a === 'fin') { await onSave(true); const g = box.querySelector('.ac-go'); if (g) { g.classList.add('is-done'); buzz(10); await new Promise(r => setTimeout(r, 450)) } AC.v = 'home'; await acLoad(); scrollTo({ top: 0, behavior: 'smooth' }) }
   });
 }
-function acPaint() { const box = $('[data-acct]'); if (!box || !AC.v) return; box.innerHTML = AC.v === 'home' ? acHome() : AC.v === 'setup' ? acSetup() : AC.v === 'cv' && CVB.d ? cvbView() : AC.v === 'plans' && AC.me ? cpPlansView() : AC.v === 'letter' && AC.me ? clView() : AC.v === 'abroad' && AC.me ? abView() : AC.v === 'prep' && AC.me ? ipView() : acAuth(); if (AC.v === 'letter') clPreview(); box.classList.toggle('is-home', AC.v === 'home' || AC.v === 'cv'); const f = box.querySelector('form input:not([type=hidden])'); if (AC.v !== 'home' && f && !AC.focused) { AC.focused = 1 } }
+function acPaint() { const box = $('[data-acct]'); if (!box || !AC.v) return; box.innerHTML = AC.v === 'home' ? acHome() : AC.v === 'setup' ? acSetup() : AC.v === 'cv' && CVB.d ? cvbView() : AC.v === 'plans' && AC.me ? cpPlansView() : AC.v === 'letter' && AC.me ? clView() : AC.v === 'abroad' && AC.me ? abView() : AC.v === 'prep' && AC.me ? ipView() : acAuth(); if (AC.v === 'letter') clPreview(); acfDraftLoad(box); box.classList.toggle('is-home', AC.v === 'home' || AC.v === 'cv'); const f = box.querySelector('form input:not([type=hidden])'); if (AC.v !== 'home' && f && !AC.focused) { AC.focused = 1 } }
 async function acLoad() { try { AC.me = await acApi('me'); if (!['cv', 'setup', 'plans', 'letter', 'abroad', 'prep'].includes(AC.v)) AC.v = 'home'; acCache({ name: AC.me.user.name, phone: AC.me.user.phone, email: (AC.me.profile || {}).email || '', cv: !!AC.me.user.cv }) } catch (e) { AC.v = AC.v && AC.v !== 'home' ? AC.v : 'login'; if (e.status === 401) acCache(null) } acPaint() }
 function initAccount(root = document) {
   const box = $('[data-acct]', root); if (!box || box.dataset.on) return; box.dataset.on = 1; acReact(box); onWire(box);
@@ -1611,6 +1618,7 @@ function initAccount(root = document) {
   });
   box.addEventListener('submit', async e => {
     const f = e.target.closest('[data-acf]'); if (!f) return; e.preventDefault(); const k = f.dataset.acf, d = Object.fromEntries(new FormData(f));
+    if (f.elements.remember) { d.remember = f.elements.remember.checked; AC.remember = d.remember }
     if (k === 'unlock') { const c = String(d.code || '').replace(/\D/g, ''); AC.lockErr = ''; if (c.length !== 4) { AC.lockErr = acT('lockL'); acPaint(); return acShake(box) }
       try { const r = await fetch('/api/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: AC.me.user.phone, code: c }) }), j = await r.json().catch(() => ({}));
         if (!r.ok) AC.lockErr = j.error || 'Try again in a minute.'; else if (!(j.list || []).length) AC.lockErr = acT('lockNone'); else { AC.unlocked = j.list; buzz(10) } } catch (x) { AC.lockErr = 'You seem to be offline.' }
@@ -1621,11 +1629,11 @@ function initAccount(root = document) {
     AC.err = ''; AC.ok = ''; AC.busy = k; acPaint();
     const done = async () => { const g = box.querySelector('.ac-go.is-busy'); if (g) { g.classList.remove('is-busy'); g.classList.add('is-done'); buzz(10); await new Promise(r => setTimeout(r, 520)) } };
     try {
-      if (k === 'login' || k === 'signup') { const r = await acApi(k, d); await done(); if (r.verify) { AC.phone = r.phone; AC.via = r.via || 'sms'; AC.to = r.to || ''; AC.v = 'verify'; acWait(60) } else { AC.name = ''; AC.email = ''; AC.busy = false; const wasUp = k === 'signup'; await acLoad(); if (wasUp && AC.v === 'home') onStart(0) } }
-      else if (k === 'verify') { await acApi('verify', { phone: AC.phone, code: d.code }); await done(); AC.name = ''; AC.busy = false; await acLoad(); if (AC.v === 'home' && !((AC.me || {}).profile || {}).done) return onStart(0) }
+      if (k === 'login' || k === 'signup') { const r = await acApi(k, d); await done(); if (k === 'signup') KEEP.del('acf:signup'); try { if (d.remember !== false && d.phone) localStorage.setItem('ej-lastph', d.phone); else localStorage.removeItem('ej-lastph') } catch (x) {} if (r.verify) { AC.phone = r.phone; AC.via = r.via || 'sms'; AC.to = r.to || ''; AC.v = 'verify'; acWait(60) } else { AC.name = ''; AC.email = ''; AC.busy = false; const wasUp = k === 'signup'; await acLoad(); if (wasUp && AC.v === 'home') onStart(0) } }
+      else if (k === 'verify') { await acApi('verify', { phone: AC.phone, code: d.code, remember: AC.remember !== false }); await done(); AC.name = ''; AC.busy = false; await acLoad(); if (AC.v === 'home' && !((AC.me || {}).profile || {}).done) return onStart(0) }
       else if (k === 'forgot') { const r = await acApi('forgot', d); await done(); AC.phone = r.phone; AC.v = 'reset'; AC.office = r.office ? { mail: !!r.mail } : null; if (!r.office || r.mail) acWait(60) }
       else if (k === 'reset') { await acApi('verify', { phone: AC.phone, code: d.code, password: d.password }); await done(); AC.busy = false; await acLoad() }
-      else if (k === 'profile') { await acApi('profile', d); await acLoad(); AC.ok = acT('saved') }
+      else if (k === 'profile') { await acApi('profile', d); KEEP.del('acf:profile'); await acLoad(); AC.ok = acT('saved') }
       else if (k === 'addphone') { await acApi('phone', { phone: d.phone }); AC.busy = false; AC.me = await acApi('me'); ON.st = 0; AC.v = 'setup' }
       else if (k === 'delete') { await acApi('delete', d); acCache(null); AC.me = null; AC.v = 'signup' }
       buzz(10);
@@ -1694,13 +1702,18 @@ async function cvbStart(hub, o = {}) {
   const D = AC.me, P = D.profile || {}, u = D.user;
   if (hub && P.hubcv) P.cvd = P.hubcv.d, P.cvt = P.hubcv.tpl, P.cvf = P.hubcv.fin;
   // which CV: one you saved (open it again for free), or a new one (it takes a place in your plan when you download or send it)
-  CVB.id = o.id || (o.fresh ? 'c' + Math.random().toString(36).slice(2, 10) : (P.cvd ? 'legacy' : 'c' + Math.random().toString(36).slice(2, 10))); CVB.kind = 'std';
+  const fr0 = o.fresh && KEEP.get('cvbfresh'), frId = fr0 && KEEP.get('cvb:' + fr0.id) ? fr0.id : '';
+  CVB.id = o.id || (o.fresh ? (frId || 'c' + Math.random().toString(36).slice(2, 10)) : (P.cvd ? 'legacy' : 'c' + Math.random().toString(36).slice(2, 10))); CVB.kind = 'std';
+  if (o.fresh && !frId) KEEP.set('cvbfresh', { id: CVB.id });
   if (o.id) { try { const c = await acApi('cvget?id=' + encodeURIComponent(o.id)); P.cvd = c.d; P.cvt = c.tpl; P.cvf = c.fin; CVB.kind = c.kind || 'std' } catch (e) {} }
   CVB.d = P.cvd ? JSON.parse(JSON.stringify(P.cvd)) : { name: u.name, title: P.want || '', phone: u.phone, email: P.email || '', location: P.district || '', summary: P.about || '', photo: '',
     experience: [{ role: '', org: '', place: '', from: '', to: '', about: '', points: [] }], education: [{ title: '', school: '', from: '', to: '' }], skills: String(P.skills || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 14),
     languages: [{ name: 'Kinyarwanda', level: 'Native' }, { name: 'English', level: 'Good' }], certificates: [], references: [] };
   ['experience', 'education', 'skills', 'languages', 'certificates', 'references'].forEach(k => { if (!Array.isArray(CVB.d[k])) CVB.d[k] = [] });
-  CVB.tpl = P.cvt || 'horizon'; CVB.fin = P.cvf || 'starlight'; CVB.msg = ''; AC.v = 'cv'; acPaint(); window.scrollTo({ top: 0, behavior: 'smooth' }); cvbEngine().then(() => { if (AC.v === 'cv') acPaint(); cvbPreview() }).catch(e => { CVB.msg = e.message; acPaint() });
+  CVB.tpl = P.cvt || 'horizon'; CVB.fin = P.cvf || 'starlight'; CVB.kept = false;
+  { const dr = KEEP.get('cvb:' + CVB.id); if (dr && dr.d) { CVB.d = dr.d; CVB.tpl = dr.tpl || CVB.tpl; CVB.fin = dr.fin || CVB.fin; CVB.kind = dr.kind || CVB.kind; CVB.kept = true } }
+  ['experience', 'education', 'skills', 'languages', 'certificates', 'references'].forEach(k => { if (!Array.isArray(CVB.d[k])) CVB.d[k] = [] });
+  CVB.msg = CVB.kept ? '✓ ' + kpT('cvKept') : ''; AC.v = 'cv'; acPaint(); window.scrollTo({ top: 0, behavior: 'smooth' }); cvbEngine().then(() => { if (AC.v === 'cv') acPaint(); cvbPreview() }).catch(e => { CVB.msg = e.message; acPaint() });
 }
 const cbIn = (path, label, v, x = '') => `<label class="ac-f"><span>${label}</span><input data-cvb="${path}" value="${esc(v || '')}" ${x}></label>`;
 const cbTa = (path, label, v, rows = 3) => `<label class="ac-f ac-wide"><span>${label}</span><textarea data-cvb="${path}" rows="${rows}">${esc(v || '')}</textarea></label>`;
@@ -1764,8 +1777,8 @@ document.addEventListener('click', async e => {
     catch (x) { if (x.status !== 402) throw x; CVB.busy = false; await cpRefresh(); CP.msg = cpS().ended ? cpT('usedUp') : CVB.kind !== 'std' && cpS().left ? cpT('needLv', { p: CVB.kind === 'abroad' ? 'Platinum' : 'Diamond' }) : cpT('needPlan'); AC.v = 'plans'; acPaint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
     const pdf = CVB.kind === 'global' ? txtPdf(cvGlobalBlocks(cvbClean())) : await cvbPdf();
     if (save) { await acApi('cvdata', { id: CVB.id, kind: CVB.kind, d: cvbClean(), tpl: CVB.tpl, fin: CVB.fin }); const fd = new FormData(); fd.append('cv', new File([pdf], cvbName(), { type: 'application/pdf' })); await acApi('cv', fd);
-      AC.me = await acApi('me'); acCache({ name: AC.me.user.name, phone: AC.me.user.phone, email: (AC.me.profile || {}).email || '', cv: !!AC.me.user.cv }); CVB.ok = true; CVB.msg = cbT('done') }
-    else { const u = URL.createObjectURL(pdf), a = document.createElement('a'); a.href = u; a.download = cvbName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); CVB.msg = ''; await cpRefresh() }
+      AC.me = await acApi('me'); acCache({ name: AC.me.user.name, phone: AC.me.user.phone, email: (AC.me.profile || {}).email || '', cv: !!AC.me.user.cv }); cvbDraftDone(); CVB.ok = true; CVB.msg = cbT('done') }
+    else { const u = URL.createObjectURL(pdf), a = document.createElement('a'); a.href = u; a.download = cvbName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); CVB.msg = ''; try { await acApi('cvdata', { id: CVB.id, kind: CVB.kind, d: cvbClean(), tpl: CVB.tpl, fin: CVB.fin, main: false }); cvbDraftDone() } catch (e) {} await cpRefresh() }
     buzz(10);
   } catch (x) { CVB.ok = false; CVB.msg = x.message }
   CVB.busy = false; acPaint(); cvbPreview();
@@ -2055,6 +2068,105 @@ document.addEventListener('input', e => { if (e.target.closest && e.target.close
 document.addEventListener('change', e => { const a = e.target.dataset && e.target.dataset.ab; if (a === undefined) return; let tk = {}; try { tk = JSON.parse(localStorage.getItem('ej-abroad') || '{}') } catch (x) {} tk[a] = e.target.checked; try { localStorage.setItem('ej-abroad', JSON.stringify(tk)) } catch (x) {} e.target.closest('.ab-i').classList.toggle('on', e.target.checked); buzz(4) });
 function clRead() { const f = $('[data-cl-form]'); if (!f) return; ['job', 'co', 'mgr', 'town'].forEach(k => { CL.f[k] = f.elements[k].value.trim() }); CL.text = f.elements.text.value }
 const KLV = { std: 1, abroad: 2, global: 3 };
+// ---------------- drafts: nothing a person types is lost ----------------
+// Every form keeps what was typed, the step reached, and the photos and files added — only on this phone,
+// deleted the moment it is sent (or "Start again" is tapped), and removed by itself after 7 days.
+const DRAFT_DAYS = 7, DRAFT_MS = DRAFT_DAYS * 864e5;
+const FILES = {
+  _db: null,
+  open() { if (!this._db) this._db = new Promise((ok, no) => { try { const r = indexedDB.open('ej-drafts', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) } catch (e) { no(e) } }); return this._db },
+  async run(mode, fn) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('f', mode), q = fn(t.objectStore('f')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error) }) },
+  put(k, v) { return this.run('readwrite', s => s.put({ t: Date.now(), v }, k)).catch(() => {}) },
+  get(k) { return this.run('readonly', s => s.get(k)).then(x => x && Date.now() - x.t < DRAFT_MS ? x.v : null).catch(() => null) },
+  del(k) { return this.run('readwrite', s => s.delete(k)).catch(() => {}) },
+  drop(prefix, all) { return this.run('readwrite', s => { const r = s.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return; if ((all && Date.now() - c.value.t > DRAFT_MS) || (prefix && String(c.key).startsWith(prefix + ':'))) c.delete(); c.continue() } }).catch(() => {}) }
+};
+const KEEP = {
+  get(k) { try { const v = JSON.parse(localStorage.getItem('ej-d:' + k) || 'null'); if (v && Date.now() - v.t < DRAFT_MS) return v.d; if (v) localStorage.removeItem('ej-d:' + k) } catch (e) {} return null },
+  set(k, d) { try { localStorage.setItem('ej-d:' + k, JSON.stringify({ t: Date.now(), d })) } catch (e) {} },
+  del(k) { try { localStorage.removeItem('ej-d:' + k) } catch (e) {} FILES.drop(k) }
+};
+// old drafts go away by themselves
+try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('ej-d:')) KEEP.get(k.slice(5)) } } catch (e) {}
+setTimeout(() => FILES.drop('', true), 4000);
+// save a moment after typing stops, and at once when the page is hidden or closed
+const keepT = {}, keepFn = {};
+const keepSoon = (k, fn, ms = 350) => { clearTimeout(keepT[k]); keepFn[k] = fn; keepT[k] = setTimeout(() => { delete keepFn[k]; fn() }, ms) };
+const keepNow = () => { for (const k of Object.keys(keepFn)) { clearTimeout(keepT[k]); try { keepFn[k]() } catch (e) {} delete keepFn[k] } };
+addEventListener('pagehide', keepNow); document.addEventListener('visibilitychange', () => { if (document.hidden) keepNow() });
+const KP_T = { en: { kept: 'We kept what you typed on this phone.', again: 'Start again', keepMe: 'Keep me signed in on this phone', keepMeP: 'Untick on a shared or café computer.', cvKept: 'We kept your unsaved changes.' },
+  fr: { kept: 'Nous avons gardé ce que vous avez écrit sur ce téléphone.', again: 'Recommencer', keepMe: 'Rester connecté sur ce téléphone', keepMeP: 'Décochez sur un ordinateur partagé ou de cybercafé.', cvKept: 'Nous avons gardé vos changements non enregistrés.' },
+  rw: { kept: 'Twabitse ibyo wanditse kuri iyi telefoni.', again: 'Tangira bushya', keepMe: 'Guma winjiye kuri iyi telefoni', keepMeP: 'Kuramo akamenyetso kuri mudasobwa isangiwe cyangwa iya cyber.', cvKept: 'Twabitse impinduka utabitse.' } };
+const kpT = k => (KP_T[lang] || KP_T.en)[k] || KP_T.en[k];
+
+// ---- the job application form (OA) ----
+const oaKey = () => 'oa:' + String((OA && OA.ctx && (OA.ctx.job || OA.ctx.title)) || 'general').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);
+function oaDraft() { if (!OA || OA.done || OA.busy || OA.noKeep) return; try { if ($('#oa form')) oaRead() } catch (e) {} KEEP.set(oaKey(), { v: OA.v, step: OA.step, title: OA.ctx.title }) }
+async function oaDraftLoad() {
+  const k = oaKey(), dr = KEEP.get(k); if (!dr) return;
+  Object.assign(OA.v, dr.v); OA.step = Math.max(0, Math.min(3, dr.step | 0)); OA.kept = true; oaRender();
+  const [p0, p1, p2, cv, cert] = await Promise.all([0, 1, 2].map(i => FILES.get(k + ':p' + i)).concat([FILES.get(k + ':cv'), FILES.get(k + ':cert')]));
+  if (!OA || oaKey() !== k) return;
+  [p0, p1, p2].forEach((p, i) => { if (p && p.blob && !OA.photos[i]) { OA.photos[i] = { blob: p.blob, url: URL.createObjectURL(p.blob) }; OA.checks[i] = p.ck || { ok: true } } });
+  if (cv && !OA.cv) OA.cv = cv; if (cert && !OA.cert) OA.cert = cert; oaRender();
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#oa')) keepSoon('oa', oaDraft) });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#oa')) keepSoon('oa', oaDraft, 600) });
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-oa-fresh]') || !OA) return;
+  const c = OA.ctx, k = oaKey(); OA.noKeep = true; clearTimeout(keepT.oa); delete keepFn.oa; buzz(6);
+  oaClose(); KEEP.del(k); try { localStorage.removeItem('ej-me2') } catch (x) {} setTimeout(() => openApp(c.kind === 'general' ? '' : c.title, c.kind === 'job' ? undefined : c.kind), 260);
+});
+
+// ---- the urgent job form (UA) ----
+const uaKey = () => 'ua:' + String((UA.post && UA.post.id) || 'x');
+function uaDraft() {
+  const f = $('[data-ua-form]'); if (!f || !UA.post || !$('#ua.on')) return; const vals = {};
+  for (const el of f.elements) { if (!el.name || el.type === 'file' || el.type === 'password' || el.name === 'website') continue; if (el.type === 'radio') { if (el.checked) vals[el.name] = el.value } else if (el.type === 'checkbox') vals[el.name] = el.checked; else vals[el.name] = el.value }
+  KEEP.set(uaKey(), { vals, ch: UA.ch });
+}
+async function uaDraftLoad() {
+  const k = uaKey(), dr = KEEP.get(k), f = $('[data-ua-form]'); if (!dr || !f) return;
+  for (const [n, v] of Object.entries(dr.vals || {})) { const els = f.querySelectorAll(`[name="${CSS.escape(n)}"]`); els.forEach(el => { if (el.type === 'radio') el.checked = el.value === v; else if (el.type === 'checkbox') el.checked = !!v; else if (v && !el.value) el.value = v }) }
+  if (dr.ch) setChapter(Math.min(2, dr.ch | 0));
+  const fs = await Promise.all([0, 1, 2].map(i => FILES.get(k + ':p' + i))), ds = await Promise.all(['cv', 'dip'].map(d => FILES.get(k + ':' + d)));
+  if (uaKey() !== k) return;
+  fs.forEach((b, n) => { if (b && !UA.files[n]) { UA.files[n] = b; const slot = f.querySelector(`[data-file="${n}"]`); const s = slot && slot.closest('.shot'); if (s) { s.classList.add('has'); $('.shot-img', s).style.backgroundImage = `url(${URL.createObjectURL(b)})` } } });
+  ['cv', 'dip'].forEach((d, i) => { const file = ds[i]; if (file && !UA.docs[d]) { UA.docs[d] = file; const box = f.querySelector(`[data-ua-doc="${d}"]`); if (box) { box.classList.add('has'); $('[data-ua-docname]', box).textContent = file.name || 'File' } } });
+  const note = $('[data-ua-err]'); if (note && !note.textContent) { note.textContent = '✓ ' + kpT('kept'); note.classList.add('ua-kept'); setTimeout(() => { if (note.textContent.startsWith('✓')) { note.textContent = ''; note.classList.remove('ua-kept') } }, 5000) }
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('[data-ua-form]')) keepSoon('ua', uaDraft) });
+document.addEventListener('change', async e => {
+  const f = e.target.closest && e.target.closest('[data-ua-form]'); if (!f || !UA.post) return; keepSoon('ua', uaDraft, 500);
+  const fi = e.target.closest('[data-file]'), di = e.target.closest('[data-ua-docin]');
+  if (fi || di) setTimeout(() => { const k = uaKey(); if (fi) { const n = +fi.dataset.file; if (UA.files[n]) FILES.put(k + ':p' + n, UA.files[n]) } if (di) { const d = di.dataset.uaDocin; if (UA.docs[d]) FILES.put(k + ':' + d, UA.docs[d]) } }, 1500);
+});
+
+// ---- the CV maker (CVB) ----
+function cvbDraft() { if (!CVB.d || !CVB.id) return; KEEP.set('cvb:' + CVB.id, { d: CVB.d, tpl: CVB.tpl, fin: CVB.fin, kind: CVB.kind }) }
+function cvbDraftDone() { KEEP.del('cvb:' + CVB.id); const fr = KEEP.get('cvbfresh'); if (fr && fr.id === CVB.id) KEEP.del('cvbfresh'); CVB.kept = false }
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('[data-cvb]') && CVB.d) keepSoon('cvb', cvbDraft) });
+document.addEventListener('click', e => { if (CVB.d && e.target.closest && e.target.closest('[data-acct]') && e.target.closest('button') && AC.v === 'cv') keepSoon('cvb', cvbDraft, 500) });
+
+// ---- the cover letter ----
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('[data-cl-form]')) keepSoon('cl', () => KEEP.set('cl', { f: CL.f, text: CL.text })) });
+{ const kc = KEEP.get('cl'); if (kc) { Object.assign(CL.f, kc.f || {}); CL.text = kc.text || '' } }
+
+// ---- account forms: name and email while signing up, and the profile before it is saved (never passwords or codes) ----
+const ACF_KEEP = { signup: ['name', 'email'], profile: null, addphone: null };
+function acfDraftLoad(box) {
+  for (const f of box.querySelectorAll('[data-acf]')) {
+    const k = f.dataset.acf; if (!(k in ACF_KEEP)) continue; const dr = KEEP.get('acf:' + k); if (!dr) continue;
+    for (const el of f.elements) { if (!el.name || /password|code|otp/i.test(el.name + el.type) || (ACF_KEEP[k] && !ACF_KEEP[k].includes(el.name)) || !(el.name in dr)) continue;
+      if (el.type === 'checkbox') el.checked = !!dr[el.name]; else if (el.type === 'radio') el.checked = el.value === dr[el.name]; else el.value = dr[el.name] }
+  }
+}
+document.addEventListener('change', e => { if (!e.target.matches || !e.target.matches('[data-ac-keep]')) return; AC.remember = e.target.checked; $$('[data-ac-keep]').forEach(x => x.checked = AC.remember); $$('[data-ac-g]').forEach(a => a.href = '/api/account/google' + (AC.remember ? '' : '?r=0')); buzz(4) });
+document.addEventListener('input', e => {
+  const f = e.target.closest && e.target.closest('[data-acf]'); if (!f || !(f.dataset.acf in ACF_KEEP)) return; const k = f.dataset.acf;
+  keepSoon('acf' + k, () => { const v = {}; for (const el of f.elements) { if (!el.name || /password|code|otp/i.test(el.name + el.type) || (ACF_KEEP[k] && !ACF_KEEP[k].includes(el.name))) continue; if (el.type === 'radio') { if (el.checked) v[el.name] = el.value } else v[el.name] = el.type === 'checkbox' ? el.checked : el.value } KEEP.set('acf:' + k, v) });
+});
+
 
 const acHasCv = () => { try { return !!(JSON.parse(localStorage.getItem('ej-acct') || 'null') || {}).cv } catch (e) { return false } };
 
@@ -2520,6 +2632,7 @@ function openApp(title, kind) {
   oaFocus = document.activeElement;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
   try { history.pushState({ oa: 1 }, '') } catch (e) {}
+  oaDraftLoad();
   oaGeo().catch(() => {}).finally(() => { oaRender(); afOpen(); setTimeout(() => { const f = $('#oa input:not([type=hidden]),#oa select'); f && f.focus({ preventScroll: true }) }, 80) });
   oaRender();
 }
@@ -2531,7 +2644,7 @@ function oaClose(fromBack) {
   oaFocus && oaFocus.focus && oaFocus.focus({ preventScroll: true });
 }
 // remember the easy fields on this phone (never the ID number, files or photos)
-function oaKeep() { if (!OA) return; const v = OA.v; try { localStorage.setItem('ej-me2', JSON.stringify({ first: v.first, last: v.last, phone: v.phone, hasWa: v.hasWa, wa: v.wa, email: v.email, gender: v.gender, born: v.born, member: v.member, live_d: v.live_d, live_s: v.live_s, same: v.same, edu: v.edu, school: v.school })) } catch (e) {} }
+function oaKeep() { if (!OA || OA.noKeep) return; oaDraft(); const v = OA.v; try { localStorage.setItem('ej-me2', JSON.stringify({ first: v.first, last: v.last, phone: v.phone, hasWa: v.hasWa, wa: v.wa, email: v.email, gender: v.gender, born: v.born, member: v.member, live_d: v.live_d, live_s: v.live_s, same: v.same, edu: v.edu, school: v.school })) } catch (e) {} }
 const oaAge = b => { if (!/^\d{4}-\d{2}-\d{2}$/.test(b || '')) return 0; return Math.floor((Date.now() - Date.parse(b)) / 31557600000) };
 function oaRender() { oaRender0(); if (OA && OA.filled && OA.step === 0) afBanner($('#oa form'), OA.filled) }
 function oaRender0() {
@@ -2576,7 +2689,7 @@ function oaRender0() {
   f.innerHTML = `<i class="inq-grab" aria-hidden="true"></i><button class="inq-x" type="button" data-oa-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <header class="inq-head"><span class="inq-art" aria-hidden="true">${art}</span><div><small>${esc(c.kind === 'job' ? [c.cat, c.loc].filter(Boolean).join(' · ') : c.kind === 'position' ? (lang === 'rw' ? 'Umwanya' : lang === 'fr' ? 'Poste' : 'Position') : 'Elite Jobs Rwanda')}</small><h2 id="oa-t">${esc(c.kind === 'general' ? T.hg : c.title)}</h2></div></header>
     <ol class="oa-steps" aria-label="Chapters">${T.ch.map((n, i) => `<li class="${i < s ? 'done' : ''}" ${i === s ? 'aria-current="step"' : ''}><span>${i < s ? '✓' : i + 1}</span><b>${esc(n)}</b></li>`).join('')}</ol>
-    <div class="oa-body" data-oa-body>${s === 0 ? oaNeed() : ''}${ch[s]()}</div>
+    <div class="oa-body" data-oa-body>${OA.kept && !OA.done ? `<p class="oa-kept" role="status"><span>✓ ${kpT('kept')}</span><button type="button" class="oa-kept-x" data-oa-fresh>${kpT('again')}</button></p>` : ''}${s === 0 ? oaNeed() : ''}${ch[s]()}</div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="inq-err" data-oa-err role="alert">${esc(OA.err || '')}</p>
     <div class="oa-foot">${s ? `<button type="button" class="btn btn-g" data-oa-back>${T.back}</button>` : '<span></span>'}<button type="submit" class="btn btn-p" ${OA.busy ? 'disabled aria-busy="true"' : ''}>${OA.busy ? SPIN + T.sending : s < 3 ? T.next : T.send}</button></div>`;
@@ -2671,7 +2784,7 @@ async function oaSend() {
     const r = await fetch('/api/inquire', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
     if (j.limit) throw new Error(EJ_LIMIT[lang] || j.error);
     if (!r.ok) throw new Error(j.error || T.err);
-    const d = oaDigits(v.phone); OA.done = { again: !!j.again, nice: '0' + d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) }; OA.busy = false; oaKeep(); buzz([6, 30, 6, 30, 14]); oaSwap();
+    KEEP.del(oaKey()); const d = oaDigits(v.phone); OA.done = { again: !!j.again, nice: '0' + d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) }; OA.busy = false; oaKeep(); buzz([6, 30, 6, 30, 14]); oaSwap();
   } catch (x) { OA.busy = false; OA.err = x.message || T.err; oaRender(); buzz([10, 40, 10]) }
 }
 function oaClick(e) {
@@ -2694,13 +2807,13 @@ async function oaChange(e) {
     if (!ck.ok) { OA.photos[i] = null; OA.checks[i] = { err: phWhy(ck.why) }; buzz([10, 40, 10]); return oaRender() }
     const blob = await shrink(file); if (!blob) { OA.checks[i] = { err: phWhy('read') }; return oaRender() }
     if (OA.photos[i]) URL.revokeObjectURL(OA.photos[i].url);
-    OA.photos[i] = { blob, url: URL.createObjectURL(blob) }; OA.checks[i] = ck; buzz([6, 20, 6]); return oaRender();
+    OA.photos[i] = { blob, url: URL.createObjectURL(blob) }; OA.checks[i] = ck; FILES.put(oaKey() + ':p' + i, { blob, ck }); keepSoon('oa', oaDraft); buzz([6, 20, 6]); return oaRender();
   }
   if (t.dataset.oaDoc && t.files[0]) {
     let file = t.files[0], k = t.dataset.oaDoc;
     if (/^image\//.test(file.type) && file.size > 1.8e6) { const b = await shrink(file); if (b) file = new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) }
     if (!/^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(jpeg|png|webp))$/.test(file.type) || file.size > 1.9e6) { OA.err = lang === 'rw' ? 'Koresha PDF, Word cyangwa ifoto itarenze 1.9 MB.' : lang === 'fr' ? 'Utilisez un PDF, Word ou une photo de 1,9 Mo maximum.' : 'Use a PDF, Word file or photo up to 1.9 MB.'; buzz([10, 40, 10]); return oaRender() }
-    OA[k] = { blob: file, name: file.name.slice(0, 80) }; OA.err = ''; buzz(6); return oaRender();
+    OA[k] = { blob: file, name: file.name.slice(0, 80) }; FILES.put(oaKey() + ':' + k, OA[k]); OA.err = ''; buzz(6); return oaRender();
   }
 }
 addEventListener('popstate', () => { const el = $('#oa'); if (oaBack || (el && el.classList.contains('on'))) window.__usPop = true; oaBack = false; oaClose(true) });
