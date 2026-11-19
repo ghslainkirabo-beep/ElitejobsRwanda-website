@@ -86,7 +86,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <script>try{var t=localStorage.getItem('ej-mode');document.documentElement.dataset.theme=t==='dark'?'dark':'light';if(t==='dark'){var m=document.querySelector('[data-theme-color]');if(m)m.content='#0B1120'}}catch(e){document.documentElement.dataset.theme='light'}(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);d.dataset.os=ios?'ios':/Android/.test(u)?'android':/Mac/.test(u)?'mac':/Windows/.test(u)?'win':'other';try{if(/^\\/((rw|fr)\\/)?$/.test(location.pathname)&&!sessionStorage.getItem('ej-intro')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro')}catch(e){}})()</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body class="${bodyClass || ''}">${pageId === 'home' ? introMarkup() : ''}
+<body class="${bodyClass || ''}"><!--email_off-->${pageId === 'home' ? introMarkup() : ''}
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
   <a class="brand" href="/"><img src="/img/logo.svg?v=g1" alt="" width="34" height="34"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a><span class="nav-title" aria-hidden="true"></span>
@@ -195,7 +195,7 @@ ${body}
 </div></div>
 <script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
 <script src="/app.${VERSION}.js?v=${VERSION}" defer></script>
-</body>
+<!--/email_off--></body>
 </html>`;
 }
 
