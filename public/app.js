@@ -2326,11 +2326,11 @@ async function initAbroad(root) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
-  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); w.dataset.on = sw.dataset.sw; w.classList.add('moving'); setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
-  const go = e.target.closest('a[href^="#ab-"]'); if (go) { e.preventDefault(); const t = $(go.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
+  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); w.dataset.on = sw.dataset.sw; w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
+  const jump = e.target.closest('a[href^="#ab-"]'); if (jump) { e.preventDefault(); const t = $(jump.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
     const land = smooth => { const y = t.getBoundingClientRect().top + scrollY - 80; scrollTo({ top: Math.max(0, y), behavior: smooth && !reduce ? 'smooth' : 'auto' }) };
     land(true); [700, 1400].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 80) > 40) land(false) }, ms));
-    try { history.replaceState(history.state, '', location.pathname + go.getAttribute('href')) } catch (x) {} if (go.getAttribute('href') === '#ab-ask') setTimeout(() => { const f = $('[data-ab-ask] select'); f && f.focus({ preventScroll: true }) }, 1500); return }
+    try { history.replaceState(history.state, '', location.pathname + jump.getAttribute('href')) } catch (x) {} if (jump.getAttribute('href') === '#ab-ask') setTimeout(() => { const f = $('[data-ab-ask] select'); f && f.focus({ preventScroll: true }) }, 1500); return }
   const dc = e.target.closest('[data-ab-d]'); if (dc) { const k = dc.dataset.abD, box = $('[data-abroad]'); buzz(6);
     if (ABR.some(p => p.country === k)) { abPick = k; vt(() => abPaint(box)); $('#ab-jobs').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) }
     else { const sel = $('[data-ab-sel]', box); if (sel) sel.value = k; $('#ab-ask').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); setTimeout(() => { const w = $('[data-ab-ask] [name=w]'); w && w.focus({ preventScroll: true }) }, 600) } return }
@@ -2380,18 +2380,31 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
 })();
 // the flight: a small plane takes off from Rwanda, climbs over the switch leaving a contrail, and lands on Abroad — and flies home the other way
 function abFly(w, to) {
-  if (reduce) return; const r = w.getBoundingClientRect(), half = (r.width - 6) / 2, h = r.height, y = h / 2, a = 3 + half / 2, b = 3 + half * 1.5, home = to === 'rw';
-  const x0 = home ? b : a, x1 = home ? a : b, lift = Math.max(10, h * .42), d = `M${x0} ${y} C ${x0 + (x1 - x0) * .3} ${y}, ${x0 + (x1 - x0) * .45} ${y - lift}, ${(x0 + x1) / 2} ${y - lift} S ${x1 - (x1 - x0) * .15} ${y}, ${x1} ${y}`;
-  $$('.ab-fly', w).forEach(n => n.remove());
+  if (reduce) return;
+  const r = w.getBoundingClientRect(), half = (r.width - 6) / 2, h = r.height, y = h / 2, a = 3 + half / 2, b = 3 + half * 1.5, home = to === 'rw';
+  const x0 = home ? b : a, x1 = home ? a : b, lift = Math.max(9, h * .4), d = `M${x0} ${y} C ${x0 + (x1 - x0) * .3} ${y}, ${x0 + (x1 - x0) * .45} ${y - lift}, ${(x0 + x1) / 2} ${y - lift} S ${x1 - (x1 - x0) * .15} ${y}, ${x1} ${y}`;
+  $$('.ab-fly', w).forEach(n => n.remove()); (w.__anims || []).forEach(x => x.cancel());
   const f = document.createElement('span'); f.className = 'ab-fly'; f.setAttribute('aria-hidden', 'true');
-  f.innerHTML = `<svg class="ab-trail" viewBox="0 0 ${r.width} ${h}" width="${r.width}" height="${h}"><path d="${d}" pathLength="100"/></svg><span class="ab-pl" style="offset-path:path('${d}')"><svg viewBox="0 0 24 24"><path transform="rotate(90 12 12)" fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>`;
-  w.append(f); w.classList.add('flying', 'air'); buzz([2, 60, 3, 380, 6]);
-  const pl = $('.ab-pl', f), done = () => { w.classList.remove('air'); setTimeout(() => { f.remove(); w.classList.remove('flying') }, 500) };   // the thumb turns solid the moment the plane lands
-  pl.addEventListener('animationend', done, { once: true }); setTimeout(() => { if (f.isConnected && w.classList.contains('air') && !document.getAnimations().some(x => x.effect && x.effect.target === pl)) done() }, 1600);
+  f.innerHTML = `<svg class="ab-trail" viewBox="0 0 ${r.width} ${h}" width="${r.width}" height="${h}"><g><path d="${d}"/></g></svg><span class="ab-pl"><svg viewBox="0 0 24 24"><path transform="rotate(90 12 12)" fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>`;
+  w.append(f); w.classList.add('flying', 'air'); buzz(4);
+  // the plane moves on the graphics chip: its path is turned into transform keyframes, so it stays smooth while the new page is drawn
+  // the route as two curves, worked out with plain maths (no waiting on the page)
+  const P = [[x0, y], [x0 + (x1 - x0) * .3, y], [x0 + (x1 - x0) * .45, y - lift], [(x0 + x1) / 2, y - lift]], P2 = [P[3], [2 * P[3][0] - P[2][0], 2 * P[3][1] - P[2][1]], [x1 - (x1 - x0) * .15, y], [x1, y]];
+  const bz = (Q, t) => { const u = 1 - t; return [0, 1].map(i => u * u * u * Q[0][i] + 3 * u * u * t * Q[1][i] + 3 * u * t * t * Q[2][i] + t * t * t * Q[3][i]) }, at = e => e < .5 ? bz(P, e * 2) : bz(P2, (e - .5) * 2);
+  const N = 30, K = [], T = 520;
+  for (let k = 0; k <= N; k++) { const t = k / N, e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, p = at(e), q = at(Math.min(1, e + .01)), ang = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI, sc = .6 + Math.sin(Math.PI * t) * .55;
+    K.push({ transform: `translate(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px) rotate(${(k === N ? (home ? 180 : 0) : ang).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: t < .08 ? t / .08 : t > .9 ? (1 - t) / .1 : 1 }) }
+  const g = $('g', f), A = [$('.ab-pl', f).animate(K, { duration: T, easing: 'linear', fill: 'forwards' }),
+    g.animate([{ transform: 'scaleX(0)', opacity: .9 }, { transform: 'scaleX(1)', opacity: .8, offset: .7 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: T + 200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })];
+  g.style.transformOrigin = `${x0}px ${y}px`; w.__anims = A;
+  A[0].finished.then(() => { w.classList.remove('air'); buzz(6); setTimeout(() => { f.remove(); w.classList.remove('flying') }, 420) }).catch(() => {});
 }
+// open the other side ahead of time, so the switch never waits for the network
+function abPrefetch() { const o = $('[data-ab-sw] [data-sw]:not([aria-current])'); if (!o) return; const go = () => fetchPage(o.href).catch(() => {}); 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1500) }
 function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
+  setTimeout(abPrefetch, 1200);
   $$('[data-ab-sw]').forEach(w => { const ab = p.startsWith('/abroad/'); w.dataset.on = ab ? 'ab' : 'rw'; $$('[data-sw]', w).forEach(o => (o.dataset.sw === 'ab') === ab ? o.setAttribute('aria-current', 'page') : o.removeAttribute('aria-current')) });
 }
 
