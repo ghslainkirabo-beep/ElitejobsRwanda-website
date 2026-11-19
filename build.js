@@ -926,7 +926,7 @@ for (const L of ['rw', 'fr']) for (const u of urls) {
 }
 const allUrls = [...urls, ...urls.map(u => '/rw' + u), ...urls.map(u => '/fr' + u)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-urgent.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nDisallow: /cdn-cgi/\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-urgent.xml\n`);
 
 // installable app
 write('manifest.webmanifest', JSON.stringify({
