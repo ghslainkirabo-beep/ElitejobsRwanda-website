@@ -679,28 +679,53 @@ function savedPage() {
   return page({ pageId: 'saved', canonical: '/saved/', title: `Saved — ${site.name}`, desc: 'Jobs, fields and kinds of work you saved on this device.', body, noindex: true });
 }
 function abroadPage() {
-  // the Abroad page: the jobs the office posts in the Hub with a country other than Rwanda. The list is filled live by app.js.
+  // the Abroad page: the jobs the office posts in the Hub with a country other than Rwanda. Lists, clocks and the checklist are filled live by app.js.
+  const step = (h, p, k) => `<li><b data-i18n="ab.s${k}">${h}</b><span data-i18n="ab.s${k}p">${p}</span></li>`;
   const body = `<section class="ab-page" data-abroad aria-labelledby="ab-h"><div class="wrap">
   <div class="ab-hero"><svg class="ab-map" data-ab-map viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
     <h1 id="ab-h" data-i18n="ab.h">Work abroad.</h1>
     <p data-i18n="ab.p">Jobs outside Rwanda, posted by our team in Kigali. Apply the same simple way — a person from our team calls you back.</p>
-    <span class="ab-live" data-ab-live hidden><i aria-hidden="true"></i><span></span></span></div>
+    <span class="ab-live" data-ab-live hidden><i aria-hidden="true"></i><span></span></span>
+    <div class="ab-cta"><a class="btn ab-b1" href="#ab-jobs" data-i18n="ab.c1">See jobs abroad</a><a class="btn ab-b2" href="#ab-ask" data-i18n="ab.c2">Tell us where you want to work</a></div></div>
+
+  <div id="ab-jobs" class="ab-anchor"></div>
+  <div class="ab-head"><div><h2 class="ab-h2" data-i18n="ab.now">Hiring abroad now</h2><p class="ab-sub" data-i18n="ab.nowp">Each job is a ticket: where it is, what it pays and when it closes. Tap one to read all of it before you apply.</p></div></div>
   <div class="ab-chips" data-ab-chips role="toolbar" aria-label="Countries" hidden></div>
-  <h2 class="ab-h2" data-i18n="ab.now">Hiring abroad now</h2><p class="ab-sub" data-i18n="ab.nowp">Tap a job to read all of it before you apply.</p>
-  <div class="ab-list" data-ab-list hidden></div>
-  <div class="ab-empty" data-ab-empty hidden><div><h3 data-i18n="ab.none">No jobs abroad are open right now.</h3><p data-i18n="ab.nonep">New jobs abroad appear here first. Tell us where you would like to work and we will contact you when a job there opens.</p></div>
-    <form class="ab-ask" data-ab-ask novalidate><label><span data-i18n="ab.where">Where would you like to work?</span><select name="c" data-ab-sel required></select></label>
+  <div class="ab-passes" data-ab-list hidden></div>
+  <div class="ab-none" data-ab-empty hidden><b data-i18n="ab.none">No jobs abroad are open right now.</b> <span data-i18n="ab.nonep2">New jobs abroad appear here first. Tell us below where you would like to work, and we call you when a job there opens.</span></div>
+
+  <h2 class="ab-h2" data-i18n="ab.where2">Where you could work</h2><p class="ab-sub" data-i18n="ab.where2p">The time there right now, the money you are paid in and the language at work. Tap a country to see its jobs.</p>
+  <div class="ab-dest" data-ab-dest></div>
+
+  <h2 class="ab-h2" data-i18n="ab.how">How it works</h2><p class="ab-sub" data-i18n="ab.howp">The same steps as a job in Kigali — with more to prepare before you fly.</p>
+  <ol class="ab-steps">${step('Apply here', 'Choose a job abroad and send the short form, with your photos.', 1)}${step('We call you', 'A person from our team calls you to talk about the job and the country.', 2)}${step('Interview', 'Come for your interview at our office, BK Arena, Kigali.', 3)}${step('Get your papers ready', 'Passport, criminal record certificate, medical check — the list is below.', 4)}${step('Read your contract, then travel', 'Pay, hours, housing and the ticket written down in a language you understand.', 5)}</ol>
+
+  <h2 class="ab-h2" data-i18n="ab.real">A real offer or a fake one?</h2><p class="ab-sub" data-i18n="ab.realp">Most job offers abroad are real. These are the signs that tell them apart.</p>
+  <div class="ab-vs"><div class="ab-ok"><h3 data-i18n="ab.okh">A real offer</h3><ul>
+    <li data-i18n="ab.ok1">A written contract before you travel, in a language you understand</li><li data-i18n="ab.ok2">The employer’s full name and address, which you can check</li><li data-i18n="ab.ok3">Pay, hours, housing and the ticket written down</li><li data-i18n="ab.ok4">A work visa — not a tourist visa — for a job</li><li data-i18n="ab.ok5">You keep your own passport</li></ul></div>
+  <div class="ab-no"><h3 data-i18n="ab.noh">Warning signs</h3><ul>
+    <li data-i18n="ab.no1">Someone asks you for money to get you the job</li><li data-i18n="ab.no2">Only promises — no contract</li><li data-i18n="ab.no3">You are told to travel on a tourist visa and “sort out the work there”</li><li data-i18n="ab.no4">Pay that seems too good, and pressure to leave fast</li><li data-i18n="ab.no5">Someone wants to keep your passport</li></ul></div></div>
+  <p class="ab-safe" data-ab-warn></p>
+
+  <h2 class="ab-h2" data-i18n="ab.ready">Before you go</h2><p class="ab-sub" data-i18n="ab.readyp2">Tick each one when it is ready. Your ticks stay on this phone.</p>
+  <div class="ab-prog" data-ab-prog><span><i></i></span><b></b></div>
+  <ol class="ab-ready" data-ab-ready></ol>
+
+  <div id="ab-ask" class="ab-anchor"></div>
+  <div class="ab-ask-box"><div><h2 class="ab-h2" data-i18n="ab.askh">Tell us where you want to work</h2><p data-i18n="ab.nonep">New jobs abroad appear here first. Tell us where you would like to work and we will contact you when a job there opens.</p></div>
+    <div><form class="ab-ask" data-ab-ask novalidate><label><span data-i18n="ab.where">Where would you like to work?</span><select name="c" data-ab-sel required></select></label>
     <label><span data-i18n="ab.what">The work you do</span><input name="w" maxlength="60" placeholder="Waiter, driver, caregiver…" required></label>
     <label><span data-i18n="ab.name">First and last name</span><input name="n" maxlength="60" autocomplete="name" required></label>
     <label><span data-i18n="ab.phone">Phone number</span><input name="p" type="tel" inputmode="tel" autocomplete="tel" placeholder="0788 123 456" required></label>
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
     <p class="ab-err" data-ab-err role="alert"></p>
     <button class="btn btn-p" type="submit"><span data-i18n="ab.send">Send to our team</span></button></form>
-    <div class="ab-sent" data-ab-sent hidden></div></div>
-  <h2 class="ab-h2" data-i18n="ab.ready">Before you go</h2><p class="ab-sub" data-i18n="ab.readyp">What every person going to work abroad should have ready.</p>
-  <div class="ab-ready" data-ab-ready></div>
+    <div class="ab-sent" data-ab-sent hidden></div></div></div>
+
+  <div class="ab-emp"><div><h2 class="ab-h2" data-i18n="ab.emph">Hiring from Rwanda?</h2><p data-i18n="ab.empp">Employers and agencies abroad: tell us the jobs, the country and how many people you need. We find, check and interview candidates in Kigali.</p></div>
+    <div class="ab-emp-b"><a class="btn btn-p" href="mailto:${site.email}?subject=${encodeURIComponent('Hiring from Rwanda')}">${I.mail}<span data-i18n="ab.empm">Email us</span></a><a class="btn btn-g" href="tel:${site.phones[0].raw}">${site.phones[0].display}</a></div></div>
 </div></section>`;
-  return page({ pageId: 'abroad', canonical: '/abroad/', title: `Jobs abroad — ${site.name}`, desc: 'Jobs outside Rwanda posted by Elite Jobs Rwanda: the country, the city, the pay in local money, and how to apply. Plus what to have ready before you travel.', body });
+  return page({ pageId: 'abroad', canonical: '/abroad/', title: `Jobs abroad — ${site.name}`, desc: 'Jobs outside Rwanda posted by Elite Jobs Rwanda: the country, the city, the pay in local money and how to apply — plus how to tell a real offer from a fake one, and what to have ready before you travel.', body });
 }
 function accountPage() {
   const body = `<section class="sec ac-page" aria-label="My account"><div class="wrap ac-wrap" data-acct><noscript><p>Turn on JavaScript to use your account.</p></noscript><div class="ac-load" aria-hidden="true"></div></div></section>`;
