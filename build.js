@@ -560,7 +560,7 @@ function jobPage(j) {
     responsibilities: G.responsibilities.join('; '), skills: G.skills.join(', '), qualifications: G.qualifications,
     datePosted: posted, validThrough: until + 'T23:59:59+02:00', industry: catName(j.category),
     hiringOrganization: { '@type': 'Organization', name: site.name, sameAs: site.url, logo: site.url + '/icons/icon-512.png' },
-    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.location || 'Kigali', addressCountry: 'RW' } },
+    jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.location || 'Kigali', ...((j.location || 'Kigali') === 'Kigali' ? { addressRegion: 'Kigali City' } : {}), addressCountry: 'RW' } },
     identifier: { '@type': 'PropertyValue', name: site.name, value: j.id }
   };
   if (j.employmentType) ld.employmentType = j.employmentType;
