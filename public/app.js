@@ -2326,7 +2326,7 @@ async function initAbroad(root) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
-  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); w.dataset.on = sw.dataset.sw; w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
+  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } navZone(sw.dataset.sw, sw); abFly(w, sw.dataset.sw); w.dataset.on = sw.dataset.sw; w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
   const jump = e.target.closest('a[href^="#ab-"]'); if (jump) { e.preventDefault(); const t = $(jump.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
     const land = smooth => { const y = t.getBoundingClientRect().top + scrollY - 80; scrollTo({ top: Math.max(0, y), behavior: smooth && !reduce ? 'smooth' : 'auto' }) };
     land(true); [700, 1400].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 80) > 40) land(false) }, ms));
@@ -2364,12 +2364,13 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
     if (!D.moved) { D.moved = true; D.w.classList.add('drag'); try { D.w.setPointerCapture(e.pointerId) } catch (x) {} }
     const x = Math.max(-8, Math.min(D.half + 8, D.from + dx)), over = x > D.half / 2;   // a little rubber band past each end
     D.th.style.transition = 'none'; D.th.style.transform = `translateX(${x}px)`;
+    const nv = $('.nav-in'); if (nv) { if (!D.nz) { D.nz = 1; navZoneOrigin(nv, D.w); nv.classList.add('nz-drag') } const z = Math.max(0, Math.min(1, x / D.half)); nv.style.setProperty('--nz', z.toFixed(3)); navLit(nv, z, false) }
     const k = over ? 'ab' : 'rw'; if (D.hover !== k) { D.hover = k; D.w.dataset.hov = k; buzz(4) }
   }, { passive: true });
   const up = e => {
     if (!D || (e.pointerId !== undefined && e.pointerId !== D.id)) return; const d = D; D = null; d.w.classList.remove('press'); delete d.w.dataset.hov;
     if (!d.moved) return;                                          // a plain tap: the link's own click does the work
-    const x = parseFloat((d.th.style.transform.match(/-?[\d.]+/) || [0])[0]); d.th.style.transition = ''; d.th.style.transform = ''; d.w.classList.remove('drag');
+    const x = parseFloat((d.th.style.transform.match(/-?[\d.]+/) || [0])[0]); d.th.style.transition = ''; d.th.style.transform = ''; d.w.classList.remove('drag'); const nv = $('.nav-in'); if (nv) { nv.classList.remove('nz-drag'); if ((x > d.half / 2 ? 'ab' : 'rw') === d.w.dataset.on) navZone(d.w.dataset.on) }
     d.w.__noclick = Date.now(); side(d.w, x > d.half / 2 ? 'ab' : 'rw', 'drag');
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -2378,7 +2379,24 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
   document.addEventListener('keydown', e => { const w = e.target.closest && e.target.closest('[data-ab-sw]'); if (!w) return;
     if (e.key === 'ArrowRight' && w.dataset.on !== 'ab') { e.preventDefault(); side(w, 'ab') } else if (e.key === 'ArrowLeft' && w.dataset.on !== 'rw') { e.preventDefault(); side(w, 'rw') } });
 })();
+function navZoneOrigin(n, w) { const o = $('[data-sw="ab"]', w); if (!o) return; const a = n.getBoundingClientRect(), b = o.getBoundingClientRect(); n.style.setProperty('--sx', (b.left + b.width / 2 - a.left).toFixed(1) + 'px') }
 // the flight: a small plane takes off from Rwanda, climbs over the switch leaving a contrail, and lands on Abroad — and flies home the other way
+// the whole navbar follows the switch: a deep-green "abroad" sky spreads across it from the side you go to, and folds back home the other way
+function navZone(k, o, now) {
+  const n = $('.nav-in'); if (!n) return; n.__zt = Date.now();
+  if (o) { const a = n.getBoundingClientRect(), b = o.getBoundingClientRect(); if (a.width) n.style.setProperty('--sx', (b.left + b.width / 2 - a.left).toFixed(1) + 'px') }
+  if (now) { n.classList.add('nz-now'); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('nz-now'))) }
+  n.style.setProperty('--nz', k === 'ab' ? 1 : 0); k === 'ab' ? (n.dataset.zone = 'ab') : delete n.dataset.zone; navLit(n, k === 'ab' ? 1 : 0, !now && !reduce);
+}
+// each word turns white exactly when the green reaches it (and dark again when it leaves), so nothing is ever dark on dark
+const navInv = (() => { const bz = (p, q, t) => 3 * p * (1 - t) * (1 - t) * t + 3 * q * (1 - t) * t * t + t * t * t, P = []; for (let i = 0; i <= 120; i++) { const t = i / 120; P.push([bz(.62, .22, t), bz(0, 1, t)]) } return y => { for (const [x, v] of P) if (v >= y) return x; return 1 } })();
+function navLit(n, nz, anim) {
+  n.classList.add('nz-js');
+  const a = n.getBoundingClientRect(); if (!a.width) return; const sx = parseFloat(n.style.getPropertyValue('--sx')) || a.width * .92, R = 1.6 * Math.hypot(a.width, a.height) / Math.SQRT2;
+  $$('.brand,.nav-links a,.icon-btn,.lang', n).forEach(e => { const b = e.getBoundingClientRect(); if (!b.width) { e.style.transitionDelay = '0s'; e.classList.toggle('lit', nz >= .5); return } const f = Math.min(1, Math.abs(b.left + b.width / 2 - a.left - sx) / R);
+    if (anim) { e.style.transitionDelay = Math.max(0, navInv(nz ? f : 1 - f) * .7 - (nz ? .09 : .03)).toFixed(3) + 's'; e.classList.toggle('lit', !!nz) }
+    else { e.style.transitionDelay = '0s'; e.classList.toggle('lit', f < nz) } });
+}
 function abFly(w, to) {
   if (reduce) return;
   const r = w.getBoundingClientRect(), half = (r.width - 6) / 2, h = r.height, y = h / 2, a = 3 + half / 2, b = 3 + half * 1.5, home = to === 'rw';
@@ -2405,7 +2423,7 @@ function markNav() {
   const p = bare(location.pathname);
   $$('.nav-links a').forEach(a => { const h = bare(a.pathname); (h !== '/' && p.startsWith(h)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
   setTimeout(abPrefetch, 1200);
-  $$('[data-ab-sw]').forEach(w => { const ab = p.startsWith('/abroad/'); w.dataset.on = ab ? 'ab' : 'rw'; $$('[data-sw]', w).forEach(o => (o.dataset.sw === 'ab') === ab ? o.setAttribute('aria-current', 'page') : o.removeAttribute('aria-current')) });
+  $$('[data-ab-sw]').forEach(w => { const ab = p.startsWith('/abroad/'); w.dataset.on = ab ? 'ab' : 'rw'; const nz = $('.nav-in'); if (nz && (nz.dataset.zone === 'ab') !== ab) navZone(ab ? 'ab' : 'rw', $(`[data-sw="${ab ? 'ab' : 'rw'}"]`, w)); else if (nz && !(Date.now() - (nz.__zt || 0) < 1200)) navLit(nz, ab ? 1 : 0, false); $$('[data-sw]', w).forEach(o => (o.dataset.sw === 'ab') === ab ? o.setAttribute('aria-current', 'page') : o.removeAttribute('aria-current')) });
 }
 
 // ---------------- app-like navigation (SPA) with magic move ----------------

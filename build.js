@@ -88,7 +88,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 </head>
 <body class="${bodyClass || ''}"><!--email_off-->${pageId === 'home' ? introMarkup() : ''}
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-<header class="nav"><div class="nav-in">
+<header class="nav"><div class="nav-in"${pageId === 'abroad' ? ' data-zone="ab" style="--nz:1"' : ''}>
   <a class="brand" href="/"><img src="/img/logo.svg?v=g1" alt="" width="34" height="34"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a><span class="nav-title" aria-hidden="true"></span>
   <nav class="nav-links" aria-label="Main">
     <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
