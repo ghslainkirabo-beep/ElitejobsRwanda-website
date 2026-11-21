@@ -3423,13 +3423,13 @@ html[lang=rw] .ab-sw{--w:40px}html[lang=rw] .ab-o .ab-t{position:absolute;width:
 .offx-in>.offx-st{margin-top:24px}
 
 /* ===== Switch, refined (Apple proportions): 34px tall, quieter type, smaller marks ===== */
-.nav .ab-sw{--w:86px;height:34px;padding:3px}
+.nav .ab-sw{--w:98px;height:34px;padding:3px}
 .nav .ab-th{top:3px;left:3px;height:28px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 3px 8px -2px rgba(0,0,0,.25)}
 .nav .ab-o{font-size:13px;font-weight:600;gap:6px;letter-spacing:0}
 .nav .ab-sw .ab-globe{width:16px;height:16px}.nav .ab-sw .ab-globe svg{width:15px;height:15px}
 .nav .ab-o .ab-rw,.nav .ab-o .ab-rw img{width:16px;height:16px}
 .nav .ab-pl{width:16px;height:16px;margin:-8px 0 0 -8px}
-html[lang=fr] .nav .ab-sw{--w:96px}
+html[lang=fr] .nav .ab-sw{--w:106px}
 @media (max-width:1320px){.nav .ab-sw,html[lang=fr] .nav .ab-sw{--w:34px}}
 html[lang=rw] .nav .ab-sw{--w:34px}
 
