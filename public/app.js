@@ -9,7 +9,19 @@ const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { r
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // a page or sheet change with the smooth transition; an interrupted transition is ignored quietly
 const vt = fn => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn(); try { const t = document.startViewTransition(fn); [t.ready, t.finished, t.updateCallbackDone].forEach(x => x && x.catch(() => {})) } catch (e) { fn() } };
-const buzz = (p = 8) => { try { const ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return; navigator.vibrate && navigator.vibrate(p) } catch (e) {} }; // only after the visitor has touched the page
+// ---- haptics: Android/Huawei vibrate fully; iPhone (iOS 18+) gets real taptic ticks through a hidden native switch; anyone can turn it off ----
+const HX = (() => {
+  let on = true; try { on = localStorage.getItem('ej-haptics') !== 'off' } catch (e) {}
+  const touch = matchMedia('(pointer:coarse)').matches, canVib = typeof navigator.vibrate === 'function';
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let lb = null; const mk = () => { if (lb || !document.body) return lb; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.id = 'ej-hx'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true');
+    lb = document.createElement('label'); lb.htmlFor = 'ej-hx'; lb.setAttribute('aria-hidden', 'true'); [i, lb].forEach(x => { x.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none' }); document.body.append(i, lb); return lb };
+  return { touch, ios, canVib, get on() { return on }, kind: touch ? (canVib ? 'vib' : ios ? 'ios' : '') : '',
+    set(v) { on = !!v; try { localStorage.setItem('ej-haptics', on ? 'on' : 'off') } catch (e) {} },
+    play(p = 8) { if (!on || !touch) return; const ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return;
+      try { if (canVib) return navigator.vibrate(p); if (ios && mk()) { const n = Array.isArray(p) ? Math.min(3, Math.ceil(p.length / 2)) : 1; lb.click(); for (let k = 1; k < n; k++) setTimeout(() => lb.click(), k * 95) } } catch (e) {} } };
+})();
+const buzz = (p = 8) => HX.play(p); // only after the visitor has touched the page
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------------- languages: English first; Kinyarwanda and French ----------------
@@ -180,7 +192,7 @@ function toggleSave(btn) {
   else if (id.startsWith('f:')) { const h = $('.kf-title'); name = h ? h.textContent : 'Field' }
   else { const j = (window.JOBS || []).find(j => j.id === id); name = j ? j.t : 'Job' }
   const L = document.documentElement.lang in SV_MSG.saved ? document.documentElement.lang : 'en';
-  toast(on ? name + SV_MSG.saved[L] : SV_MSG.gone[L]);
+  toast(on ? name + SV_MSG.saved[L] : SV_MSG.gone[L], on ? 'ok' : 'off');
 }
 
 // a saved item flies into Saved: a small heart leaves the button and lands on the Saved tab (or the top bar on wide screens)
@@ -213,6 +225,20 @@ function afterIntro(fn) {
   const mo = new MutationObserver(() => { if (!h.classList.contains('intro') || h.classList.contains('intro-done')) { mo.disconnect(); fn() } });
   mo.observe(h, { attributes: true, attributeFilter: ['class'] });
 }
+// reveals as you scroll (taken from hice, done our way): section titles rise in, line icons draw themselves once
+function initReveal(root) {
+  if (reduce || !('IntersectionObserver' in window)) return;
+  const io = initReveal.io || (initReveal.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { initReveal.io.unobserve(e.target); e.target.classList.add('rv-in') } }), { rootMargin: '0px 0px -8% 0px', threshold: .15 }));
+  const vh = innerHeight;
+  $$('main .h2', root).forEach(h => { if (h.dataset.rv || h.getBoundingClientRect().top < vh * .9) return; h.dataset.rv = 'up'; io.observe(h) });
+  $$('main .ico', root).forEach(s => { if (s.dataset.rv || s.closest('a.btn,button,.nav,.tabbar') || s.getBoundingClientRect().width < 22 || s.getBoundingClientRect().top < vh * .9) return;
+    $$('path,line,polyline,circle,rect,ellipse,polygon', s).forEach(p => p.setAttribute('pathLength', '1')); s.dataset.rv = 'draw'; io.observe(s) });
+}
+// the navbar tucks in a little while you read down the page, and comes back as soon as you scroll up
+(() => { let last = scrollY, tk = false; addEventListener('scroll', () => { const y = scrollY, d = y - last; if (Math.abs(d) < 6) return; const t = d > 0 && y > 160; if (t !== tk) { tk = t; document.documentElement.classList.toggle('nav-tuck', t) } last = y }, { passive: true }) })();
+// vibration on/off in the menu (only on phones that can vibrate or tick)
+function hxRow() { $$('[data-hx-row]').forEach(r => { if (!HX.kind) return; r.hidden = false; const b = $('[data-hx-tg]', r); b.setAttribute('aria-checked', String(HX.on)); $('[data-hx-l]', r).textContent = lang === 'fr' ? 'Vibrations' : lang === 'rw' ? 'Kunyeganyega' : 'Vibration' }) }
+document.addEventListener('click', e => { const b = e.target.closest('[data-hx-tg]'); if (!b) return; HX.set(!HX.on); b.setAttribute('aria-checked', String(HX.on)); if (HX.on) buzz(8) });
 function initMotion(root) {
   if (reduce) return;
   moWeather(root); moCards(root); moPins(root); moThrow(root); moFooter();
@@ -1085,7 +1111,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', async e => {
   if (!e.target.matches('[data-ua-form]')) return; e.preventDefault();
-  const f = e.target, err = checkChapter(2); if (err) { buzz([30, 40, 30]); $('[data-ua-err]').textContent = err; return }
+  const f = e.target, err = checkChapter(2); if (err) { buzz([30, 40, 30]); { const sb = $('[data-ua-submit]', f); if (sb) { sb.classList.remove('shake'); void sb.offsetWidth; sb.classList.add('shake') } } $('[data-ua-err]').textContent = err; return }
   const btn = $('[data-ua-submit]', f); btn.disabled = true; btn.classList.add('busy'); $('.lq-t', btn).textContent = 'Sending…';
   const fd = new FormData();
   ['name', 'phone', 'whatsapp', 'email', 'idno', 'born', 'lives', 'experience', 'lastJob', 'education', 'start', 'about', 'website'].forEach(k => fd.append(k, (f.elements[k].value || '').trim()));
@@ -1106,7 +1132,7 @@ document.addEventListener('submit', async e => {
     $$('.ua-ch', f).forEach(c => c.hidden = true); $('[data-ua-foot]').hidden = true; $('[data-ua-done]').hidden = false;
     $$('[data-ua-step]', f).forEach(li => { li.classList.add('done'); li.removeAttribute('aria-current') });
     $('[data-ua-ref]').textContent = `Your reference: ${j.ref}`;
-  } catch (x) { buzz([30, 40, 30]); $('[data-ua-err]').textContent = x.message === 'Failed to fetch' ? 'You seem to be offline. Connect and press Submit again; your answers are still here.' : x.message }
+  } catch (x) { buzz([30, 40, 30]); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); $('[data-ua-err]').textContent = x.message === 'Failed to fetch' ? 'You seem to be offline. Connect and press Submit again; your answers are still here.' : x.message }
   finally { btn.disabled = false; btn.classList.remove('busy'); $('.lq-t', btn).textContent = lang === 'en' ? 'Submit' : t('u.submit') }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeApply() });
@@ -2326,7 +2352,7 @@ async function initAbroad(root) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-ab-c]'); if (c) { abPick = c.dataset.abC; buzz(6); const box = $('[data-abroad]'); if (box) vt(() => abPaint(box)); return }
-  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); abLiquid(w, sw.dataset.sw, w.__fromX); w.__fromX = null; w.dataset.on = sw.dataset.sw; navRipple(sw); w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
+  const sw = e.target.closest('[data-sw]'); if (sw) { const w = sw.closest('[data-ab-sw]'); if (w.dataset.on === sw.dataset.sw) { e.preventDefault(); return } abFly(w, sw.dataset.sw); buzz([5, 40, 14]); abLiquid(w, sw.dataset.sw, w.__fromX); w.__fromX = null; w.dataset.on = sw.dataset.sw; navRipple(sw); w.classList.add('moving'); if (!reduce && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const u = loc(sw.href); fetchPage(u).catch(() => {}); clearTimeout(w.__go); w.__go = setTimeout(() => go(u), 340) } setTimeout(() => w.classList.remove('moving'), 700); buzz([3, 30, 6]) }
   const jump = e.target.closest('a[href^="#ab-"]'); if (jump) { e.preventDefault(); const t = $(jump.getAttribute('href')); if (!t) return; buzz(6);   // land exactly on it, even while pictures and clocks are still loading
     const land = smooth => { const y = t.getBoundingClientRect().top + scrollY - 80; scrollTo({ top: Math.max(0, y), behavior: smooth && !reduce ? 'smooth' : 'auto' }) };
     land(true); [700, 1400].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 80) > 40) land(false) }, ms));
@@ -2347,7 +2373,7 @@ document.addEventListener('submit', e => {
     buzz([4, 40, 4]); f.hidden = true; const s = $('[data-ab-sent]'); s.hidden = false; s.textContent = '✓ ' + T.sent(body.name.split(' ')[0], ctryName(body.country));
   }).catch(x => { er.textContent = x.message || T.fail }).finally(() => { bt.disabled = false; sp.textContent = was });
 });
-function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
 (() => {
   let D = null;
@@ -2383,7 +2409,7 @@ function initPage(root = document) { jvDeep(); ntRemember(); initScenes(root); i
 // liquid glass: the lens stretches toward where it is going, overshoots a touch and settles with a small wobble
 function abLiquid(w, to, from) {
   const th = $('.ab-th', w); if (!th || reduce || !th.animate) return;
-  const r = w.getBoundingClientRect(), half = (r.width - 6) / 2, b = to === 'ab' ? half : 0, a = from != null ? Math.max(0, Math.min(half, from)) : (to === 'ab' ? 0 : half), d = b - a, s = Math.sign(d) || 1;
+  const r = { width: w.offsetWidth }, half = (r.width - 6) / 2, b = to === 'ab' ? half : 0, a = from != null ? Math.max(0, Math.min(half, from)) : (to === 'ab' ? 0 : half), d = b - a, s = Math.sign(d) || 1;
   if (w.__liq) w.__liq.cancel(); w.classList.add('liq');
   const k = (x, sx, sy, o) => ({ transform: `translateX(${x.toFixed(2)}px) scale(${sx},${sy})`, offset: o });
   const A = th.animate([k(a, 1.12, 1.16, 0), k(a + d * .22, 1.46, .82, .26), k(a + d * .8, 1.2, .9, .52), k(b + s * 3, .9, 1.1, .7), k(b - s, 1.05, .96, .85), k(b, 1, 1, 1)], { duration: 640, easing: 'cubic-bezier(.25,.6,.3,1)' });
@@ -2463,9 +2489,23 @@ async function fetchPage(url) {
 // html[data-os] = ios | android | mac | win | other (set in <head> before the first paint).
 const OS = document.documentElement.dataset.os || 'other';
 const TABS = { home: 'home', jobs: 'jobs', job: 'jobs', careers: 'careers', career: 'careers', guides: 'careers', guide: 'careers', saved: 'saved' };
+// phone tab bar: a glass droplet sits under the current tab and flows to the next one, with a bounce of the icon
+function tbDrop() {
+  $$('.tabbar').forEach(bar => {
+    let dp = $('.tb-drop', bar); if (!dp) { dp = document.createElement('span'); dp.className = 'tb-drop'; dp.setAttribute('aria-hidden', 'true'); bar.prepend(dp) }
+    const a = $('a[aria-current="page"]', bar); if (!a || !a.offsetWidth) { dp.classList.remove('on'); return }
+    const x = a.offsetLeft + (a.offsetWidth - 64) / 2, was = dp.__x; dp.__x = x; dp.style.transform = `translateX(${x}px)`;
+    if (was != null && was !== x && dp.classList.contains('on') && !reduce && dp.animate) { const m = (was + x) / 2;
+      dp.animate([{ transform: `translateX(${was}px)` }, { transform: `translateX(${m}px) scale(1.35,.82)`, offset: .45 }, { transform: `translateX(${x + Math.sign(x - was) * 3}px) scale(.94,1.06)`, offset: .78 }, { transform: `translateX(${x}px)` }], { duration: 520, easing: 'cubic-bezier(.3,.7,.25,1)' });
+      a.classList.remove('tb-bump'); void a.offsetWidth; a.classList.add('tb-bump') }
+    dp.classList.add('on');
+  });
+}
+addEventListener('resize', () => requestAnimationFrame(tbDrop));
 function shellUpdate() {
   const m = $('main'), pg = m && m.dataset.page, cur = TABS[pg] || (location.hash === '#urgent' ? 'urgent' : '');
   $$('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === cur ? 'page' : 'false'));
+  requestAnimationFrame(tbDrop);
   // large title → small title in the bar once you scroll past it (iOS), app-bar title (Android)
   const h = m && $('h1', m), t = $('.nav-title');
   if (t) t.textContent = h ? h.textContent.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
@@ -3169,7 +3209,15 @@ document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-ins-copy]'); if (cp) { const u = location.origin + bare(location.pathname); try { await navigator.clipboard.writeText(u) } catch (x) { const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select(); try { document.execCommand('copy') } catch (y) {} t.remove() } cp.textContent = '✓ ' + insT().copied; buzz(6) }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInstall() });
-function toast(msg) { $$('.toast').forEach(o => o.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 3200) }
+// the top pill: drops in as a small dot under the navbar, opens out to say what happened, then folds back
+function toast(msg, ic = 'ok') {
+  $$('.toast').forEach(o => o.remove()); clearTimeout(toast.t1); clearTimeout(toast.t2);
+  const d = document.createElement('div'); d.className = 'toast isl'; d.setAttribute('role', 'status');
+  const I = { ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', off: '<path d="M6 12h12"/>', info: '<path d="M12 8h.01M12 11v6"/>' };
+  d.innerHTML = `<span class="isl-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${I[ic] || I.ok}</svg></span><span class="isl-t"></span>`; $('.isl-t', d).textContent = msg;
+  document.body.append(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('open')));
+  toast.t1 = setTimeout(() => d.classList.remove('open'), 2900); toast.t2 = setTimeout(() => d.remove(), 3500);
+}
 if ('serviceWorker' in navigator && window.isSecureContext) {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
