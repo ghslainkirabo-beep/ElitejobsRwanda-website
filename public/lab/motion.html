@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Motion Lab · Elite Jobs</title>
+<style>
+@font-face{font-family:Geist;src:url(/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* Layout: one column of test cards, each = one motion + the vibration it pairs with */
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--mu:#6E6E73;--line:rgba(0,0,0,.08);--green:#0A7A5A;--green2:#0B8A65;--mint:#7CF0C2;--red:#C8341F;--glass:rgba(255,255,255,.62);
+ --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121 24%,1.149 26.6%,1.159,1.154 31.6%,1.127 35.1%,1.033 43.3%,.997 47.4%,.977 51%,.974 54.5%,.985 61.3%,1.002 69%,1.003 78.8%,1);
+ --snap:cubic-bezier(.3,1.5,.5,1);--f:Geist,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1C1C1E;--ink:#F5F5F7;--mu:#98989D;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.14);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font:400 15px/1.5 var(--f);color:var(--ink);background:var(--bg);padding:calc(env(safe-area-inset-top) + 20px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 110px) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto;display:grid;gap:14px}
+header h1{font:700 34px/1.05 var(--f);letter-spacing:-.03em;margin:8px 0 6px}
+header p{margin:0;color:var(--mu);max-width:56ch}
+.pre{display:inline-flex;font:600 12.5px var(--f);color:#8A5A00;background:#FFF4D6;border-radius:99px;padding:5px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:inset 0 0 0 .5px var(--line)}
+.bar b{font-weight:600}.bar span{color:var(--mu);font-size:13.5px}
+.c{background:var(--card);border-radius:24px;padding:20px;box-shadow:inset 0 0 0 .5px var(--line);display:grid;gap:14px}
+.c h2{margin:0;font:650 18px var(--f);letter-spacing:-.01em}
+.c .why{margin:0;color:var(--mu);font-size:14px}
+.tag{display:inline-flex;gap:6px;align-items:center;font:600 12px var(--f);color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);padding:4px 9px;border-radius:99px;width:max-content}
+.stage{min-height:120px;border-radius:18px;background:var(--bg);display:grid;place-items:center;position:relative;overflow:hidden;padding:18px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* vibration switch */
+.tg{width:51px;height:31px;border-radius:99px;border:0;background:rgba(120,120,128,.32);position:relative;cursor:pointer;flex:none;transition:background .25s}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s var(--snap)}
+.tg[aria-checked=true]{background:#34C759}.tg[aria-checked=true]::after{transform:translateX(20px)}
+
+/* 1 switch */
+.sw{--w:112px;position:relative;display:grid;grid-template-columns:var(--w) var(--w);height:40px;padding:3px;border-radius:99px;background:linear-gradient(180deg,rgba(118,118,128,.18),rgba(118,118,128,.1));box-shadow:inset 0 1px 1.5px rgba(0,0,0,.1);touch-action:none;user-select:none;cursor:grab}
+.sw .o{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px;color:var(--mu);transition:color .3s}
+.sw[data-on=rw] .o.rw,.sw[data-on=ab] .o.ab{color:var(--ink)}
+.sw .th{position:absolute;top:3px;left:3px;width:var(--w);height:34px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));backdrop-filter:blur(1.5px) saturate(1.9);-webkit-backdrop-filter:blur(1.5px) saturate(1.9);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.8),inset 0 -6px 10px -6px rgba(124,240,194,.4),0 2px 4px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.28);transition:transform .5s var(--spring)}
+.sw[data-on=ab] .th{transform:translateX(var(--w))}
+.sw.press .th{transform:scale(1.12,1.2)}.sw.press[data-on=ab] .th{transform:translateX(var(--w)) scale(1.12,1.2)}
+.flag{width:16px;height:16px;border-radius:50%;flex:none;background:linear-gradient(#20603D 0 0) bottom/100% 33% no-repeat,linear-gradient(#FAD201 0 0) center/100% 34% no-repeat,#00A1DE}
+.globe{width:16px;height:16px;flex:none}
+
+/* 2 press */
+.btn{height:50px;padding:0 26px;border-radius:99px;border:0;background:var(--green);color:#fff;font-weight:650;font-size:16px;cursor:pointer;transition:transform .5s var(--spring),background .2s;box-shadow:0 10px 24px -12px rgba(10,122,90,.8)}
+.btn:active,.btn.down{transform:scale(.95);transition:transform .12s ease-out}
+.card-j{width:min(320px,100%);background:var(--card);border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 20px -12px rgba(0,0,0,.25);cursor:pointer;transition:transform .5s var(--spring)}
+.card-j:active{transform:scale(.97);transition:transform .12s ease-out}
+.card-j i{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,transparent);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--green)}
+.card-j b{display:block;font-weight:600}.card-j span{color:var(--mu);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+
+/* 3 apply morph */
+.apply{height:52px;width:220px;border-radius:99px;border:0;background:var(--green);color:#fff;font-weight:650;font-size:16px;cursor:pointer;position:relative;overflow:hidden;
+ transition:width .55s var(--spring),background .3s,transform .5s var(--spring)}
+.apply span{transition:opacity .2s,transform .3s var(--snap);display:inline-block}
+.apply svg{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0}
+.apply.busy{width:52px}.apply.busy span,.apply.ok span,.apply.bad span{opacity:0;transform:scale(.6)}
+.apply.busy .ring{opacity:1;animation:spin .8s linear infinite}
+.apply .ring circle{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:44 100}
+@keyframes spin{to{transform:rotate(360deg)}}
+.apply.ok{width:240px;background:#0B8A65}.apply.ok .tick{opacity:1;left:22px;margin-left:0}
+.apply .tick path{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.apply.ok .tick path{animation:draw .45s .1s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.apply .done{position:absolute;inset:0;display:grid;place-items:center;padding-left:26px;font-weight:650;opacity:0;transform:translateY(8px);transition:opacity .25s .15s,transform .4s .15s var(--snap)}
+.apply.ok .done{opacity:1;transform:none}
+.apply.bad{width:220px;background:var(--red);animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+.apply .err{position:absolute;inset:0;display:grid;place-items:center;font-weight:650;opacity:0}
+.apply.bad .err{opacity:1}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mu)}
+
+/* 4 save */
+.save{width:56px;height:56px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 18px -10px rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer;position:relative;transition:transform .5s var(--spring)}
+.save:active{transform:scale(.88);transition:transform .1s}
+.save svg{width:24px;height:24px;transition:transform .5s var(--spring)}
+.save path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.save.on path{fill:var(--green);stroke:var(--green)}
+.save.pop svg{animation:pop .55s var(--spring)}
+@keyframes pop{0%{transform:scale(.6)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.save i{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.save.pop i{animation:ring .55s ease-out}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+.save b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--mint);left:50%;top:50%;margin:-3px;opacity:0}
+.save.pop b{animation:spark .6s ease-out}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateY(-14px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-36px) scale(.3)}}
+
+/* 5 island */
+.island{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:50;transform:translateX(-50%);height:36px;width:120px;border-radius:99px;background:#000;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;overflow:hidden;opacity:0;
+ transition:width .6s var(--spring),height .6s var(--spring),border-radius .5s,opacity .2s,transform .6s var(--spring);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+.island.show{opacity:1}
+.island.wide{width:min(340px,calc(100vw - 32px));height:60px;border-radius:30px}
+.island .ic{width:32px;height:32px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none;transform:scale(0);transition:transform .5s .12s var(--spring)}
+.island.wide .ic{transform:scale(1)}
+.island .tx{white-space:nowrap;opacity:0;transition:opacity .25s .18s;font-size:14px;line-height:1.25}
+.island.wide .tx{opacity:1}.island .tx small{display:block;color:rgba(255,255,255,.6);font-size:12px}
+
+/* 6 sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .35s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:560px;background:var(--card);border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);transition:transform .55s var(--spring);touch-action:none;box-shadow:0 -20px 50px -20px rgba(0,0,0,.4)}
+.sheet.on{transform:translateY(0)}
+.grab{width:40px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px;background:rgba(120,120,128,.4)}
+.sheet h3{margin:0 0 12px;font:650 20px var(--f)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:38px;padding:0 14px;border-radius:99px;border:0;background:var(--bg);font-weight:600;font-size:14px;cursor:pointer;transition:transform .45s var(--spring),background .2s,color .2s}
+.chip:active{transform:scale(.93);transition:transform .1s}
+.chip.on{background:var(--ink);color:var(--card)}
+
+/* 7 tabbar */
+.tabs{display:flex;gap:4px;padding:6px;border-radius:26px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--line),0 10px 30px -14px rgba(0,0,0,.4);position:relative}
+.tabs .drop{position:absolute;top:6px;left:6px;height:52px;border-radius:20px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.08);transition:transform .55s var(--spring),width .4s var(--spring)}
+.tab{position:relative;z-index:1;width:70px;height:52px;border:0;background:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mu);cursor:pointer}
+.tab svg{width:22px;height:22px;transition:transform .5s var(--spring)}
+.tab.on{color:var(--green)}.tab.bump svg{animation:bump .5s var(--spring)}
+@keyframes bump{0%{transform:scale(.7) translateY(2px)}50%{transform:scale(1.15) translateY(-2px)}100%{transform:none}}
+
+/* 8 odometer */
+.odo{display:flex;align-items:baseline;gap:10px}
+.odo .num{display:inline-flex;font:700 56px/1 var(--f);letter-spacing:-.04em;font-variant-numeric:tabular-nums;height:56px;overflow:hidden}
+.odo .d{display:flex;flex-direction:column;transition:transform .8s var(--spring)}
+.odo .d span{height:56px}
+.odo small{color:var(--mu);font-size:15px}
+.mini{height:38px;padding:0 16px;border-radius:99px;border:0;background:var(--bg);font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 .5px var(--line)}
+.stage .mini{background:var(--card)}
+
+/* 9 scroll navbar */
+.scr{height:220px;overflow:auto;border-radius:18px;background:var(--bg);position:relative;overscroll-behavior:contain}
+.scr .nb{position:sticky;top:10px;margin:10px auto 0;z-index:2;height:52px;width:calc(100% - 20px);border-radius:99px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--line),0 8px 24px -14px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;font-weight:700;transition:width .55s var(--spring),height .5s var(--spring)}
+.scr .nb i{width:30px;height:30px;border-radius:50%;background:var(--green);flex:none}
+.scr .nb span{transition:opacity .25s}
+.scr .nb em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mu);transition:opacity .25s}
+.scr.small .nb{width:210px;height:44px}.scr.small .nb em{opacity:0}
+.scr .fill{display:grid;gap:10px;padding:16px}
+.scr .fill div{height:54px;border-radius:14px;background:var(--card)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.08s!important}}
+.hx{position:fixed;left:-200px;top:0;opacity:0}
+</style>
+</head><body>
+<input type="checkbox" switch id="hx" class="hx" tabindex="-1" aria-hidden="true"><label for="hx" class="hx" id="hxl" aria-hidden="true"></label>
+<div class="island" id="isl" role="status" aria-live="polite"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="tx"><b id="islT">Saved</b><small id="islS">Barman · Kimihurura</small></span></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Filters"><div class="grab"></div><h3>Filter jobs</h3>
+ <div class="chips" id="chips"><button class="chip on">All</button><button class="chip">Urgent</button><button class="chip">Kigali</button><button class="chip">Hotels</button><button class="chip">Drivers</button><button class="chip">Cleaning</button><button class="chip">Abroad</button></div>
+ <p class="why" style="margin-top:14px">Drag me down to close. You'll feel a small click when you pass the point where letting go closes it.</p></div>
+
+<div class="wrap">
+ <header>
+  <span class="pre">Preview · not on the live site</span>
+  <h1>Motion Lab</h1>
+  <p>Every movement here answers something you did, and each one comes with its own small vibration. Open this page on your phone and try each card.</p>
+ </header>
+ <div class="bar"><div><b>Vibration</b><br><span id="sup">Checking this device…</span></div><button class="tg" id="vib" role="switch" aria-checked="true" aria-label="Vibration"></button></div>
+
+ <section class="c"><span class="tag">Click · Land</span><h2>The Rwanda | Abroad switch</h2><p class="why">Drag it slowly: you feel a click when it passes the middle, and a soft landing when it settles. Tapping gives one landing.</p>
+  <div class="stage"><div class="sw" id="sw" data-on="rw"><span class="th"></span><span class="o rw"><span class="flag"></span>In Rwanda</span><span class="o ab"><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>Abroad</span></div></div></section>
+
+ <section class="c"><span class="tag">Tap</span><h2>Press and spring back</h2><p class="why">Buttons and job cards sink a little under your finger and spring back when you let go, with a light tap.</p>
+  <div class="stage"><div class="row"><button class="btn" data-h="tap">Apply now</button><div class="card-j" data-h="tap" tabindex="0"><i>B</i><div><b>Barman</b><span>Kimihurura · Full time</span></div></div></div></div></section>
+
+ <section class="c"><span class="tag">Success · Error</span><h2>Application sent</h2><p class="why">The button shrinks into a spinner, then opens into a green tick, with a double "done" pulse. If something is missing it shakes once and buzzes three times.</p>
+  <div class="stage" style="gap:12px"><button class="apply" id="apply"><span>Send application</span><svg class="ring" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/></svg><svg class="tick" viewBox="0 0 26 26"><path d="m6 13.5 4.5 4.5L20 8"/></svg><b class="done">Application sent</b><b class="err">Add your phone number</b></button>
+  <label class="chk"><input type="checkbox" id="fail"> Try the "something missing" case</label></div></section>
+
+ <section class="c"><span class="tag">Success (light) · Click</span><h2>Save a job</h2><p class="why">The bookmark pops, a ring spreads and small sparks fly; the pill at the top says what was saved. Removing it is one quiet click.</p>
+  <div class="stage"><button class="save" id="save" aria-pressed="false" aria-label="Save job"><i></i><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div></section>
+
+ <section class="c"><span class="tag">Soft · Click</span><h2>Filters sheet</h2><p class="why">The sheet rises on a spring. Drag it down to close it; past the point of no return you feel a click.</p>
+  <div class="stage"><button class="btn" id="openSheet" data-h="soft">Open filters</button></div></section>
+
+ <section class="c"><span class="tag">Click</span><h2>Phone tab bar</h2><p class="why">A glass droplet slides to the tab you pick, the icon bounces once, and you feel one click.</p>
+  <div class="stage"><nav class="tabs" id="tabs"><span class="drop"></span>
+   <button class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" stroke-linejoin="round"/></svg>Home</button>
+   <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2"/></svg>Jobs</button>
+   <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Saved</button>
+   <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</button></nav></div></section>
+
+ <section class="c"><span class="tag">No vibration</span><h2>Numbers that roll</h2><p class="why">When a count changes, the digits roll to the new number instead of jumping. Used for open jobs and counts in the Hub. Numbers changing on their own never vibrate.</p>
+  <div class="stage" style="gap:14px"><div class="odo"><span class="num" id="odo"></span><small>open roles</small></div><button class="mini" id="odoBtn">New job posted</button></div></section>
+
+ <section class="c"><span class="tag">No vibration</span><h2>Navbar that tucks in</h2><p class="why">Scroll inside the box: the navbar shrinks into a smaller glass pill so the page gets more room, and grows back when you scroll up.</p>
+  <div class="scr" id="scr"><div class="nb"><i></i><span>EliteJobs</span><em>Jobs · Careers · Contact</em></div><div class="fill"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div></section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- haptics engine ---------- */
+const H=(()=>{
+ const canVib=typeof navigator.vibrate==='function';
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const touch=matchMedia('(pointer:coarse)').matches;
+ let on=true;try{on=localStorage.getItem('ej-haptics')!=='off'}catch(e){}
+ const P={tick:6,tap:10,soft:[8],land:[5,40,14],success:[10,70,18],light:[8,60,8],warn:[20,60,20],error:[28,50,28,50,28],detent:4};
+ const N={tick:1,tap:1,soft:1,land:1,success:2,light:1,warn:2,error:3,detent:1};
+ const lb=document.getElementById('hxl');
+ function play(k){if(!on)return;
+  if(canVib){try{navigator.vibrate(P[k]||10)}catch(e){}return}
+  if(ios&&lb){const n=N[k]||1;lb.click();for(let i=1;i<n;i++)setTimeout(()=>lb.click(),i*90)}}
+ const kind=canVib&&touch?'android':ios&&touch?'ios':'none';
+ return{play,kind,get on(){return on},set(v){on=v;try{localStorage.setItem('ej-haptics',v?'on':'off')}catch(e){}}};
+})();
+$('#sup').textContent=H.kind==='android'?'This phone vibrates fully: every pattern works.':H.kind==='ios'?'iPhone: you will feel short ticks (iOS 18 or newer). Longer patterns become ticks.':'This device can’t vibrate (computers). You’ll still see every motion.';
+const vib=$('#vib');vib.setAttribute('aria-checked',H.on);vib.onclick=()=>{H.set(!H.on);vib.setAttribute('aria-checked',H.on);if(H.on)H.play('tick')};
+
+/* ---------- press taps ---------- */
+$$('[data-h]').forEach(b=>b.addEventListener('pointerdown',()=>H.play(b.dataset.h)));
+
+/* ---------- island ---------- */
+const isl=$('#isl');let it;
+function island(t,s){$('#islT').textContent=t;$('#islS').textContent=s;clearTimeout(it);isl.classList.add('show');requestAnimationFrame(()=>requestAnimationFrame(()=>isl.classList.add('wide')));
+ it=setTimeout(()=>{isl.classList.remove('wide');setTimeout(()=>isl.classList.remove('show'),380)},2200)}
+
+/* ---------- 1 switch with detent ---------- */
+(()=>{const w=$('#sw'),th=w.querySelector('.th');let D=null;
+ const half=()=>(w.getBoundingClientRect().width-6)/2;
+ function set(k){if(w.dataset.on===k){th.style.transform='';return}w.dataset.on=k;th.style.transform='';H.play('land')}
+ w.addEventListener('pointerdown',e=>{w.setPointerCapture(e.pointerId);w.classList.add('press');D={x0:e.clientX,b:w.dataset.on==='ab'?half():0,moved:false,side:w.dataset.on==='ab'};H.play('tick')});
+ w.addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x0;if(Math.abs(dx)>4)D.moved=true;if(!D.moved)return;
+  let x=D.b+dx,h=half();if(x<0)x=x/3;if(x>h)x=h+(x-h)/3;th.style.transition='none';th.style.transform=`translateX(${x}px) scale(1.12,1.2)`;
+  const s=x>h/2;if(s!==D.side){D.side=s;H.play('detent')}});
+ const up=e=>{if(!D)return;w.classList.remove('press');th.style.transition='';const r=w.getBoundingClientRect();
+  if(D.moved)set(D.side?'ab':'rw');else set(e.clientX-r.left>r.width/2?'ab':'rw');D=null};
+ w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
+ w.tabIndex=0;w.setAttribute('role','switch');w.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(w.dataset.on==='ab'?'rw':'ab')}});
+})();
+
+/* ---------- 3 apply ---------- */
+(()=>{const b=$('#apply');let busy=false;
+ b.onclick=()=>{if(busy)return;busy=true;H.play('tap');b.className='apply busy';
+  setTimeout(()=>{if($('#fail').checked){b.className='apply bad';H.play('error')}else{b.className='apply ok';H.play('success');island('Application sent','Barman · Kimihurura')}
+   setTimeout(()=>{b.className='apply';busy=false},2400)},1100)}})();
+
+/* ---------- 4 save ---------- */
+(()=>{const s=$('#save');for(let i=0;i<8;i++){const d=document.createElement('b');d.style.setProperty('--a',i*45+'deg');s.appendChild(d)}
+ s.onclick=()=>{const on=!s.classList.contains('on');s.classList.toggle('on',on);s.setAttribute('aria-pressed',on);s.classList.remove('pop');
+  if(on){void s.offsetWidth;s.classList.add('pop');H.play('light');island('Saved','Barman · Kimihurura')}else H.play('tick')}})();
+
+/* ---------- 5 sheet ---------- */
+(()=>{const sh=$('#sheet'),sc=$('#scrim');let D=null;
+ const open=()=>{sc.classList.add('on');sh.classList.add('on')};const close=()=>{sc.classList.remove('on');sh.classList.remove('on');sh.style.transform=''};
+ $('#openSheet').onclick=open;sc.onclick=()=>{close();H.play('soft')};
+ sh.addEventListener('pointerdown',e=>{if(e.target.closest('.chip'))return;sh.setPointerCapture(e.pointerId);D={y0:e.clientY,past:false}});
+ sh.addEventListener('pointermove',e=>{if(!D)return;let dy=e.clientY-D.y0;if(dy<0)dy=-Math.pow(-dy,.7);sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`;
+  const past=dy>sh.offsetHeight*.3;if(past!==D.past){D.past=past;H.play('detent')}});
+ const up=()=>{if(!D)return;sh.style.transition='';if(D.past){close();H.play('soft')}else sh.style.transform='';D=null};
+ sh.addEventListener('pointerup',up);sh.addEventListener('pointercancel',up);
+ $$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');H.play('tick')});
+})();
+
+/* ---------- 6 tabs ---------- */
+(()=>{const T=$('#tabs'),dp=T.querySelector('.drop'),bs=$$('.tab');
+ const place=b=>{dp.style.width=b.offsetWidth+'px';dp.style.transform=`translateX(${b.offsetLeft-6}px)`};
+ place(bs[0]);bs.forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;bs.forEach(x=>x.classList.remove('on','bump'));b.classList.add('on');void b.offsetWidth;b.classList.add('bump');place(b);H.play('tick')});
+ addEventListener('resize',()=>place($('.tab.on')))})();
+
+/* ---------- 7 odometer ---------- */
+(()=>{const el=$('#odo');let n=12;
+ function render(v){const s=String(v).padStart(2,'0');while(el.children.length<s.length){const d=document.createElement('span');d.className='d';d.innerHTML=[...'0123456789'].map(x=>`<span>${x}</span>`).join('');el.appendChild(d)}
+  [...el.children].forEach((d,i)=>d.style.transform=`translateY(${-+s[i]*56}px)`);el.setAttribute('aria-label',v)}
+ render(n);$('#odoBtn').onclick=()=>{n+=Math.random()<.5?1:3;if(n>99)n=12;render(n)}})();
+
+/* ---------- 8 scroll navbar ---------- */
+(()=>{const s=$('#scr');let last=0;s.addEventListener('scroll',()=>{const y=s.scrollTop;if(y>last+4&&y>30)s.classList.add('small');else if(y<last-4)s.classList.remove('small');last=y},{passive:true})})();
+</script>
+</body></html>
