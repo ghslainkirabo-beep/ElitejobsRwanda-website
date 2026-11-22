@@ -26,6 +26,7 @@
 import JOBS from '../../data/jobs.json';
 import RW from '../../public/rw.json';
 import CTRY from '../../public/countries.js';
+import { mergeJourney } from '../../lib/journey.js';
 
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
 const bad = (msg, s = 400) => json({ error: msg }, s);
@@ -545,7 +546,13 @@ async function account(req, db, parts, env) {
     const cvplan = await cvState(db, u, pr); cvplan.pay = !!payWith(env); cvplan.prices = await cvPrices(db);
     const q = await quotaLeft(db, u.phone);
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
-    return json({ ok: true, proven, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps, updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
+    return json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
+  }
+  if (act === 'journey' && m === 'GET') {                                             // My Elite → Journey: this account's applications + the office's steps for them
+    const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
+    const st = u.phone ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind((await sha('ejs:' + u.phone + '|acct')).slice(0, 32)).first() : null;
+    let hub = []; try { hub = st ? JSON.parse(st.data) : [] } catch (e) {}
+    return json({ ok: true, items: mergeJourney(mine, hub, st ? st.t : null) });
   }
   if (act === 'phone' && m === 'POST') {                                              // a Google account adds its phone number (needed to apply and to follow applications)
     if (u.phone) return bad('This account already has a phone number.');
