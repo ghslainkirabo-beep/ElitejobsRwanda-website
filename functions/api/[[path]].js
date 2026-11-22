@@ -548,6 +548,15 @@ async function account(req, db, parts, env) {
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
     return json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
   }
+  if (act === 'export' && m === 'GET') {                                              // "Download my data" (Law 058/2021): what this account holds, nothing secret
+    let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
+    const apps = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC`).bind(u.id).all()).results || [];
+    return json({ user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub }, profile: pr, applications: apps.map(x => ({ ...x, date: new Date(x.t).toISOString() })) }, 200, { 'Content-Disposition': 'attachment; filename="elite-jobs-my-data.json"' });
+  }
+  if (act === 'logout-all' && m === 'POST') {                                          // "Sign out everywhere": every phone and computer signed in to this account
+    await db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id).run();
+    return signedOut(json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) }));
+  }
   if (act === 'journey' && m === 'GET') {                                             // My Elite → Journey: this account's applications + the office's steps for them
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
     const st = u.phone ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind((await sha('ejs:' + u.phone + '|acct')).slice(0, 32)).first() : null;

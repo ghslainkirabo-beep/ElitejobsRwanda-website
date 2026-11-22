@@ -3420,7 +3420,7 @@ const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.ent
 /*LIQUID:END*/
 // the bridge My Elite (me.js) uses: the helpers and account pieces of this app, nothing more
 window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCache,
-  matchData, loadUrgent, onComplete, getSaved, ctryName, get urgent() { return { rw: URG || [], abroad: ABR || [] } },
+  matchData, loadUrgent, onComplete, getSaved, ctryName, hx: HX, get countries() { return CT().LIST || [] }, get urgent() { return { rw: URG || [], abroad: ABR || [] } },
   openUrgent(id) { const p = (URG || []).concat(ABR || []).find(x => x.id === id); if (p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); return !!p } };
 })();
 

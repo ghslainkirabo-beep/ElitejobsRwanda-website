@@ -3672,3 +3672,43 @@ body.me-page main{padding:0!important;margin:0;min-height:100vh}
 .me-sw[aria-checked=true] i{background:#30C35A}.me-sw[aria-checked=true] i::after{transform:translateX(20px)}
 .me-sw:disabled{cursor:default;opacity:.6}
 @media (prefers-reduced-motion:reduce){.me-track li.is-now i,.me-confetti i{animation:none}.me-track::after{transition:none}}
+/* My Elite · Me */
+.me-who{display:flex;align-items:center;gap:14px;margin-bottom:14px}.me-who .me-h1{margin:0}
+.me-av-lg{width:64px;height:64px;font-size:22px;flex:none;box-shadow:0 12px 26px -14px var(--brand)}
+.me-row-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:14px;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.me-row-btn span{display:grid;gap:2px}.me-row-btn small{color:var(--ink-3)}
+.me-row-btn svg,.me-link svg,.me-sw>svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.me-grid2{display:grid;gap:14px;margin-bottom:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.me-grid2+.me-card,.me-card+.me-card{margin-bottom:14px}
+.me-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.me-plan{font-size:20px;letter-spacing:-.02em;margin:4px 0}
+.me-edit{display:grid;gap:6px;margin-bottom:14px}
+.me-ed-sec{padding:6px 0 14px;border-bottom:.5px solid var(--line);scroll-margin-top:90px}
+.me-ed-sec h3{margin:6px 0 4px;font-size:16px}
+.me-q{margin:12px 0 8px;font-size:14px;color:var(--ink-2);font-weight:600}
+.me-chips{display:flex;flex-wrap:wrap;gap:8px}
+.me-chipb{min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--mist);color:var(--ink);font:500 14px inherit;cursor:pointer;box-shadow:inset 0 0 0 .5px var(--line);transition:background .2s,color .2s,transform .2s var(--spring)}
+.me-chipb[aria-pressed=true]{background:var(--brand);color:#fff;box-shadow:none}
+.me-chipb:active{transform:scale(.95)}
+.me-in{display:grid;gap:6px;margin:10px 0;font-size:14px;color:var(--ink-2);font-weight:600;min-width:0}
+.me-in input{min-height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--mist);color:var(--ink);font:400 16px inherit;box-shadow:inset 0 0 0 .5px var(--line)}
+.me-in input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.me-ed-bar{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;justify-content:flex-end;gap:10px;padding-top:10px;background:linear-gradient(transparent,var(--paper) 30%)}
+@media (min-width:900px){.me-ed-bar{bottom:10px}}
+.me-err{color:#C2373C;font-weight:600;margin:6px 0}.me-err:empty{display:none}
+.me-ok{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#1F9D6B 12%,var(--paper));color:#17845A;font-weight:600}
+.me-del{margin-top:14px}.me-del summary{cursor:pointer;color:#C2373C;font-weight:600;min-height:44px;display:flex;align-items:center}
+.me-danger{background:#C2373C;color:#fff}
+.me-links{display:grid}
+.me-link{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 2px;border:0;border-bottom:.5px solid var(--line);background:none;color:var(--ink);font:500 15px inherit;cursor:pointer;text-align:left}
+.me-link:last-child{border-bottom:0}
+.me-outs{justify-content:center;margin:20px 0 10px}
+.me-sheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.me-sheet-bg{position:absolute;inset:0;background:rgba(10,8,20,.42);animation:meFade .25s}
+.me-sheet-in{position:relative;width:min(860px,100%);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;background:var(--mist);box-shadow:var(--shadow);animation:meUp .42s var(--spring);padding-bottom:env(safe-area-inset-bottom,0px)}
+.me-sheet-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:10px 12px;background:color-mix(in srgb,var(--mist) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.me-sheet-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.me-sheet-body main{padding:0 0 30px!important;min-height:0}
+@media (min-width:900px){.me-sheet{align-items:center}.me-sheet-in{border-radius:26px;max-height:86vh}}
+@keyframes meUp{from{transform:translateY(40px);opacity:0}}@keyframes meFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.me-sheet-bg,.me-sheet-in{animation:none}}

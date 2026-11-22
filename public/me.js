@@ -22,7 +22,16 @@ const ME_T = {
     j_h: 'Your journey', j_p: 'Every application you sent, and where it is now. Our team updates each step.', j_none: 'Nothing sent yet. Applications you send appear here, and move as our team works on them.', j_find: 'Find jobs for me',
     j_sent: 'Sent {d}', j_upd: 'Our team updated it {d}', j_win: 'You got the job. Congratulations!', k_urgent: 'Urgent job', k_abroad: 'Job abroad', k_open: 'Open job', k_ask: 'Abroad request',
     a_h: 'Alerts', a_p: 'Only what changed for you. Nothing else.', a_none: 'All caught up. New jobs that fit you and news on your applications appear here.', a_read: 'Mark all as read',
-    a_job: 'New job for you: {t}', a_step: '{t}: {s}', a_plan: 'Your plan ends {d}', a_set: 'What to tell me', al_new: 'New jobs that fit me', al_step: 'News on my applications', al_plan: 'My plan ending', al_mail: 'Also by email', soon: 'Coming soon'
+    a_job: 'New job for you: {t}', a_step: '{t}: {s}', a_plan: 'Your plan ends {d}', a_set: 'What to tell me', al_new: 'New jobs that fit me', al_step: 'News on my applications', al_plan: 'My plan ending', al_mail: 'Also by email', soon: 'Coming soon',
+    m_h: 'Me', m_edit: 'Edit my profile', m_work: 'My work', m_fields: 'Fields (up to 3)', m_roles: 'Jobs I would do (up to 8)', m_roles_none: 'Choose a field first.', m_where: 'Where and when', m_district: 'Where I live', m_shift: 'When I can work', m_start: 'When I can start',
+    m_about: 'About me', m_exp: 'Work experience', m_edu: 'Education', m_langs: 'Languages I speak', m_contact: 'Contact', m_email: 'Email (optional, for password help)', m_name: 'Full name', m_abroad: 'Countries I would work in (up to 5)',
+    m_save: 'Save', m_saved: 'Saved', m_cancel: 'Close', m_cv: 'My CV', m_cv_none: 'No CV yet. Employers ask for it first.', m_cv_see: 'See my CV', m_cv_up: 'Upload a new CV', m_cv_ok: 'Your CV is saved.',
+    m_plan: 'My plan', m_left: '{n} applications left', m_unl: 'Unlimited applications', m_free: '{n} free applications for everyone', m_until: 'until {d}', m_noplan: 'Applying is free.',
+    m_saved_h: 'Saved jobs', m_saved_n: '{n} saved', m_saved_go: 'See saved jobs', m_priv: 'Privacy', m_priv_p: 'Your data is yours. See it, take it, or delete it — Rwanda’s data law (58/2021).', m_dl: 'Download my data', m_del: 'Delete my account', m_del_p: 'This removes your account, profile, CV and the list of your applications. It cannot be undone.', m_del_pw: 'Your password', m_del_go: 'Delete for good',
+    m_set: 'Settings', m_vib: 'Vibration', m_about_h: 'About Elite Jobs', m_out_all: 'Sign out everywhere', m_out_all_p: 'Every phone and computer signed in to your account.',
+    D: { gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: 'Outside Kigali' }, S: { day: 'Day', night: 'Night', any: 'Day or night' }, ST: { now: 'Now', w2: 'In 2 weeks', m1: 'In a month' },
+    E: { none: 'None yet', y1: 'Under 1 year', y3: '1 to 3 years', y4: 'More than 3 years' }, ED: { pri: 'Primary', sec: 'Secondary', tvet: 'TVET / certificate', dip: 'Diploma', deg: 'Degree' }, L: { rw: 'Kinyarwanda', en: 'English', fr: 'French', sw: 'Kiswahili' },
+    pg: { '/employers/': 'For employers', '/guides/': 'Guides', '/careers/': 'Careers', '/contact/': 'Contact', '/privacy/': 'Privacy', '/terms/': 'Terms' }
   },
   rw: {
     today: 'Uyu munsi', 'for-me': 'Ibinkwiye', journey: 'Urugendo', alerts: 'Imenyesha', me: 'Njye',
@@ -42,7 +51,16 @@ const ME_T = {
     j_h: 'Urugendo rwawe', j_p: 'Ubusabe bwose wohereje, n’aho bugeze ubu. Ikipe yacu ivugurura buri ntambwe.', j_none: 'Nta cyo uroherereza. Ubusabe wohereje buzagaragara hano, bugende uko ikipe yacu ibukoraho.', j_find: 'Shaka akazi kanjye',
     j_sent: 'Byoherejwe {d}', j_upd: 'Ikipe yacu yabuvuguruye {d}', j_win: 'Wabonye akazi. Turakwishimiye!', k_urgent: 'Akazi kihutirwa', k_abroad: 'Akazi ko mu mahanga', k_open: 'Akazi gafunguye', k_ask: 'Icyifuzo cyo mu mahanga',
     a_h: 'Imenyesha', a_p: 'Ibyakuvuguruye gusa. Nta kindi.', a_none: 'Nta gishya. Akazi gashya kagukwiye n’amakuru ku busabe bwawe bizagaragara hano.', a_read: 'Byose byasomwe',
-    a_job: 'Akazi gashya kagukwiye: {t}', a_step: '{t}: {s}', a_plan: 'Gahunda yawe irangira {d}', a_set: 'Icyo nshaka kumenyeshwa', al_new: 'Akazi gashya kankwiye', al_step: 'Amakuru ku busabe bwanjye', al_plan: 'Irangira rya gahunda yanjye', al_mail: 'No kuri email', soon: 'Biraje vuba'
+    a_job: 'Akazi gashya kagukwiye: {t}', a_step: '{t}: {s}', a_plan: 'Gahunda yawe irangira {d}', a_set: 'Icyo nshaka kumenyeshwa', al_new: 'Akazi gashya kankwiye', al_step: 'Amakuru ku busabe bwanjye', al_plan: 'Irangira rya gahunda yanjye', al_mail: 'No kuri email', soon: 'Biraje vuba',
+    m_h: 'Njye', m_edit: 'Hindura umwirondoro', m_work: 'Akazi kanjye', m_fields: 'Ibyiciro (bigera kuri 3)', m_roles: 'Imirimo nakora (igera kuri 8)', m_roles_none: 'Banza uhitemo icyiciro.', m_where: 'Hehe kandi ryari', m_district: 'Aho ntuye', m_shift: 'Igihe nshobora gukora', m_start: 'Igihe nshobora gutangira',
+    m_about: 'Ibinyerekeye', m_exp: 'Uburambe mu kazi', m_edu: 'Amashuri', m_langs: 'Indimi mvuga', m_contact: 'Aho mbonekera', m_email: 'Email (si ngombwa, ifasha ku ijambo ry’ibanga)', m_name: 'Amazina yombi', m_abroad: 'Ibihugu nakoreramo (bigera kuri 5)',
+    m_save: 'Bika', m_saved: 'Byabitswe', m_cancel: 'Funga', m_cv: 'CV yanjye', m_cv_none: 'Nta CV urashyiraho. Abakoresha bayibanza kuyibaza.', m_cv_see: 'Reba CV yanjye', m_cv_up: 'Shyiraho CV nshya', m_cv_ok: 'CV yawe yabitswe.',
+    m_plan: 'Gahunda yanjye', m_left: 'Usigaranye ubusabe {n}', m_unl: 'Ubusabe butagira umupaka', m_free: 'Ubusabe {n} ku buntu kuri buri wese', m_until: 'kugeza {d}', m_noplan: 'Gusaba ni ubuntu.',
+    m_saved_h: 'Akazi kabitswe', m_saved_n: '{n} byabitswe', m_saved_go: 'Reba akazi kabitswe', m_priv: 'Ubuzima bwite', m_priv_p: 'Amakuru yawe ni ayawe. Uyarebe, uyajyane, cyangwa uyasibe — itegeko ry’u Rwanda (58/2021).', m_dl: 'Kuramo amakuru yanjye', m_del: 'Siba konti yanjye', m_del_p: 'Ibi bisiba konti yawe, umwirondoro, CV n’urutonde rw’ubusabe bwawe. Ntibisubirwamo.', m_del_pw: 'Ijambo ry’ibanga ryawe', m_del_go: 'Siba burundu',
+    m_set: 'Igenamiterere', m_vib: 'Kunyeganyega', m_about_h: 'Ibyerekeye Elite Jobs', m_out_all: 'Sohoka ahantu hose', m_out_all_p: 'Telefoni na mudasobwa byose byinjiye muri konti yawe.',
+    D: { gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: 'Hanze ya Kigali' }, S: { day: 'Ku manywa', night: 'Nijoro', any: 'Ku manywa cyangwa nijoro' }, ST: { now: 'Ubu', w2: 'Mu byumweru 2', m1: 'Mu kwezi' },
+    E: { none: 'Nta buramberambe', y1: 'Munsi y’umwaka 1', y3: 'Imyaka 1 kugeza kuri 3', y4: 'Irenga imyaka 3' }, ED: { pri: 'Amashuri abanza', sec: 'Ayisumbuye', tvet: 'TVET / impamyabushobozi', dip: 'Dipolome', deg: 'Kaminuza' }, L: { rw: 'Ikinyarwanda', en: 'Icyongereza', fr: 'Igifaransa', sw: 'Igiswahili' },
+    pg: { '/employers/': 'Ku bakoresha', '/guides/': 'Inyobora', '/careers/': 'Imyuga', '/contact/': 'Twandikire', '/privacy/': 'Ubuzima bwite', '/terms/': 'Amategeko' }
   },
   fr: {
     today: 'Aujourd’hui', 'for-me': 'Pour moi', journey: 'Parcours', alerts: 'Alertes', me: 'Moi',
@@ -62,7 +80,16 @@ const ME_T = {
     j_h: 'Votre parcours', j_p: 'Chaque candidature envoyée, et où elle en est. Notre équipe met à jour chaque étape.', j_none: 'Rien d’envoyé pour l’instant. Vos candidatures apparaîtront ici et avanceront avec le travail de notre équipe.', j_find: 'Trouver mes offres',
     j_sent: 'Envoyée {d}', j_upd: 'Mise à jour par notre équipe {d}', j_win: 'Vous avez le poste. Félicitations !', k_urgent: 'Offre urgente', k_abroad: 'Offre à l’étranger', k_open: 'Offre ouverte', k_ask: 'Demande à l’étranger',
     a_h: 'Alertes', a_p: 'Seulement ce qui a changé pour vous.', a_none: 'Vous êtes à jour. Les nouvelles offres pour vous et les nouvelles de vos candidatures apparaîtront ici.', a_read: 'Tout marquer comme lu',
-    a_job: 'Nouvelle offre pour vous : {t}', a_step: '{t} : {s}', a_plan: 'Votre forfait se termine {d}', a_set: 'Ce que je veux savoir', al_new: 'Nouvelles offres pour moi', al_step: 'Nouvelles de mes candidatures', al_plan: 'Fin de mon forfait', al_mail: 'Aussi par e-mail', soon: 'Bientôt'
+    a_job: 'Nouvelle offre pour vous : {t}', a_step: '{t} : {s}', a_plan: 'Votre forfait se termine {d}', a_set: 'Ce que je veux savoir', al_new: 'Nouvelles offres pour moi', al_step: 'Nouvelles de mes candidatures', al_plan: 'Fin de mon forfait', al_mail: 'Aussi par e-mail', soon: 'Bientôt',
+    m_h: 'Moi', m_edit: 'Modifier mon profil', m_work: 'Mon travail', m_fields: 'Domaines (jusqu’à 3)', m_roles: 'Postes que je ferais (jusqu’à 8)', m_roles_none: 'Choisissez d’abord un domaine.', m_where: 'Où et quand', m_district: 'Où j’habite', m_shift: 'Quand je peux travailler', m_start: 'Quand je peux commencer',
+    m_about: 'À propos de moi', m_exp: 'Expérience', m_edu: 'Études', m_langs: 'Langues parlées', m_contact: 'Contact', m_email: 'E-mail (facultatif, pour l’aide au mot de passe)', m_name: 'Nom complet', m_abroad: 'Pays où je travaillerais (jusqu’à 5)',
+    m_save: 'Enregistrer', m_saved: 'Enregistré', m_cancel: 'Fermer', m_cv: 'Mon CV', m_cv_none: 'Pas encore de CV. Les employeurs le demandent en premier.', m_cv_see: 'Voir mon CV', m_cv_up: 'Envoyer un nouveau CV', m_cv_ok: 'Votre CV est enregistré.',
+    m_plan: 'Mon forfait', m_left: '{n} candidatures restantes', m_unl: 'Candidatures illimitées', m_free: '{n} candidatures gratuites pour tous', m_until: 'jusqu’au {d}', m_noplan: 'Postuler est gratuit.',
+    m_saved_h: 'Offres enregistrées', m_saved_n: '{n} enregistrées', m_saved_go: 'Voir les offres enregistrées', m_priv: 'Vie privée', m_priv_p: 'Vos données vous appartiennent. Consultez-les, emportez-les ou supprimez-les — loi rwandaise 58/2021.', m_dl: 'Télécharger mes données', m_del: 'Supprimer mon compte', m_del_p: 'Cela supprime votre compte, votre profil, votre CV et la liste de vos candidatures. C’est définitif.', m_del_pw: 'Votre mot de passe', m_del_go: 'Supprimer définitivement',
+    m_set: 'Réglages', m_vib: 'Vibration', m_about_h: 'À propos d’Elite Jobs', m_out_all: 'Se déconnecter partout', m_out_all_p: 'Tous les téléphones et ordinateurs connectés à votre compte.',
+    D: { gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: 'Hors de Kigali' }, S: { day: 'Jour', night: 'Nuit', any: 'Jour ou nuit' }, ST: { now: 'Maintenant', w2: 'Dans 2 semaines', m1: 'Dans un mois' },
+    E: { none: 'Pas encore', y1: 'Moins d’un an', y3: '1 à 3 ans', y4: 'Plus de 3 ans' }, ED: { pri: 'Primaire', sec: 'Secondaire', tvet: 'TVET / certificat', dip: 'Diplôme', deg: 'Licence' }, L: { rw: 'Kinyarwanda', en: 'Anglais', fr: 'Français', sw: 'Kiswahili' },
+    pg: { '/employers/': 'Pour les employeurs', '/guides/': 'Guides', '/careers/': 'Carrières', '/contact/': 'Contact', '/privacy/': 'Confidentialité', '/terms/': 'Conditions' }
   }
 };
 const meT = (k, o) => { let v = (ME_T[EJ.lang] || ME_T.en)[k]; if (v === undefined) v = ME_T.en[k]; if (typeof v === 'string') for (const [a, b] of Object.entries(o || {})) v = v.replace('{' + a + '}', b); return v };
@@ -89,7 +116,18 @@ const ME = {
     new MutationObserver(() => ME.frame()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     addEventListener('online', () => { ME.offline = false; ME.load() }); addEventListener('offline', () => { ME.offline = true; ME.frame() });
     box.addEventListener('click', ME.click);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') ME.menu(false) });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { ME.menu(false); ME.sheetClose && ME.sheetClose() } });
+    box.addEventListener('change', async e => {
+      const f = e.target.closest('[data-me-cv]'); if (!f || !f.files[0]) return;
+      const fd = new FormData(); fd.append('cv', f.files[0]);
+      try { await acApi('cv', fd); ME.D = await acApi('me'); ME.saved = meT('m_cv_ok'); ME.err = ''; buzz([8, 40, 8]) } catch (x) { ME.saved = ''; ME.err = x.message; buzz([30, 40, 30]) }
+      ME.frame();
+    });
+    box.addEventListener('submit', async e => {
+      const f = e.target.closest('[data-me-delform]'); if (!f) return; e.preventDefault();
+      try { await acApi('delete', { password: $('#me-delpw', f).value }); acCache(null); try { ['ej-me', 'ej-me-j', 'ej-me-won'].forEach(k => localStorage.removeItem(k)) } catch (x) {} location.replace(EJ.lang === 'en' ? '/' : '/' + EJ.lang + '/') }
+      catch (x) { buzz([30, 40, 30]); const er = document.createElement('p'); er.className = 'me-err'; er.setAttribute('role', 'alert'); er.textContent = x.message; $$('.me-err', f).forEach(z => z.remove()); f.append(er) }
+    });
   },
   async load() {
     try { ME.D = await acApi('me'); ME.offline = false; try { localStorage.setItem('ej-me', JSON.stringify(ME.D)) } catch (e) {}
@@ -152,10 +190,11 @@ const ME = {
   },
   async signout() {
     buzz(8); try { await acApi('logout', {}) } catch (e) {}
-    acCache(null); try { localStorage.removeItem('ej-me') } catch (e) {}
+    acCache(null); try { ['ej-me', 'ej-me-j', 'ej-me-won'].forEach(k => localStorage.removeItem(k)) } catch (e) {}
     location.replace(EJ.lang === 'en' ? '/' : '/' + EJ.lang + '/');
   },
   click(e) {
+    if (ME.more3 && (e.target.closest('[data-me-sheet],[data-me-sheetclose],[data-me-pick],[data-me-edit-close],[data-me-save],[data-me-export],[data-me-vib],[data-me-outall]'))) return ME.more3(e);
     if (ME.more && ME.more(e)) return;
     if (ME.more2 && (e.target.closest('[data-me-readall]') || e.target.closest('[data-me-al]'))) return ME.more2(e);
     const t = e.target.closest('[data-tab]'); if (t && t.closest('[data-me-tabs]')) return ME.show(t.dataset.tab);
@@ -237,7 +276,7 @@ ME.draw['for-me'] = D => {
 ME.more = e => {
   const u = e.target.closest('[data-me-urgent]'); if (u) { buzz(10); EJ.openUrgent(u.dataset.meUrgent); return true }
   const w = e.target.closest('[data-me-where]'); if (w) { ME.where = w.dataset.meWhere; buzz(6); if (ME.tab !== 'for-me') ME.show('for-me'); else ME.paint(); return true }
-  const s = e.target.closest('[data-me-setup]'); if (s) { ME.q.set('setup', s.dataset.meSetup || 'fields'); ME.show('me'); return true }
+  const s = e.target.closest('[data-me-setup]'); if (s) { ME.q.set('setup', s.dataset.meSetup || 'fields'); ME.E = null; if (ME.tab === 'me') ME.paint(); else ME.show('me'); return true }
   return false;
 };
 // ---------------- Journey ----------------
@@ -284,6 +323,84 @@ ME.draw.alerts = D => {
 ME.more2 = async e => {
   if (e.target.closest('[data-me-readall]')) { const t = String(Date.now()); ME.D.profile = { ...(ME.D.profile || {}), alr: t }; buzz([6, 30, 6]); ME.frame(); acApi('profile', { alr: t }).catch(() => {}); return true }
   const s = e.target.closest('[data-me-al]'); if (s) { const k = s.dataset.meAl, on = s.getAttribute('aria-checked') !== 'true'; ME.D.profile = { ...(ME.D.profile || {}), [k]: on ? 'on' : 'off' }; buzz(6); ME.frame(); acApi('profile', { [k]: on ? 'on' : 'off' }).catch(() => {}); return true }
+  return false;
+};
+// ---------------- Me: profile, CV, plan, saved, privacy, settings, about, sign out ----------------
+const ME_PICK = { fields: 3, roles: 8, district: 1, shift: 1, start: 1, exp: 1, edu: 1, langs: 4, abroad: 5 };
+function meChips(name, opts, sel) { return `<div class="me-chips" role="group">${opts.map(([v, l]) => `<button type="button" class="me-chipb" data-me-pick="${name}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(l)}</button>`).join('')}</div>` }
+function meEditor(D) {
+  const E = ME.E, M = window.__EJMATCH || { fields: [] }, fs = meList(E.fields);
+  const roleOpts = M.fields.filter(f => fs.includes(f.s)).flatMap(f => (f.r && f.r.length ? f.r : f.j.map(j => j.t))).filter((x, i, a) => a.indexOf(x) === i);
+  const o = k => Object.entries(meT(k));
+  const ctry = EJ.countries.filter(c => c.code !== 'RW').map(c => [c.code, c[EJ.lang] || c.en]);
+  const sec = (id, h, body) => `<section class="me-ed-sec" data-me-sec="${id}"><h3>${esc(h)}</h3>${body}</section>`;
+  return `<div class="me-card me-edit" data-me-edit>
+    ${sec('fields', meT('m_work'), `<p class="me-q">${esc(meT('m_fields'))}</p>${meChips('fields', M.fields.map(f => [f.s, f.n]), fs)}<p class="me-q">${esc(meT('m_roles'))}</p>${roleOpts.length ? meChips('roles', roleOpts.map(r => [r, r]), meList(E.roles)) : `<p class="me-muted">${esc(meT('m_roles_none'))}</p>`}`)}
+    ${sec('district', meT('m_where'), `<p class="me-q">${esc(meT('m_district'))}</p>${meChips('district', o('D'), [E.district])}<p class="me-q">${esc(meT('m_shift'))}</p>${meChips('shift', o('S'), [E.shift])}<p class="me-q">${esc(meT('m_start'))}</p>${meChips('start', o('ST'), [E.start])}`)}
+    ${sec('exp', meT('m_about'), `<p class="me-q">${esc(meT('m_exp'))}</p>${meChips('exp', o('E'), [E.exp])}<p class="me-q">${esc(meT('m_edu'))}</p>${meChips('edu', o('ED'), [E.edu])}<p class="me-q">${esc(meT('m_langs'))}</p>${meChips('langs', o('L'), meList(E.langs))}`)}
+    ${sec('abroad', meT('f_ab'), `<p class="me-q">${esc(meT('m_abroad'))}</p>${meChips('abroad', ctry, meList(E.abroad))}`)}
+    ${sec('email', meT('m_contact'), `<label class="me-in"><span>${esc(meT('m_name'))}</span><input id="me-name" name="name" maxlength="60" autocomplete="name" value="${esc(E.name)}"></label><label class="me-in"><span>${esc(meT('m_email'))}</span><input id="me-email" name="email" type="email" autocomplete="email" value="${esc(E.email)}"></label>`)}
+    <p class="me-err" role="alert">${esc(ME.err || '')}</p>
+    <div class="me-ed-bar"><button class="btn btn-g" type="button" data-me-edit-close>${esc(meT('m_cancel'))}</button><button class="btn btn-p" type="button" data-me-save>${esc(meT('m_save'))}</button></div></div>`;
+}
+ME.draw.me = D => {
+  const u = D.user || {}, P = D.profile || {}, q = D.quota, sv = EJ.getSaved().length, on = EJ.hx && EJ.hx.on;
+  if (ME.q.get('setup') && !ME.E) ME.E = { fields: P.fields || '', roles: P.roles || '', district: P.district || '', shift: P.shift || '', start: P.start || '', exp: P.exp || '', edu: P.edu || '', langs: P.langs || '', abroad: P.abroad || '', email: P.email || '', name: u.name || '' };
+  const plan = !q ? meT('m_noplan') : q.unlimited ? meT('m_unl') : meT('m_left', { n: q.left });
+  const planSub = q && q.plan ? `${esc(q.plan.n || '')} · ${esc(meT('m_until', { d: meDay(q.plan.e) }))}` : q ? esc(meT('m_free', { n: q.free })) : '';
+  const pages = Object.entries(meT('pg'));
+  return `<header class="me-who"><span class="me-av me-av-lg" aria-hidden="true">${esc(((u.name || '').match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toUpperCase())}</span><div><h1 class="me-h1">${esc(u.name || '')}</h1><p class="me-muted">${esc(u.phone || '')} · ${esc(meT('since', { d: meDay(u.since || Date.now()) }))}</p></div></header>
+    ${ME.E ? meEditor(D) : `<button class="me-row-btn me-card" type="button" data-me-setup="fields"><span><b>${esc(meT('m_edit'))}</b><small>${esc([P.roles, P.district && meT('D')[P.district]].filter(Boolean).join(' · ') || meT('work_h'))}</small></span>${meIc('arrow')}</button>`}
+    ${ME.saved ? `<p class="me-ok" role="status">✓ ${esc(ME.saved)}</p>` : ''}${!ME.E && ME.err ? `<p class="me-err" role="alert">${esc(ME.err)}</p>` : ''}
+    <div class="me-grid2">
+      <section class="me-card"><h2>${esc(meT('m_cv'))}</h2><p class="me-muted">${u.cv ? esc(u.cv) : esc(meT('m_cv_none'))}</p><div class="me-btns">${u.cv ? `<a class="btn btn-g" href="/api/account/cv" target="_blank" rel="noopener">${esc(meT('m_cv_see'))}</a>` : ''}<label class="btn btn-p">${esc(meT('m_cv_up'))}<input type="file" hidden accept="application/pdf,.pdf,.doc,.docx,image/jpeg,image/png,image/webp" data-me-cv></label></div></section>
+      <section class="me-card"><h2>${esc(meT('m_plan'))}</h2><p class="me-plan"><b>${esc(plan)}</b></p>${planSub ? `<p class="me-muted">${planSub}</p>` : ''}</section>
+      <section class="me-card"><h2>${esc(meT('m_saved_h'))}</h2><p class="me-muted">${esc(meT('m_saved_n', { n: sv }))}</p><button class="btn btn-g" type="button" data-me-where="saved">${esc(meT('m_saved_go'))}</button></section>
+      <section class="me-card me-set"><h2>${esc(meT('m_set'))}</h2>
+        <button type="button" class="me-sw" data-lang-btn><span>${esc(meT('lang'))}</span><span class="me-k">${EJ.lang.toUpperCase()}</span></button>
+        <button type="button" class="me-sw" data-theme-btn><span>${esc(meT('theme'))}</span>${meIc('arrow')}</button>
+        ${EJ.hx && EJ.hx.touch ? `<button type="button" class="me-sw" role="switch" aria-checked="${!!on}" data-me-vib><span>${esc(meT('m_vib'))}</span><i aria-hidden="true"></i></button>` : ''}</section>
+    </div>
+    <section class="me-card"><h2>${esc(meT('m_priv'))}</h2><p class="me-muted">${esc(meT('m_priv_p'))}</p><div class="me-btns"><button class="btn btn-g" type="button" data-me-export>${esc(meT('m_dl'))}</button></div>
+      <details class="me-del"><summary>${esc(meT('m_del'))}</summary><p class="me-muted">${esc(meT('m_del_p'))}</p><form data-me-delform class="me-btns"><label class="me-in"><span>${esc(meT('m_del_pw'))}</span><input id="me-delpw" type="password" autocomplete="current-password" required></label><button class="btn me-danger">${esc(meT('m_del_go'))}</button></form></details></section>
+    <section class="me-card"><h2>${esc(meT('m_about_h'))}</h2><div class="me-links">${pages.map(([u2, l]) => `<button type="button" class="me-link" data-me-sheet="${u2}">${esc(l)}${meIc('arrow')}</button>`).join('')}</div></section>
+    <div class="me-btns me-outs"><button class="btn btn-g" type="button" data-me-signout>${esc(meT('signout'))}</button><button class="btn btn-g" type="button" data-me-outall title="${esc(meT('m_out_all_p'))}">${esc(meT('m_out_all'))}</button></div>`;
+};
+ME.after.me = p => { const s = ME.q.get('setup'); if (!s || !ME.E) return; const el = $(`[data-me-sec="${s}"]`, p); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }) };
+ME.sheet = async url => {
+  ME.sheetClose(); buzz(6);
+  const box = document.createElement('div'); box.className = 'me-sheet'; box.setAttribute('data-me-sheetbox', ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  box.innerHTML = `<div class="me-sheet-bg" data-me-sheetclose></div><div class="me-sheet-in"><div class="me-sheet-bar"><button class="me-ib" type="button" data-me-sheetclose aria-label="${esc(meT('m_cancel'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="me-sheet-body"><div class="me-wait"><i></i><i></i></div></div></div>`;
+  document.body.append(box); document.body.style.overflow = 'hidden';
+  const L = EJ.lang === 'en' ? '' : '/' + EJ.lang;
+  try { const r = await fetch(L + url, { headers: { 'X-EJ-Sheet': '1' } }); const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('main');
+    $$('script', m).forEach(x => x.remove()); $('.me-sheet-body', box).innerHTML = ''; $('.me-sheet-body', box).append(document.adoptNode(m)) }
+  catch (e) { $('.me-sheet-body', box).innerHTML = `<p class="me-off">${esc(meT('offline'))}</p>` }
+  const c = $('[data-me-sheetclose]', $('.me-sheet-bar', box)); c && c.focus();
+  box.addEventListener('click', e => { if (e.target.closest('[data-me-sheetclose]')) return ME.sheetClose(); const a = e.target.closest('a[href]'); if (a && a.origin === location.origin && !a.pathname.startsWith('/api/') && !/\/me\//.test(a.pathname)) { e.preventDefault(); ME.sheet(a.pathname.replace(/^\/(rw|fr)(?=\/)/, '')) } });
+};
+ME.sheetClose = () => { const b = $('[data-me-sheetbox]'); if (b) { b.remove(); document.body.style.overflow = '' } };
+ME.more3 = async e => {
+  const t = e.target;
+  if (t.closest('[data-me-sheetclose]')) { ME.sheetClose(); return true }
+  const sh = t.closest('[data-me-sheet]'); if (sh) { ME.sheet(sh.dataset.meSheet); return true }
+  const pk = t.closest('[data-me-pick]'); if (pk && ME.E) {
+    const k = pk.dataset.mePick, v = pk.dataset.v, max = ME_PICK[k] || 1;
+    if (max === 1) ME.E[k] = ME.E[k] === v ? '' : v;
+    else { let l = meList(ME.E[k]); l = l.includes(v) ? l.filter(x => x !== v) : l.length < max ? l.concat(v) : l; ME.E[k] = l.join(','); if (k === 'fields') { const M = window.__EJMATCH || { fields: [] }, ok = new Set(M.fields.filter(f => l.includes(f.s)).flatMap(f => (f.r && f.r.length ? f.r : f.j.map(j => j.t)))); ME.E.roles = meList(ME.E.roles).filter(r => ok.has(r)).join(',') } }
+    buzz(4); const y = scrollY; ME.paint(); scrollTo({ top: y }); return true }
+  if (t.closest('[data-me-edit-close]')) { ME.E = null; ME.q.delete('setup'); ME.paint(); return true }
+  if (t.closest('[data-me-save]')) {
+    const n = $('#me-name'), em = $('#me-email'); if (n) ME.E.name = n.value.trim(); if (em) ME.E.email = em.value.trim();
+    const btn = t.closest('[data-me-save]'); btn.disabled = true;
+    try { await acApi('profile', { ...ME.E, done: '1' }); ME.D = await acApi('me'); ME.E = null; ME.err = ''; ME.q.delete('setup'); ME.saved = meT('m_saved'); buzz([8, 40, 8]); setTimeout(() => { ME.saved = ''; if (ME.tab === 'me') ME.paint() }, 2600) }
+    catch (x) { ME.err = x.message; buzz([30, 40, 30]) }
+    ME.frame(); return true }
+  if (t.closest('[data-me-export]')) {
+    try { const r = await fetch('/api/account/export', { credentials: 'same-origin' }); const b = await r.blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'elite-jobs-my-data.json'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000); buzz(8) } catch (x) {}
+    return true }
+  if (t.closest('[data-me-vib]')) { EJ.hx.set(!EJ.hx.on); buzz(10); ME.paint(); return true }
+  if (t.closest('[data-me-outall]')) { try { await acApi('logout-all', {}) } catch (x) {} return ME.signout(), true }
   return false;
 };
 window.ME = ME;
