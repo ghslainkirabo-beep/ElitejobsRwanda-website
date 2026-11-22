@@ -1,6 +1,6 @@
 # My Elite — the account world (design)
 
-Date: 22 Nov 2026 · Owner: IT lead, Elite Jobs Rwanda · Status: waiting for approval
+Date: 22 Nov 2026 · Owner: IT lead, Elite Jobs Rwanda · Status: approved by the IT lead, 22 Nov 2026 ("no hindrances — sign up, apply, everything merges on your account")
 
 ## Why
 The boss's rule: **every application needs an account** — urgent jobs, open jobs and Abroad, no exceptions.
@@ -53,8 +53,8 @@ The IT lead's vision: the public website is for exploring; **signing in means "I
 ### 3. Tabs (phase 1)
 - **Today**: greeting by name and time of day in the chosen language; "N new jobs fit you since your last visit" (real count from matching, last visit stored per account); profile readiness ring with the single most useful next step; the newest application step change; Abroad readiness if Abroad countries were chosen. Empty states are designed, never blank.
 - **For me**: matched jobs only (urgent, open, Abroad), each with "why it fits" chips from the profile (work, area, shift) and what is still to verify; filters Rwanda / Abroad / all; open a job as a sheet → **Apply with my profile**: the form opens already filled from the profile and from this person's last application on this phone (drafts already kept locally), shows exactly what will be sent, then sends. Phase 1 does **not** store national ID numbers, dates of birth or ID photos in the account (sensitive under Law 058/2021); they are asked in the form as today. Saved jobs live here.
-- **Journey**: every application as a parcel-style timeline. **Sent** and **Seen by our team** come from a new light record the website keeps per account for each submission (job title, job id, date, reference, the time the Hub collected it) — never the photos, ID or answers. The office's steps (Call → Interview → Result → Placed / Closed) come from `/api/account/me` once the number is confirmed, matched by reference where the Hub sends it, otherwise by job title and date. The record lives as long as the account, is included in "download my data" and deleted with the account; the privacy page is updated to say so. Placed = one small celebration.
-- **Alerts**: an in-app list built only from real events: new matching job, step change (confirmed accounts), plan ending. Read/unread, "mark all read". Settings: which alerts, email on/off (email sending is phase 2).
+- **Journey**: every application this account sent, merged in one list, as a simple timeline: Sent → Call → Interview → Result → Placed / Closed. The website keeps a light record per submission (job title, job id, date, reference) — never the photos, ID or answers — and adds the office's steps from `/api/account/me` for those references. The record lives as long as the account, is included in "download my data" and deleted with the account; the privacy page is updated to say so. Placed = one small celebration.
+- **Alerts**: an in-app list built only from real events: new matching job, step change , plan ending. Read/unread, "mark all read". Settings: which alerts, email on/off (email sending is phase 2).
 - **Me**: profile (the existing onboarding steps, editable, plus "countries I'd work in" for Abroad), CV and Hub CV (the document vault with expiry dates is phase 2), plan & applications left, saved jobs, privacy (download my data, delete account — Law 058/2021), language, theme, vibration, About Elite Jobs (public pages in a sheet), sign out.
 
 ### 4. Every application needs an account
@@ -69,10 +69,11 @@ The IT lead's vision: the public website is for exploring; **signing in means "I
 - Forgot password: email code via Resend when the account has an email; otherwise "visit or call our office" (today's behaviour).
 - Security: passwords already use PBKDF2 at 100,000 iterations (the Workers maximum); keep rate limits; add "sign out everywhere" in Me.
 
-### 5b. Phone ownership without SMS (proposed, waiting for the IT lead's yes)
-- An account opens at once on its phone number (as today) and can apply. It is marked **unconfirmed** until our team confirms the number on the first call: the Hub sets it confirmed (the existing "proven" flag), or the office gives the existing one-time office code.
-- Until confirmed, Journey shows what the person sent from this account (below) but not the office's step records for that number, because those could belong to the real owner.
-- **Number already taken by someone else:** the real owner calls or visits the office; staff check the national ID and move the number to the right person (Hub action, logged in Activity). The page says so plainly when sign-up finds the number taken.
+### 5b. No hindrances (decided by the IT lead)
+- Sign up = saved in our database at once. No phone confirmation step, no lock screen, no ID-digit unlock.
+- Every application sent from an account is merged onto that account and shows in Journey.
+- Privacy without friction: Journey shows the office's steps for the applications this account sent (matched by the reference the website gives each submission). Office records for the same phone that were not sent from this account (e.g. a walk-in at the office) are simply not shown — no lock, no question, so nobody sees another person's records by typing their number.
+- A number already in use: sign-up says "This number already has an account. Sign in, or use Forgot password", and the office can move a number to its real owner from the Hub (logged in Activity) if someone took it.
 
 ### 6. Quality bar ("zero errors")
 - End-to-end tests (Playwright) against a local Pages + D1 run: sign up, sign in, keep-me-signed-in redirect, each of the three applications gated and sent from inside My Elite, draft survives sign-in, shared job link while signed in, sign out back to public, Google-not-configured sheet, every tab at 360 and 1280 px, light/dark, three languages, reduced motion, no console errors.
