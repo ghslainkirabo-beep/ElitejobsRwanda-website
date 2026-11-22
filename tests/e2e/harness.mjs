@@ -38,7 +38,8 @@ export async function newPage({ width = 390, height = 844, scheme = 'light', lan
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, reducedMotion, baseURL: base });
   if (lang) await context.addInitScript(l => { try { localStorage.setItem('ej-lang', l) } catch (e) {} }, lang);
   const page = await context.newPage(), errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  // a view transition cut short by a navigation is the browser's own note, not a fault in the page
+  page.on('pageerror', e => { if (!/Transition was skipped/.test(e.message)) errors.push(e.message) });
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon|net::ERR/.test(m.text())) errors.push(m.text()); });
   return { page, context, errors, close: () => context.close() };
 }

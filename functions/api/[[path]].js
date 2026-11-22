@@ -132,7 +132,7 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,expires,w,h,kind,tpl,meta,positions,rules,country,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
         return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
@@ -408,7 +408,7 @@ async function startSession(db, uid, extra = {}, keep = true) {
   await db.batch([db.prepare(`INSERT INTO sessions (k,uid,exp) VALUES (?,?,?)`).bind(await sha(t), uid, now() + (keep === false ? 12 * 36e5 : 60 * 864e5)), db.prepare(`DELETE FROM sessions WHERE exp<?`).bind(now())]);
   const res = json({ ok: true, ...extra }, 200, { 'Set-Cookie': keepCookie(t, keep) }); res.headers.append('Set-Cookie', hint(keep)); return res;
 }
-const PROF = ['email', 'district', 'want', 'skills', 'about', 'gender', 'born', 'edu', 'fields', 'roles', 'shift', 'start', 'exp', 'langs', 'done'];
+const PROF = ['email', 'district', 'want', 'skills', 'about', 'gender', 'born', 'edu', 'fields', 'roles', 'shift', 'start', 'exp', 'langs', 'done', 'seen', 'abroad', 'alr', 'al_new', 'al_step', 'al_plan'];   // seen/alr: times (My Elite); abroad: country codes; al_*: alert switches
 const PROF_LONG = { about: 500, skills: 300, roles: 400, fields: 200 };
 // SMS codes for accounts: off until the office has SMS credit. Turn on with the Cloudflare setting SMS_CODES = on.
 // While off, accounts open without a code; a number not proven by SMS (vf=0) never shows what the office holds for that number.

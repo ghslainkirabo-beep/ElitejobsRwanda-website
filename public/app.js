@@ -3419,7 +3419,9 @@ const EJ_POS = {
 const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.entries(EJ_POS)) for (const n of v.split('|')) { const k = n.toLowerCase(); if (!m.has(k)) m.set(k, { n, c }); } return [...m.values()].sort((a, b) => a.n.localeCompare(b.n)); })();
 /*LIQUID:END*/
 // the bridge My Elite (me.js) uses: the helpers and account pieces of this app, nothing more
-window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCache };
+window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCache,
+  matchData, loadUrgent, onComplete, getSaved, ctryName, get urgent() { return { rw: URG || [], abroad: ABR || [] } },
+  openUrgent(id) { const p = (URG || []).concat(ABR || []).find(x => x.id === id); if (p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); return !!p } };
 })();
 
 // ---- email addresses always shown as written (repairs any "[email protected]" a host or old saved copy left behind) ----
