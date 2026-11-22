@@ -3533,3 +3533,59 @@ html[lang=rw] .nav .ab-sw{--w:34px}
 
 @media (prefers-reduced-motion:reduce){.toast.isl,.isl-ic,.isl-t,.nav-in{transition:opacity .15s!important}.nav-tuck .nav-in{transform:none}[data-rv]{opacity:1!important;transform:none!important}[data-rv=draw] *{stroke-dashoffset:0!important}.shake,.tabbar a.tb-bump svg{animation:none}}
 @media (max-width:900px){.tabbar:has(.tb-drop.on) a[aria-current="page"]{background:none;box-shadow:none}.tabbar:has(.tb-drop.on) a[aria-current="page"] svg{background:none}}
+
+/* ================= My Elite: the signed-in world ================= */
+/* Public chrome never shows here: no public header, menu, footer, tab bar or "Message us". */
+body.me-page .nav,body.me-page .drawer,body.me-page .tabbar,body.me-page .ft,body.me-page .msg-dock,body.me-page .intro{display:none!important}
+body.me-page main{padding:0!important;margin:0;min-height:100vh}
+.me{--me-w:1040px;--me-r:22px;position:relative;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.me-skel{max-width:var(--me-w);margin:0 auto;padding:84px max(16px,env(safe-area-inset-left,0px)) 0;display:grid;gap:14px}
+.me-skel i,.me-wait i{display:block;height:96px;border-radius:var(--me-r);background:linear-gradient(90deg,var(--paper),color-mix(in srgb,var(--paper) 70%,var(--mist)),var(--paper));background-size:200% 100%;animation:meShim 1.4s linear infinite}
+.me-skel i:first-child{height:140px}
+@keyframes meShim{to{background-position:-200% 0}}
+/* top bar: glass, the brand on the left, the bell and your initials on the right */
+.me-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--mist) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
+  box-shadow:inset 0 -.5px 0 var(--line)}
+.me-brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.02em;font-size:17px;min-height:44px}
+.me-acts{position:relative;display:flex;align-items:center;gap:8px}
+.me-ib,.me-av{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 .5px var(--line),0 1px 2px rgba(0,0,0,.05);transition:transform .2s var(--spring)}
+.me-ib:active,.me-av:active{transform:scale(.92)}
+.me-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.me-av{background:var(--brand);color:#fff;font:700 14px/1 inherit;letter-spacing:.02em}
+.me-dot{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5484D;color:#fff;font:700 11px/18px inherit;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--mist)}
+.me-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:6px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);box-shadow:inset 0 0 0 .5px var(--line),var(--shadow);transform-origin:top right;animation:meMenu .28s var(--spring)}
+@keyframes meMenu{from{opacity:0;transform:scale(.92) translateY(-4px)}}
+.me-menu-h{display:grid;padding:10px 12px 8px;border-bottom:.5px solid var(--line);margin-bottom:4px}
+.me-menu-h small{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.me-menu [role=menuitem]{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 15px inherit;cursor:pointer;text-align:left}
+.me-menu [role=menuitem]:hover,.me-menu [role=menuitem]:focus-visible{background:color-mix(in srgb,var(--brand) 10%,transparent);outline:none}
+.me-k{font:600 12px/1 inherit;color:var(--ink-3);letter-spacing:.06em}
+.me-out{color:#C2373C!important}
+.me-off{max-width:var(--me-w);margin:10px auto 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#F5A524 14%,var(--paper));color:var(--ink);font-size:14px}
+/* tabs: a glass bar at the bottom on phones, a rail on the left on wide screens; a droplet follows the tab you pick */
+.me-tabs{position:fixed;z-index:45;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 24px));
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;border-radius:26px;background:var(--glass);
+  -webkit-backdrop-filter:saturate(1.7) blur(22px);backdrop-filter:saturate(1.7) blur(22px);box-shadow:inset 0 0 0 .5px var(--line),0 18px 40px -18px rgba(20,10,50,.45)}
+.me-drop{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:20px;background:color-mix(in srgb,var(--brand) 13%,transparent);transform:translateX(calc(var(--i,0) * 100%));transition:transform .46s var(--spring);pointer-events:none}
+.me-tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;min-width:0;padding:6px 2px;border:0;border-radius:20px;background:none;color:var(--ink-3);font:600 11px/1.1 inherit;cursor:pointer;transition:color .2s}
+.me-tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
+.me-tabs button[aria-current=page]{color:var(--brand)}
+.me-tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.06)}
+.me-tabs button:active svg{transform:scale(.88)}
+.me-tabs .me-dot{top:4px;right:calc(50% - 22px)}
+.me-main{max-width:var(--me-w);margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.me-panel{animation:mePanel .38s var(--ease)}
+@keyframes mePanel{from{opacity:0;transform:translateY(6px)}}
+.me-h1{margin:6px 0 16px;font-size:clamp(26px,5vw,34px);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.me-wait{display:grid;gap:12px}.me-wait span{color:var(--ink-3);font-size:14px}
+@media (min-width:900px){
+  .me{padding-bottom:40px;padding-left:112px}
+  .me-tabs{left:16px;top:50%;bottom:auto;transform:translateY(-50%);width:84px;grid-template-columns:1fr;grid-auto-rows:minmax(72px,auto);border-radius:28px}
+  .me-drop{left:6px;right:6px;width:auto;top:6px;height:calc((100% - 12px) / 5);transform:translateY(calc(var(--i,0) * 100%))}
+  .me-tabs .me-dot{right:10px}
+  .me-bar{padding-left:24px}
+}
+@media (prefers-reduced-motion:reduce){.me-drop,.me-panel,.me-menu,.me-skel i,.me-wait i{animation:none;transition:none}}

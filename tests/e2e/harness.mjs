@@ -46,15 +46,15 @@ export async function newPage({ width = 390, height = 844, scheme = 'light', lan
 // sign up through the real /account/ form
 export async function signUp(page, { name = 'Aline Uwase', phone = uniquePhone(), password = 'secret123' } = {}) {
   await page.goto('/account/');
-  await page.waitForSelector('[data-acct] form');
-  const toSignup = page.locator('[data-ac-mode="signup"], [data-ac-tab="signup"], button:has-text("Create")').first();
-  if (await toSignup.count()) await toSignup.click();
-  await page.fill('[data-acct] input[name="name"]', name);
-  await page.fill('[data-acct] input[name="phone"]', phone);
-  await page.fill('[data-acct] input[name="password"]', password);
-  const pw2 = page.locator('[data-acct] input[name="password2"]'); if (await pw2.count()) await pw2.fill(password);
-  await page.locator('[data-acct] form button[type="submit"], [data-acct] form .ac-go').first().click();
-  await page.waitForFunction(() => document.cookie.includes('ejin=1') || !!document.querySelector('[data-page="me"]'), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForSelector('[data-acct] [data-ac="signup"]');
+  if (!(await page.locator('form[data-acf="signup"]').count()) || await page.locator('.ac-dual[data-mode="login"]').count()) await page.locator('[data-acct] [data-ac="signup"]:visible').first().click();
+  const f = page.locator('form[data-acf="signup"]'); await f.waitFor();
+  await page.waitForTimeout(400);   // the wide layout slides the sign-up pane in
+  await f.locator('input[name="name"]').fill(name);
+  await f.locator('input[name="phone"]').fill(phone);
+  await f.locator('input[name="password"]').fill(password);
+  await f.locator('.ac-go').click();
+  await page.waitForURL(/\/me\//, { timeout: 15000 }).catch(() => {});
   return { name, phone, password };
 }
 

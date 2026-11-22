@@ -1453,7 +1453,8 @@ const acKeepMe = () => `<label class="ac-keep"><input type="checkbox" name="reme
 const acLastPh = () => { try { return localStorage.getItem('ej-lastph') || '' } catch (e) { return '' } };
 const acFormIn = (err) => `<form data-acf="login" novalidate>${acTel(AC.phone || acLastPh())}${acPw(acT('pass'))}${acKeepMe()}${err ? acErr() : ''}${acGo('login', acT('go_in'))}</form>`;
 const acFormUp = (err) => `<form data-acf="signup" novalidate>${acIn('name', acT('name'), 'text', `autocomplete="name" maxlength="60" required value="${esc(AC.name || '')}"`)}${acTel(AC.phone)}<div class="ac-pwbox">${acIn('email', acT(acMailReq() ? 'email_r' : 'email_o'), 'email', `autocomplete="email" inputmode="email" maxlength="120" value="${esc(AC.email || '')}"`)}<small class="ac-hint">${acT(acMailReq() ? 'email_rh' : 'email_h')}</small></div>${acPw(acT('pw_s'), 1)}${acKeepMe()}${err ? acErr() : ''}${acGo('signup', acT('go_up'))}</form>`;
-const acMailReq = () => !!(AC.cfg && AC.cfg.mail && !AC.cfg.sms);
+const acMailReq = () => false;   // no hindrances: email is optional, the account opens at once
+const meHome = (tab = '') => (lang === 'en' ? '' : '/' + lang) + '/me/' + (tab ? '#' + tab : '');
 const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=g1" alt="" width="56" height="56">';
 function acAuth() {
   const v = AC.v;
@@ -1665,10 +1666,10 @@ function initAccount(root = document) {
     AC.err = ''; AC.ok = ''; AC.busy = k; acPaint();
     const done = async () => { const g = box.querySelector('.ac-go.is-busy'); if (g) { g.classList.remove('is-busy'); g.classList.add('is-done'); buzz(10); await new Promise(r => setTimeout(r, 520)) } };
     try {
-      if (k === 'login' || k === 'signup') { const r = await acApi(k, d); await done(); if (k === 'signup') KEEP.del('acf:signup'); try { if (d.remember !== false && d.phone) localStorage.setItem('ej-lastph', d.phone); else localStorage.removeItem('ej-lastph') } catch (x) {} if (r.verify) { AC.phone = r.phone; AC.via = r.via || 'sms'; AC.to = r.to || ''; AC.v = 'verify'; acWait(60) } else { AC.name = ''; AC.email = ''; AC.busy = false; const wasUp = k === 'signup'; await acLoad(); if (wasUp && AC.v === 'home') onStart(0) } }
-      else if (k === 'verify') { await acApi('verify', { phone: AC.phone, code: d.code, remember: AC.remember !== false }); await done(); AC.name = ''; AC.busy = false; await acLoad(); if (AC.v === 'home' && !((AC.me || {}).profile || {}).done) return onStart(0) }
+      if (k === 'login' || k === 'signup') { const r = await acApi(k, d); await done(); if (k === 'signup') KEEP.del('acf:signup'); try { if (d.remember !== false && d.phone) localStorage.setItem('ej-lastph', d.phone); else localStorage.removeItem('ej-lastph') } catch (x) {} if (r.verify) { AC.phone = r.phone; AC.via = r.via || 'sms'; AC.to = r.to || ''; AC.v = 'verify'; acWait(60) } else { AC.name = ''; AC.email = ''; AC.busy = false; return location.replace(meHome(k === 'signup' ? 'today' : '')) } }
+      else if (k === 'verify') { await acApi('verify', { phone: AC.phone, code: d.code, remember: AC.remember !== false }); await done(); AC.name = ''; AC.busy = false; return location.replace(meHome()) }
       else if (k === 'forgot') { const r = await acApi('forgot', d); await done(); AC.phone = r.phone; AC.v = 'reset'; AC.office = r.office ? { mail: !!r.mail } : null; if (!r.office || r.mail) acWait(60) }
-      else if (k === 'reset') { await acApi('verify', { phone: AC.phone, code: d.code, password: d.password }); await done(); AC.busy = false; await acLoad() }
+      else if (k === 'reset') { await acApi('verify', { phone: AC.phone, code: d.code, password: d.password }); await done(); AC.busy = false; return location.replace(meHome()) }
       else if (k === 'profile') { await acApi('profile', d); KEEP.del('acf:profile'); await acLoad(); AC.ok = acT('saved') }
       else if (k === 'addphone') { await acApi('phone', { phone: d.phone }); AC.busy = false; AC.me = await acApi('me'); ON.st = 0; AC.v = 'setup' }
       else if (k === 'delete') { await acApi('delete', d); acCache(null); AC.me = null; AC.v = 'signup' }
@@ -2373,7 +2374,7 @@ document.addEventListener('submit', e => {
     buzz([4, 40, 4]); f.hidden = true; const s = $('[data-ab-sent]'); s.hidden = false; s.textContent = '✓ ' + T.sent(body.name.split(' ')[0], ctryName(body.country));
   }).catch(x => { er.textContent = x.message || T.fail }).finally(() => { bt.disabled = false; sp.textContent = was });
 });
-function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
 (() => {
   let D = null;
@@ -3417,6 +3418,8 @@ const EJ_POS = {
 };
 const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.entries(EJ_POS)) for (const n of v.split('|')) { const k = n.toLowerCase(); if (!m.has(k)) m.set(k, { n, c }); } return [...m.values()].sort((a, b) => a.n.localeCompare(b.n)); })();
 /*LIQUID:END*/
+// the bridge My Elite (me.js) uses: the helpers and account pieces of this app, nothing more
+window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCache };
 })();
 
 // ---- email addresses always shown as written (repairs any "[email protected]" a host or old saved copy left behind) ----

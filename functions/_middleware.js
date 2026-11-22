@@ -24,6 +24,8 @@ async function sessionOk(db, cookie) {
 }
 export async function onRequest(ctx) {
   const req = ctx.request, cookie = req.headers.get('Cookie') || '';
+  const meM = req.method === 'GET' && new URL(req.url).pathname.match(/^(\/(?:rw|fr))?\/me\/(?:index\.html)?$/);
+  if (meM && !(await sessionOk(ctx.env.DB, cookie))) { const r = new Response(null, { status: 302, headers: { Location: (meM[1] || '') + '/account/', 'Cache-Control': 'no-store' } }); r.headers.append('Set-Cookie', 'ejin=; Path=/; Secure; SameSite=Lax; Max-Age=0'); return r }
   if (req.method === 'GET' && /(?:^|;\s*)ejin=1/.test(cookie) && !req.headers.get('X-EJ-Sheet')) {
     const url = new URL(req.url), to = meTarget(url);
     if (to) {

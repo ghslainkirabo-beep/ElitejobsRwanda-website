@@ -196,7 +196,7 @@ ${body}
 <script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
 <button class="msg-dock" type="button" data-inq="" aria-label="Message us"><i aria-hidden="true"></i>${I.msg}<span data-i18n="cta.msg">Message us</span></button>
 <script src="/countries.js?v=${VERSION}" defer></script>
-<script src="/app.${VERSION}.js?v=${VERSION}" defer></script>
+<script src="/app.${VERSION}.js?v=${VERSION}" defer></script>${pageId === 'me' ? `\n<script src="/me.${VERSION}.js?v=${VERSION}" defer></script>` : ''}
 <!--/email_off--></body>
 </html>`;
 }
@@ -727,6 +727,11 @@ function abroadPage() {
 </div></section>`;
   return page({ pageId: 'abroad', canonical: '/abroad/', title: `Jobs abroad — ${site.name}`, desc: 'Jobs outside Rwanda posted by Elite Jobs Rwanda: the country, the city, the pay in local money and how to apply — plus how to tell a real offer from a fake one, and what to have ready before you travel.', body });
 }
+// My Elite: the signed-in world. me.js paints it; this is the first frame (a calm skeleton, never blank)
+function mePage() {
+  const body = `<section class="me" data-me-root aria-label="My Elite"><div class="me-skel" aria-hidden="true"><i></i><i></i><i></i></div><noscript><p>Turn on JavaScript to use My Elite.</p></noscript></section>`;
+  return page({ pageId: 'me', canonical: '/me/', title: `My Elite — ${site.name}`, desc: 'Your private space at Elite Jobs Rwanda: jobs that fit you, your applications, alerts and profile.', body, bodyClass: 'me-page', noindex: true });
+}
 function accountPage() {
   const body = `<section class="sec ac-page" aria-label="My account"><div class="wrap ac-wrap" data-acct><noscript><p>Turn on JavaScript to use your account.</p></noscript><div class="ac-load" aria-hidden="true"></div></div></section>`;
   return page({ pageId: 'account', canonical: '/account/', title: `My account — ${site.name}`, desc: 'Your Elite Jobs Rwanda account: your applications and their steps, your plan, your profile and CV.', body });
@@ -933,10 +938,10 @@ function urgentTemplate() {
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(path.join(ROOT, 'public'), OUT);
 { const cssPath = path.join(OUT, 'site.css'); const css = fs.readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/ {2,}/g, ' ').trim(); fs.writeFileSync(cssPath, css); }
-const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
+const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + fs.readFileSync(path.join(ROOT, 'public/me.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
+  'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
@@ -979,6 +984,7 @@ function translate(html, L, u) {
       T[k] && typeof T[k] === 'string' ? `${a} data-en="${txt.replace(/"/g, '&quot;')}"${b}${esc(T[k])}${end}` : m)
     .replace(/href="(\/[^"#?]*)([#?][^"]*)?"/g, (m, p, rest) => LOCAL.has(p) ? `href="/${L}${p}${rest || ''}"` : m);
 }
+for (const L of ['rw', 'fr']) write(`${L}/me/index.html`, translate(fs.readFileSync(path.join(OUT, 'me/index.html'), 'utf8'), L, '/me/'));   // My Elite in each language (not in the sitemap)
 for (const L of ['rw', 'fr']) for (const u of urls) {
   const rel = u === '/' ? 'index.html' : u.slice(1) + 'index.html';
   write(`${L}/${rel}`, translate(fs.readFileSync(path.join(OUT, rel), 'utf8'), L, u));
@@ -1008,7 +1014,7 @@ write('manifest.webmanifest', JSON.stringify({
   related_applications: [{ platform: 'webapp', url: site.url + '/manifest.webmanifest' }]
 }, null, 2));
 // the service worker gets the build version, so each publish refreshes the cache
-fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`));
+fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`)); fs.copyFileSync(path.join(OUT, 'me.js'), path.join(OUT, `me.${VERSION}.js`));
 write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/?source=app', '/jobs/', '/abroad/', '/careers/', '/saved/', '/contact/', '/employers/', '/offline', '/icons/icon-192.png', '/img/globe.svg', ...require(path.join(ROOT, 'public/countries.js')).LIST.map(c => `/flags/${c.code.toLowerCase()}.svg`), `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=g1', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
 // Content security policy: only our own scripts run — each inline script and the three picture fallbacks are allowed by their exact fingerprint
