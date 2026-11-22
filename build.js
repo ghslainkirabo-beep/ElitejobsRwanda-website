@@ -769,7 +769,8 @@ function privacyPage() {
 <h2>Services we use</h2>
 <p>The website runs on Cloudflare, which carries the pages and the applications to us. Job photos are loaded from Unsplash, so your browser connects to it to show them. If you contact us on WhatsApp, WhatsApp's own terms apply to that chat.</p>
 <h2>How long we keep it</h2>
-<p>We keep your application in our records so we can contact you about this and future jobs. Ask us at any time to see, correct or delete what we hold about you, and we will. You can also delete your website account yourself, in My account.</p>
+<p>We keep your application in our records so we can contact you about this and future jobs. Ask us at any time to see, correct or delete what we hold about you, and we will. You can also delete your website account yourself, in My Elite → Me.</p>
+<p>Every application needs a website account. Your account keeps a short list of the applications you sent from it (the job, the date and your reference — not your photos, ID number or answers) so you can follow them in My Elite. The list lasts as long as your account; you can download it, or delete it together with your account, in My Elite → Me.</p>
 <h2>Your rights</h2>
 <p>Under Rwanda's law on the protection of personal data and privacy (Law No. 058/2021), you can ask to access, correct or delete your personal data, or object to how it is used. Email <a href="mailto:${site.email}">${site.email}</a> or call us.</p>
 <p class="muted">Last updated ${TODAY}.</p>
@@ -795,7 +796,9 @@ function termsPage() {
 <li>One account per person, made with your own phone number.</li>
 <li>Keep your password to yourself. Nobody from ${esc(site.name)} will ever ask for it or for your SMS code.</li>
 <li>Nobody may enter or use another person's account.</li>
-<li>You can delete your account at any time in My account.</li>
+<li>Every application needs an account. Each one you send is kept on your account so you can follow it in My Elite → Journey: only the job, the date and your reference — never your photos, ID number or answers, which go to our team as before.</li>
+<li>That list stays as long as your account. In My Elite → Me you can download everything your account holds, sign out of every phone at once, or delete your account; deleting removes the list too.</li>
+<li>You can delete your account at any time in My Elite → Me.</li>
 </ul>
 <h2>Hiring staff</h2>
 <ul>
