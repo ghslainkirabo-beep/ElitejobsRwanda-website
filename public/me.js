@@ -18,7 +18,11 @@ const ME_T = {
     abroad_h: 'Your Abroad plan', abroad_go: 'See jobs abroad',
     fm_h: 'Jobs that fit you', fm_p: 'Open now, chosen from the work you picked.', fm_none: 'Nothing fits right now. New jobs appear here first.',
     f_all: 'All', f_rw: 'In Rwanda', f_ab: 'Abroad', f_saved: 'Saved', saved_none: 'No saved jobs yet. Tap the heart on a job to keep it here.',
-    why_role: 'Your work: {r}', why_field: 'In your field', why_near: 'Near you', chk_cv: 'Add your CV', urgent: 'Urgent', open: 'See and apply'
+    why_role: 'Your work: {r}', why_field: 'In your field', why_near: 'Near you', chk_cv: 'Add your CV', urgent: 'Urgent', open: 'See and apply',
+    j_h: 'Your journey', j_p: 'Every application you sent, and where it is now. Our team updates each step.', j_none: 'Nothing sent yet. Applications you send appear here, and move as our team works on them.', j_find: 'Find jobs for me',
+    j_sent: 'Sent {d}', j_upd: 'Our team updated it {d}', j_win: 'You got the job. Congratulations!', k_urgent: 'Urgent job', k_abroad: 'Job abroad', k_open: 'Open job', k_ask: 'Abroad request',
+    a_h: 'Alerts', a_p: 'Only what changed for you. Nothing else.', a_none: 'All caught up. New jobs that fit you and news on your applications appear here.', a_read: 'Mark all as read',
+    a_job: 'New job for you: {t}', a_step: '{t}: {s}', a_plan: 'Your plan ends {d}', a_set: 'What to tell me', al_new: 'New jobs that fit me', al_step: 'News on my applications', al_plan: 'My plan ending', al_mail: 'Also by email', soon: 'Coming soon'
   },
   rw: {
     today: 'Uyu munsi', 'for-me': 'Ibinkwiye', journey: 'Urugendo', alerts: 'Imenyesha', me: 'Njye',
@@ -34,7 +38,11 @@ const ME_T = {
     abroad_h: 'Gahunda yawe yo mu mahanga', abroad_go: 'Reba akazi ko mu mahanga',
     fm_h: 'Akazi kagukwiye', fm_p: 'Kafunguye ubu, gahuye n’akazi wahisemo.', fm_none: 'Nta kazi kagukwiye ubu. Akazi gashya kagaragara hano mbere.',
     f_all: 'Byose', f_rw: 'Mu Rwanda', f_ab: 'Mu mahanga', f_saved: 'Byabitswe', saved_none: 'Nta kazi urabika. Kanda umutima ku kazi kugira ngo kagume hano.',
-    why_role: 'Akazi kawe: {r}', why_field: 'Mu cyiciro cyawe', why_near: 'Hafi yawe', chk_cv: 'Ongeraho CV', urgent: 'Byihutirwa', open: 'Reba kandi usabe'
+    why_role: 'Akazi kawe: {r}', why_field: 'Mu cyiciro cyawe', why_near: 'Hafi yawe', chk_cv: 'Ongeraho CV', urgent: 'Byihutirwa', open: 'Reba kandi usabe',
+    j_h: 'Urugendo rwawe', j_p: 'Ubusabe bwose wohereje, n’aho bugeze ubu. Ikipe yacu ivugurura buri ntambwe.', j_none: 'Nta cyo uroherereza. Ubusabe wohereje buzagaragara hano, bugende uko ikipe yacu ibukoraho.', j_find: 'Shaka akazi kanjye',
+    j_sent: 'Byoherejwe {d}', j_upd: 'Ikipe yacu yabuvuguruye {d}', j_win: 'Wabonye akazi. Turakwishimiye!', k_urgent: 'Akazi kihutirwa', k_abroad: 'Akazi ko mu mahanga', k_open: 'Akazi gafunguye', k_ask: 'Icyifuzo cyo mu mahanga',
+    a_h: 'Imenyesha', a_p: 'Ibyakuvuguruye gusa. Nta kindi.', a_none: 'Nta gishya. Akazi gashya kagukwiye n’amakuru ku busabe bwawe bizagaragara hano.', a_read: 'Byose byasomwe',
+    a_job: 'Akazi gashya kagukwiye: {t}', a_step: '{t}: {s}', a_plan: 'Gahunda yawe irangira {d}', a_set: 'Icyo nshaka kumenyeshwa', al_new: 'Akazi gashya kankwiye', al_step: 'Amakuru ku busabe bwanjye', al_plan: 'Irangira rya gahunda yanjye', al_mail: 'No kuri email', soon: 'Biraje vuba'
   },
   fr: {
     today: 'Aujourd’hui', 'for-me': 'Pour moi', journey: 'Parcours', alerts: 'Alertes', me: 'Moi',
@@ -50,7 +58,11 @@ const ME_T = {
     abroad_h: 'Votre projet à l’étranger', abroad_go: 'Voir les offres à l’étranger',
     fm_h: 'Les offres pour vous', fm_p: 'Ouvertes maintenant, selon le travail choisi.', fm_none: 'Rien ne correspond pour l’instant. Les nouvelles offres apparaissent ici en premier.',
     f_all: 'Toutes', f_rw: 'Au Rwanda', f_ab: 'À l’étranger', f_saved: 'Enregistrées', saved_none: 'Aucune offre enregistrée. Touchez le cœur d’une offre pour la garder ici.',
-    why_role: 'Votre travail : {r}', why_field: 'Dans votre domaine', why_near: 'Près de chez vous', chk_cv: 'Ajoutez votre CV', urgent: 'Urgent', open: 'Voir et postuler'
+    why_role: 'Votre travail : {r}', why_field: 'Dans votre domaine', why_near: 'Près de chez vous', chk_cv: 'Ajoutez votre CV', urgent: 'Urgent', open: 'Voir et postuler',
+    j_h: 'Votre parcours', j_p: 'Chaque candidature envoyée, et où elle en est. Notre équipe met à jour chaque étape.', j_none: 'Rien d’envoyé pour l’instant. Vos candidatures apparaîtront ici et avanceront avec le travail de notre équipe.', j_find: 'Trouver mes offres',
+    j_sent: 'Envoyée {d}', j_upd: 'Mise à jour par notre équipe {d}', j_win: 'Vous avez le poste. Félicitations !', k_urgent: 'Offre urgente', k_abroad: 'Offre à l’étranger', k_open: 'Offre ouverte', k_ask: 'Demande à l’étranger',
+    a_h: 'Alertes', a_p: 'Seulement ce qui a changé pour vous.', a_none: 'Vous êtes à jour. Les nouvelles offres pour vous et les nouvelles de vos candidatures apparaîtront ici.', a_read: 'Tout marquer comme lu',
+    a_job: 'Nouvelle offre pour vous : {t}', a_step: '{t} : {s}', a_plan: 'Votre forfait se termine {d}', a_set: 'Ce que je veux savoir', al_new: 'Nouvelles offres pour moi', al_step: 'Nouvelles de mes candidatures', al_plan: 'Fin de mon forfait', al_mail: 'Aussi par e-mail', soon: 'Bientôt'
   }
 };
 const meT = (k, o) => { let v = (ME_T[EJ.lang] || ME_T.en)[k]; if (v === undefined) v = ME_T.en[k]; if (typeof v === 'string') for (const [a, b] of Object.entries(o || {})) v = v.replace('{' + a + '}', b); return v };
@@ -145,6 +157,7 @@ const ME = {
   },
   click(e) {
     if (ME.more && ME.more(e)) return;
+    if (ME.more2 && (e.target.closest('[data-me-readall]') || e.target.closest('[data-me-al]'))) return ME.more2(e);
     const t = e.target.closest('[data-tab]'); if (t && t.closest('[data-me-tabs]')) return ME.show(t.dataset.tab);
     const g = e.target.closest('[data-tab-go]'); if (g) { e.preventDefault(); return ME.show(g.dataset.tabGo) }
     if (e.target.closest('[data-me-avatar]')) return ME.menu();
@@ -225,6 +238,52 @@ ME.more = e => {
   const u = e.target.closest('[data-me-urgent]'); if (u) { buzz(10); EJ.openUrgent(u.dataset.meUrgent); return true }
   const w = e.target.closest('[data-me-where]'); if (w) { ME.where = w.dataset.meWhere; buzz(6); if (ME.tab !== 'for-me') ME.show('for-me'); else ME.paint(); return true }
   const s = e.target.closest('[data-me-setup]'); if (s) { ME.q.set('setup', s.dataset.meSetup || 'fields'); ME.show('me'); return true }
+  return false;
+};
+// ---------------- Journey ----------------
+const meDay = t => new Date(t).toLocaleDateString(EJ.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short' });
+function meWon(ref) { let w = []; try { w = JSON.parse(localStorage.getItem('ej-me-won') || '[]') } catch (e) {} if (w.includes(ref)) return false; w.push(ref); try { localStorage.setItem('ej-me-won', JSON.stringify(w.slice(-50))) } catch (e) {} return true }
+ME.draw.journey = () => {
+  const J = ME.J || [];
+  if (!ME.ready) return `<h1 class="me-h1">${esc(meT('j_h'))}</h1><div class="me-wait"><i></i><i></i></div>`;
+  if (!J.length) return `<h1 class="me-h1">${esc(meT('j_h'))}</h1><div class="me-card me-empty" data-me-empty="journey"><div class="me-empty-art" aria-hidden="true">${ME_IC.journey}</div><p>${esc(meT('j_none'))}</p><button class="btn btn-p" type="button" data-tab-go="for-me">${esc(meT('j_find'))}</button></div>`;
+  const steps = [0, 1, 2, 3, 4].map(i => meT('s' + i));
+  return `<h1 class="me-h1">${esc(meT('j_h'))}</h1><p class="me-muted me-lead">${esc(meT('j_p'))}</p><div class="me-apps">${J.map(it => {
+    const st = Math.max(0, Math.min(4, it.step || 0)), won = st === 4 && !it.end, ended = it.end && st < 4;
+    return `<article class="me-card me-app ${won ? 'is-win' : ''} ${ended ? 'is-end' : ''}" data-me-app data-step="${st}" data-ref="${esc(it.ref)}">
+      <header><span class="me-kind">${esc(meT('k_' + (it.kind || 'open')))}</span><h2>${esc(it.title)}</h2><p class="me-muted">${esc(meT('j_sent', { d: meDay(it.t) }))}${it.ref ? ` · <span class="me-ref">${esc(it.ref)}</span>` : ''}</p></header>
+      <ol class="me-track" style="--s:${st}" aria-label="${esc(meStep(it))}">${steps.map((l, i) => `<li class="${i < st ? 'is-done' : i === st ? (ended ? 'is-end' : 'is-now') : ''}"><i aria-hidden="true"></i><span>${esc(i === st && ended ? meT('closed') : l)}</span></li>`).join('')}</ol>
+      ${won ? `<p class="me-win">${esc(meT('j_win'))}</p>` : ''}${it.upd ? `<p class="me-muted me-upd" data-me-upd>${esc(meT('j_upd', { d: meDay(it.upd) }))}</p>` : ''}</article>`;
+  }).join('')}</div>`;
+};
+ME.after = ME.after || {};
+ME.after.journey = p => {
+  const w = $('.me-app.is-win', p); if (!w || !meWon(w.dataset.ref)) return;
+  buzz([12, 50, 12, 50, 40]); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('div'); c.className = 'me-confetti'; c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 2 - 1).toFixed(2)};--d:${(Math.random() * .4).toFixed(2)}s;--h:${[262, 152, 42, 340][i % 4]}"></i>`).join('');
+  w.append(c); setTimeout(() => c.remove(), 2200);
+};
+// ---------------- Alerts: built only from real events ----------------
+const meOn = (P, k) => P[k] !== 'off';
+function meAlerts(D) {
+  const P = D.profile || {}, alr = Number(P.alr) || 0, out = [];
+  if (meOn(P, 'al_new')) for (const x of meJobs(D) || []) if (x.created) out.push({ k: 'job', t: x.created, txt: meT('a_job', { t: x.title }), go: 'for-me' });
+  if (meOn(P, 'al_step')) for (const it of ME.J || []) if (it.upd && (it.step > 0 || it.end)) out.push({ k: 'step', t: it.upd, txt: meT('a_step', { t: it.title, s: meStep(it) }), go: 'journey' });
+  const q = D.quota; if (meOn(P, 'al_plan') && q && q.plan && q.plan.e && q.plan.e - Date.now() < 7 * 864e5 && q.plan.e > Date.now()) out.push({ k: 'plan', t: q.plan.e - 7 * 864e5, txt: meT('a_plan', { d: meDay(q.plan.e) }), go: 'me' });
+  return out.sort((a, b) => b.t - a.t).map(a => ({ ...a, isNew: a.t > alr }));
+}
+ME.unread = () => ME.D && ME.ready ? meAlerts(ME.D).filter(a => a.isNew).length : 0;
+ME.draw.alerts = D => {
+  const P = D.profile || {}, A = ME.ready ? meAlerts(D) : [], n = A.filter(a => a.isNew).length;
+  const sw = (k, on, dis) => `<button type="button" class="me-sw" role="switch" aria-checked="${on}" ${dis ? 'disabled' : `data-me-al="${k}"`}><span>${esc(meT(k))}${dis ? ` <small>${esc(meT('soon'))}</small>` : ''}</span><i aria-hidden="true"></i></button>`;
+  return `<div class="me-head"><div><h1 class="me-h1">${esc(meT('a_h'))}</h1><p class="me-muted me-lead">${esc(meT('a_p'))}</p></div>${n ? `<button class="btn btn-g" type="button" data-me-readall>${esc(meT('a_read'))}</button>` : ''}</div>
+    ${!ME.ready ? `<div class="me-wait"><i></i></div>` : A.length ? `<ul class="me-alerts">${A.map(a => `<li><button type="button" class="me-alert ${a.isNew ? 'is-new' : ''}" data-me-alert data-tab-go="${a.go}"><i class="me-ak me-ak-${a.k}" aria-hidden="true">${a.k === 'job' ? ME_IC['for-me'] : a.k === 'step' ? ME_IC.journey : ME_IC.me}</i><span>${esc(a.txt)}</span><small>${esc(meDay(a.t))}</small></button></li>`).join('')}</ul>` : `<p class="me-card me-muted">${esc(meT('a_none'))}</p>`}
+    <section class="me-card me-set"><h2>${esc(meT('a_set'))}</h2>${sw('al_new', meOn(P, 'al_new'))}${sw('al_step', meOn(P, 'al_step'))}${sw('al_plan', meOn(P, 'al_plan'))}${sw('al_mail', false, true)}</section>`;
+};
+ME.more2 = async e => {
+  if (e.target.closest('[data-me-readall]')) { const t = String(Date.now()); ME.D.profile = { ...(ME.D.profile || {}), alr: t }; buzz([6, 30, 6]); ME.frame(); acApi('profile', { alr: t }).catch(() => {}); return true }
+  const s = e.target.closest('[data-me-al]'); if (s) { const k = s.dataset.meAl, on = s.getAttribute('aria-checked') !== 'true'; ME.D.profile = { ...(ME.D.profile || {}), [k]: on ? 'on' : 'off' }; buzz(6); ME.frame(); acApi('profile', { [k]: on ? 'on' : 'off' }).catch(() => {}); return true }
   return false;
 };
 window.ME = ME;
