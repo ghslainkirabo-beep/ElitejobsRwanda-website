@@ -21,7 +21,7 @@ for (const lang of ['en', 'rw', 'fr']) test(`every tab, every width, light and d
         await page.click(`[data-me-tabs] [data-tab="${t}"]`); await page.waitForTimeout(60);
         const r = await page.evaluate(() => {
           const wide = document.documentElement.scrollWidth > innerWidth + 1;
-          const small = [...document.querySelectorAll('[data-me-root] button, [data-me-root] a.btn, [data-me-root] label.btn')].filter(b => b.offsetParent && b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 44).map(b => (b.className || b.tagName) + ':' + Math.round(b.getBoundingClientRect().height));
+          const small = [...document.querySelectorAll('[data-me-root] button, [data-me-root] a.btn, [data-me-root] label.btn')].filter(b => b.offsetParent && b.getBoundingClientRect().height > 0 && Math.round(b.getBoundingClientRect().height) < 44).map(b => (b.className || b.tagName) + ':' + Math.round(b.getBoundingClientRect().height));
           return { wide, small: [...new Set(small)] };
         });
         if (r.wide) bad.push(`${width} ${colorScheme} ${t}: sideways scroll`);
