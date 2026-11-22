@@ -31,7 +31,7 @@ const ME_T = {
     m_set: 'Settings', m_vib: 'Vibration', m_about_h: 'About Elite Jobs', m_out_all: 'Sign out everywhere', m_out_all_p: 'Every phone and computer signed in to your account.',
     D: { gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: 'Outside Kigali' }, S: { day: 'Day', night: 'Night', any: 'Day or night' }, ST: { now: 'Now', w2: 'In 2 weeks', m1: 'In a month' },
     E: { none: 'None yet', y1: 'Under 1 year', y3: '1 to 3 years', y4: 'More than 3 years' }, ED: { pri: 'Primary', sec: 'Secondary', tvet: 'TVET / certificate', dip: 'Diploma', deg: 'Degree' }, L: { rw: 'Kinyarwanda', en: 'English', fr: 'French', sw: 'Kiswahili' },
-    pg: { '/employers/': 'For employers', '/guides/': 'Guides', '/careers/': 'Careers', '/contact/': 'Contact', '/privacy/': 'Privacy', '/terms/': 'Terms' }
+    pg: { '/employers/': 'For employers', '/guides/': 'Guides', '/careers/': 'Careers', '/contact/': 'Contact', '/privacy/': 'Privacy', '/terms/': 'Terms' }, ask_h: 'Tell us where you want to work', ask_p: 'We call you the moment a job opens there.', ask_c: 'Country', ask_w: 'The work you do', ask_go: 'Send', ask_ok: 'Sent. It is in your Journey, and we will call you when a job opens there.'
   },
   rw: {
     today: 'Uyu munsi', 'for-me': 'Ibinkwiye', journey: 'Urugendo', alerts: 'Imenyesha', me: 'Njye',
@@ -60,7 +60,7 @@ const ME_T = {
     m_set: 'Igenamiterere', m_vib: 'Kunyeganyega', m_about_h: 'Ibyerekeye Elite Jobs', m_out_all: 'Sohoka ahantu hose', m_out_all_p: 'Telefoni na mudasobwa byose byinjiye muri konti yawe.',
     D: { gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: 'Hanze ya Kigali' }, S: { day: 'Ku manywa', night: 'Nijoro', any: 'Ku manywa cyangwa nijoro' }, ST: { now: 'Ubu', w2: 'Mu byumweru 2', m1: 'Mu kwezi' },
     E: { none: 'Nta buramberambe', y1: 'Munsi y’umwaka 1', y3: 'Imyaka 1 kugeza kuri 3', y4: 'Irenga imyaka 3' }, ED: { pri: 'Amashuri abanza', sec: 'Ayisumbuye', tvet: 'TVET / impamyabushobozi', dip: 'Dipolome', deg: 'Kaminuza' }, L: { rw: 'Ikinyarwanda', en: 'Icyongereza', fr: 'Igifaransa', sw: 'Igiswahili' },
-    pg: { '/employers/': 'Ku bakoresha', '/guides/': 'Inyobora', '/careers/': 'Imyuga', '/contact/': 'Twandikire', '/privacy/': 'Ubuzima bwite', '/terms/': 'Amategeko' }
+    pg: { '/employers/': 'Ku bakoresha', '/guides/': 'Inyobora', '/careers/': 'Imyuga', '/contact/': 'Twandikire', '/privacy/': 'Ubuzima bwite', '/terms/': 'Amategeko' }, ask_h: 'Tubwire aho wifuza gukora', ask_p: 'Tuzaguhamagara akazi kakimara gufungura aho hantu.', ask_c: 'Igihugu', ask_w: 'Akazi ukora', ask_go: 'Ohereza', ask_ok: 'Byoherejwe. Biri mu Rugendo rwawe, kandi tuzaguhamagara akazi kakimara gufungura aho.'
   },
   fr: {
     today: 'Aujourd’hui', 'for-me': 'Pour moi', journey: 'Parcours', alerts: 'Alertes', me: 'Moi',
@@ -89,7 +89,7 @@ const ME_T = {
     m_set: 'Réglages', m_vib: 'Vibration', m_about_h: 'À propos d’Elite Jobs', m_out_all: 'Se déconnecter partout', m_out_all_p: 'Tous les téléphones et ordinateurs connectés à votre compte.',
     D: { gasabo: 'Gasabo', kicukiro: 'Kicukiro', nyarugenge: 'Nyarugenge', other: 'Hors de Kigali' }, S: { day: 'Jour', night: 'Nuit', any: 'Jour ou nuit' }, ST: { now: 'Maintenant', w2: 'Dans 2 semaines', m1: 'Dans un mois' },
     E: { none: 'Pas encore', y1: 'Moins d’un an', y3: '1 à 3 ans', y4: 'Plus de 3 ans' }, ED: { pri: 'Primaire', sec: 'Secondaire', tvet: 'TVET / certificat', dip: 'Diplôme', deg: 'Licence' }, L: { rw: 'Kinyarwanda', en: 'Anglais', fr: 'Français', sw: 'Kiswahili' },
-    pg: { '/employers/': 'Pour les employeurs', '/guides/': 'Guides', '/careers/': 'Carrières', '/contact/': 'Contact', '/privacy/': 'Confidentialité', '/terms/': 'Conditions' }
+    pg: { '/employers/': 'Pour les employeurs', '/guides/': 'Guides', '/careers/': 'Carrières', '/contact/': 'Contact', '/privacy/': 'Confidentialité', '/terms/': 'Conditions' }, ask_h: 'Dites-nous où vous voulez travailler', ask_p: 'Nous vous appelons dès qu’une offre s’ouvre là-bas.', ask_c: 'Pays', ask_w: 'Le travail que vous faites', ask_go: 'Envoyer', ask_ok: 'Envoyé. C’est dans votre parcours, et nous vous appellerons dès qu’une offre s’ouvre là-bas.'
   }
 };
 const meT = (k, o) => { let v = (ME_T[EJ.lang] || ME_T.en)[k]; if (v === undefined) v = ME_T.en[k]; if (typeof v === 'string') for (const [a, b] of Object.entries(o || {})) v = v.replace('{' + a + '}', b); return v };
@@ -124,6 +124,15 @@ const ME = {
       ME.frame();
     });
     box.addEventListener('submit', async e => {
+      const af = e.target.closest('[data-me-ask]'); if (af) { e.preventDefault();
+        const c = $('#me-ask-c', af).value, w = $('#me-ask-w', af).value.trim(); ME.ask = { country: c, work: w };
+        if (!c || w.length < 2) { ME.askErr = meT('ask_h'); buzz([30, 40, 30]); return ME.paint() }
+        const b = $('button[type=submit]', af); b.disabled = true;
+        try { const r = await fetch('/api/abroad/ask', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country: c, work: w, lang: EJ.lang }) }), j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || meT('offline'));
+          ME.askOk = true; ME.askErr = ''; buzz([4, 40, 4]); acApi('journey').then(x => { ME.J = x.items }).catch(() => {}) }
+        catch (x) { ME.askErr = x.message; buzz([30, 40, 30]) }
+        return ME.paint() }
       const f = e.target.closest('[data-me-delform]'); if (!f) return; e.preventDefault();
       try { await acApi('delete', { password: $('#me-delpw', f).value }); acCache(null); try { ['ej-me', 'ej-me-j', 'ej-me-won'].forEach(k => localStorage.removeItem(k)) } catch (x) {} location.replace(EJ.lang === 'en' ? '/' : '/' + EJ.lang + '/') }
       catch (x) { buzz([30, 40, 30]); const er = document.createElement('p'); er.className = 'me-err'; er.setAttribute('role', 'alert'); er.textContent = x.message; $$('.me-err', f).forEach(z => z.remove()); f.append(er) }
@@ -134,7 +143,9 @@ const ME = {
       if (ME.prevSeen === undefined) { ME.prevSeen = Number((ME.D.profile || {}).seen) || 0; acApi('profile', { seen: String(Date.now()) }).catch(() => {}) }
       ME.frame();
       const [m, , j] = await Promise.all([EJ.matchData().catch(() => null), EJ.loadUrgent().catch(() => null), acApi('journey').catch(() => null)]);
-      if (m) window.__EJMATCH = m; if (j) ME.J = j.items; ME.ready = true; try { localStorage.setItem('ej-me-j', JSON.stringify(ME.J || [])) } catch (e) {}
+      if (m) window.__EJMATCH = m; if (j) ME.J = j.items; ME.ready = true;
+      { const u = ME.D.user || {}; acCache({ name: u.name, phone: u.phone, email: (ME.D.profile || {}).email || '', cv: !!u.cv }) }   // "apply with my profile" fills the forms from this
+      setTimeout(ME.resume, 0); try { localStorage.setItem('ej-me-j', JSON.stringify(ME.J || [])) } catch (e) {}
     }
     catch (e) {
       if (e.status === 401) { acCache(null); return location.replace((EJ.lang === 'en' ? '' : '/' + EJ.lang) + '/account/') }
@@ -243,6 +254,22 @@ function meJobCard(x) {
     <span class="me-go">${esc(meT('open'))}${meIc('arrow')}</span></button></article>`;
 }
 const meEmptyWork = () => `<div class="me-card me-empty" data-me-empty="work"><div class="me-empty-art" aria-hidden="true">${ME_IC['for-me']}</div><h2>${esc(meT('work_h'))}</h2><p>${esc(meT('work_p'))}</p><button class="btn btn-p" type="button" data-me-setup>${esc(meT('work_go'))}</button></div>`;
+// the Abroad request ("tell us where you want to work"), inside My Elite
+function meAsk() {
+  if (ME.askOk) return `<p class="me-card me-ok" data-me-ask-ok role="status">✓ ${esc(meT('ask_ok'))}</p>`;
+  const a = ME.ask || {}, list = EJ.countries.filter(c => c.code !== 'RW');
+  return `<form class="me-card me-ask" data-me-ask novalidate><h2>${esc(meT('ask_h'))}</h2><p class="me-muted">${esc(meT('ask_p'))}</p>
+    <div class="me-ask-row"><label class="me-in"><span>${esc(meT('ask_c'))}</span><select id="me-ask-c" name="c" required><option value=""></option>${list.map(c => `<option value="${c.code}" ${a.country === c.code ? 'selected' : ''}>${esc(c[EJ.lang] || c.en)}</option>`).join('')}</select></label>
+    <label class="me-in"><span>${esc(meT('ask_w'))}</span><input id="me-ask-w" name="w" maxlength="60" required value="${esc(a.work || '')}"></label><button class="btn btn-p" type="submit">${esc(meT('ask_go'))}</button></div><p class="me-err" role="alert">${esc(ME.askErr || '')}</p></form>`;
+}
+// after signing in to apply: reopen exactly what the person was doing
+ME.resume = () => {
+  let r = null; try { r = JSON.parse(EJ.store.get('ej-resume') || 'null') } catch (e) {}
+  if (!r || Date.now() - (r.at || 0) > 864e5) return; EJ.store.set('ej-resume', '');
+  if (r.t === 'urgent') { if (!EJ.openUrgent(r.id)) ME.show('for-me') }
+  else if (r.t === 'open') EJ.openApp(r.title, r.kind);
+  else if (r.t === 'ask') { ME.where = 'abroad'; ME.ask = { country: r.country, work: r.work }; if (ME.tab === 'for-me') ME.paint(); else ME.show('for-me') }
+};
 // ---------------- Today ----------------
 const meNext = D => { const u = D.user || {}, P = D.profile || {}; return [['phone', !!u.phone], ['fields', !!P.fields], ['district', !!P.district], ['shift', !!P.shift], ['start', !!P.start], ['exp', !!P.exp], ['edu', !!P.edu], ['langs', !!P.langs], ['cv', !!u.cv], ['email', !!P.email]].find(x => !x[1]) };
 function meStep(it) { return it.end && it.step < 4 ? meT('closed') : meT('s' + Math.max(0, Math.min(4, it.step || 0))) }
@@ -264,14 +291,14 @@ ME.draw.today = D => {
 // ---------------- For me ----------------
 ME.draw['for-me'] = D => {
   const all = ME.ready ? meJobs(D) : [], w = ME.where;
-  if (all === null) return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1>${meEmptyWork()}`;
+  if (all === null) return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1>${w === 'abroad' ? meAsk() : ''}${meEmptyWork()}`;
   const saved = new Set(EJ.getSaved());
   const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.has(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [] })) : all;
   list.sort((a, b) => (b.created || 0) - (a.created || 0));
   const chip = (k, l) => `<button type="button" class="me-filter" data-me-where="${k}" aria-pressed="${w === k}">${esc(meT(l))}</button>`;
   return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1><p class="me-muted me-lead">${esc(meT('fm_p'))}</p>
     <div class="me-filters" role="group">${chip('', 'f_all')}${chip('rw', 'f_rw')}${chip('abroad', 'f_ab')}${chip('saved', 'f_saved')}</div>
-    ${!ME.ready ? `<div class="me-wait"><i></i><i></i></div>` : list.length ? `<div class="me-jobs">${list.map(meJobCard).join('')}</div>` : `<p class="me-card me-muted">${esc(meT(w === 'saved' ? 'saved_none' : 'fm_none'))}</p>`}`;
+    ${w === 'abroad' ? meAsk() : ''}${!ME.ready ? `<div class="me-wait"><i></i><i></i></div>` : list.length ? `<div class="me-jobs">${list.map(meJobCard).join('')}</div>` : `<p class="me-card me-muted">${esc(meT(w === 'saved' ? 'saved_none' : 'fm_none'))}</p>`}`;
 };
 ME.more = e => {
   const u = e.target.closest('[data-me-urgent]'); if (u) { buzz(10); EJ.openUrgent(u.dataset.meUrgent); return true }

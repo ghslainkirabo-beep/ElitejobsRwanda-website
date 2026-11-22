@@ -1028,7 +1028,7 @@ const EJ_LIMIT = { fr: 'Vous n’avez plus de candidatures disponibles sur votre
   rw: 'Amahirwe yawe yo gusaba akazi yarangiye. Kugira ngo ukomeze gusaba, fata ifatabuguzi rya Elitejobs: sura ibiro byacu i Kigali cyangwa uhamagare +250 782 091 442.' };
 const UA_DUP = { en: 'You already applied for this job. We have your application — please wait for our call.', rw: 'Wamaze gusaba aka kazi. Ubusabe bwawe twarabubonye — tegereza ko tuguhamagara.', fr: 'Vous avez déjà postulé à cette offre. Nous avons votre candidature — attendez notre appel.' };
 function openApply(p) {
-  if (!p) return; UA.post = p; UA.ch = 0; UA.files = [null, null, null]; UA.docs = { cv: null, dip: null };
+  if (!p) return; if (!signedIn()) return needSignIn({ t: 'urgent', id: p.id }); UA.post = p; UA.ch = 0; UA.files = [null, null, null]; UA.docs = { cv: null, dip: null };
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.thumb || p.img }
   posInit(); posPreset(p); $('[data-ua-memno]').hidden = true;
@@ -1124,6 +1124,7 @@ document.addEventListener('submit', async e => {
   try {
     if (UA_DONE.has(UA.post, posValue())) throw new Error(UA_DUP[lang] || UA_DUP.en);
     const r = await fetch('/api/urgent/apply', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (j.needAccount) return needSignIn({ t: 'urgent', id: UA.post.id });
     if (j.limit) throw new Error(EJ_LIMIT[lang] || j.error);
     if (j.dup) { UA_DONE.add(UA.post, posValue()); throw new Error(lang === 'en' ? j.error : (UA_DUP[lang] || j.error)) }
     if (!r.ok) throw new Error(j.error || 'The application didn’t go through. Check your connection and try again.');
@@ -1456,11 +1457,16 @@ const acFormUp = (err) => `<form data-acf="signup" novalidate>${acIn('name', acT
 const acMailReq = () => false;   // no hindrances: email is optional, the account opens at once
 const meHome = (tab = '') => (lang === 'en' ? '' : '/' + lang) + '/me/' + (tab ? '#' + tab : '');
 const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=g1" alt="" width="56" height="56">';
+const acApplyNote = () => /[?&]apply=1/.test(location.search) && (AC.v === 'login' || AC.v === 'signup') ? `<p class="ac-apply-note" data-ac-apply-note role="status">${({ en: 'Sign in or create your free account to apply. What you typed is kept.', rw: 'Injira cyangwa ufungure konti yawe y’ubuntu kugira ngo usabe. Ibyo wanditse birabitswe.', fr: 'Connectez-vous ou créez votre compte gratuit pour postuler. Ce que vous avez saisi est gardé.' })[lang]}</p>` : '';
+// every application needs an account: a signed-out Apply goes to sign in first, and comes back to the same application afterwards
+const signedIn = () => /(?:^|;\s*)ejin=1/.test(document.cookie);
+function needSignIn(resume) { store.set('ej-resume', JSON.stringify({ ...resume, at: Date.now() })); buzz(8); location.href = (lang === 'en' ? '' : '/' + lang) + '/account/?apply=1' }
 function acAuth() {
   const v = AC.v;
   const tabs = v === 'login' || v === 'signup' ? `<div class="ac-seg" role="tablist" data-v="${v}"><button role="tab" aria-selected="${v === 'login'}" data-ac="login">${acT('in')}</button><button role="tab" aria-selected="${v === 'signup'}" data-ac="signup">${acT('up')}</button></div>` : '';
   const gq = new URLSearchParams(location.search).get('g');
-  const gb = AC.cfg && AC.cfg.google ? `<a class="btn ac-google" href="/api/account/google${AC.remember === false ? '?r=0' : ''}" data-ac-g><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span></a><p class="ac-or"><span>${onT('or')}</span></p>` : '';
+  const gOn = !!(AC.cfg && AC.cfg.google);   // the button is always there; until Google is switched on it says so
+  const gb = true ? `${gOn ? `<a class="btn ac-google" href="/api/account/google${AC.remember === false ? '?r=0' : ''}" data-ac-g>` : '<button type="button" class="btn ac-google" data-ac-g data-soon>'}<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span>${gOn ? '</a>' : `</button><p class="ac-gsoon" data-ac-gsoon hidden>${({ en: 'Google sign-in is coming soon. Use your phone number for now.', rw: 'Kwinjira na Google biraje vuba. Ubu koresha nimero yawe ya telefoni.', fr: 'La connexion Google arrive bientôt. Utilisez votre numéro pour l’instant.' })[lang] || ''}</p>`}<p class="ac-or"><span>${onT('or')}</span></p>` : '';
   if (gq === 'fail' && !AC.err) AC.err = onT('gfail');
   let f = '';
   if (v === 'login') f = `<h1>${acT('h_in')}</h1><p class="muted">${acT('p_in')}</p>${gb}${acFormIn(1)}<button class="ac-link" data-ac="forgot">${acT('forgot')}</button>`;
@@ -1471,10 +1477,10 @@ function acAuth() {
     const fIn = `<h1>${acT('h_in')}</h1><p class="muted">${acT('p_in')}</p>${gb}${acFormIn(v === 'login')}<p class="ac-sw"><button class="ac-link" data-ac="forgot">${acT('forgot')}</button></p><p class="ac-sw">${acT('new')} <button class="ac-link" data-ac="signup">${acT('up')}</button></p>`;
     const fUp = `<h1>${acT('h_up')}</h1><p class="muted">${acT('p_up')}</p>${gb}${acFormUp(v === 'signup')}<p class="ac-sw">${acT('have')} <button class="ac-link" data-ac="login">${acT('in')}</button></p>`;
     const keys = `<ul class="ac-keys">${['k1', 'k2', 'k3'].map(k => `<li>${acTick}<span>${acT(k)}</span></li>`).join('')}</ul>`;
-    return `<div class="ac-dual" data-mode="${v}"><section class="ac-pane ac-pin" ${v === 'login' ? '' : 'inert'}>${fIn}</section><section class="ac-pane ac-pup" ${v === 'signup' ? '' : 'inert'}>${fUp}</section>
+    return `${acApplyNote()}<div class="ac-dual" data-mode="${v}"><section class="ac-pane ac-pin" ${v === 'login' ? '' : 'inert'}>${fIn}</section><section class="ac-pane ac-pup" ${v === 'signup' ? '' : 'inert'}>${fUp}</section>
       <div class="ac-blade" aria-hidden="true"><div class="ac-bin"><span class="ac-bk"><img src="/img/logo.svg?v=g1" alt="" width="28" height="28">Elite Jobs Rwanda</span><div class="ac-bt ac-bt-in"><h2>${acT('b_in')}</h2><p>${acT('b_inp')}</p></div><div class="ac-bt ac-bt-up"><h2>${acT('b_up')}</h2><p>${acT('b_upp')}</p>${keys}</div></div></div></div>`;
   }
-  return `<div class="ac-auth" data-v="${v}">${acLogo}${tabs}${f}</div>`;
+  return `${acApplyNote()}<div class="ac-auth" data-v="${v}">${acLogo}${tabs}${f}</div>`;
 }
 // small reactions while typing: phone spacing and tick, caps lock, strength, show/hide, code boxes
 function acReact(box) {
@@ -1638,6 +1644,7 @@ function initAccount(root = document) {
   Promise.all([matchData(), loadUrgent()]).then(() => { if (AC.v === 'home') acPaint() });
   acLoad().then(() => { const g = new URLSearchParams(location.search).get('g'); if (!g) return; history.replaceState(null, '', '/account/'); if (g === 'new' && AC.v === 'home') onStart(0); else if (g === 'linked' && AC.v === 'home') { AC.ok = onT('glinked'); acPaint() } });
   box.addEventListener('click', async e => {
+    const gs = e.target.closest('[data-ac-g][data-soon]'); if (gs) { const n = gs.parentElement.querySelector('[data-ac-gsoon]'); if (n) n.hidden = false; buzz(6); return }
     const b = e.target.closest('[data-ac]'); if (!b) return; const a = b.dataset.ac; AC.err = ''; AC.ok = '';
     const dual = box.querySelector('.ac-dual');
     if (dual && (a === 'login' || a === 'signup')) { if (AC.v === a) return; AC.v = a; dual.dataset.mode = a; dual.querySelector('.ac-pin').inert = a !== 'login'; dual.querySelector('.ac-pup').inert = a !== 'signup'; $$('.ac-err', dual).forEach(x => x.remove()); buzz(6);
@@ -2367,9 +2374,11 @@ document.addEventListener('submit', e => {
   const f = e.target.closest && e.target.closest('[data-ab-ask]'); if (!f) return; e.preventDefault();
   const E = f.elements, T = abT(), er = $('[data-ab-err]', f), bt = $('button[type=submit]', f), sp = $('span', bt);
   const miss = [E.c, E.w, E.n, E.p].find(x => !x.value.trim()); if (miss) { miss.focus(); er.textContent = ''; return }
+  if (!signedIn()) return needSignIn({ t: 'ask', country: E.c.value, work: E.w.value.trim() });
   if (bt.disabled) return; bt.disabled = true; const was = sp.textContent; sp.textContent = T.busy; er.textContent = '';
   const body = { country: E.c.value, work: E.w.value.trim(), name: E.n.value.trim(), phone: E.p.value.trim(), website: E.website.value, lang };
   fetch('/api/abroad/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
+    if (j && j.needAccount) return needSignIn({ t: 'ask', country: body.country, work: body.work });
     if (!ok) throw new Error(j.error || T.fail);
     buzz([4, 40, 4]); f.hidden = true; const s = $('[data-ab-sent]'); s.hidden = false; s.textContent = '✓ ' + T.sent(body.name.split(' ')[0], ctryName(body.country));
   }).catch(x => { er.textContent = x.message || T.fail }).finally(() => { bt.disabled = false; sp.textContent = was });
@@ -2878,11 +2887,14 @@ function jvClose(silent, fromPop) {
 }
 
 function openInq(title, kind) { return openApp(title, kind) }
+// "apply with my profile": the account's name and phone fill the form; what this person typed before still wins
+function acPre() { let a = null; try { a = JSON.parse(localStorage.getItem('ej-acct') || 'null') } catch (e) {} if (!a) return {}; const [first, ...rest] = String(a.name || '').split(' '); return { first: first || '', last: rest.join(' '), phone: a.phone || '', email: a.email || '' } }
 function openApp(title, kind) {
+  if (!signedIn()) return needSignIn({ t: 'open', title: title || '', kind: kind || '' });
   const el = oaEl(), job = title && (window.JOBS || []).find(j => j.t === title);
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('ej-me2') || '{}') } catch (e) {}
   OA = { step: 0, ctx: job ? { kind: 'job', job: job.id, title: job.t, cat: job.c, catId: job.k || '', loc: job.l || 'Kigali', img: job.i || '', g: job.g || '', salmax: job.sm === undefined ? '' : job.sm } : title ? { kind: kind || 'position', title } : { kind: 'general', title: 'General application' },
-    v: Object.assign({ hasWa: true, exp: [{}], avail: [] }, saved), photos: [null, null, null], checks: [null, null, null], cv: null, cert: null, busy: false, done: null };
+    v: Object.assign({ hasWa: true, exp: [{}], avail: [] }, acPre(), saved), photos: [null, null, null], checks: [null, null, null], cv: null, cert: null, busy: false, done: null };
   oaFocus = document.activeElement;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
   try { history.pushState({ oa: 1 }, '') } catch (e) {}
@@ -3036,6 +3048,7 @@ async function oaSend() {
   OA.busy = true; oaRender();
   try {
     const r = await fetch('/api/inquire', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+    if (j.needAccount) { OA.busy = false; return needSignIn({ t: 'open', title: OA.ctx.title || '', kind: OA.ctx.kind || '' }) }
     if (j.limit) throw new Error(EJ_LIMIT[lang] || j.error);
     if (!r.ok) throw new Error(j.error || T.err);
     KEEP.del(oaKey()); const d = oaDigits(v.phone); OA.done = { again: !!j.again, nice: '0' + d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) }; OA.busy = false; oaKeep(); buzz([6, 30, 6, 30, 14]); oaSwap();
@@ -3420,7 +3433,7 @@ const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.ent
 /*LIQUID:END*/
 // the bridge My Elite (me.js) uses: the helpers and account pieces of this app, nothing more
 window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCache,
-  matchData, loadUrgent, onComplete, getSaved, ctryName, hx: HX, get countries() { return CT().LIST || [] }, get urgent() { return { rw: URG || [], abroad: ABR || [] } },
+  matchData, loadUrgent, onComplete, getSaved, ctryName, hx: HX, openApp, get countries() { return CT().LIST || [] }, get urgent() { return { rw: URG || [], abroad: ABR || [] } },
   openUrgent(id) { const p = (URG || []).concat(ABR || []).find(x => x.id === id); if (p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); return !!p } };
 })();
 
