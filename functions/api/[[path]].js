@@ -70,7 +70,7 @@ async function setup(db) {
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`]].filter(c => !cols.includes(c[0]));
+  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
   for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   // vf: the phone was proven (SMS code, or a code from our office). Accounts made before this column existed were all proven by SMS.
   const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
@@ -132,11 +132,11 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
-        return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, ...p }) => {
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
+        return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
-          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, rules: readRules(rules), img: hasimg ? `/api/urgent/img/${p.id}` : null, thumb: hasthumb ? `/api/urgent/img/${p.id}?s=t` : (hasimg ? `/api/urgent/img/${p.id}` : null) };
+          return { ...p, kind: kind || 'flyer', meta: m, positions: ps, rules: readRules(rules), full: !!cap && (napps || 0) >= cap, img: hasimg ? `/api/urgent/img/${p.id}` : null, thumb: hasthumb ? `/api/urgent/img/${p.id}?s=t` : (hasimg ? `/api/urgent/img/${p.id}` : null) };
         }) }, 200, { 'Cache-Control': 'public, max-age=20' });
       }
       if (parts[1] === 'img' && parts[2] && m === 'GET') {
@@ -194,7 +194,7 @@ export async function onRequest(ctx) {
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }
@@ -216,7 +216,7 @@ export async function onRequest(ctx) {
         await db.prepare(`INSERT OR REPLACE INTO posts (id,title,role,text,place,created,expires,removed,mime,img,w,h,by,kind,tpl,meta,positions,rules) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?,?)`)
           .bind(id, title, clean(b.role, 60), card ? meta.desc : clean(b.text, 600), card ? meta.loc : clean(b.place, 80), now(), expires, card ? null : img.mime, bytes, card ? null : Number(img.w) || null, card ? null : Number(img.h) || null, clean(b.by, 60), card ? 'card' : 'flyer', tpl, meta ? JSON.stringify(meta) : null, card ? null : JSON.stringify((Array.isArray(b.positions) ? b.positions : []).map(x => clean(x, 60)).filter(Boolean).slice(0, 12)), JSON.stringify(cleanRules(b.rules))).run();
         if (th && th.length < 3e5) await db.prepare(`UPDATE posts SET tmime=?,thumb=? WHERE id=?`).bind(b.thumb.mime, th, id).run();
-        await db.prepare(`UPDATE posts SET country=? WHERE id=?`).bind(CTRY.code(b.country) || (meta && meta.country) || 'RW', id).run();   // Rwanda, or a country abroad (the Abroad page)
+        await db.prepare(`UPDATE posts SET country=?,cap=?,napps=0 WHERE id=?`).bind(CTRY.code(b.country) || (meta && meta.country) || 'RW', Math.max(0, Math.min(500, parseInt(b.cap, 10) || 0)), id).run();   // cap: the applicant limit (0 = no limit)   // Rwanda, or a country abroad (the Abroad page)
         return json({ ok: true, id });
       }
       // change a live post without taking it down: longer life, salary, place, text, the rules for applicants
@@ -878,6 +878,7 @@ async function inquire(req, db, u) {
   await recordMine(db, u.id, { kind: 'open', job: data.job, title, ref: id });
   return json({ ok: true, id });
 }
+const FULL_MSG = 'This job is full: it has all the applicants it needs. Look at the other jobs on the site.';
 async function apply(req, db, u) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local', hour = Math.floor(now() / 36e5), k = `${ip}:${hour}`;
   const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -885,8 +886,9 @@ async function apply(req, db, u) {
   let form; try { form = await req.formData(); } catch (e) { return bad('The form didn’t arrive. Please try again.'); }
   if (clean(form.get('website'))) return json({ ok: true, ref: 'U-OK' }); // a bot filled the hidden field
   const postId = clean(form.get('post'), 40);
-  const post = await db.prepare(`SELECT id,title,kind,positions,rules,country FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
+  const post = await db.prepare(`SELECT id,title,kind,positions,rules,country,cap,napps FROM posts WHERE id=? AND removed=0 AND expires>?`).bind(postId, now()).first();
   if (!post) return bad('This urgent job has just closed. Look at the other jobs on the site.', 410);
+  if (post.cap && (post.napps || 0) >= post.cap) return json({ ok: false, full: true, error: FULL_MSG }, 410);
   const f = n => clean(form.get(n), n === 'about' ? 600 : 120);
   const data = {
     name: f('name'), phone: u.phone ? nicePhone(u.phone) : '', whatsapp: f('whatsapp'), idno: f('idno'), born: f('born'), lives: f('lives'),
@@ -934,7 +936,10 @@ async function apply(req, db, u) {
   }
   const qt = await quotaLeft(db, data.phone); if (qt.on && qt.left <= 0) return json({ ok: false, limit: true, error: LIMIT_MSG(qt) }, 402);
   const id = rid('UA');
-  await db.batch([
+  // the applicant limit: take a place first, in one step, so two people can never take the last place together
+  if (post.cap) { const got = await db.prepare(`UPDATE posts SET napps=COALESCE(napps,0)+1 WHERE id=? AND COALESCE(napps,0)<cap`).bind(post.id).run(); if (!got.meta || !got.meta.changes) return json({ ok: false, full: true, error: FULL_MSG }, 410); }
+  else await db.prepare(`UPDATE posts SET napps=COALESCE(napps,0)+1 WHERE id=?`).bind(post.id).run();
+  try { await db.batch([
     ...(qt.on ? [db.prepare(`INSERT OR IGNORE INTO qused (id,h,t) VALUES (?,?,?)`).bind(id, qt.h, now())] : []),
     ...fp.map(k => db.prepare(`INSERT OR IGNORE INTO applied (k,post_id,t) VALUES (?,?,?)`).bind(k, post.id, now())),
     db.prepare(`INSERT INTO apps (id,post_id,created,data) VALUES (?,?,?,?)`).bind(id, post.id, now(), JSON.stringify(data)),
@@ -942,7 +947,7 @@ async function apply(req, db, u) {
     ...docs.map(d => db.prepare(`INSERT INTO photos (app_id,n,mime,data) VALUES (?,?,?,?)`).bind(id, d.n, d.mime, d.data)),
     db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()),
     db.prepare(`DELETE FROM hits WHERE t<?`).bind(now() - 864e5)
-  ]);
+  ]); } catch (e) { await db.prepare(`UPDATE posts SET napps=MAX(0,COALESCE(napps,0)-1) WHERE id=?`).bind(post.id).run(); throw e; }   // give the place back
   const ref = id.replace('UA-', 'U-').slice(0, 8);
   await recordMine(db, u.id, { kind: post.country && post.country !== 'RW' ? 'abroad' : 'urgent', job: post.id, title: data.position || post.title, ref });
   return json({ ok: true, ref });
