@@ -624,7 +624,7 @@ function builderBlock() {
 function employersPage() {
   const body = `<section class="sec" style="padding-top:92px"><div class="wrap">${employersBlock('eh')}</div></section>
 ${builderBlock()}
-<section class="sec" style="padding-top:0"><div class="wrap">${contactBlock('ch')}</div></section>`;
+<section class="sec" style="padding-top:0"><div class="wrap"><p class="tk-link"><a href="/employers/toolkit/">Free hiring toolkit: job descriptions and plain hiring words →</a></p>${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'employers', canonical: '/employers/', title: `Hire staff in Kigali — ${site.name}`, desc: 'Need bar, restaurant, hotel, office, sales or driving staff in Kigali? Tell us who you need and we send you checked candidates.', body, ld: orgLd });
 }
 function contactPage() {
@@ -750,6 +750,47 @@ function statusPage() {
   <p class="muted st-note" data-i18n="st.note">Steps are updated by our team in Kigali, usually within a few minutes. Applications from the last 5 months are shown.</p>
 </div></section>`;
   return page({ pageId: 'status', canonical: '/status/', title: `Where is my application? — ${site.name}`, desc: 'Check how far your Elite Jobs Rwanda application has gone: received, call, interview, result, placed.', body });
+}
+function shortlistPage() {
+  const body = `<div class="wrap"><section class="sl" data-shortlist>
+<p class="eyebrow">Private shortlist</p><h1 data-sl-title>Your shortlist</h1>
+<p class="lead" data-sl-sub>Opening…</p>
+<div class="sl-list" data-sl-list></div>
+<p class="sl-note">Names and interview marks only. Contact details are shared by Elite Jobs Rwanda once you choose who to interview. This link is private: don't forward it.</p>
+</section></div>`;
+  return page({ pageId: 'shortlist', canonical: '/s/', title: `Shortlist — ${site.name}`, desc: 'A private shortlist from Elite Jobs Rwanda.', body, noindex: true });
+}
+const JD = [
+  ['Housekeeper', 'Keep the home clean and tidy: rooms, kitchen, laundry and ironing. Some cooking on request.', ['Honest and discreet', 'Experience in a home or hotel', 'Can follow a weekly routine']],
+  ['Driver', 'Drive the employer and family safely, keep the car clean and logged, plan routes and run errands.', ['Valid driving licence for the vehicle', 'Clean driving record', 'Knows Kigali’s roads']],
+  ['Waiter / waitress', 'Welcome guests, take orders, serve food and drinks, and keep tables and the bill accurate.', ['Friendly and quick', 'English and Kinyarwanda', 'Restaurant or hotel experience a plus']],
+  ['Security guard', 'Protect the premises and people, control who enters, patrol and write the daily log.', ['Calm and alert', 'Training or past security work', 'Can work night shifts']],
+  ['Receptionist', 'Welcome visitors, answer calls and messages, keep the diary and the front desk in order.', ['Clear spoken English', 'Basic computer use', 'Well organised']],
+  ['Cashier', 'Take payments in cash and mobile money, give receipts, and balance the till at the end of the day.', ['Good with numbers', 'Trustworthy', 'Past cashier work a plus']],
+  ['Cook', 'Prepare meals to the menu and hygiene rules, manage stock and keep the kitchen clean.', ['Knows Rwandan and international dishes', 'Food hygiene habits', 'Works fast under pressure']],
+];
+const GLOSS = [
+  ['Job description', 'A short text that says what the person will do, where, the hours and the pay. The clearer it is, the better the people who apply.'],
+  ['Shortlist', 'The few people, out of everyone who applied, who fit best and are invited to an interview.'],
+  ['Probation', 'A first period of work during which employer and worker check the job suits them. Its length is set in the contract within the limits of Rwanda’s labour law.'],
+  ['Employment contract', 'The written agreement between employer and worker: job, pay, hours, leave and how either side can end it.'],
+  ['Notice period', 'The time one side must give the other before ending the contract, as written in the contract and the law.'],
+  ['RSSB', 'Rwanda Social Security Board. Employers register their workers and pay social security contributions. Check current rates with RSSB.'],
+  ['Replacement guarantee', 'A promise from the agency to find a new person, at no extra fee, if the person placed leaves within an agreed time.'],
+  ['Reference check', 'A call to a past employer to confirm what the person told us about their work.'],
+];
+function toolkitPage() {
+  const body = `<div class="wrap"><article class="prose tk">
+<h1>Free hiring toolkit</h1>
+<p class="lead">Ready job descriptions for the roles we fill most in Rwanda, and plain answers to hiring words. Free to copy and use.</p>
+<h2>Job descriptions</h2>
+<div class="tk-grid">${JD.map(([t, d, r]) => `<section class="tk-card"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="btn ghost" data-tk-copy>Copy</button></section>`).join('')}</div>
+<h2>Hiring words, in plain language</h2>
+<dl class="tk-gl">${GLOSS.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+<p>Rules on contracts, probation and contributions come from Rwanda’s labour law and RSSB. For the exact numbers, check the official sources or ask us.</p>
+<p><a class="btn" href="/employers/">Ask us to hire for you</a></p>
+</article></div>`;
+  return page({ pageId: 'toolkit', canonical: '/employers/toolkit/', title: `Free hiring toolkit — ${site.name}`, desc: 'Free job description templates and a plain-language hiring glossary for employers in Rwanda.', body });
 }
 function privacyPage() {
   const body = `<div class="wrap"><article class="prose">
@@ -945,7 +986,7 @@ copyDir(path.join(ROOT, 'public'), OUT);
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + fs.readFileSync(path.join(ROOT, 'public/me.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
-  'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
+  's/index.html': shortlistPage(), 'employers/toolkit/index.html': toolkitPage(), 'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
@@ -973,7 +1014,7 @@ fs.writeFileSync(path.join(OUT, 'llms.txt'), [
 ].join('\n'));
 
 // search engines
-const urls = ['/', '/jobs/', '/abroad/', '/careers/', '/guides/', '/employers/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
+const urls = ['/', '/jobs/', '/abroad/', '/careers/', '/guides/', '/employers/', '/employers/toolkit/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 // Kinyarwanda and French copies of every page (/rw/…, /fr/…): the same page with its interface words translated,
 // so Google can show each language to the people searching in it. Words without a translation stay in English.
 const T18 = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();

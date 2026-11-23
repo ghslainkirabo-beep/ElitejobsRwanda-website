@@ -188,10 +188,40 @@ export async function onRequest(ctx) {
       await db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()).run();
       return json(await emailCheck(new URL(req.url).searchParams.get('e')));
     }
+    // ---------------- Employer shortlist: a private link the Hub makes; no contacts are shown ----------------
+    if (parts[0] === 'shortlist' && /^[A-Za-z0-9_-]{24,64}$/.test(parts[1] || '')) {
+      const row = await db.prepare(`SELECT v FROM kv WHERE k=?`).bind('sl:' + parts[1]).first();
+      if (!row) return bad('This link has ended. Ask Elite Jobs Rwanda for a new one.', 404);
+      const S = JSON.parse(row.v); if (S.until < now()) return bad('This link has ended. Ask Elite Jobs Rwanda for a new one.', 410);
+      if (m === 'GET' && parts.length === 2) return json({ title: S.title, employer: S.employer, until: S.until, people: S.people.map(({ i, name, mark, points, pick }) => ({ i, name, mark, points, pick: pick || null })) });
+      if (m === 'POST' && parts[2] === 'pick') {
+        const k = 'slh:' + (req.headers.get('CF-Connecting-IP') || 'x'); const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
+        if (h && h.n >= 120) return bad('Too many taps. Try again later.', 429);
+        await db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now()).run();
+        const b = await req.json().catch(() => ({})), p = S.people.find(x => x.i === Number(b.i)); if (!p) return bad('Not found', 404);
+        if (!['interview', 'no', null].includes(b.pick)) return bad('Choose Interview or Not this one.');
+        p.pick = b.pick ? { v: b.pick, t: now(), note: String(b.note || '').replace(/[<>]/g, '').slice(0, 300) } : null;
+        await db.prepare(`UPDATE kv SET v=?, t=? WHERE k=?`).bind(JSON.stringify(S), now(), 'sl:' + parts[1]).run();
+        return json({ ok: true });
+      }
+      return bad('Not found', 404);
+    }
     // ---------------- Hub only ----------------
     if (parts[0] === 'hub') {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
+      if (parts[1] === 'shortlist' && m === 'POST' && parts.length === 2) {          // make a private link for an employer
+        const b = await req.json().catch(() => ({})), id = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 32);
+        const people = (Array.isArray(b.people) ? b.people : []).slice(0, 30).map((x, i) => ({ i, ref: String(x.ref || '').slice(0, 80), name: String(x.name || '').replace(/[<>]/g, '').slice(0, 40), mark: x.mark == null ? null : Math.max(0, Math.min(20, Number(x.mark) || 0)), points: (Array.isArray(x.points) ? x.points : []).slice(0, 5).map(t => String(t).replace(/[<>]/g, '').slice(0, 120)) }));
+        if (!people.length) return bad('Add at least one person.');
+        const S = { title: String(b.title || '').replace(/[<>]/g, '').slice(0, 80), employer: String(b.employer || '').replace(/[<>]/g, '').slice(0, 80), until: now() + Math.min(30, Math.max(1, Number(b.days) || 7)) * 864e5, people };
+        await db.prepare(`INSERT INTO kv (k,v,t) VALUES (?,?,?)`).bind('sl:' + id, JSON.stringify(S), now()).run();
+        return json({ id, url: 'https://elitejobsrwanda.com/s/#' + id });
+      }
+      if (parts[1] === 'shortlist' && m === 'GET' && parts[2]) {                   // read the employer's answers
+        const row = await db.prepare(`SELECT v FROM kv WHERE k=?`).bind('sl:' + parts[2]).first(); if (!row) return bad('Not found', 404);
+        const S = JSON.parse(row.v); return json({ until: S.until, people: S.people.map(({ i, ref, name, pick }) => ({ i, ref, name, pick: pick || null })) });
+      }
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
         const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one

@@ -2434,7 +2434,26 @@ function liFly(host) {
   const step = now => { const x = Math.min(1, (now - t0) / D); at(ease(x)); if (x < 1) requestAnimationFrame(step); else { svg.classList.add('li-land'); buzz(6) } };
   at(0); requestAnimationFrame(step);
 }
-function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+// ---- employer shortlist (private link from the Hub): names and marks only; the employer taps Interview or Not this one ----
+function slInit(root) {
+  const box = $('[data-shortlist]', root); if (!box) return; const id = location.hash.slice(1);
+  const sub = $('[data-sl-sub]', box), list = $('[data-sl-list]', box);
+  if (!/^[A-Za-z0-9_-]{24,64}$/.test(id)) { sub.textContent = 'This link is incomplete. Open the full link Elite Jobs Rwanda sent you.'; return; }
+  const paint = S => {
+    $('[data-sl-title]', box).textContent = S.title ? `Shortlist: ${S.title}` : 'Your shortlist';
+    sub.textContent = `${S.employer ? S.employer + ' · ' : ''}${S.people.length} ${S.people.length === 1 ? 'person' : 'people'} · open until ${new Date(S.until).toLocaleDateString()}`;
+    list.innerHTML = S.people.map(p => `<article class="sl-p${p.pick ? ' is-' + p.pick.v : ''}"><div><h3>${esc(p.name)}</h3>${p.mark != null ? `<p class="sl-m"><b>${Math.round(p.mark * 10) / 10}</b>/20 at our interview</p>` : ''}<ul>${p.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <div class="sl-b"><button type="button" class="btn${p.pick && p.pick.v === 'interview' ? '' : ' ghost'}" data-sl-pick="${p.i}|interview">Interview</button><button type="button" class="btn ghost${p.pick && p.pick.v === 'no' ? ' on' : ''}" data-sl-pick="${p.i}|no">Not this one</button></div></article>`).join('');
+  };
+  const load = () => fetch('/api/shortlist/' + id).then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || 'This link has ended.'); return j })).then(paint).catch(e => { sub.textContent = e.message; list.innerHTML = '' });
+  load();
+  list.addEventListener('click', e => { const b = e.target.closest('[data-sl-pick]'); if (!b) return; const [i, v] = b.dataset.slPick.split('|'); buzz(8);
+    fetch('/api/shortlist/' + id + '/pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: +i, pick: v }) }).then(r => { if (!r.ok) throw 0; toast(v === 'interview' ? 'Saved — we’ll arrange the interview' : 'Saved — thank you'); load() }).catch(() => toast('Not saved. Check your connection.', 'info')) });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tk-copy]'); if (!b) return; const c = b.closest('.tk-card');
+  const t = [c.querySelector('h3').textContent, '', c.querySelector('p').textContent, '', 'Requirements:', ...[...c.querySelectorAll('li')].map(l => '• ' + l.textContent)].join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { buzz(8); toast('Copied') }).catch(() => toast('Select the text and copy it', 'info')) });
+function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
 (() => {
   let D = null;
