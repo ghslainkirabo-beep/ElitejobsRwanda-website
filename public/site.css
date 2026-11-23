@@ -3769,3 +3769,14 @@ button.ac-google{width:100%;cursor:pointer;font:inherit}
 /* My Elite: Kinyarwanda and French tab names are longer; keep every name whole */
 html[lang=rw] .me-tabs button span,html[lang=fr] .me-tabs button span{font-size:10.5px;letter-spacing:-.015em}
 @media (max-width:360px){html[lang=rw] .me-tabs button span,html[lang=fr] .me-tabs button span{font-size:9.5px}}
+
+/* ---- an urgent job at its applicant limit: blurred, marked Full, until it ends ---- */
+.u-isfull [data-u-card] .pc-ph,.u-isfull [data-u-img],.u-full .u-th,.u-full img{filter:blur(4px) saturate(.6);transition:filter .4s}
+.u-full button{position:relative}
+.u-fullchip{position:absolute;z-index:2;top:6px;left:6px;font:700 11px/1 var(--f,inherit);padding:4px 8px;border-radius:99px;background:color-mix(in srgb,var(--fg,#111) 82%,transparent);color:var(--bg,#fff);backdrop-filter:blur(6px)}
+.u-fullnote{margin:.6rem 0 0;padding:.55rem .8rem;border-radius:14px;font-size:13.5px;background:color-mix(in srgb,var(--fg,#111) 7%,transparent)}
+.u-fullnote b{margin-right:.35rem}
+.u-isfull [data-ul-apply],.u-isfull [data-u-open]{opacity:.45;pointer-events:none}
+.u-isfull .ul-ph{filter:blur(5px) saturate(.6);transition:filter .4s}
+.u-isfull .ul-urg{font-size:0;background:#1c1c1e}.u-isfull .ul-urg::after{content:attr(data-full);font-size:.78rem}
+.usheet .u-fullchip{top:auto;left:auto;bottom:12px;right:14px}
