@@ -3766,3 +3766,6 @@ button.ac-google{width:100%;cursor:pointer;font:inherit}
 .st-y{background:#0A7A5A;color:#fff}
 @media (max-width:900px){.st-ask{bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.st-ask{transition:opacity .15s;transform:none}}
+/* My Elite: Kinyarwanda and French tab names are longer; keep every name whole */
+html[lang=rw] .me-tabs button span,html[lang=fr] .me-tabs button span{font-size:10.5px;letter-spacing:-.015em}
+@media (max-width:360px){html[lang=rw] .me-tabs button span,html[lang=fr] .me-tabs button span{font-size:9.5px}}
