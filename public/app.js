@@ -239,6 +239,31 @@ function initReveal(root) {
 // vibration on/off in the menu (only on phones that can vibrate or tick)
 function hxRow() { $$('[data-hx-row]').forEach(r => { if (!HX.kind) return; r.hidden = false; const b = $('[data-hx-tg]', r); b.setAttribute('aria-checked', String(HX.on)); $('[data-hx-l]', r).textContent = lang === 'fr' ? 'Vibrations' : lang === 'rw' ? 'Kunyeganyega' : 'Vibration' }) }
 document.addEventListener('click', e => { const b = e.target.closest('[data-hx-tg]'); if (!b) return; HX.set(!HX.on); b.setAttribute('aria-checked', String(HX.on)); if (HX.on) buzz(8) });
+// ---- visit statistics (Google Analytics) — only after the visitor says yes; no ads features; the choice is kept in their browser ----
+const GA_ID = 'G-FYW3WNZS9C';
+const STATS_T = { en: { q: 'Help us make this site better?', p: 'We’d count visits anonymously with Google Analytics. No ads, nothing sold.', y: 'Allow', n: 'No thanks', l: 'Privacy' },
+  fr: { q: 'Nous aider à améliorer le site ?', p: 'Nous compterions les visites de façon anonyme avec Google Analytics. Pas de publicité, rien n’est vendu.', y: 'Accepter', n: 'Non merci', l: 'Confidentialité' },
+  rw: { q: 'Udufashe kunoza uru rubuga?', p: 'Twabara abasura mu ibanga dukoresheje Google Analytics. Nta matangazo, nta kugurisha amakuru.', y: 'Yego', n: 'Oya, urakoze', l: 'Ibanga' } };
+function statsOn() {
+  if (window.__ga || !GA_ID) return; window.__ga = 1;
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments) };
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date()); gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.append(s);
+}
+function statsAsk(force) {
+  let c = store.get('ej-stats'); if (c === 'yes') return statsOn(); if (c === 'no' && !force) return; if ($('#st-ask')) return;
+  const L = STATS_T[lang] || STATS_T.en, d = document.createElement('div'); d.id = 'st-ask'; d.className = 'st-ask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', L.q);
+  d.innerHTML = `<div class="st-t"><b></b><span></span> <a href="${lang === 'en' ? '' : '/' + lang}/privacy/"></a></div><div class="st-b"><button type="button" class="st-n"></button><button type="button" class="st-y"></button></div>`;
+  $('b', d).textContent = L.q; $('.st-t span', d).textContent = L.p; $('.st-t a', d).textContent = L.l; $('.st-y', d).textContent = L.y; $('.st-n', d).textContent = L.n;
+  const done = v => { store.set('ej-stats', v); buzz(8); d.classList.remove('open'); setTimeout(() => d.remove(), 450); if (v === 'yes') statsOn(); else if (window.__ga) { try { gtag('consent', 'update', { analytics_storage: 'denied' }) } catch (e) {} } };
+  $('.st-y', d).onclick = () => done('yes'); $('.st-n', d).onclick = () => done('no');
+  document.body.append(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('open')));
+}
+// ask once, a few seconds after the visitor starts looking around (never on the very first paint)
+(() => { const c = store.get('ej-stats'); if (c === 'yes') return statsOn(); if (c === 'no') return;
+  let t = 0; const go = () => { if (t) return; t = setTimeout(() => statsAsk(), 2500) }; ['scroll', 'pointerdown', 'keydown'].forEach(k => addEventListener(k, go, { once: true, passive: true })); setTimeout(go, 6000) })();
+document.addEventListener('click', e => { if (e.target.closest('[data-stats-change]')) { e.preventDefault(); store.del ? store.del('ej-stats') : store.set('ej-stats', ''); statsAsk(true) } });
 function initMotion(root) {
   if (reduce) return;
   moWeather(root); moCards(root); moPins(root); moThrow(root); moFooter();
