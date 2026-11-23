@@ -56,7 +56,7 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, ok INTEGER DEFAULT 0, created INTEGER, profile TEXT, cv BLOB, cv_mime TEXT, cv_name TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS sessions (k TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`),
     // every application sent from an account, merged on that account (My Elite → Journey): only what it was, never the answers, photos or ID
-    db.prepare(`CREATE TABLE IF NOT EXISTS myapps (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, job TEXT, title TEXT, ref TEXT, t INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS myapps (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, job TEXT, title TEXT, ref TEXT, t INTEGER, step INTEGER DEFAULT 0, endv INTEGER DEFAULT 0, upd INTEGER)`),   // step/endv/upd: the last office step seen and when it arrived
     db.prepare(`CREATE INDEX IF NOT EXISTS myapps_uid ON myapps (uid, t)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS smscodes (phone TEXT PRIMARY KEY, code TEXT, why TEXT, t INTEGER, tries INTEGER DEFAULT 0, plain TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS st (h TEXT PRIMARY KEY, data TEXT, t INTEGER)`),
@@ -546,7 +546,7 @@ async function account(req, db, parts, env) {
     const cvplan = await cvState(db, u, pr); cvplan.pay = !!payWith(env); cvplan.prices = await cvPrices(db);
     const q = await quotaLeft(db, u.phone);
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
-    return json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
+    const res = json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan }); res.headers.append('Set-Cookie', hint()); return res;   // sessions from before the hint existed get it back
   }
   if (act === 'export' && m === 'GET') {                                              // "Download my data" (Law 058/2021): what this account holds, nothing secret
     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
@@ -558,10 +558,16 @@ async function account(req, db, parts, env) {
     return signedOut(json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) }));
   }
   if (act === 'journey' && m === 'GET') {                                             // My Elite → Journey: this account's applications + the office's steps for them
-    const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
+    const mine = (await db.prepare(`SELECT id,kind,job,title,ref,t,step,endv,upd FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
     const st = u.phone ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind((await sha('ejs:' + u.phone + '|acct')).slice(0, 32)).first() : null;
     let hub = []; try { hub = st ? JSON.parse(st.data) : [] } catch (e) {}
-    return json({ ok: true, items: mergeJourney(mine, hub, st ? st.t : null) });
+    // each application keeps its own date: it changes only when the office's step for that application changes
+    const items = mergeJourney(mine, hub, null), byId = new Map(mine.map(x => [x.id, x])), ops = [];
+    for (const it of items) { const row = byId.get(it.id), end = it.end ? 1 : 0;
+      if (row.step !== it.step || row.endv !== end) { row.upd = st ? st.t : now(); ops.push(db.prepare(`UPDATE myapps SET step=?,endv=?,upd=? WHERE id=?`).bind(it.step, end, row.upd, row.id)) }
+      it.upd = it.step || it.end ? row.upd || null : null; delete it.id }
+    if (ops.length) await db.batch(ops);
+    return json({ ok: true, items });
   }
   if (act === 'phone' && m === 'POST') {                                              // a Google account adds its phone number (needed to apply and to follow applications)
     if (u.phone) return bad('This account already has a phone number.');

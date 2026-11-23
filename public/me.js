@@ -8,7 +8,7 @@ const ME_T = {
     today: 'Today', 'for-me': 'For me', journey: 'Journey', alerts: 'Alerts', me: 'Me',
     menu: 'Account menu', signout: 'Sign out', lang: 'Language', theme: 'Light or dark', bell: 'Alerts', unread: '{n} new',
     loading: 'Getting your space ready…', offline: 'You are offline. This is what we last saw; it refreshes when you are back.',
-    brand: 'My Elite', since: 'Member since {d}',
+    brand: 'My Elite', since: 'Member since {d}', out_err: 'Could not sign out. Check your connection and try again.',
     hello_m: 'Good morning, {n}', hello_a: 'Good afternoon, {n}', hello_e: 'Good evening, {n}',
     new_1: '1 new job fits you since your last visit', new_n: '{n} new jobs fit you since your last visit', new_0: 'No new jobs since your last visit. They appear here the moment they open.', new_first: 'Welcome. Jobs that fit you will be counted here each time you come back.',
     see_jobs: 'See jobs for me', work_h: 'Tell us the work you want', work_p: 'Choose your work once. From then on only jobs that fit you appear here, in Rwanda and abroad.', work_go: 'Choose my work',
@@ -37,7 +37,7 @@ const ME_T = {
     today: 'Uyu munsi', 'for-me': 'Ibinkwiye', journey: 'Urugendo', alerts: 'Imenyesha', me: 'Njye',
     menu: 'Ibikubiyemo bya konti', signout: 'Sohoka', lang: 'Ururimi', theme: 'Urumuri cyangwa umwijima', bell: 'Imenyesha', unread: '{n} bishya',
     loading: 'Turimo gutegura umwanya wawe…', offline: 'Nta murandasi ufite. Ibi ni ibyo twabonye ubushize; biravugururwa nugaruka.',
-    brand: 'My Elite', since: 'Umunyamuryango kuva {d}',
+    brand: 'My Elite', since: 'Umunyamuryango kuva {d}', out_err: 'Ntibyashobotse gusohoka. Reba murandasi wongere ugerageze.',
     hello_m: 'Mwaramutse, {n}', hello_a: 'Mwiriwe, {n}', hello_e: 'Mwiriwe, {n}',
     new_1: 'Akazi 1 gashya kagukwiye kuva uheruka hano', new_n: 'Akazi {n} gashya kagukwiye kuva uheruka hano', new_0: 'Nta kazi gashya kuva uheruka hano. Kazagaragara hano kakimara gufungura.', new_first: 'Murakaza neza. Buri uko ugarutse, tuzabara hano akazi gashya kagukwiye.',
     see_jobs: 'Reba akazi kanjye', work_h: 'Tubwire akazi ushaka', work_p: 'Hitamo akazi rimwe. Kuva ubwo, akazi kagukwiye gusa ni ko kazagaragara hano, mu Rwanda no mu mahanga.', work_go: 'Hitamo akazi kanjye',
@@ -66,7 +66,7 @@ const ME_T = {
     today: 'Aujourd’hui', 'for-me': 'Pour moi', journey: 'Parcours', alerts: 'Alertes', me: 'Moi',
     menu: 'Menu du compte', signout: 'Se déconnecter', lang: 'Langue', theme: 'Clair ou sombre', bell: 'Alertes', unread: '{n} nouvelles',
     loading: 'Nous préparons votre espace…', offline: 'Vous êtes hors ligne. Voici ce que nous avons vu en dernier ; tout se met à jour à votre retour.',
-    brand: 'My Elite', since: 'Membre depuis {d}',
+    brand: 'My Elite', since: 'Membre depuis {d}', out_err: 'Déconnexion impossible. Vérifiez votre connexion et réessayez.',
     hello_m: 'Bonjour, {n}', hello_a: 'Bonjour, {n}', hello_e: 'Bonsoir, {n}',
     new_1: '1 nouvelle offre pour vous depuis votre dernière visite', new_n: '{n} nouvelles offres pour vous depuis votre dernière visite', new_0: 'Aucune nouvelle offre depuis votre dernière visite. Elles apparaissent ici dès leur ouverture.', new_first: 'Bienvenue. À chaque retour, nous compterons ici les nouvelles offres qui vous conviennent.',
     see_jobs: 'Voir mes offres', work_h: 'Dites-nous le travail que vous voulez', work_p: 'Choisissez votre travail une fois. Ensuite, seules les offres qui vous conviennent apparaissent ici, au Rwanda et à l’étranger.', work_go: 'Choisir mon travail',
@@ -108,7 +108,7 @@ const ME = {
   draw: {},
   init(root = document) {
     const box = $('[data-me-root]', root); if (!box || box.dataset.on) return; box.dataset.on = 1; ME.root = box;
-    const qt = ME.q.get('tab'); const h = location.hash.slice(1); ME.where = ME.q.get('saved') ? 'saved' : ME.q.get('where') === 'abroad' ? 'abroad' : '';
+    const qt = ME.q.get('tab'); const h = location.hash.slice(1); ME.where = ME.q.get('saved') ? 'saved' : ME.q.get('where') === 'abroad' ? 'abroad' : ''; ME.want = { job: ME.q.get('job'), urgent: ME.q.get('urgent') };
     ME.tab = ME_TABS.includes(h) ? h : ME_TABS.includes(qt) ? qt : 'today';
     if (location.search) try { history.replaceState(null, '', location.pathname + '#' + ME.tab) } catch (e) {}
     ME.frame(); ME.load();
@@ -134,24 +134,29 @@ const ME = {
         catch (x) { ME.askErr = x.message; buzz([30, 40, 30]) }
         return ME.paint() }
       const f = e.target.closest('[data-me-delform]'); if (!f) return; e.preventDefault();
-      try { await acApi('delete', { password: $('#me-delpw', f).value }); acCache(null); try { ['ej-me', 'ej-me-j', 'ej-me-won'].forEach(k => localStorage.removeItem(k)) } catch (x) {} location.replace(EJ.lang === 'en' ? '/' : '/' + EJ.lang + '/') }
+      try { await acApi('delete', { password: $('#me-delpw', f).value }); EJ.forget(false); location.replace(EJ.lang === 'en' ? '/' : '/' + EJ.lang + '/') }
       catch (x) { buzz([30, 40, 30]); const er = document.createElement('p'); er.className = 'me-err'; er.setAttribute('role', 'alert'); er.textContent = x.message; $$('.me-err', f).forEach(z => z.remove()); f.append(er) }
     });
   },
   async load() {
-    try { ME.D = await acApi('me'); ME.offline = false; try { localStorage.setItem('ej-me', JSON.stringify(ME.D)) } catch (e) {}
-      if (ME.prevSeen === undefined) { ME.prevSeen = Number((ME.D.profile || {}).seen) || 0; acApi('profile', { seen: String(Date.now()) }).catch(() => {}) }
-      ME.frame();
-      const [m, , j] = await Promise.all([EJ.matchData().catch(() => null), EJ.loadUrgent().catch(() => null), acApi('journey').catch(() => null)]);
-      if (m) window.__EJMATCH = m; if (j) ME.J = j.items; ME.ready = true;
-      { const u = ME.D.user || {}; acCache({ name: u.name, phone: u.phone, email: (ME.D.profile || {}).email || '', cv: !!u.cv }) }   // "apply with my profile" fills the forms from this
-      setTimeout(ME.resume, 0); try { localStorage.setItem('ej-me-j', JSON.stringify(ME.J || [])) } catch (e) {}
-    }
+    if (!ME.D) try { ME.D = JSON.parse(localStorage.getItem('ej-me') || 'null'); ME.J = JSON.parse(localStorage.getItem('ej-me-j') || 'null'); if (ME.D) { ME.ready = true; ME.frame() } } catch (e) {}
+    const wait = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('slow'), { status: 0 })), ms))]);
+    let D = null;
+    try { D = await wait(acApi('me'), 8000) }
     catch (e) {
       if (e.status === 401) { acCache(null); return location.replace((EJ.lang === 'en' ? '' : '/' + EJ.lang) + '/account/') }
-      ME.offline = true; try { ME.D = ME.D || JSON.parse(localStorage.getItem('ej-me') || 'null'); ME.J = ME.J || JSON.parse(localStorage.getItem('ej-me-j') || 'null') } catch (x) {} ME.ready = true;
+      ME.offline = true; ME.ready = true; return ME.frame();
     }
+    const owner = (D.user || {}).phone || '', was = EJ.store.get('ej-owner');
+    if (was && was !== owner) { EJ.forget(true); ME.J = null }   // someone else used this phone before: nothing of theirs stays
+    EJ.store.set('ej-owner', owner);
+    ME.D = D; ME.offline = false; try { localStorage.setItem('ej-me', JSON.stringify(D)) } catch (e) {}
+    { const u = D.user || {}; acCache({ name: u.name, phone: u.phone, email: (D.profile || {}).email || '', cv: !!u.cv }) }   // "apply with my profile" fills the forms from this
+    if (ME.prevSeen === undefined) { ME.prevSeen = Number((D.profile || {}).seen) || 0; acApi('profile', { seen: String(Date.now()) }).catch(() => {}) }
     ME.frame();
+    const [m, , j] = await Promise.all([EJ.matchData().catch(() => null), EJ.loadUrgent().catch(() => null), acApi('journey').catch(() => null)]);
+    if (m) window.__EJMATCH = m; if (j) ME.J = j.items; ME.ready = true; try { localStorage.setItem('ej-me-j', JSON.stringify(ME.J || [])) } catch (e) {}
+    ME.frame(); setTimeout(ME.resume, 0);
   },
   // the shell: top bar, tabs, panels
   frame() {
@@ -172,7 +177,7 @@ const ME = {
         </div>
       </div>
     </header>
-    ${ME.offline ? `<p class="me-off" role="status">${esc(meT('offline'))}</p>` : ''}
+    ${ME.offline ? `<p class="me-off" role="status">${esc(meT('offline'))}</p>` : ''}${ME.outErr ? `<p class="me-off" role="alert" data-me-err-out>${esc(meT('out_err'))}</p>` : ''}
     <nav class="me-tabs" data-me-tabs aria-label="${esc(meT('brand'))}" style="--i:${i}"><i class="me-drop" aria-hidden="true"></i>
       ${ME_TABS.map(t => `<button type="button" data-tab="${t}" ${t === ME.tab ? 'aria-current="page"' : ''}>${ME_IC[t]}<span>${esc(meT(t))}</span>${t === 'alerts' && n ? `<b class="me-dot">${n > 9 ? '9+' : n}</b>` : ''}</button>`).join('')}
     </nav>
@@ -199,9 +204,11 @@ const ME = {
     const on = open === undefined ? m.hidden : open; m.hidden = !on; b.setAttribute('aria-expanded', on);
     if (on) { const f = $('[role=menuitem]', m); f && f.focus() }
   },
-  async signout() {
-    buzz(8); try { await acApi('logout', {}) } catch (e) {}
-    acCache(null); try { ['ej-me', 'ej-me-j', 'ej-me-won'].forEach(k => localStorage.removeItem(k)) } catch (e) {}
+  async signout(all) {
+    buzz(8);
+    try { await acApi(all ? 'logout-all' : 'logout', {}) }
+    catch (e) { ME.outErr = true; buzz([30, 40, 30]); return ME.frame() }   // still signed in: say so, keep everything as it is
+    EJ.forget(false);
     location.replace(EJ.lang === 'en' ? '/' : '/' + EJ.lang + '/');
   },
   click(e) {
@@ -264,6 +271,8 @@ function meAsk() {
 }
 // after signing in to apply: reopen exactly what the person was doing
 ME.resume = () => {
+  const w = ME.want || {}; ME.want = null;
+  if (w.job && EJ.openJob(w.job)) return; if (w.urgent && EJ.openUrgent(w.urgent)) return;
   let r = null; try { r = JSON.parse(EJ.store.get('ej-resume') || 'null') } catch (e) {}
   if (!r || Date.now() - (r.at || 0) > 864e5) return; EJ.store.set('ej-resume', '');
   if (r.t === 'urgent') { if (!EJ.openUrgent(r.id)) ME.show('for-me') }
@@ -427,7 +436,7 @@ ME.more3 = async e => {
     try { const r = await fetch('/api/account/export', { credentials: 'same-origin' }); const b = await r.blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'elite-jobs-my-data.json'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000); buzz(8) } catch (x) {}
     return true }
   if (t.closest('[data-me-vib]')) { EJ.hx.set(!EJ.hx.on); buzz(10); ME.paint(); return true }
-  if (t.closest('[data-me-outall]')) { try { await acApi('logout-all', {}) } catch (x) {} return ME.signout(), true }
+  if (t.closest('[data-me-outall]')) { ME.signout(true); return true }
   return false;
 };
 window.ME = ME;

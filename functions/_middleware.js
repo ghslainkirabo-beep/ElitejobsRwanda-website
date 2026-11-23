@@ -12,7 +12,7 @@ function meTarget(url) {
   if (p === '/jobs/') return q.get('pos') ? `${me}?tab=for-me&pos=${encodeURIComponent(q.get('pos'))}` : `${me}?tab=for-me`;
   let x = p.match(/^\/jobs\/([a-z0-9-]+)\/$/); if (x) return `${me}?job=${x[1]}`;
   x = p.match(/^\/urgent\/([A-Za-z0-9_-]+)\/?$/); if (x) return `${me}?urgent=${x[1]}`;
-  if (p === '/abroad/') return `${me}?tab=for-me&where=abroad`;
+  if (p === '/abroad/') return q.get('job') ? `${me}?urgent=${encodeURIComponent(q.get('job'))}` : `${me}?tab=for-me&where=abroad`;
   if (p === '/saved/') return `${me}?tab=for-me&saved=1`;
   if (p === '/status/') return `${me}?tab=journey`;
   return null;

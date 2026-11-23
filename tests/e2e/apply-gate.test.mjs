@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, newPage, signUp } from './harness.mjs';
+import { startServer, newPage, signUp, signIn } from './harness.mjs';
 
 let srv;
 before(async () => { srv = await startServer(); });
@@ -16,9 +16,9 @@ test('a signed-out Apply asks to sign in first, then reopens the same applicatio
   assert.deepEqual(errors, []); await close();
 });
 
-test('what was typed survives signing in again', async () => {
+test('what was typed survives signing in again (same person)', async () => {
   const { page, context, close } = await newPage();
-  await signUp(page, { name: 'Aline Uwase' }); await page.waitForSelector('[data-me-tabs]');
+  const me = await signUp(page, { name: 'Aline Uwase' }); await page.waitForSelector('[data-me-tabs]');
   await page.goto('/jobs/field/hospitality/'); await page.waitForURL(/./);
   await page.evaluate(() => { const b = document.createElement('button'); b.dataset.inq = 'Waiter'; b.setAttribute('data-direct', ''); document.body.append(b); b.click() });
   await page.waitForSelector('#oa.on'); const first = page.locator('#oa input[name="first"]');
@@ -27,7 +27,7 @@ test('what was typed survives signing in again', async () => {
   await page.goto('/jobs/waiter/');
   await page.locator('button[data-inq="Waiter"][data-direct]').first().click();
   await page.waitForURL(/\/account\//);
-  await signUp(page, { name: 'Aline Uwase' });
+  await signIn(page, me);
   await page.waitForSelector('#oa.on', { timeout: 15000 });
   assert.equal(await page.inputValue('#oa input[name="first"]'), 'Alinette');
   await close();

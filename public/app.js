@@ -1032,6 +1032,7 @@ function openApply(p) {
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.thumb || p.img }
   posInit(); posPreset(p); $('[data-ua-memno]').hidden = true;
+  { const ph = $('[name="phone"]', f), a = acPre(); if (ph) { ph.readOnly = !!(signedIn() && a.phone); if (ph.readOnly) ph.value = a.phone } }   // the account's phone, shown not retyped
   { const R = uaRules(), fr = $('[data-ua-for]'); fr.hidden = R.gender === 'any'; fr.textContent = R.gender === 'f' ? 'This job is for women' : R.gender === 'm' ? 'This job is for men' : '';
     $$('[data-ua-doc]', f).forEach(d => { const k = d.dataset.uaDoc; d.classList.remove('has'); $('[data-ua-req]', d).textContent = R[k] ? ' *' : ' (optional)'; $('[data-ua-docname]', d).textContent = 'PDF, Word or a photo — up to 2 MB' }) }
   $('[data-ua-title]').textContent = p.title; $('[data-ua-left]').textContent = 'Urgent — ends in ' + leftTxt(p.expires - Date.now());
@@ -1642,7 +1643,7 @@ function initAccount(root = document) {
   const box = $('[data-acct]', root); if (!box || box.dataset.on) return; box.dataset.on = 1; acReact(box); onWire(box);
   fetch('/api/account/cfg').then(r => r.json()).then(c => { AC.cfg = c; if (AC.v && AC.v !== 'home' && AC.v !== 'setup') acPaint() }).catch(() => {});
   Promise.all([matchData(), loadUrgent()]).then(() => { if (AC.v === 'home') acPaint() });
-  acLoad().then(() => { const g = new URLSearchParams(location.search).get('g'); if (!g) return; history.replaceState(null, '', '/account/'); if (g === 'new' && AC.v === 'home') onStart(0); else if (g === 'linked' && AC.v === 'home') { AC.ok = onT('glinked'); acPaint() } });
+  acLoad().then(() => { if (AC.me) return location.replace(meHome()); const g = new URLSearchParams(location.search).get('g'); if (!g) return; history.replaceState(null, '', '/account/'); if (g === 'new' && AC.v === 'home') onStart(0); else if (g === 'linked' && AC.v === 'home') { AC.ok = onT('glinked'); acPaint() } });
   box.addEventListener('click', async e => {
     const gs = e.target.closest('[data-ac-g][data-soon]'); if (gs) { const n = gs.parentElement.querySelector('[data-ac-gsoon]'); if (n) n.hidden = false; buzz(6); return }
     const b = e.target.closest('[data-ac]'); if (!b) return; const a = b.dataset.ac; AC.err = ''; AC.ok = '';
@@ -2116,7 +2117,13 @@ const KLV = { std: 1, abroad: 2, global: 3 };
 // Every form keeps what was typed, the step reached, and the photos and files added — only on this phone,
 // deleted the moment it is sent (or "Start again" is tapped), and removed by itself after 7 days.
 const DRAFT_DAYS = 7, DRAFT_MS = DRAFT_DAYS * 864e5;
+// one person's traces on this phone: drafts, photos, answers, applied marks, saved jobs, cached account
+function forgetPerson(keepResume) {
+  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && (k.startsWith('ej-d:') || ['ej-me2', 'ej-applied', 'ej-saved', 'ej-acct', 'ej-me', 'ej-me-j', 'ej-me-won', 'ej-lastph', 'ej-owner'].includes(k) || (!keepResume && k === 'ej-resume'))) localStorage.removeItem(k) } } catch (e) {}
+  FILES.clear();
+}
 const FILES = {
+  clear() { return this.run('readwrite', s => s.clear()).catch(() => {}) },
   _db: null,
   open() { if (!this._db) this._db = new Promise((ok, no) => { try { const r = indexedDB.open('ej-drafts', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) } catch (e) { no(e) } }); return this._db },
   async run(mode, fn) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('f', mode), q = fn(t.objectStore('f')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error) }) },
@@ -2491,7 +2498,8 @@ const slowNet = () => { const c = navigator.connection; return !!(c && (c.saveDa
 try { history.scrollRestoration = 'manual' } catch (e) {}
 async function fetchPage(url) {
   if (cache.has(url)) return cache.get(url);
-  const p = fetch(url, { credentials: 'same-origin' }).then(r => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.text() });
+  const p = fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html' } }).then(r =>   // text/html: the service worker treats it as a page (network first), never as a cached file
+ { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.text() });
   cache.set(url, p); p.catch(() => cache.delete(url)); return p;
 }
 
@@ -2537,10 +2545,13 @@ if (OS === 'android') document.addEventListener('pointerdown', e => {
 // going back slides the other way (iOS) / fades through (Android)
 addEventListener('popstate', () => { document.documentElement.dataset.dir = 'back'; setTimeout(() => delete document.documentElement.dataset.dir, 900) });
 async function go(url, push = true) {
+  // signed in, the pages that live in My Elite load in full (the server sends them there; me.js comes with them)
+  if (signedIn() && /^(\/(rw|fr))?\/(index\.html|account\/|jobs\/([a-z0-9-]+\/)?|abroad\/|saved\/|status\/|urgent\/.*)?$/.test(new URL(url, location.href).pathname)) { location.href = url; return }
   let html; if (push) try { history.replaceState({ ...(history.state || {}), y: scrollY }, '') } catch (e) {}   // remember where we were, for Back
   NAVBAR.start();
   try { html = await fetchPage(url) } catch (e) { location.href = url; return } finally { NAVBAR.done() }
   const doc = new DOMParser().parseFromString(html, 'text/html'), nm = $('main', doc);
+  if (doc.body.classList.contains('me-page') !== document.body.classList.contains('me-page')) { location.href = url; return }
   if (!nm) { location.href = url; return }
   const swap = () => {
     document.title = doc.title;
@@ -2894,7 +2905,7 @@ function openApp(title, kind) {
   const el = oaEl(), job = title && (window.JOBS || []).find(j => j.t === title);
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('ej-me2') || '{}') } catch (e) {}
   OA = { step: 0, ctx: job ? { kind: 'job', job: job.id, title: job.t, cat: job.c, catId: job.k || '', loc: job.l || 'Kigali', img: job.i || '', g: job.g || '', salmax: job.sm === undefined ? '' : job.sm } : title ? { kind: kind || 'position', title } : { kind: 'general', title: 'General application' },
-    v: Object.assign({ hasWa: true, exp: [{}], avail: [] }, acPre(), saved), photos: [null, null, null], checks: [null, null, null], cv: null, cert: null, busy: false, done: null };
+    v: Object.assign({ hasWa: true, exp: [{}], avail: [] }, acPre(), saved, signedIn() && acPre().phone ? { phone: acPre().phone } : {}), photos: [null, null, null], checks: [null, null, null], cv: null, cert: null, busy: false, done: null };
   oaFocus = document.activeElement;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; buzz([3, 40, 3]);
   try { history.pushState({ oa: 1 }, '') } catch (e) {}
@@ -2920,7 +2931,7 @@ function oaRender0() {
   const gReq = c.g ? `<p class="oa-req">${esc(c.g === 'f' ? T.women : T.men)}</p>` : '';
   const ch = [
     () => `<div class="oa-2"><label class="inq-f"><span>${T.first}</span><input name="first" autocomplete="given-name" maxlength="40" value="${esc(v.first || '')}"></label><label class="inq-f"><span>${T.last}</span><input name="last" autocomplete="family-name" maxlength="40" value="${esc(v.last || '')}"></label></div>
-      <label class="inq-f"><span>${T.phone}</span><span class="inq-tel"><b>+250</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="788 123 456" value="${esc(v.phone || '')}"></span></label>
+      <label class="inq-f"><span>${T.phone}</span><span class="inq-tel"><b>+250</b><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="788 123 456" value="${esc(v.phone || '')}" ${signedIn() && acPre().phone ? 'readonly aria-readonly="true"' : ''}></span></label>
       <label class="oa-tog"><input type="checkbox" name="hasWa" ${v.hasWa ? 'checked' : ''}><i aria-hidden="true"></i><span>${T.hasWa}</span></label>
       ${v.hasWa ? '' : `<label class="inq-f"><span>${T.wa}</span><span class="inq-tel"><b>+250</b><input name="wa" type="tel" inputmode="tel" maxlength="16" placeholder="788 123 456" value="${esc(v.wa || '')}"></span></label>`}
       <label class="inq-f"><span>${T.email}</span><span class="oa-em"><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com" value="${esc(v.email || '')}"><i class="oa-emst ${OA.emOk === true ? 'ok' : OA.emOk === false ? 'no' : ''}" aria-hidden="true"></i></span></label>
@@ -3434,6 +3445,7 @@ const EJ_POS_ALL = (() => { const m = new Map(); for (const [c, v] of Object.ent
 // the bridge My Elite (me.js) uses: the helpers and account pieces of this app, nothing more
 window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCache,
   matchData, loadUrgent, onComplete, getSaved, ctryName, hx: HX, openApp, get countries() { return CT().LIST || [] }, get urgent() { return { rw: URG || [], abroad: ABR || [] } },
+  forget: forgetPerson, openJob(id) { const j = (window.JOBS || []).find(x => x.id === id); if (j) jvOpen({ title: j.t, kind: 'job', job: j }, () => openApp(j.t, 'job')); return !!j },
   openUrgent(id) { const p = (URG || []).concat(ABR || []).find(x => x.id === id); if (p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); return !!p } };
 })();
 

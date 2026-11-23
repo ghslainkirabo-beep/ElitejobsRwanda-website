@@ -30,3 +30,13 @@ test('each hub record is used once and newest comes first', () => {
   const r = mergeJourney([mine('Cleaner', T, 'A'), mine('Cleaner', T + D, 'B')], [hub('Cleaner', T + D, 4)]);
   assert.equal(r[0].ref, 'B'); assert.equal(r[0].step, 4); assert.equal(r[1].step, 0);
 });
+
+test('a short title is not found inside a longer word ("IT" is not in "Waitress")', () => {
+  const r = mergeJourney([mine('IT', T)], [hub('Waitress', T, 3)]);
+  assert.equal(r[0].step, 0);
+});
+
+test('an exact title wins over a partial one', () => {
+  const r = mergeJourney([mine('Cook', T, 'A')], [hub('Cook helper', T, 1), hub('Cook', T, 3)]);
+  assert.equal(r[0].step, 3);
+});

@@ -81,3 +81,14 @@ export async function apiAccount({ name = 'Jean Mugabo', phone = uniquePhone(), 
   const r = await api('/api/account/signup', { method: 'POST', body: { name, phone, password } });
   return { ...r, phone, cookie: jar(r.setCookie) };
 }
+
+// sign in through the real /account/ form
+export async function signIn(page, { phone, password = 'secret123' }) {
+  if (!/\/account\//.test(page.url())) await page.goto('/account/');
+  await page.waitForSelector('[data-acct] [data-ac="login"]');
+  if (await page.locator('.ac-dual[data-mode="signup"]').count() || !(await page.locator('form[data-acf="login"]').count())) await page.locator('[data-acct] [data-ac="login"]:visible').first().click();
+  const f = page.locator('form[data-acf="login"]'); await f.waitFor(); await page.waitForTimeout(400);
+  await f.locator('input[name="phone"]').fill(phone); await f.locator('input[name="password"]').fill(password);
+  await f.locator('.ac-go').click();
+  await page.waitForURL(/\/me\//, { timeout: 15000 }).catch(() => {});
+}
