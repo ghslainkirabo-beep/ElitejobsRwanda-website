@@ -493,9 +493,32 @@ mark{background:color-mix(in srgb,var(--purple) 22%,transparent);color:inherit;b
 .ua-foot .btn{min-width:120px}
 .ua-done{text-align:center;display:grid;gap:12px;justify-items:center;padding:28px 8px}
 .ua-done p{margin:0}
-.ua-tick svg{width:84px;height:84px}
-.ua-tick circle{fill:none;stroke:var(--purple);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:dash .6s .1s var(--ease) forwards}
-.ua-tick path{fill:none;stroke:var(--purple);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:dash .45s .55s var(--ease) forwards}
+/* living icons: the application leaves like a message, the bubble draws, dots type, then a 'sent' pill lifts off with a tick */
+.ua-tick svg{width:92px;height:92px;overflow:visible}
+.li-sent .li-s{fill:none;stroke:var(--purple);stroke-width:2.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dash .55s .05s var(--ease) forwards}
+.li-dot{fill:var(--purple);transform-box:fill-box;transform-origin:center;animation:liHop .5s var(--d) var(--ease) both}
+.li-bub{transform-box:fill-box;transform-origin:15% 100%;animation:liSquish .5s .78s var(--spring) both}
+.li-pill{transform-box:fill-box;transform-origin:0 100%;animation:liPop .62s .92s var(--spring) both}
+.li-pill rect{fill:var(--purple)}
+.li-pill path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dash .3s 1.2s var(--ease) forwards}
+@keyframes liHop{0%{opacity:0;transform:scale(.2)}45%{opacity:1;transform:translateY(-3.5px)}100%{opacity:1;transform:none}}
+@keyframes liSquish{0%,100%{transform:none}35%{transform:scale(.92,1.05)}}
+@keyframes liPop{0%{opacity:0;transform:translate(-7px,9px) scale(.2)}100%{opacity:1;transform:none}}
+/* CV / diploma attached: the page writes itself line by line, then a green tick */
+.ua-doc{--li-ok:#1F9D6B}
+:root[data-theme="dark"] .ua-doc{--li-ok:#3CC48C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ua-doc{--li-ok:#3CC48C}}
+.ua-doc-ic svg{overflow:visible}
+.li-ln{stroke-dasharray:1;stroke-dashoffset:0}
+.li-ok{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .2s,transform .3s var(--spring)}
+.li-ok circle{fill:var(--li-ok);stroke:var(--paper,#fff);stroke-width:1.4}
+.li-ok path{stroke:#fff;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0}
+.ua-doc.has .li-ok{opacity:1;transform:none}
+.ua-doc.li-play .li-ln{animation:liLine .34s var(--d) var(--ease) both}
+.ua-doc.li-play .li-ok{animation:liPop2 .5s .42s var(--spring) both}
+.ua-doc.li-play .li-ok path{animation:liLine .28s .62s var(--ease) both}
+@keyframes liLine{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes liPop2{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:none}}
 @keyframes dash{to{stroke-dashoffset:0}}
 
 /* the liquid Submit button: blobs of purple that melt together */
@@ -3147,6 +3170,14 @@ body.menu-on .msg-dock,body:has(#oa.on) .msg-dock,body:has(#ua.on) .msg-dock,bod
 .ab-chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}.ab-chip[aria-pressed=true] b{color:inherit;opacity:.7}
 .ab-err{margin:0;color:#B42318;font-size:14px;font-weight:600;min-height:0}.ab-ask .ab-err:empty{display:none}
 .ab-sent{padding:18px 20px;border-radius:18px;background:#EEF7F3;color:#064E3A;font-weight:600;line-height:1.5}
+/* living icons: Abroad request sent, a plane flies its route and lands on the globe */
+.ab-sent.li-on{display:flex;align-items:center;gap:14px}
+.li-plane{flex:none;width:56px;height:56px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.li-plane .li-arc{stroke-width:1.5;opacity:.5;stroke-dasharray:1;stroke-dashoffset:1}
+.li-plane .li-pl{fill:currentColor;stroke:none}
+.li-gl{transform-box:fill-box;transform-origin:center}
+.li-land .li-gl{animation:liLand .5s var(--spring)}
+@keyframes liLand{0%,100%{transform:none}35%{transform:scale(.9)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ab-sent{background:#0E2A21;color:#BFF0DD}}:root[data-theme=dark] .ab-sent{background:#0E2A21;color:#BFF0DD}
 
 /* Abroad page, full version: tickets, countries with live clocks, steps, real vs fake, checklist, the ask form, employers */

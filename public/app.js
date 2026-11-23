@@ -1125,6 +1125,7 @@ document.addEventListener('change', e => {
   if (!/^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(jpeg|png|webp))$/.test(file.type)) { err.textContent = 'Send a PDF, a Word file or a photo.'; d.value = ''; return }
   if (file.size > 2e6) { err.textContent = 'That file is larger than 2 MB. Take a photo of it instead.'; d.value = ''; return }
   UA.docs[k] = file; box.classList.add('has'); $('[data-ua-docname]', box).textContent = file.name; err.textContent = ''; buzz(8);
+  box.classList.remove('li-play'); void box.offsetWidth; box.classList.add('li-play'); setTimeout(() => buzz([6, 40, 10]), reduce ? 0 : 560); // the page writes itself, then the green tick
 });
 document.addEventListener('change', async e => {
   if (e.target.name === 'consent' && e.target.closest('[data-ua-form]')) $('[data-ua-err]').textContent = '';
@@ -1158,7 +1159,7 @@ document.addEventListener('submit', async e => {
     if (j.dup) { UA_DONE.add(UA.post, posValue()); throw new Error(lang === 'en' ? j.error : (UA_DUP[lang] || j.error)) }
     if (!r.ok) throw new Error(j.error || 'The application didn’t go through. Check your connection and try again.');
     UA_DONE.add(UA.post, posValue()); KEEP.del(uaKey());
-    buzz([12, 40, 12, 40, 36]); $('[data-ua-err]').textContent = '';
+    setTimeout(() => buzz([12, 40, 12, 40, 36]), reduce ? 0 : 960); $('[data-ua-err]').textContent = ''; // the success buzz lands with the 'sent' bubble
     $$('.ua-ch', f).forEach(c => c.hidden = true); $('[data-ua-foot]').hidden = true; $('[data-ua-done]').hidden = false;
     $$('[data-ua-step]', f).forEach(li => { li.classList.add('done'); li.removeAttribute('aria-current') });
     $('[data-ua-ref]').textContent = `Your reference: ${j.ref}`;
@@ -2409,9 +2410,20 @@ document.addEventListener('submit', e => {
   fetch('/api/abroad/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
     if (j && j.needAccount) return needSignIn({ t: 'ask', country: body.country, work: body.work });
     if (!ok) throw new Error(j.error || T.fail);
-    buzz([4, 40, 4]); f.hidden = true; const s = $('[data-ab-sent]'); s.hidden = false; s.textContent = '✓ ' + T.sent(body.name.split(' ')[0], ctryName(body.country));
+    buzz([4, 40, 4]); f.hidden = true; const s = $('[data-ab-sent]'); s.hidden = false; s.innerHTML = LI_PLANE; s.classList.add('li-on'); const st = document.createElement('span'); st.textContent = T.sent(body.name.split(' ')[0], ctryName(body.country)); s.append(st); liFly(s);
   }).catch(x => { er.textContent = x.message || T.fail }).finally(() => { bt.disabled = false; sp.textContent = was });
 });
+// ---- living icons: a small plane flies its route and lands on the globe when an Abroad request is sent ----
+const LI_PLANE = '<svg class="li-plane" viewBox="0 0 48 48" aria-hidden="true"><g class="li-gl"><circle cx="21" cy="28" r="13"/><ellipse cx="21" cy="28" rx="5.6" ry="13"/><path d="M8.5 24h25M8.5 32h25"/></g><path class="li-arc" pathLength="1" d="M3 17Q16 -2 30.5 18.5"/><path class="li-pl" d="M5 0L-3.5 -4L-1.6 0L-3.5 4Z"/></svg>';
+function liFly(host) {
+  const svg = $('.li-plane', host), arc = $('.li-arc', svg), pl = $('.li-pl', svg); if (!arc || !pl) return;
+  const L = arc.getTotalLength(), at = t => { const p = arc.getPointAtLength(L * t), a = arc.getPointAtLength(Math.max(0, L * t - .6)), b = arc.getPointAtLength(Math.min(L, L * t + .6));
+    pl.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 57.2958).toFixed(1)})`); arc.style.strokeDashoffset = (1 - t).toFixed(3) }; // the contrail follows the plane exactly
+  if (reduce) { at(1); svg.classList.add('li-done'); return }
+  const t0 = performance.now(), D = 900, ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const step = now => { const x = Math.min(1, (now - t0) / D); at(ease(x)); if (x < 1) requestAnimationFrame(step); else { svg.classList.add('li-land'); buzz(6) } };
+  at(0); requestAnimationFrame(step);
+}
 function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
 (() => {
