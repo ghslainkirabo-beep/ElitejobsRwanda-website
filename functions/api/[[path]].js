@@ -74,6 +74,7 @@ async function setup(db) {
   for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   // vf: the phone was proven (SMS code, or a code from our office). Accounts made before this column existed were all proven by SMS.
   const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
+  if (!ucols.includes('badges')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN badges TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('gsub')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN gsub TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('vf')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN vf INTEGER DEFAULT 0`).run(); await db.prepare(`UPDATE users SET vf=1 WHERE ok=1`).run(); } catch (e) {} }
   ready = true;
@@ -210,6 +211,16 @@ export async function onRequest(ctx) {
     if (parts[0] === 'hub') {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
+      if (parts[1] === 'badges' && m === 'POST') {                                 // earned badges, sent by the Hub only with the person's consent
+        const b = await req.json().catch(() => ({})), ph = nine(b.phone); if (!ph) return bad('Phone needed.');
+        const items = (Array.isArray(b.items) ? b.items : []).slice(0, 8).map(x => ({ k: String(x.k || '').slice(0, 20), t: Number(x.t) || 0 })).filter(x => /^[a-z]+$/.test(x.k));
+        const r = await db.prepare(`UPDATE users SET badges=? WHERE phone=?`).bind(b.consent ? JSON.stringify(items) : null, ph).run();
+        return json({ ok: true, member: !!(r.meta && r.meta.changes) });
+      }
+      if (parts[1] === 'ratings' && m === 'GET') {                                 // private ratings from placed workers, for the office only
+        const r = (await db.prepare(`SELECT v FROM kv WHERE k LIKE 'rt:%' ORDER BY t DESC LIMIT 500`).all()).results || [];
+        return json({ list: r.map(x => { const v = JSON.parse(x.v); return { ref: v.ref, title: v.title, stars: v.stars, note: v.note, t: v.t } }) });
+      }
       if (parts[1] === 'shortlist' && m === 'POST' && parts.length === 2) {          // make a private link for an employer
         const b = await req.json().catch(() => ({})), id = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 32);
         const people = (Array.isArray(b.people) ? b.people : []).slice(0, 30).map((x, i) => ({ i, ref: String(x.ref || '').slice(0, 80), name: String(x.name || '').replace(/[<>]/g, '').slice(0, 40), mark: x.mark == null ? null : Math.max(0, Math.min(20, Number(x.mark) || 0)), points: (Array.isArray(x.points) ? x.points : []).slice(0, 5).map(t => String(t).replace(/[<>]/g, '').slice(0, 120)) }));
@@ -404,7 +415,7 @@ const cookie = (v, age) => `ejs=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Ma
 async function me(req, db) {
   const m = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ejs=([a-f0-9]{64})/); if (!m) return null;
   const s = await db.prepare(`SELECT uid FROM sessions WHERE k=? AND exp>?`).bind(await sha(m[1]), now()).first(); if (!s) return null;
-  return db.prepare(`SELECT id,phone,name,ok,vf,gsub,created,profile,cv_name,(salt IS NOT NULL AND salt!='') AS haspw FROM users WHERE id=?`).bind(s.uid).first();
+  return db.prepare(`SELECT id,phone,name,ok,vf,gsub,created,profile,cv_name,badges,(salt IS NOT NULL AND salt!='') AS haspw FROM users WHERE id=?`).bind(s.uid).first();
 }
 async function limit(db, key, max) {
   const k = `ac:${key}:${Math.floor(now() / 36e5)}`, h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first();
@@ -576,7 +587,7 @@ async function account(req, db, parts, env) {
     const cvplan = await cvState(db, u, pr); cvplan.pay = !!payWith(env); cvplan.prices = await cvPrices(db);
     const q = await quotaLeft(db, u.phone);
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
-    return json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
+    return json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw, badges: (() => { try { return JSON.parse(u.badges || '[]') } catch (e) { return [] } })() }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
   }
   if (act === 'export' && m === 'GET') {                                              // "Download my data" (Law 058/2021): what this account holds, nothing secret
     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
@@ -592,6 +603,20 @@ async function account(req, db, parts, env) {
     const st = u.phone ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind((await sha('ejs:' + u.phone + '|acct')).slice(0, 32)).first() : null;
     let hub = []; try { hub = st ? JSON.parse(st.data) : [] } catch (e) {}
     return json({ ok: true, items: mergeJourney(mine, hub, st ? st.t : null) });
+  }
+  if (act === 'rate' && m === 'POST') {                                              // after a placement: a private rating of the employer, seen only by our office
+    const ref = String(body.ref || '').slice(0, 40), stars = Math.round(Number(body.stars)); if (!ref || !(stars >= 1 && stars <= 5)) return bad('Choose 1 to 5 stars.');
+    const mine = await db.prepare(`SELECT title FROM myapps WHERE uid=? AND ref=?`).bind(u.id, ref).first(); if (!mine) return bad('Not found', 404);
+    const st = u.phone ? await db.prepare(`SELECT data FROM st WHERE h=?`).bind((await sha('ejs:' + u.phone + '|acct')).slice(0, 32)).first() : null;
+    let hub = []; try { hub = st ? JSON.parse(st.data) : [] } catch (e) {}
+    const it = mergeJourney([{ kind: '', job: '', title: mine.title, ref, t: 0 }], hub, null)[0]; if (!it || (it.step || 0) < 4) return bad('You can rate an employer after you are placed.', 409);
+    const v = { uid: u.id, ref, title: mine.title, stars, note: String(body.note || '').replace(/[<>]/g, '').slice(0, 400), t: now() };
+    await db.prepare(`INSERT INTO kv (k,v,t) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, t=excluded.t`).bind('rt:' + u.id + ':' + ref, JSON.stringify(v), now()).run();
+    return json({ ok: true });
+  }
+  if (act === 'rate' && m === 'GET') {
+    const r = (await db.prepare(`SELECT v FROM kv WHERE k LIKE ?`).bind('rt:' + u.id + ':%').all()).results || [];
+    return json({ list: r.map(x => { const v = JSON.parse(x.v); return { ref: v.ref, stars: v.stars } }) });
   }
   if (act === 'phone' && m === 'POST') {                                              // a Google account adds its phone number (needed to apply and to follow applications)
     if (u.phone) return bad('This account already has a phone number.');

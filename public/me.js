@@ -24,7 +24,7 @@ const ME_T = {
     a_h: 'Alerts', a_p: 'Only what changed for you. Nothing else.', a_none: 'All caught up. New jobs that fit you and news on your applications appear here.', a_read: 'Mark all as read',
     a_job: 'New job for you: {t}', a_step: '{t}: {s}', a_plan: 'Your plan ends {d}', a_set: 'What to tell me', al_new: 'New jobs that fit me', al_step: 'News on my applications', al_plan: 'My plan ending', al_mail: 'Also by email', soon: 'Coming soon',
     m_h: 'Me', m_edit: 'Edit my profile', m_work: 'My work', m_fields: 'Fields (up to 3)', m_roles: 'Jobs I would do (up to 8)', m_roles_none: 'Choose a field first.', m_where: 'Where and when', m_district: 'Where I live', m_shift: 'When I can work', m_start: 'When I can start',
-    m_about: 'About me', m_exp: 'Work experience', m_edu: 'Education', m_langs: 'Languages I speak', m_contact: 'Contact', m_email: 'Email (optional, for password help)', m_name: 'Full name', m_abroad: 'Countries I would work in (up to 5)',
+    m_about: 'About me', m_exp: 'Work experience', m_edu: 'Education', m_langs: 'Languages I speak', m_contact: 'Contact', m_email: 'Email (optional, for password help)', tr_h: 'Hiring this week', tr_all: 'new jobs on Elite Jobs in the last 7 days', tr_mine: '{n} of them fit your work', tr_top: 'Most new jobs: {p} ({n})', bd_h: 'Checked by Elite Jobs', bd_p: 'Our office checked these with your agreement. Employers see them on your shortlist.', BD: { id: 'National ID seen', refs: 'References called', licence: 'Driving licence checked', diploma: 'Diploma checked', health: 'Health certificate seen', placed: 'Placed by Elite Jobs' }, rt_h: 'How is your employer?', rt_p: 'Private: only our office sees it. It helps us choose good employers.', rt_ok: 'Thank you — saved', m_phone: 'Phone number', m_name: 'Full name', m_abroad: 'Countries I would work in (up to 5)',
     m_save: 'Save', m_saved: 'Saved', m_cancel: 'Close', m_cv: 'My CV', m_cv_none: 'No CV yet. Employers ask for it first.', m_cv_see: 'See my CV', m_cv_up: 'Upload a new CV', m_cv_ok: 'Your CV is saved.',
     m_plan: 'My plan', m_left: '{n} applications left', m_unl: 'Unlimited applications', m_free: '{n} free applications for everyone', m_until: 'until {d}', m_noplan: 'Applying is free.',
     m_saved_h: 'Saved jobs', m_saved_n: '{n} saved', m_saved_go: 'See saved jobs', m_priv: 'Privacy', m_priv_p: 'Your data is yours. See it, take it, or delete it — Rwanda’s data law (58/2021).', m_dl: 'Download my data', m_del: 'Delete my account', m_del_p: 'This removes your account, profile, CV and the list of your applications. It cannot be undone.', m_del_pw: 'Your password', m_del_go: 'Delete for good',
@@ -53,7 +53,7 @@ const ME_T = {
     a_h: 'Imenyesha', a_p: 'Ibyakuvuguruye gusa. Nta kindi.', a_none: 'Nta gishya. Akazi gashya kagukwiye n’amakuru ku busabe bwawe bizagaragara hano.', a_read: 'Byose byasomwe',
     a_job: 'Akazi gashya kagukwiye: {t}', a_step: '{t}: {s}', a_plan: 'Gahunda yawe irangira {d}', a_set: 'Icyo nshaka kumenyeshwa', al_new: 'Akazi gashya kankwiye', al_step: 'Amakuru ku busabe bwanjye', al_plan: 'Irangira rya gahunda yanjye', al_mail: 'No kuri email', soon: 'Biraje vuba',
     m_h: 'Njye', m_edit: 'Hindura umwirondoro', m_work: 'Akazi kanjye', m_fields: 'Ibyiciro (bigera kuri 3)', m_roles: 'Imirimo nakora (igera kuri 8)', m_roles_none: 'Banza uhitemo icyiciro.', m_where: 'Hehe kandi ryari', m_district: 'Aho ntuye', m_shift: 'Igihe nshobora gukora', m_start: 'Igihe nshobora gutangira',
-    m_about: 'Ibinyerekeye', m_exp: 'Uburambe mu kazi', m_edu: 'Amashuri', m_langs: 'Indimi mvuga', m_contact: 'Aho mbonekera', m_email: 'Email (si ngombwa, ifasha ku ijambo ry’ibanga)', m_name: 'Amazina yombi', m_abroad: 'Ibihugu nakoreramo (bigera kuri 5)',
+    m_about: 'Ibinyerekeye', m_exp: 'Uburambe mu kazi', m_edu: 'Amashuri', m_langs: 'Indimi mvuga', m_contact: 'Aho mbonekera', m_email: 'Email (si ngombwa, ifasha ku ijambo ry’ibanga)', tr_h: 'Akazi muri iki cyumweru', tr_all: 'akazi gashya kuri Elite Jobs mu minsi 7 ishize', tr_mine: '{n} muri ako kajyanye n’akazi kawe', tr_top: 'Aho akazi gashya kenshi kari: {p} ({n})', bd_h: 'Byagenzuwe na Elite Jobs', bd_p: 'Ibiro byacu byabigenzuye ubyemeye. Abakoresha babibona ku rutonde rwatoranyijwe.', BD: { id: 'Indangamuntu yarebwe', refs: 'Abagutangiye ubuhamya bahamagawe', licence: 'Uruhushya rwo gutwara rwagenzuwe', diploma: 'Impamyabumenyi yagenzuwe', health: 'Icyemezo cy’ubuzima cyarebwe', placed: 'Wahawe akazi na Elite Jobs' }, rt_h: 'Umukoresha wawe ameze ate?', rt_p: 'Ni ibanga: ibiro byacu ni byo byonyine bibibona. Bidufasha guhitamo abakoresha beza.', rt_ok: 'Murakoze — byabitswe', m_phone: 'Nimero ya telefoni', m_name: 'Amazina yombi', m_abroad: 'Ibihugu nakoreramo (bigera kuri 5)',
     m_save: 'Bika', m_saved: 'Byabitswe', m_cancel: 'Funga', m_cv: 'CV yanjye', m_cv_none: 'Nta CV urashyiraho. Abakoresha bayibanza kuyibaza.', m_cv_see: 'Reba CV yanjye', m_cv_up: 'Shyiraho CV nshya', m_cv_ok: 'CV yawe yabitswe.',
     m_plan: 'Gahunda yanjye', m_left: 'Usigaranye ubusabe {n}', m_unl: 'Ubusabe butagira umupaka', m_free: 'Ubusabe {n} ku buntu kuri buri wese', m_until: 'kugeza {d}', m_noplan: 'Gusaba ni ubuntu.',
     m_saved_h: 'Akazi kabitswe', m_saved_n: '{n} byabitswe', m_saved_go: 'Reba akazi kabitswe', m_priv: 'Ubuzima bwite', m_priv_p: 'Amakuru yawe ni ayawe. Uyarebe, uyajyane, cyangwa uyasibe — itegeko ry’u Rwanda (58/2021).', m_dl: 'Kuramo amakuru yanjye', m_del: 'Siba konti yanjye', m_del_p: 'Ibi bisiba konti yawe, umwirondoro, CV n’urutonde rw’ubusabe bwawe. Ntibisubirwamo.', m_del_pw: 'Ijambo ry’ibanga ryawe', m_del_go: 'Siba burundu',
@@ -82,7 +82,7 @@ const ME_T = {
     a_h: 'Alertes', a_p: 'Seulement ce qui a changé pour vous.', a_none: 'Vous êtes à jour. Les nouvelles offres pour vous et les nouvelles de vos candidatures apparaîtront ici.', a_read: 'Tout marquer comme lu',
     a_job: 'Nouvelle offre pour vous : {t}', a_step: '{t} : {s}', a_plan: 'Votre forfait se termine {d}', a_set: 'Ce que je veux savoir', al_new: 'Nouvelles offres pour moi', al_step: 'Nouvelles de mes candidatures', al_plan: 'Fin de mon forfait', al_mail: 'Aussi par e-mail', soon: 'Bientôt',
     m_h: 'Moi', m_edit: 'Modifier mon profil', m_work: 'Mon travail', m_fields: 'Domaines (jusqu’à 3)', m_roles: 'Postes que je ferais (jusqu’à 8)', m_roles_none: 'Choisissez d’abord un domaine.', m_where: 'Où et quand', m_district: 'Où j’habite', m_shift: 'Quand je peux travailler', m_start: 'Quand je peux commencer',
-    m_about: 'À propos de moi', m_exp: 'Expérience', m_edu: 'Études', m_langs: 'Langues parlées', m_contact: 'Contact', m_email: 'E-mail (facultatif, pour l’aide au mot de passe)', m_name: 'Nom complet', m_abroad: 'Pays où je travaillerais (jusqu’à 5)',
+    m_about: 'À propos de moi', m_exp: 'Expérience', m_edu: 'Études', m_langs: 'Langues parlées', m_contact: 'Contact', m_email: 'E-mail (facultatif, pour l’aide au mot de passe)', tr_h: 'Les embauches cette semaine', tr_all: 'nouvelles offres sur Elite Jobs ces 7 derniers jours', tr_mine: '{n} correspondent à votre métier', tr_top: 'Le plus d’offres : {p} ({n})', bd_h: 'Vérifié par Elite Jobs', bd_p: 'Notre bureau a vérifié ceci avec votre accord. Les employeurs le voient sur votre liste de candidats.', BD: { id: 'Carte d’identité vue', refs: 'Références appelées', licence: 'Permis de conduire vérifié', diploma: 'Diplôme vérifié', health: 'Certificat médical vu', placed: 'Placé par Elite Jobs' }, rt_h: 'Comment est votre employeur ?', rt_p: 'Privé : seul notre bureau le voit. Cela nous aide à choisir de bons employeurs.', rt_ok: 'Merci — enregistré', m_phone: 'Numéro de téléphone', m_name: 'Nom complet', m_abroad: 'Pays où je travaillerais (jusqu’à 5)',
     m_save: 'Enregistrer', m_saved: 'Enregistré', m_cancel: 'Fermer', m_cv: 'Mon CV', m_cv_none: 'Pas encore de CV. Les employeurs le demandent en premier.', m_cv_see: 'Voir mon CV', m_cv_up: 'Envoyer un nouveau CV', m_cv_ok: 'Votre CV est enregistré.',
     m_plan: 'Mon forfait', m_left: '{n} candidatures restantes', m_unl: 'Candidatures illimitées', m_free: '{n} candidatures gratuites pour tous', m_until: 'jusqu’au {d}', m_noplan: 'Postuler est gratuit.',
     m_saved_h: 'Offres enregistrées', m_saved_n: '{n} enregistrées', m_saved_go: 'Voir les offres enregistrées', m_priv: 'Vie privée', m_priv_p: 'Vos données vous appartiennent. Consultez-les, emportez-les ou supprimez-les — loi rwandaise 58/2021.', m_dl: 'Télécharger mes données', m_del: 'Supprimer mon compte', m_del_p: 'Cela supprime votre compte, votre profil, votre CV et la liste de vos candidatures. C’est définitif.', m_del_pw: 'Votre mot de passe', m_del_go: 'Supprimer définitivement',
@@ -144,6 +144,7 @@ const ME = {
       ME.frame();
       const [m, , j] = await Promise.all([EJ.matchData().catch(() => null), EJ.loadUrgent().catch(() => null), acApi('journey').catch(() => null)]);
       if (m) window.__EJMATCH = m; if (j) ME.J = j.items; ME.ready = true;
+      acApi('rate').then(r => { ME.rt = Object.fromEntries((r.list || []).map(x => [x.ref, x.stars])); if (ME.tab === 'journey') ME.paint() }).catch(() => {});
       { const u = ME.D.user || {}; acCache({ name: u.name, phone: u.phone, email: (ME.D.profile || {}).email || '', cv: !!u.cv }) }   // "apply with my profile" fills the forms from this
       setTimeout(ME.resume, 0); try { localStorage.setItem('ej-me-j', JSON.stringify(ME.J || [])) } catch (e) {}
     }
@@ -286,7 +287,13 @@ ME.draw.today = D => {
   const latest = `<div class="me-card me-latest"><h2>${esc(meT('latest'))}</h2>${last ? `<button type="button" class="me-latest-in" data-tab-go="journey"><b>${esc(last.title)}</b><span class="me-pill s${last.step || 0} ${last.end ? 'is-end' : ''}">${esc(meStep(last))}</span></button>` : `<p class="me-muted">${esc(meT('no_apps'))}</p>`}</div>`;
   const ab = meList((D.profile || {}).abroad);
   const abroad = ab.length ? `<div class="me-card me-abroad"><h2>${esc(meT('abroad_h'))}</h2><div class="me-why">${ab.map(c => `<span class="me-chip">${esc(EJ.ctryName(c))}</span>`).join('')}</div><button class="btn btn-g" type="button" data-me-where="abroad">${esc(meT('abroad_go'))}</button></div>` : '';
-  return `<header class="me-hello"><h1 class="me-h1" data-me-hello>${esc(hello)}</h1><p class="me-muted">${esc(day)}</p></header><div class="me-bento">${newCard}${ring}${latest}${abroad}</div>`;
+  // hiring trends from our own live jobs (real counts only, nothing estimated)
+  let trend = '';
+  if (ME.ready) { const U = EJ.urgent || {}, all = [...(U.rw || []), ...(U.abroad || [])], wk = Date.now() - 7 * 864e5, mine = (jobs || []).filter(x => x.created >= wk).length;
+    const pl = {}; all.filter(p => p.created >= wk).forEach(p => { const k = String((p.meta && p.meta.loc) || p.place || '').split(',')[0].trim(); if (k) pl[k] = (pl[k] || 0) + 1 });
+    const top = Object.entries(pl).sort((a, b) => b[1] - a[1])[0], tot = all.filter(p => p.created >= wk).length;
+    if (tot) trend = `<div class="me-card me-trend"><h2>${esc(meT('tr_h'))}</h2><p><b class="me-big">${tot}</b> ${esc(meT('tr_all'))}</p>${jobs ? `<p>${esc(meT('tr_mine', { n: mine }))}</p>` : ''}${top ? `<p class="me-muted">${esc(meT('tr_top', { p: top[0], n: top[1] }))}</p>` : ''}</div>` }
+  return `<header class="me-hello"><h1 class="me-h1" data-me-hello>${esc(hello)}</h1><p class="me-muted">${esc(day)}</p></header><div class="me-bento">${newCard}${ring}${latest}${trend}${abroad}</div>`;
 };
 // ---------------- For me ----------------
 ME.draw['for-me'] = D => {
@@ -319,7 +326,7 @@ ME.draw.journey = () => {
     return `<article class="me-card me-app ${won ? 'is-win' : ''} ${ended ? 'is-end' : ''}" data-me-app data-step="${st}" data-ref="${esc(it.ref)}">
       <header><span class="me-kind">${esc(meT('k_' + (it.kind || 'open')))}</span><h2>${esc(it.title)}</h2><p class="me-muted">${esc(meT('j_sent', { d: meDay(it.t) }))}${it.ref ? ` · <span class="me-ref">${esc(it.ref)}</span>` : ''}</p></header>
       <ol class="me-track" style="--s:${st}" aria-label="${esc(meStep(it))}">${steps.map((l, i) => `<li class="${i < st ? 'is-done' : i === st ? (ended ? 'is-end' : 'is-now') : ''}"><i aria-hidden="true"></i><span>${esc(i === st && ended ? meT('closed') : l)}</span></li>`).join('')}</ol>
-      ${won ? `<p class="me-win">${esc(meT('j_win'))}</p>` : ''}${it.upd ? `<p class="me-muted me-upd" data-me-upd>${esc(meT('j_upd', { d: meDay(it.upd) }))}</p>` : ''}</article>`;
+      ${won ? `<p class="me-win">${esc(meT('j_win'))}</p>${it.ref ? `<div class="me-rate" data-me-rate="${esc(it.ref)}"><span>${esc(meT('rt_h'))}</span><span class="me-stars" role="radiogroup" aria-label="${esc(meT('rt_h'))}">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${(ME.rt || {})[it.ref] === n}" data-me-star="${n}" class="${((ME.rt || {})[it.ref] || 0) >= n ? 'on' : ''}">★</button>`).join('')}</span><small>${esc(meT('rt_p'))}</small></div>` : ''}` : ''}${it.upd ? `<p class="me-muted me-upd" data-me-upd>${esc(meT('j_upd', { d: meDay(it.upd) }))}</p>` : ''}</article>`;
   }).join('')}</div>`;
 };
 ME.after = ME.after || {};
@@ -366,7 +373,7 @@ function meEditor(D) {
     ${sec('district', meT('m_where'), `<p class="me-q">${esc(meT('m_district'))}</p>${meChips('district', o('D'), [E.district])}<p class="me-q">${esc(meT('m_shift'))}</p>${meChips('shift', o('S'), [E.shift])}<p class="me-q">${esc(meT('m_start'))}</p>${meChips('start', o('ST'), [E.start])}`)}
     ${sec('exp', meT('m_about'), `<p class="me-q">${esc(meT('m_exp'))}</p>${meChips('exp', o('E'), [E.exp])}<p class="me-q">${esc(meT('m_edu'))}</p>${meChips('edu', o('ED'), [E.edu])}<p class="me-q">${esc(meT('m_langs'))}</p>${meChips('langs', o('L'), meList(E.langs))}`)}
     ${sec('abroad', meT('f_ab'), `<p class="me-q">${esc(meT('m_abroad'))}</p>${meChips('abroad', ctry, meList(E.abroad))}`)}
-    ${sec('email', meT('m_contact'), `<label class="me-in"><span>${esc(meT('m_name'))}</span><input id="me-name" name="name" maxlength="60" autocomplete="name" value="${esc(E.name)}"></label><label class="me-in"><span>${esc(meT('m_email'))}</span><input id="me-email" name="email" type="email" autocomplete="email" value="${esc(E.email)}"></label>`)}
+    ${sec('email', meT('m_contact'), `${!(D.user || {}).phone ? `<label class="me-in"><span>${esc(meT('m_phone'))}</span><input id="me-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="0788 123 456"></label>` : ''}<label class="me-in"><span>${esc(meT('m_name'))}</span><input id="me-name" name="name" maxlength="60" autocomplete="name" value="${esc(E.name)}"></label><label class="me-in"><span>${esc(meT('m_email'))}</span><input id="me-email" name="email" type="email" autocomplete="email" value="${esc(E.email)}"></label>`)}
     <p class="me-err" role="alert">${esc(ME.err || '')}</p>
     <div class="me-ed-bar"><button class="btn btn-g" type="button" data-me-edit-close>${esc(meT('m_cancel'))}</button><button class="btn btn-p" type="button" data-me-save>${esc(meT('m_save'))}</button></div></div>`;
 }
@@ -378,6 +385,7 @@ ME.draw.me = D => {
   const pages = Object.entries(meT('pg'));
   return `<header class="me-who"><span class="me-av me-av-lg" aria-hidden="true">${esc(((u.name || '').match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toUpperCase())}</span><div><h1 class="me-h1">${esc(u.name || '')}</h1><p class="me-muted">${esc(u.phone || '')} · ${esc(meT('since', { d: meDay(u.since || Date.now()) }))}</p></div></header>
     ${ME.E ? meEditor(D) : `<button class="me-row-btn me-card" type="button" data-me-setup="fields"><span><b>${esc(meT('m_edit'))}</b><small>${esc([P.roles, P.district && meT('D')[P.district]].filter(Boolean).join(' · ') || meT('work_h'))}</small></span>${meIc('arrow')}</button>`}
+    ${(u.badges || []).length ? `<section class="me-card me-badges"><h2>${esc(meT('bd_h'))}</h2><div class="me-why">${u.badges.map(b => `<span class="me-chip me-badge">✓ ${esc((meT('BD') || {})[b.k] || b.k)}</span>`).join('')}</div><p class="me-muted">${esc(meT('bd_p'))}</p></section>` : ''}
     ${ME.saved ? `<p class="me-ok" role="status">✓ ${esc(ME.saved)}</p>` : ''}${!ME.E && ME.err ? `<p class="me-err" role="alert">${esc(ME.err)}</p>` : ''}
     <div class="me-grid2">
       <section class="me-card"><h2>${esc(meT('m_cv'))}</h2><p class="me-muted">${u.cv ? esc(u.cv) : esc(meT('m_cv_none'))}</p><div class="me-btns">${u.cv ? `<a class="btn btn-g" href="/api/account/cv" target="_blank" rel="noopener">${esc(meT('m_cv_see'))}</a>` : ''}<label class="btn btn-p">${esc(meT('m_cv_up'))}<input type="file" hidden accept="application/pdf,.pdf,.doc,.docx,image/jpeg,image/png,image/webp" data-me-cv></label></div></section>
@@ -393,7 +401,7 @@ ME.draw.me = D => {
     <section class="me-card"><h2>${esc(meT('m_about_h'))}</h2><div class="me-links">${pages.map(([u2, l]) => `<button type="button" class="me-link" data-me-sheet="${u2}">${esc(l)}${meIc('arrow')}</button>`).join('')}</div></section>
     <div class="me-btns me-outs"><button class="btn btn-g" type="button" data-me-signout>${esc(meT('signout'))}</button><button class="btn btn-g" type="button" data-me-outall title="${esc(meT('m_out_all_p'))}">${esc(meT('m_out_all'))}</button></div>`;
 };
-ME.after.me = p => { const s = ME.q.get('setup'); if (!s || !ME.E) return; const el = $(`[data-me-sec="${s}"]`, p); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }) };
+ME.after.me = p => { const s0 = ME.q.get('setup'); if (!s0 || !ME.E) return; const s = ({ phone: 'email' })[s0] || s0; const el = $(`[data-me-sec="${s}"]`, p); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (s0 === 'phone') { const i = $('#me-phone', p); if (i) setTimeout(() => i.focus(), 400) } };
 ME.sheet = async url => {
   ME.sheetClose(); buzz(6);
   const box = document.createElement('div'); box.className = 'me-sheet'; box.setAttribute('data-me-sheetbox', ''); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -418,9 +426,9 @@ ME.more3 = async e => {
     buzz(4); const y = scrollY; ME.paint(); scrollTo({ top: y }); return true }
   if (t.closest('[data-me-edit-close]')) { ME.E = null; ME.q.delete('setup'); ME.paint(); return true }
   if (t.closest('[data-me-save]')) {
-    const n = $('#me-name'), em = $('#me-email'); if (n) ME.E.name = n.value.trim(); if (em) ME.E.email = em.value.trim();
+    const n = $('#me-name'), em = $('#me-email'), ph = $('#me-phone'); if (n) ME.E.name = n.value.trim(); if (em) ME.E.email = em.value.trim();
     const btn = t.closest('[data-me-save]'); btn.disabled = true;
-    try { await acApi('profile', { ...ME.E, done: '1' }); ME.D = await acApi('me'); ME.E = null; ME.err = ''; ME.q.delete('setup'); ME.saved = meT('m_saved'); buzz([8, 40, 8]); setTimeout(() => { ME.saved = ''; if (ME.tab === 'me') ME.paint() }, 2600) }
+    try { if (ph && ph.value.trim()) await acApi('phone', { phone: ph.value.trim() }); await acApi('profile', { ...ME.E, done: '1' }); ME.D = await acApi('me'); ME.E = null; ME.err = ''; ME.q.delete('setup'); ME.saved = meT('m_saved'); buzz([8, 40, 8]); setTimeout(() => { ME.saved = ''; if (ME.tab === 'me') ME.paint() }, 2600) }
     catch (x) { ME.err = x.message; buzz([30, 40, 30]) }
     ME.frame(); return true }
   if (t.closest('[data-me-export]')) {
@@ -433,3 +441,6 @@ ME.more3 = async e => {
 window.ME = ME;
 EJ.matchData().then(m => { window.__EJMATCH = m; if (ME.root) ME.paint() }).catch(() => {});
 ME.init(document);
+
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-me-star]'); if (!b) return; const box = b.closest('[data-me-rate]'), ref = box.dataset.meRate, n = +b.dataset.meStar;
+  try { await acApi('rate', { ref, stars: n }); ME.rt = { ...(ME.rt || {}), [ref]: n }; buzz([6, 30, 6]); toast(meT('rt_ok')); ME.paint() } catch (x) { buzz([30, 40, 30]) } });

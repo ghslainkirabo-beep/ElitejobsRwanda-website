@@ -3780,3 +3780,7 @@ html[lang=rw] .me-tabs button span,html[lang=fr] .me-tabs button span{font-size:
 .u-isfull .ul-ph{filter:blur(5px) saturate(.6);transition:filter .4s}
 .u-isfull .ul-urg{font-size:0;background:#1c1c1e}.u-isfull .ul-urg::after{content:attr(data-full);font-size:.78rem}
 .usheet .u-fullchip{top:auto;left:auto;bottom:12px;right:14px}
+
+.me-badge{background:color-mix(in srgb,#34c759 16%,transparent)!important;color:#1a7f4b}
+.me-trend .me-big{font-size:2rem;margin-right:.3rem}
+.me-rate{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--fg,#111) 5%,transparent)}.me-rate small{width:100%;opacity:.7}.me-stars button{border:0;background:none;font-size:22px;line-height:1;color:color-mix(in srgb,var(--fg,#111) 25%,transparent);cursor:pointer;padding:2px}.me-stars button.on{color:#f5a524}
