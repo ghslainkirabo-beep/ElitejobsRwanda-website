@@ -274,8 +274,10 @@ export async function onRequest(ctx) {
         const rules = b.rules ? JSON.stringify(cleanRules(b.rules)) : p.rules;
         let country = p.country || 'RW'; if (b.country !== undefined) country = CTRY.code(b.country) || 'RW'; else if (card && b.meta && b.meta.country) country = CTRY.code(b.meta.country) || country;
         if (card && meta) { let mm = {}; try { mm = JSON.parse(meta) } catch (e) {} if (mm.country !== country) { mm.country = country; if (!(b.meta && b.meta.cur)) mm.cur = CTRY.cur(country); meta = JSON.stringify(mm) } }
-        await db.prepare(`UPDATE posts SET title=?,expires=?,meta=?,text=?,place=?,rules=?,country=? WHERE id=?`).bind(title, expires, meta, text, place, rules, country, p.id).run();
-        return json({ ok: true, id: p.id, expires });
+        let cap = p.cap || 0;
+        if (b.cap !== undefined) { cap = Math.max(0, Math.min(500, parseInt(b.cap, 10) || 0)); if (cap && cap < (p.napps || 0)) return bad(`${p.napps} people already applied, so the limit can't go under ${p.napps}.`); }
+        await db.prepare(`UPDATE posts SET title=?,expires=?,meta=?,text=?,place=?,rules=?,country=?,cap=? WHERE id=?`).bind(title, expires, meta, text, place, rules, country, cap, p.id).run();
+        return json({ ok: true, id: p.id, expires, cap });
       }
       if (parts[1] === 'posts' && parts[3] === 'thumb' && m === 'POST') {   // a small copy of the flyer for the urgent list; the full flyer still opens when tapped
         const b = await req.json().catch(() => ({}));
