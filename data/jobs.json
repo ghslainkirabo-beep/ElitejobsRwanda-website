@@ -4,7 +4,7 @@
     "title": "Bartender",
     "category": "hospitality",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1574096079513-d8259312b785",
+    "image": "",
     "summary": "Make and serve drinks at hotel and venue bars in Kigali.",
     "description": "You prepare and serve drinks, look after guests at the bar and help keep the bar stocked and tidy. Placements are with hotels, lounges and event venues in Kigali.",
     "requirements": [
@@ -33,7 +33,7 @@
     "title": "Barman",
     "category": "hospitality",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1514933651103-005eec06c04b",
+    "image": "",
     "summary": "Run the counter at busy bars: serving, restocking and keeping it clean.",
     "description": "You serve drinks quickly at busy bars, keep the counter clean and help with stock. A good fit if you like a fast pace and working as a team.",
     "requirements": [
@@ -62,7 +62,7 @@
     "title": "Waiter",
     "category": "hospitality",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4",
+    "image": "",
     "summary": "Welcome guests, take orders and serve tables in restaurants and hotels.",
     "description": "You welcome guests, explain the menu, take orders and serve food and drinks to a high standard in Kigali restaurants and hotels.",
     "requirements": [
@@ -91,7 +91,7 @@
     "title": "Waitress",
     "category": "hospitality",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47",
+    "image": "",
     "summary": "Look after diners from welcome to bill in restaurants and hotels.",
     "description": "You look after diners from the moment they sit down until they pay, making sure every guest has a good experience.",
     "requirements": [
@@ -120,7 +120,7 @@
     "title": "Counterlady",
     "category": "hospitality",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1",
+    "image": "",
     "summary": "Serve customers at the counter, handle orders and keep it organised.",
     "description": "You serve customers at the counter, send orders to the kitchen or bar, answer questions and keep the counter organised.",
     "requirements": [
@@ -149,7 +149,7 @@
     "title": "Cashier",
     "category": "corporate",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1687986261123-b17f08f2796c",
+    "image": "",
     "summary": "Handle payments on the till, balance the register and give receipts.",
     "description": "You take payments on the till (POS), give correct change and receipts, and balance the register at the end of the day.",
     "requirements": [
@@ -178,7 +178,7 @@
     "title": "Receptionist",
     "category": "corporate",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2",
+    "image": "",
     "summary": "Welcome visitors, answer calls and manage appointments.",
     "description": "You are the first person visitors meet: you welcome them, answer the phone, take messages and manage appointments.",
     "requirements": [
@@ -207,7 +207,7 @@
     "title": "Manager",
     "category": "corporate",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1531482615713-2afd69097998",
+    "image": "",
     "summary": "Lead a team, keep service standards high and meet business goals.",
     "description": "You lead a team day to day, keep service standards high, solve problems and report on results to the owners.",
     "requirements": [
@@ -234,7 +234,7 @@
     "title": "Supervisor",
     "category": "corporate",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e",
+    "image": "",
     "summary": "Run a shift: organise the team, check quality and handle issues.",
     "description": "You run a shift: you organise who does what, check the quality of the work and sort out problems as they come up.",
     "requirements": [
@@ -263,7 +263,7 @@
     "title": "Data Entry",
     "category": "corporate",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2",
+    "image": "",
     "summary": "Type and update company records accurately and digitise files.",
     "description": "You type information into company systems, keep records up to date and turn paper files into digital ones.",
     "requirements": [
@@ -292,7 +292,7 @@
     "title": "Sales Officer",
     "category": "operations",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1560250097-0b93528c311a",
+    "image": "",
     "summary": "Find new customers, present services and close deals.",
     "description": "You find new customers, present the company's services, follow up and close deals to reach your targets.",
     "requirements": [
@@ -321,7 +321,7 @@
     "title": "Driver",
     "category": "operations",
     "location": "Kigali",
-    "image": "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d",
+    "image": "",
     "summary": "Drive company clients and goods safely and on time.",
     "description": "You drive company clients and goods safely and on time, across Kigali and other parts of Rwanda.",
     "requirements": [

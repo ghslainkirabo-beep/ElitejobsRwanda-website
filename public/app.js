@@ -1306,6 +1306,7 @@ function initFilm(root) {
 }
 // ---- open jobs: living field cards (bento of example jobs, then the field name) ----
 function initFields(root) {
+  ejFpFill(root);
   const cards = $$('.kc[data-kc]', root), rows = $$('[data-fx-q]', root);
   const find = $('[data-kc-find]', root);
   if (find) { const none = $('[data-kc-none]', root); setTimeout(() => { const q0 = new URLSearchParams(location.search).get('q'); if (q0 && find.isConnected) { find.value = q0.slice(0, 60); find.dispatchEvent(new Event('input')) } }); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); rows.forEach(r => { const ok = !q || r.dataset.fxQ.includes(q); r.parentNode.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
@@ -1318,7 +1319,7 @@ function initFields(root) {
   if (!cards.length) return;
   cards.forEach(c => c.addEventListener('click', () => buzz(6)));
   if (reduce) { cards.forEach(c => c.classList.add('is-still')); return }
-  const sz = '?auto=format&fit=crop&w=320&h=440&q=60';
+  const sz = '';
   const live = cards.map((c, i) => {
     let d; try { d = JSON.parse(c.dataset.kc) } catch (e) { d = { ex: [], ph: [] } }
     const a = $('[data-kc-a]', c), b = $('[data-kc-b]', c), img = $('.kc-ph img', c), img2 = $('.kc-ph2 img', c);
@@ -1326,7 +1327,7 @@ function initFields(root) {
     const fill = () => {
       const n = d.ex.length; if (n > 1) { const first = d.ex[(st.k * 4) % n]; a.textContent = first; const rest = []; for (let o = 1; o < n && rest.length < 3; o++) { const x = d.ex[(st.k * 4 + o) % n]; if (x !== first && !rest.includes(x)) rest.push(x) } b.textContent = rest.join('\n') }
       const swap = (el, u) => { if (!el) return; const pre = new Image(); pre.onload = () => { if (c.isConnected && el.isConnected) el.src = u }; pre.src = u };
-      if (d.ph.length > 1 && !slowNet() && ejLooked && !img.dataset.src) { swap(img, d.ph[st.k % d.ph.length] + sz); swap(img2, d.ph[(st.k + 1) % d.ph.length] + '?auto=format&fit=crop&w=240&h=200&q=60') }
+      if (d.ph.length > 1 && !slowNet() && ejLooked && img && !img.dataset.src && !img.dataset.fp) { const u1 = ejFp(d.ph[st.k % d.ph.length]), u2 = ejFp(d.ph[(st.k + 1) % d.ph.length]); if (u1) swap(img, u1); if (u2) swap(img2, u2) }
     };
     st.step = () => {
       st.t = null; if (!c.isConnected || !st.vis || st.hold) return;
@@ -2453,7 +2454,7 @@ function slInit(root) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tk-copy]'); if (!b) return; const c = b.closest('.tk-card');
   const t = [c.querySelector('h3').textContent, '', c.querySelector('p').textContent, '', 'Requirements:', ...[...c.querySelectorAll('li')].map(l => '• ' + l.textContent)].join('\n');
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { buzz(8); toast('Copied') }).catch(() => toast('Select the text and copy it', 'info')) });
-function initPage(root = document) { initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+function initPage(root = document) { ejFpFill(root); initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
 (() => {
   let D = null;
@@ -3434,33 +3435,33 @@ function ejCard(p, mini) {
   </div><span class="lq-spec" aria-hidden="true"></span></div></div>`;
 }
 // ---- photo cards (Endover): two photos that swap, like the job cards on the Jobs page ----
-const EJ_PH = (u => 'https://images.unsplash.com/photo-' + u)
-const EJ_PHOTOS = {
-  hosp: { bartender: '1574096079513-d8259312b785', barman: '1514933651103-005eec06c04b', waiter: '1581579438747-1dc8d17bbce4', waitress: '1565299585323-38d6b0865b47', counter: '1528605248644-14dd04022da1' },
-  fin: { cashier: '1687986261123-b17f08f2796c', accountant: '1687986261123-b17f08f2796c' },
-  office: { receptionist: '1573496359142-b8d87734a5a2', manager: '1531482615713-2afd69097998', supervisor: '1573497019940-1c28c88b4f3e' },
-  sales: { sales: '1560250097-0b93528c311a' },
-  drive: { driver: '1449965408869-eaa3f722e40d' }
-};
-// Photo URL with the size the cards need. Only Unsplash image addresses are accepted.
-const ejOkPh = u => typeof u === 'string' && /^https:\/\/images\.unsplash\.com\/[A-Za-z0-9._~\/?&=%:+-]+$/.test(u);
-const ejSized = u => u + (u.includes('?') ? '&' : '?') + (u.includes('auto=format') ? '' : 'auto=format&fit=crop&w=720&q=72');
-// returns up to 2 photos {u, by} for a job: the ones chosen in the Hub first, else the built-in set for its field
+// Job photos are our own copies of Pixabay photos (/api/media/…), chosen in the Hub. Posts without their own photo
+// already arrive with the default photos for that kind of job, filled by the Hub — so the page only shows what it is given.
+const ejOkPh = u => typeof u === 'string' && /^\/api\/media\/[A-Za-z0-9_-]{6,40}$/.test(u);
+const ejSized = u => u;
+// returns up to 2 photos {u, by} for a job
 function ejPhotos(tpl, title, m) {
   m = m || {};
-  const own = (Array.isArray(m.photos) ? m.photos : []).filter(ejOkPh).slice(0, 2);
-  if (own.length) return own.map((u, i) => ({ u: ejSized(u), by: String((m.credit || [])[i] || '') }));
-  const pool = EJ_PHOTOS[tpl]; if (!pool) return [];
-  const t = ejNorm(title), keys = Object.keys(pool), hit = keys.find(k => t.includes(k)), out = [], seen = {};
-  const add = k => { const u = pool[k]; if (u && !seen[u]) { seen[u] = 1; out.push({ u: ejSized(EJ_PH(u)), by: '' }) } };
-  if (hit) add(hit); keys.forEach(add); return out.slice(0, 2);
+  return (Array.isArray(m.photos) ? m.photos : []).filter(ejOkPh).slice(0, 2).map((u, i) => ({ u, by: String((m.credit || [])[i] || '') }));
+}
+// Field and job photos on the fixed pages (careers, jobs): the page carries placeholders (data-fp="field:hospitality:0"),
+// filled from the default photos the Hub chose on Pixabay. Without them the field's icon shows.
+function ejFpS() { return window.__ejfp || (window.__ejfp = { map: null, p: null }); }
+function ejFieldPics() { const F = ejFpS(); if (!F.p) F.p = fetch('/api/fieldpics').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(m => (F.map = m || {})); return F.p; }
+function ejFp(tok) { const m = ejFpS().map || {}, x = /^fp:([a-z]+:[a-z-]+):(\d+)$/.exec(String(tok || '')); if (!x) return ''; const L = m[x[1]] || []; return L.length ? L[+x[2] % L.length] : ''; }
+function ejFpFill(root) {
+  return ejFieldPics().then(() => { (root || document).querySelectorAll('img[data-fp]').forEach(im => {
+    const u = ejFp(im.dataset.fp); im.removeAttribute('srcset');
+    if (!u) { (im.closest('.uj-pic, .sk-ph span') || im).remove(); return; }
+    if (im.hasAttribute('data-src')) im.dataset.src = u; else im.src = u;
+    im.removeAttribute('data-fp'); }); });
 }
 // One photo card. mini = just the first frame (small tab).
 function ejPhotoCard(p, mini) {
   const m = p.meta || {}, id = EJ_TPL[p.tpl] ? p.tpl : 'gen', T = EJ_TPL[id], pay = ejPay(m), ph = ejPhotos(id, p.title, m);
   const cat = esc((EJ_CATS.find(c => c[0] === (m.cat && m.cat !== 'gen' ? m.cat : id)) || [0, T.n])[1]);
   const art = `<div class="pc-f pc-art"><span class="pc-ic" aria-hidden="true">${ejIco(T.g)}</span></div>`;
-  const frames = ph.map(x => `<div class="pc-f"><img src="${esc(x.u)}" srcset="${esc(x.u)} 1x, ${esc(x.u.replace('w=720', 'w=1440'))} 2x" alt="" loading="eager" decoding="async" onerror="this.parentNode.classList.add('pc-art');this.remove()">${x.by && !mini ? `<span class="pc-cr">Photo: ${esc(x.by)} · Unsplash</span>` : ''}</div>`);
+  const frames = ph.map(x => `<div class="pc-f"><img src="${esc(x.u)}" alt="" loading="eager" decoding="async" onerror="this.parentNode.classList.add('pc-art');this.remove()">${x.by && !mini ? `<span class="pc-cr">Photo: ${esc(x.by)} · Pixabay</span>` : ''}</div>`);
   while (frames.length < 2) frames.push(art);
   const fr = (mini ? frames.slice(0, 1) : frames).map((f, i) => i ? f : f.replace('class="pc-f', 'class="pc-f on')).join('');
   return `<div class="pcw${mini ? ' mini' : ''}"><div class="pc" style="--a:${T.c[0]};--b:${T.c[1]};--c:${T.c[2]}"><div class="pc-ph" data-pc-frames>${fr}${mini ? '' : '<span class="pc-pay">' + esc(pay.v) + (pay.u ? ' <small>' + esc(pay.u.split(' · ')[0]) + '</small>' : '') + '</span>'}</div>

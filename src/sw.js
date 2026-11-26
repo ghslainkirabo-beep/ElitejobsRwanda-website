@@ -1,7 +1,7 @@
 // Elite Jobs Rwanda — service worker (makes the site installable and usable offline).
 // Pages: network first (always the latest jobs), cached copy if offline.
 // Files (styles, scripts, fonts, images): cache first, refreshed by each new build.
-const V = 'ej-__VERSION__';
+const V = 'ej-__VERSION__-px';
 const PRECACHE = __PRECACHE__;
 // Cloudflare drops ".html" from addresses (a redirect); browsers refuse redirected copies
 // when offline, so a clean copy is stored instead.
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(r).then(m => m || caches.match(r, { ignoreSearch: true })).then(m => m || (u.pathname === '/' || u.pathname === '/rw/' || u.pathname === '/fr/' ? caches.match(u.pathname) : null)).then(m => m || caches.match('/offline')).then(m => m || caches.match('/offline.html'))));   // the app opened offline: its saved page, else the offline screen
     return;
   }
-  if (u.origin === location.origin || u.hostname === 'images.unsplash.com') {
+  if (u.origin === location.origin) {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })));
   }
 });

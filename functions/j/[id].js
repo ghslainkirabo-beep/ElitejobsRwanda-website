@@ -4,7 +4,15 @@ import CTRY from '../../public/countries.js';
 // Opened in a browser it goes straight to the job on the site (/?job=ID#urgent), where the advertising phone shows only that job.
 
 // the same stock photos the job cards use (from the shared liquid module) — the first matching one becomes the preview
-const PHOTOS = {"hosp":{"bartender":"1574096079513-d8259312b785","barman":"1514933651103-005eec06c04b","waiter":"1581579438747-1dc8d17bbce4","waitress":"1565299585323-38d6b0865b47","counter":"1528605248644-14dd04022da1"},"fin":{"cashier":"1556742049-0a67daf4005a","accountant":"1556742049-0a67daf4005a"},"office":{"receptionist":"1573496359142-b8d87734a5a2","manager":"1531482615713-2afd69097998","supervisor":"1573497019940-1c28c88b4f3e"},"sales":{"sales":"1560250097-0b93528c311a"},"drive":{"driver":"1449965408869-eaa3f722e40d"}};
+const MEDIA = /^\/api\/media\/[A-Za-z0-9_-]{6,40}$/;
+const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'sales', 'counter'];
+// the post's own photo, else the default Pixabay photo the Hub filled for that kind of job (all stored on our own site)
+async function fieldPics(env) { try { const r = await env.DB.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
+function pickPhoto(FP, p, m) {
+  const own = (Array.isArray(m.photos) ? m.photos : []).find(u => MEDIA.test(u)); if (own) return own;
+  const t = String(p.title || '').toLowerCase(), w = JOBW.find(x => t.includes(x));
+  return ((w && FP['job:' + w]) || FP['tpl:' + (p.tpl || 'gen')] || FP['tpl:gen'] || [])[0] || '';
+}
 const NAMES = { hosp: 'Hospitality', clean: 'Cleaning', secur: 'Security', drive: 'Driving & logistics', tech: 'Technology', fin: 'Finance', sales: 'Sales & marketing', health: 'Health & care', build: 'Construction & trades', edu: 'Education', office: 'Office & admin', gen: 'Urgent job' };
 const PER = { month: 'month', week: 'week', day: 'day', hour: 'hour', job: 'job' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,14 +30,10 @@ function left(ms) {
   if (h < 48) return h + (h === 1 ? ' hour' : ' hours');
   return Math.round(h / 24) + ' days';
 }
-function image(origin, p, m) {
+function image(origin, p, m, FP) {
   if (p.kind !== 'card') return p.hasimg ? origin + '/api/urgent/img/' + encodeURIComponent(p.id) : origin + '/img/og.png';
-  const own = (Array.isArray(m.photos) ? m.photos : []).find(u => /^https:\/\/images\.unsplash\.com\//.test(u));
-  const sized = u => u.split('?')[0] + '?auto=format&fit=crop&w=1200&h=630&q=80';
-  if (own) return sized(own);
-  const tpl = NAMES[p.tpl] ? p.tpl : 'gen', pool = PHOTOS[tpl];
-  if (pool) { const t = String(p.title || '').toLowerCase(), k = Object.keys(pool).find(k => t.includes(k)) || Object.keys(pool)[0]; return sized('https://images.unsplash.com/photo-' + pool[k]) }
-  return origin + '/og/' + tpl + '.jpg';
+  const u = pickPhoto(FP || {}, p, m), tpl = NAMES[p.tpl] ? p.tpl : 'gen';
+  return u ? origin + u : origin + '/og/' + tpl + '.jpg';
 }
 
 export async function onRequestGet({ request, env, params }) {
@@ -47,7 +51,7 @@ export async function onRequestGet({ request, env, params }) {
     const n = Number(m.openings) || 0;
     title = (abroad ? 'Job abroad: ' : 'Urgent hiring: ') + p.title + (abroad ? ' — ' + CTRY.name(p.country) : '');
     desc = [place, pay(m), n > 1 ? n + ' people needed' : '', 'Ends in ' + left(p.expires - Date.now())].filter(Boolean).join(' · ') + '. Apply in 3 short steps on Elite Jobs Rwanda.';
-    img = image(origin, p, m);
+    img = image(origin, p, m, await fieldPics(env));
   } else {
     title = 'This urgent job has closed';
     desc = 'The employer found the people they needed. See the urgent jobs that are open now on Elite Jobs Rwanda.';

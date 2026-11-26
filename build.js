@@ -27,7 +27,11 @@ const STATEMENT = `${totalPos} kinds of work. ${careers.length} fields. Leave yo
 
 // ---------- helpers ----------
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const img = (u, w) => u ? `${u}${u.includes('?') ? '&' : '?'}auto=format&fit=crop&w=${w}&q=72` : '';
+// photos are placeholders filled on the page from the default Pixabay photos the Hub chose (our own copies, /api/media/…)
+const PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const img = (u, w) => !u ? '' : /^fp:/.test(u) ? PX : u;
+const fpd = u => /^fp:/.test(u || '') ? ` data-fp="${u}"` : '';
+const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'sales', 'counter'];
 const catName = c => site.categories[c] || (careers.find(x => x.slug === c) || {}).name || c;
 const waLink = (n, text) => `https://wa.me/${n.raw}?text=${encodeURIComponent(text)}`;
 const applyText = j => `Hello Elite Jobs Rwanda, I would like to apply for the ${j.title} position.`;
@@ -74,7 +78,6 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <meta property="og:image" content="${og}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="/img/logo.svg?v=g1" type="image/svg+xml">
@@ -193,7 +196,7 @@ ${body}
   <ul id="spot-list" role="listbox" aria-label="Results"></ul>
   <p class="spot-hint"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
 </div></div>
-<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^https:\/\/images\.unsplash\.com\//.test(j.image || "") ? j.image.split("?")[0] : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
+<script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^\/api\/media\//.test(j.image || "") ? j.image : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
 <button class="msg-dock" type="button" data-inq="" aria-label="Message us"><i aria-hidden="true"></i>${I.msg}<span data-i18n="cta.msg">Message us</span></button>
 <script src="/countries.js?v=${VERSION}" defer></script>
 <script src="/app.${VERSION}.js?v=${VERSION}" defer></script>${pageId === 'me' ? `\n<script src="/me.${VERSION}.js?v=${VERSION}" defer></script>` : ''}
@@ -204,7 +207,7 @@ ${body}
 // ---------- pieces ----------
 function jobCard(j, i) {
   return `<article class="job" data-cat="${j.category}" data-text="${esc((j.title + ' ' + j.summary + ' ' + catName(j.category)).toLowerCase())}">
-  <div class="ph" data-letter="${esc(j.title[0])}" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}" srcset="${img(j.image, 640)} 1x, ${img(j.image, 1280)} 2x" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
+  <div class="ph" data-letter="${esc(j.title[0])}" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}"${fpd(j.image)} alt="" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
   <button class="save" type="button" data-save="${j.id}" aria-pressed="false" aria-label="Save ${esc(j.title)}">${I.heart}</button>
   <div class="body">
     <div class="cat">${esc(catName(j.category))}</div>
@@ -338,7 +341,7 @@ ${pathsBlock()}
   <div class="sec-head"><h2 id="cx-hh" data-i18n="cx.hh">Explore every career</h2><p class="muted" data-i18n="cx.hp">${totalPos} positions in ${careers.length} fields — see what each one is like and tell us which is yours.</p></div>
   <div class="sk" data-stack>${careers.slice(0, 6).map((c, i) => `<a class="sk-card" href="/careers/${c.slug}/" style="${tileStyle(c)};--k:${i}">
     <div class="sk-l"><span class="sk-ic" aria-hidden="true">${icon(c.ic)}</span><h3>${esc(c.name)}</h3><p>${esc(c.intro.split('. ')[0])}.</p><span class="sk-go">${posOf(c).length} positions →</span></div>
-    <div class="sk-r" aria-hidden="true">${fieldPhotos(c).length ? `<div class="sk-ph">${fieldPhotos(c).slice(0, 3).map(u => `<span><img alt="" loading="lazy" decoding="async" src="${u}?auto=format&fit=crop&w=360&h=460&q=60"></span>`).join('')}</div>` : ''}<div class="sk-chips">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></div></a>`).join('')}</div>
+    <div class="sk-r" aria-hidden="true">${fieldPhotos(c).length ? `<div class="sk-ph">${fieldPhotos(c).slice(0, 3).map(u => `<span><img alt="" loading="lazy" decoding="async" src="${PX}" data-fp="${u}"></span>`).join('')}</div>` : ''}<div class="sk-chips">${posOf(c).slice(0, 9).map(p => `<span>${esc(p)}</span>`).join('')}</div></div></a>`).join('')}</div>
   <div class="cta-row" style="margin-top:28px"><a class="btn btn-p" href="/careers/"><span data-i18n="cx.all">Explore all ${careers.length} fields</span></a></div>
 </div></section>
 <section class="sec nm-sec" aria-label="Elite Jobs in numbers"><div class="wrap nm">
@@ -436,7 +439,7 @@ function employersBlock(hid) {
       <a class="btn btn-g" href="mailto:${site.email}?subject=${encodeURIComponent('Staff request')}&body=${encodeURIComponent(t)}">${I.mail}<span data-i18n="emp.mail">Email us</span></a>
     </div>
   </div>
-  <div class="ems" data-ems aria-label="Roles we fill">${(() => { const seen = new Set(); return jobs.filter(j => j.image && !seen.has(j.image) && seen.add(j.image)); })().map((j, i) => `<a class="ems-t" href="/jobs/${j.id}/"><img alt="" loading="lazy" decoding="async" src="${img(j.image, 640)}"><span class="ems-c">${esc(j.title)}</span></a>`).join('')}</div>
+  <div class="ems" data-ems aria-label="Roles we fill">${(() => { const seen = new Set(); return jobs.filter(j => j.image && !seen.has(j.image) && seen.add(j.image)); })().map((j, i) => `<a class="ems-t" href="/jobs/${j.id}/"><img alt="" loading="lazy" decoding="async" src="${img(j.image, 640)}"${fpd(j.image)}><span class="ems-c">${esc(j.title)}</span></a>`).join('')}</div>
 </div>`;
 }
 function contactBlock(hid) {
@@ -461,44 +464,18 @@ function contactBlock(hid) {
 }
 
 // ---------- open jobs: every field as a living card, then one page per field ----------
-const EJ_PHOTOS_SITE = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const EJ_PHOTOS = (\{[\s\S]*?\n\});/); try { return m ? require('vm').runInNewContext('(' + m[1] + ')') : {} } catch (e) { return {} } })();
-const U = id => 'https://images.unsplash.com/photo-' + id;
-// three real Unsplash photos per field (Unsplash licence), so every card has pictures
-const FIELD_PICS = {
-  cleaning: ['1646980241033-cd7abda2ee88', '1580256081112-e49377338b7f', '1758273238415-01ec03d9ef27'],
-  'agriculture-environment': ['1509099381441-ea3c0cf98b94', '1741874299706-2b8e16839aaa', '1509099342178-e323b1717dba'],
-  'construction-trades': ['1659353589552-1556f5093206', '1659353587484-a83a0ddf8aca', '1659353587956-08e7b1871c09'],
-  'education-childcare': ['1632215861513-130b66fe97f4', '1744809482817-9a9d4fc280af', '1770843093640-c44ae557928b'],
-  'energy-mining': ['1726221062287-fda475b85493', '1624397640148-949b1732bb0a', '1668097613572-40b7c11c8727'],
-  'health-care': ['1761234852472-85aeea9c3eac', '1758575514475-2a84975db58e', '1678695972687-033fa0bdbac9'],
-  'it-technology': ['1528901166007-3784c7dd3653', '1694175271713-a6e2cc378980', '1584213447685-6c067af25818'],
-  manufacturing: ['1589793463357-5fb813435467', '1598299803204-b73796f43289', '1757852636019-711d501cc50c'],
-  'ngo-public': ['1652971876875-05db98fab376', '1758599668429-121d54188b9c', '1599059813005-11265ba4b4ce'],
-  other: ['1687986261123-b17f08f2796c', '1764978588978-eb242701933c', '1518219051733-d8d4fbbf9797'],
-  property: ['1762172453959-38ab954a7aa4', '1580587771525-78b9dba3b914', '1758194403765-6791170a6a65'],
-  security: ['1652739758426-56a564265f9e', '1529747598642-d0b4e3667314', '1672073311074-f60c4a5e7b92'],
-  'sports-fitness': ['1649884213944-52c27f2bbcc9', '1635863823065-6188cb5c2358', '1649888137201-491856105a1a'],
-  'tourism-beauty-media': ['1762745103094-6760fab8eb50', '1605559911928-e03606ea0dc0', '1771489465791-00ee339a9c92'],
-  'driving-logistics': ['1764978588978-eb242701933c'], 'sales-marketing': ['1518219051733-d8d4fbbf9797'], finance: ['1687986261123-b17f08f2796c']
-};
-const FIELD_POOL = { hospitality: 'hosp', finance: 'fin', 'office-admin': 'office', 'sales-marketing': 'sales', 'driving-logistics': 'drive' };
-function fieldPhotos(c) {
-  const out = careerJobs(c).map(j => j.image).filter(u => /^https:\/\/images\.unsplash\.com\//.test(u || '')).map(u => u.split('?')[0]);
-  Object.values(EJ_PHOTOS_SITE[FIELD_POOL[c.slug]] || {}).forEach(id => out.push('https://images.unsplash.com/photo-' + id));
-  (FIELD_PICS[c.slug] || []).forEach(id => out.push(U(id)));
-  if (out.length < 2) (FIELD_PICS.other).forEach(id => out.push(U(id)));
-  return [...new Set(out)].slice(0, 6);
-}
+// three photo places per field, filled on the page with the field's default Pixabay photos
+function fieldPhotos(c) { return [0, 1, 2].map(i => `fp:field:${c.slug}:${i}`); }
 function fieldExamples(c) { const open = careerJobs(c).map(j => j.title); return [...new Set([...open, ...posOf(c)])].slice(0, 12); }
 function fieldCard(c, i, h = 3) {
   const ex = fieldExamples(c), ph = fieldPhotos(c), open = careerJobs(c).length, n = posOf(c).length;
   const data = esc(JSON.stringify({ ex, ph }));
   return `<a class="kc" href="/jobs/field/${c.slug}/" style="${tileStyle(c)};--d:${(i % 6) * 0.35}s" data-kc="${data}" data-kc-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}">
   <div class="kc-bento" aria-hidden="true">
-    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" ${i < 2 && h === 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${i >= 4 && h === 2 ? 'data-src' : 'src'}="${ph[0]}?auto=format&fit=crop&w=320&h=440&q=60">` : ''}</span>
+    <span class="kc-t kc-ph"><i class="kc-glyph">${icon(c.ic)}</i>${ph[0] ? `<img alt="" ${i < 2 && h === 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${i >= 4 && h === 2 ? 'data-src' : 'src'}="${PX}" data-fp="${ph[0]}">` : ''}</span>
     <span class="kc-t kc-job"><small>${open ? 'Open now' : 'Kind of work'}</small><b data-kc-a>${esc(ex[0] || c.name)}</b></span>
     <span class="kc-t kc-num"><b data-count="${n}">${n}</b><small>kinds of work</small></span>
-    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" ${i >= 4 && h === 2 ? 'data-src' : 'src'}="${ph[1]}?auto=format&fit=crop&w=240&h=200&q=60">` : ''}<i>${icon(c.ic)}</i></span>
+    <span class="kc-t kc-ic kc-ph2">${ph[1] ? `<img alt="" loading="lazy" decoding="async" ${i >= 4 && h === 2 ? 'data-src' : 'src'}="${PX}" data-fp="${ph[1]}">` : ''}<i>${icon(c.ic)}</i></span>
     <span class="kc-t kc-list"><span data-kc-b>${esc(ex.slice(1, 4).join('\n'))}</span></span>
   </div>
   <div class="kc-name"><span class="kc-nic" aria-hidden="true">${icon(c.ic)}</span><h${h} class="kc-h">${esc(c.name)}</h${h}><p>${open ? `<b>${open}</b> open now · ` : ''}${n} <span data-i18n="kc.k">kinds of work</span></p></div>
@@ -523,7 +500,7 @@ function fieldPage(c, i) {
   <div><span class="kc-nic kf-ic" aria-hidden="true">${icon(c.ic)}</span><h1 class="kf-title">${esc(c.name)}</h1><p class="kf-intro">${esc(c.intro)}</p>
   <p class="cf-stats">${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><b>${pos.length}</b> <span data-i18n="kc.k">kinds of work</span></span><span><a href="/careers/${c.slug}/"><span data-i18n="kf.ask">What employers ask for</span> →</a></span></p>
   <button class="kf-savef" type="button" data-save="f:${c.slug}" aria-pressed="false">${I.heart}<span class="kf-s0" data-i18n="kf.save">Save this field</span><span class="kf-s1" data-i18n="kf.saved">Saved</span></button></div>
-  ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${u}?auto=format&fit=crop&w=300&h=400&q=62">`).join('')}</div>` : ''}
+  ${ph.length ? `<div class="kf-photos" aria-hidden="true">${ph.slice(0, 3).map(u => `<img alt="" loading="lazy" src="${PX}" data-fp="${u}">`).join('')}</div>` : ''}
 </div></section>
 <section class="sec" style="padding-top:28px" aria-labelledby="kf-o"><div class="wrap">
   ${open.length ? `<div class="sec-head"><h2 id="kf-o" class="h3" data-i18n="kf.open">Open now</h2><p class="muted" data-i18n="kf.openp">Apply in four short chapters. We call you back.</p></div><div class="grid">${open.map(jobCard).join('')}</div>` : `<h2 id="kf-o" class="sr">Open now</h2><div class="kf-none"><b>Nothing posted in ${esc(c.name.toLowerCase())} right now.</b><span class="muted">Apply for the kind of work you do below — we call you as soon as an employer asks.</span></div>`}
@@ -569,7 +546,7 @@ function jobPage(j) {
   ld.directApply = true;
   const body = `<div class="wrap jhero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><span aria-hidden="true">/</span><span>${esc(j.title)}</span></nav>
-  <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}" srcset="${img(j.image, 640)} 640w, ${img(j.image, 900)} 900w, ${img(j.image, 1200)} 1200w, ${img(j.image, 1600)} 1600w, ${img(j.image, 2400)} 2400w" sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}"${fpd(j.image)} sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
     <div class="t"><div class="cat">${esc(catName(j.category))} in ${esc(j.location)}</div><h1>${esc(j.title)}</h1></div></div>
 </div>
 <div class="wrap jbody">
@@ -809,7 +786,7 @@ function privacyPage() {
 <h2>Who can see it</h2>
 <p>Our staff, in our own internal system, each only as far as their role needs (for example, the people who call applicants or run interviews). Opening a CV or certificate, and downloading personal details, is recorded. Employers see your details only for the jobs you applied for.</p>
 <h2>Services we use</h2>
-<p>The website runs on Cloudflare, which carries the pages and the applications to us. Job photos are loaded from Unsplash, so your browser connects to it to show them. If you allowed visit statistics, your browser also connects to Google Analytics. If you contact us on WhatsApp, WhatsApp's own terms apply to that chat.</p>
+<p>The website runs on Cloudflare, which carries the pages and the applications to us. Job photos come from Pixabay and are kept on this website, so no other service is contacted to show them. If you allowed visit statistics, your browser also connects to Google Analytics. If you contact us on WhatsApp, WhatsApp's own terms apply to that chat.</p>
 <h2>How long we keep it</h2>
 <p>We keep your application in our records so we can contact you about this and future jobs. Ask us at any time to see, correct or delete what we hold about you, and we will. You can also delete your website account yourself, in My Elite → Me.</p>
 <p>Every application needs a website account. Your account keeps a short list of the applications you sent from it (the job, the date and your reference — not your photos, ID number or answers) so you can follow them in My Elite. The list lasts as long as your account; you can download it, or delete it together with your account, in My Elite → Me.</p>
@@ -855,7 +832,7 @@ function termsPage() {
 <li>Using the ${esc(site.name)} name to ask anyone for money. We never ask for money through a phone number or account that is not on this website. If someone does, tell us.</li>
 </ul>
 <h2>The website</h2>
-<p>We work to keep the jobs and information on this website correct and up to date, but a job can close or change before we update it. The ${esc(site.name)} name, logo and the words and pictures we made belong to us; job photos come from Unsplash under its licence.</p>
+<p>We work to keep the jobs and information on this website correct and up to date, but a job can close or change before we update it. The ${esc(site.name)} name, logo and the words and pictures we made belong to us; job photos come from Pixabay under the Pixabay Content License.</p>
 <h2>Your information</h2>
 <p>How we collect and protect your information is explained on our <a href="/privacy/">Privacy</a> page.</p>
 <h2>Changes and law</h2>
@@ -1073,7 +1050,7 @@ const CSP = (() => {
   // handlers the app adds to pages at runtime (picture fallbacks)
   for (const m of fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').matchAll(/ on[a-z]+="([^"$]*)"/g)) handlers.add(h(m[1]));
   return ["default-src 'self'", `script-src 'self' ${[...scripts].join(' ')} 'unsafe-hashes' ${[...handlers].join(' ')} https://static.cloudflareinsights.com https://www.googletagmanager.com`,
-    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://images.unsplash.com https://*.google-analytics.com https://www.googletagmanager.com", "font-src 'self'", "connect-src 'self' https://images.unsplash.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com", "font-src 'self'", "connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
     "media-src 'self' blob:", "worker-src 'self'", "manifest-src 'self'", "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
 })();
 write('_headers', `/*\n  Content-Security-Policy: ${CSP}\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/site.css\n  Cache-Control: public, max-age=3600\n\n/app.js\n  Cache-Control: public, max-age=3600\n\n/site.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/app.*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/icons/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n/og/*\n  Cache-Control: public, max-age=604800\n\n/rw.json\n  Cache-Control: public, max-age=86400\n\n/sw.js\n  Cache-Control: no-cache\n`);

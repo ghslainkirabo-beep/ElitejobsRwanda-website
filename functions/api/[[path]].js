@@ -66,7 +66,9 @@ async function setup(db) {
     // CV plans: one row per payment. A plan opens only when its row is 'paid' (mobile money said so, or Admin confirmed it in the Hub).
     db.prepare(`CREATE TABLE IF NOT EXISTS cvpay (id TEXT PRIMARY KEY, uid TEXT, phone TEXT, plan TEXT, usd REAL, rwf INTEGER, rate REAL, via TEXT, net TEXT, ref TEXT, xref TEXT, status TEXT, created INTEGER, done INTEGER, by TEXT, note TEXT)`),
     db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS cvpay_ref ON cvpay(ref)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER)`),
+    // job photos chosen from Pixabay in the Hub: Pixabay doesn't allow showing its photos from its own address, so we keep our copy
+    db.prepare(`CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER)`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
@@ -80,13 +82,19 @@ async function setup(db) {
   ready = true;
 }
 const SAL = new Set(['month', 'week', 'day', 'hour', 'job']);
+// our own stored photos (from Pixabay, via the Hub) — the only photo addresses the website accepts
+const MEDIA = /^\/api\/media\/[A-Za-z0-9_-]{6,40}$/;
+// photos for posts made without their own: the Hub fills these groups from Pixabay (tpl:hosp, job:waiter, field:hospitality …)
+async function fieldPics(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
+const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'sales', 'counter'];
+function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
 const TPLS = new Set(['hosp', 'clean', 'secur', 'drive', 'tech', 'fin', 'sales', 'health', 'build', 'edu', 'office', 'gen']);
 function cleanMeta(m) {
   m = m || {}; const n = v => { v = Math.round(Number(v)); return v > 0 && v < 1e9 ? v : 0 };
   const list = (a, max, len) => (Array.isArray(a) ? a : []).map(x => clean(x, len)).filter(Boolean).slice(0, max);
   return { cat: TPLS.has(m.cat) ? m.cat : 'gen', type: clean(m.type, 30), salMin: n(m.salMin), salMax: n(m.salMax), per: SAL.has(m.per) ? m.per : 'month', neg: !!m.neg,
     loc: clean(m.loc, 80), openings: Math.min(n(m.openings), 999) || 1, exp: clean(m.exp, 40), edu: clean(m.edu, 40), req: list(m.req, 8, 70), ben: list(m.ben, 6, 30), desc: clean(m.desc, 600),
-    photos: (Array.isArray(m.photos) ? m.photos : []).map(String).filter(u => u.length < 500 && /^https:\/\/images\.unsplash\.com\/[A-Za-z0-9._~\/?&=%:+-]+$/.test(u)).slice(0, 2),
+    photos: (Array.isArray(m.photos) ? m.photos : []).map(String).filter(u => MEDIA.test(u)).slice(0, 2),
     credit: list(m.credit, 2, 60), country: CTRY.code(m.country) || 'RW', cur: CTRY.CURS.includes(String(m.cur || '').toUpperCase()) ? String(m.cur).toUpperCase() : CTRY.cur(m.country) };
 }
 // what an urgent post asks of applicants — set when posting in the Hub: CV, diploma, and who the employer is looking for
@@ -134,8 +142,10 @@ export async function onRequest(ctx) {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
         const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
+        const FP = await fieldPics(db);
         return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
+          if (m) { const own = (m.photos || []).filter(u => MEDIA.test(u)); if (own.length !== (m.photos || []).length) m.credit = []; m.photos = own; if (!own.length && kind === 'card') { m.photos = defaultPics(FP, p.tpl, p.title); m.credit = []; } }
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
           return { ...p, kind: kind || 'flyer', meta: m, positions: ps, rules: readRules(rules), full: !!cap && (napps || 0) >= cap, img: hasimg ? `/api/urgent/img/${p.id}` : null, thumb: hasthumb ? `/api/urgent/img/${p.id}?s=t` : (hasimg ? `/api/urgent/img/${p.id}` : null) };
         }) }, 200, { 'Cache-Control': 'public, max-age=20' });
@@ -207,10 +217,35 @@ export async function onRequest(ctx) {
       }
       return bad('Not found', 404);
     }
+    // ---------------- our stored job photos ----------------
+    if (parts[0] === 'media' && parts[1] && m === 'GET') {
+      if (!/^[A-Za-z0-9_-]{6,40}$/.test(parts[1])) return bad('Not found', 404);
+      const r = await db.prepare(`SELECT mime,data FROM media WHERE id=?`).bind(parts[1]).first();
+      if (!r) return bad('Not found', 404);
+      return new Response(new Uint8Array(r.data), { headers: { 'Content-Type': r.mime, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+    }
+    if (parts[0] === 'fieldpics' && m === 'GET') return new Response(JSON.stringify(await fieldPics(db)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } });
     // ---------------- Hub only ----------------
     if (parts[0] === 'hub') {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
+      if (parts[1] === 'media' && m === 'POST') {                                  // a photo chosen from Pixabay in the Hub: we keep our own copy
+        const b = await req.json().catch(() => ({})), mime = String(b.mime || '');
+        if (!/^image\/(jpeg|png|webp)$/.test(mime) || typeof b.b64 !== 'string') return bad('A JPEG, PNG or WebP photo is needed.');
+        const data = b64(b.b64); if (!data || data.length < 2000 || data.length > 1.6e6) return bad('The photo must be under 1.5 MB.');
+        const sig = [...data.slice(0, 4)].map(x => x.toString(16).padStart(2, '0')).join('');
+        if (!(sig.startsWith('ffd8') || sig === '89504e47' || sig === '52494646')) return bad('That file is not a photo.');
+        const id = 'px' + [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 20);
+        await db.prepare(`INSERT INTO media (id,mime,data,size,src,page,by,tags,t) VALUES (?,?,?,?,?,?,?,?,?)`).bind(id, mime, data, data.length, 'pixabay',
+          /^https:\/\/pixabay\.com\//.test(b.page || '') ? String(b.page).slice(0, 300) : '', clean(b.by, 60), clean(b.tags, 120), now()).run();
+        return json({ ok: true, url: '/api/media/' + id });
+      }
+      if (parts[1] === 'fieldpics' && m === 'POST') {                              // default photos for each field and job, filled from Pixabay by the Hub
+        const b = await req.json().catch(() => ({})), out = {};
+        for (const [k, v] of Object.entries(b.map || {}).slice(0, 120)) if (/^(tpl|job|field):[a-z-]{2,40}$/.test(k)) { const L = (Array.isArray(v) ? v : []).map(String).filter(u => MEDIA.test(u)).slice(0, 4); if (L.length) out[k] = L; }
+        await db.prepare(`INSERT INTO kv (k,v,t) VALUES ('fieldpics',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, t=excluded.t`).bind(JSON.stringify(out), now()).run();
+        return json({ ok: true, groups: Object.keys(out).length });
+      }
       if (parts[1] === 'badges' && m === 'POST') {                                 // earned badges, sent by the Hub only with the person's consent
         const b = await req.json().catch(() => ({})), ph = nine(b.phone); if (!ph) return bad('Phone needed.');
         const items = (Array.isArray(b.items) ? b.items : []).slice(0, 8).map(x => ({ k: String(x.k || '').slice(0, 20), t: Number(x.t) || 0 })).filter(x => /^[a-z]+$/.test(x.k));
@@ -921,7 +956,7 @@ async function inquire(req, db, u) {
   if (seen) return json({ ok: true, again: true });
   const qt = await quotaLeft(db, phone); if (qt.on && qt.left <= 0) return json({ ok: false, limit: true, error: LIMIT_MSG(qt) }, 402);
   const id = rid('IQ');
-  const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: /^https:\/\/images\.unsplash\.com\/[\w\-./?=&%]+$/.test(String(f.get('img') || '')) ? String(f.get('img')).slice(0, 300) : '',
+  const data = { kind, job: job ? job.id : jobId, title, cat: g('cat', 60), loc: g('loc', 60), img: MEDIA.test(String(f.get('img') || '')) ? String(f.get('img')) : '',
     name: first + ' ' + last, first, last, phone, wa, email, gender, born, age, idno, member: f.get('member') === 'yes', live: { d: ld, s: ls }, work: { d: wd, s: ws }, shift, avail, callt, salary, edu, school: g('school', 100), exp, noexp,
     acct: acct && acct.proven ? 1 : 0, mid: acct ? acct.id : '', checks: (Array.isArray(checks) ? checks : []).slice(0, 3).map(c => ({ camera: clean(c && c.camera, 60), taken: clean(c && c.taken, 20), flags: (c && Array.isArray(c.flags) ? c.flags : []).map(x => clean(x, 20)).slice(0, 5) })), lang: ['en', 'rw', 'fr'].includes(g('lang', 2)) ? g('lang', 2) : 'en' };
   await db.batch([
