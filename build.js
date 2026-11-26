@@ -31,7 +31,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const img = (u, w) => !u ? '' : /^fp:/.test(u) ? PX : u;
 const fpd = u => /^fp:/.test(u || '') ? ` data-fp="${u}"` : '';
-const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'sales', 'counter'];
+const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
+// each regular job gets photo places filled with the default Pixabay photos of its job word, or of its field (our own copies)
+{ const seen = {}; jobs.forEach(j => { if (/^\/api\/media\//.test(j.image || '')) return; const t = String(j.title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)), g = w ? 'job:' + w : 'field:' + (j.category || 'other'); seen[g] = (seen[g] || 0) + 1; j.image = `fp:${g}:${seen[g] - 1}`; }); }
 const catName = c => site.categories[c] || (careers.find(x => x.slug === c) || {}).name || c;
 const waLink = (n, text) => `https://wa.me/${n.raw}?text=${encodeURIComponent(text)}`;
 const applyText = j => `Hello Elite Jobs Rwanda, I would like to apply for the ${j.title} position.`;

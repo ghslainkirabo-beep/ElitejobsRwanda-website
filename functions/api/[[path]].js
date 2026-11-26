@@ -86,7 +86,7 @@ const SAL = new Set(['month', 'week', 'day', 'hour', 'job']);
 const MEDIA = /^\/api\/media\/[A-Za-z0-9_-]{6,40}$/;
 // photos for posts made without their own: the Hub fills these groups from Pixabay (tpl:hosp, job:waiter, field:hospitality …)
 async function fieldPics(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
-const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'sales', 'counter'];
+const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
 function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
 const TPLS = new Set(['hosp', 'clean', 'secur', 'drive', 'tech', 'fin', 'sales', 'health', 'build', 'edu', 'office', 'gen']);
 function cleanMeta(m) {

@@ -5,7 +5,7 @@ import CTRY from '../../public/countries.js';
 
 const CATS = { hosp: 'Hospitality & food', clean: 'Cleaning & housekeeping', secur: 'Security', drive: 'Driving & logistics', tech: 'IT & technology', fin: 'Finance & accounting', sales: 'Sales & marketing', health: 'Health & care', build: 'Construction & trades', edu: 'Education & childcare', office: 'Office & administration', gen: 'Urgent job' };
 const MEDIA = /^\/api\/media\/[A-Za-z0-9_-]{6,40}$/;
-const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'sales', 'counter'];
+const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
 // the post's own photo, else the default Pixabay photo the Hub filled for that kind of job (all stored on our own site)
 async function fieldPics(env) { try { const r = await env.DB.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
 function pickPhoto(FP, p, m) {
