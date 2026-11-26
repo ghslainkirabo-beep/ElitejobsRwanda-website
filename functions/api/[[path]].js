@@ -240,9 +240,18 @@ export async function onRequest(ctx) {
           /^https:\/\/pixabay\.com\//.test(b.page || '') ? String(b.page).slice(0, 300) : '', clean(b.by, 60), clean(b.tags, 120), now()).run();
         return json({ ok: true, url: '/api/media/' + id });
       }
+      if (parts[1] === 'mediaprune' && m === 'POST') {                             // delete stored photos nothing uses any more (older than an hour)
+        const keep = new Set(Object.values(await fieldPics(db)).flat());
+        const posts = (await db.prepare(`SELECT meta FROM posts WHERE meta IS NOT NULL`).all()).results || [];
+        for (const r of posts) { try { (JSON.parse(r.meta).photos || []).forEach(u => keep.add(u)); } catch (e) {} }
+        const all = (await db.prepare(`SELECT id FROM media WHERE t < ?`).bind(now() - 36e5).all()).results || [];
+        const gone = all.map(r => r.id).filter(id => !keep.has('/api/media/' + id));
+        for (let i = 0; i < gone.length; i += 50) { const part = gone.slice(i, i + 50); await db.prepare(`DELETE FROM media WHERE id IN (${part.map(() => '?').join(',')})`).bind(...part).run(); }
+        return json({ ok: true, deleted: gone.map(id => '/api/media/' + id) });
+      }
       if (parts[1] === 'fieldpics' && m === 'POST') {                              // default photos for each field and job, filled from Pixabay by the Hub
         const b = await req.json().catch(() => ({})), out = {};
-        for (const [k, v] of Object.entries(b.map || {}).slice(0, 120)) if (/^(tpl|job|field):[a-z-]{2,40}$/.test(k)) { const L = (Array.isArray(v) ? v : []).map(String).filter(u => MEDIA.test(u)).slice(0, 4); if (L.length) out[k] = L; }
+        for (const [k, v] of Object.entries(b.map || {}).slice(0, 120)) if (/^(tpl|job|field):[a-z-]{2,40}$/.test(k)) { const L = (Array.isArray(v) ? v : []).map(String).filter(u => MEDIA.test(u)).slice(0, 8); if (L.length) out[k] = L; }
         await db.prepare(`INSERT INTO kv (k,v,t) VALUES ('fieldpics',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, t=excluded.t`).bind(JSON.stringify(out), now()).run();
         return json({ ok: true, groups: Object.keys(out).length });
       }
