@@ -1016,6 +1016,12 @@ for (const L of ['rw', 'fr']) for (const u of urls) {
 const allUrls = [...urls, ...urls.map(u => '/rw' + u), ...urls.map(u => '/fr' + u)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nDisallow: /cdn-cgi/\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-urgent.xml\n`);
+// Cloudflare counts every request that runs a Function (free plan: 100,000 a day). Without this file the middleware ran on every
+// image, font, flag and script. Only these paths need a Function: the API, the live links, and the pages the sign-in redirect looks at.
+const FN = ['/api/*', '/j/*', '/p/*', '/urgent/*', '/sitemap-urgent.xml'];
+const MW = ['/', '/index.html', '/account/', '/account/index.html', '/jobs/*', '/abroad/', '/abroad/index.html', '/saved/', '/saved/index.html', '/status/', '/status/index.html', '/me/', '/me/index.html'];
+write('_routes.json', JSON.stringify({ version: 1, description: 'Functions run only where needed; everything else is a free static file.',
+  include: [...FN, ...MW, ...MW.map(p => '/rw' + p), ...MW.map(p => '/fr' + p), '/rw/urgent/*', '/fr/urgent/*'], exclude: [] }, null, 1));
 
 // installable app
 write('manifest.webmanifest', JSON.stringify({
