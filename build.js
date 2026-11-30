@@ -1015,6 +1015,8 @@ for (const L of ['rw', 'fr']) for (const u of urls) {
 }
 const allUrls = [...urls, ...urls.map(u => '/rw' + u), ...urls.map(u => '/fr' + u)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${site.url}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// the Hub's Vacancy poster fetches the open jobs from here, to post one as an urgent job in seconds (public data: the same as the job pages)
+write('openjobs.json', JSON.stringify({ t: TODAY, jobs: jobs.map(j => ({ id: j.id, title: j.title, category: j.category, location: j.location, summary: j.summary, description: j.description, requirements: j.requirements || [], day: j.day || [], bring: j.bring || [], gender: j.gender || '' })) }));
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nDisallow: /cdn-cgi/\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-urgent.xml\n`);
 // Cloudflare counts every request that runs a Function (free plan: 100,000 a day). Without this file the middleware ran on every
 // image, font, flag and script. Only these paths need a Function: the API, the live links, and the pages the sign-in redirect looks at.
