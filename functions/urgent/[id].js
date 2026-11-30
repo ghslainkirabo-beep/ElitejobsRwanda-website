@@ -72,7 +72,7 @@ export async function onRequestGet({ request, env, params }) {
   const ck = m.cat && m.cat !== 'gen' && CATS[m.cat] ? m.cat : CATS[p.tpl] ? p.tpl : 'gen', cat = ck === 'gen' ? '' : CATS[ck];
   const abroad = p.country && p.country !== 'RW', cc = abroad ? p.country : 'RW', city = p.place || m.loc || 'Kigali', place = abroad ? city + ', ' + CTRY.name(cc) : city;
   const desc = String(m.desc || p.text || '').trim();
-  const req = list(m.req), ben = list(m.ben), money = pay(m), open = Number(m.openings) || 0;
+  const req = list(m.req), duties = list(m.duties), ben = list(m.ben), money = pay(m), open = Number(m.openings) || 0;
   const img = photo(origin, p, m, await fieldPics(env)), apply = abroad ? '/abroad/?job=' + encodeURIComponent(p.id) : '/?job=' + encodeURIComponent(p.id) + '#urgent';
   const ends = new Date(p.expires).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' });
 
@@ -94,6 +94,7 @@ export async function onRequestGet({ request, env, params }) {
       <p class="uj-cat">${esc([cat, m.type, p.role].filter(Boolean).join(' · '))}</p>
       <ul class="uj-facts">${facts.map(([i, t]) => `<li>${ico(i)}<span>${esc(t)}</span></li>`).join('')}</ul>
       ${desc ? `<p class="uj-d">${esc(desc)}</p>` : ''}
+      ${duties.length ? `<h2 class="uj-h">What you will do</h2><ul class="uj-req">${duties.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
       ${req.length ? `<h2 class="uj-h">What the employer asks for</h2><ul class="uj-req">${req.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
       ${ben.length ? `<h2 class="uj-h">What you get</h2><p class="uj-ben">${ben.map(b => `<span>${esc(b)}</span>`).join('')}</p>` : ''}
       <div class="uj-cta"><a class="btn btn-p" href="${esc(apply)}">${ico('msg')}<span data-i18n="u.apply">Apply now</span></a></div>
@@ -102,7 +103,7 @@ export async function onRequestGet({ request, env, params }) {
   </article>
 </div>`;
 
-  const ldDesc = [desc && `<p>${esc(desc)}</p>`, req.length && `<p>Requirements:</p><ul>${req.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`, ben.length && `<p>Benefits:</p><ul>${ben.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`, money && `<p>Pay: ${esc(money)}</p>`, m.shift && `<p>Shift: ${esc(m.shift)}</p>`].filter(Boolean).join('') || `<p>${esc(p.title)} — urgent hiring in ${esc(place)}, Rwanda. Apply on Elite Jobs Rwanda.</p>`;
+  const ldDesc = [desc && `<p>${esc(desc)}</p>`, duties.length && `<p>Duties:</p><ul>${duties.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`, req.length && `<p>Requirements:</p><ul>${req.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`, ben.length && `<p>Benefits:</p><ul>${ben.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`, money && `<p>Pay: ${esc(money)}</p>`, m.shift && `<p>Shift: ${esc(m.shift)}</p>`].filter(Boolean).join('') || `<p>${esc(p.title)} — urgent hiring in ${esc(place)}, Rwanda. Apply on Elite Jobs Rwanda.</p>`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'JobPosting', title: p.title, description: ldDesc,
     datePosted: new Date(p.created || Date.now()).toISOString(), validThrough: new Date(p.expires).toISOString(),
