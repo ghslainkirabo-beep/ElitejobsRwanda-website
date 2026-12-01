@@ -10,6 +10,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // a page or sheet change with the smooth transition; an interrupted transition is ignored quietly
 const vt = fn => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn(); try { const t = document.startViewTransition(fn); [t.ready, t.finished, t.updateCallbackDone].forEach(x => x && x.catch(() => {})) } catch (e) { fn() } };
 // ---- haptics: Android/Huawei vibrate fully; iPhone (iOS 18+) gets real taptic ticks through a hidden native switch; anyone can turn it off ----
+let ovTap = 0; // last tap that landed on an iPhone switch overlay (iOS already ticked)
 const HX = (() => {
   let on = true; try { on = localStorage.getItem('ej-haptics') !== 'off' } catch (e) {}
   const touch = matchMedia('(pointer:coarse)').matches, canVib = typeof navigator.vibrate === 'function';
@@ -19,9 +20,33 @@ const HX = (() => {
   return { touch, ios, canVib, get on() { return on }, kind: touch ? (canVib ? 'vib' : ios ? 'ios' : '') : '',
     set(v) { on = !!v; try { localStorage.setItem('ej-haptics', on ? 'on' : 'off') } catch (e) {} },
     play(p = 8) { if (!on || !touch) return; const ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return;
-      try { if (canVib) return navigator.vibrate(p); if (ios && mk()) { const n = Array.isArray(p) ? Math.min(3, Math.ceil(p.length / 2)) : 1; lb.click(); for (let k = 1; k < n; k++) setTimeout(() => lb.click(), k * 95) } } catch (e) {} } };
+      try { if (canVib) return navigator.vibrate(p); if (ios && Date.now() - ovTap < 600) return; if (ios && mk()) { const n = Array.isArray(p) ? Math.min(3, Math.ceil(p.length / 2)) : 1; lb.click(); for (let k = 1; k < n; k++) setTimeout(() => lb.click(), k * 95) } } catch (e) {} } };
 })();
 const buzz = (p = 8) => HX.play(p); // only after the visitor has touched the page
+// iPhone, iOS 26.5+: switch clicks made by code no longer tick, so a real native switch sits invisibly inside each
+// button and the finger itself flips it; the click is then passed on to the button. Method from @haptics/core (MIT,
+// howdoiusekeyboard). Only while vibration is on; links are left alone so navigation stays native.
+const HXO = (() => {
+  if (!HX.ios || !HX.touch) return { sync() {} };
+  const SEL = 'button:not([disabled]), [role=tab]:not(a):not(input), [role=radio]:not(a):not(input)';
+  const add = b => {
+    if (b.querySelector(':scope > input[data-hx-ov]') || b.querySelector('input,select,textarea')) return;
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    const s = document.createElement('input'); s.type = 'checkbox'; s.setAttribute('switch', ''); s.setAttribute('data-hx-ov', ''); s.setAttribute('aria-hidden', 'true'); s.tabIndex = -1;
+    s.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:switch;appearance:auto;cursor:inherit;z-index:3';
+    s.addEventListener('click', e => { e.stopPropagation(); ovTap = Date.now(); try { b.focus({ preventScroll: true }) } catch (x) {} b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })) });
+    b.appendChild(s);
+  };
+  let raf = 0; const scan = () => { raf = 0; if (HX.on) document.querySelectorAll(SEL).forEach(add) };
+  const later = () => { if (!raf) raf = requestAnimationFrame(scan) };
+  let mo = null;
+  const sync = () => {
+    if (HX.on) { scan(); if (!mo && document.body) { mo = new MutationObserver(later); mo.observe(document.body, { childList: true, subtree: true }) } }
+    else { if (mo) { mo.disconnect(); mo = null } document.querySelectorAll('input[data-hx-ov]').forEach(x => x.remove()) }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
+  return { sync };
+})();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------------- languages: English first; Kinyarwanda and French ----------------
@@ -238,7 +263,7 @@ function initReveal(root) {
 (() => { let last = scrollY, tk = false; addEventListener('scroll', () => { const y = scrollY, d = y - last; if (Math.abs(d) < 6) return; const t = d > 0 && y > 160; if (t !== tk) { tk = t; document.documentElement.classList.toggle('nav-tuck', t) } last = y }, { passive: true }) })();
 // vibration on/off in the menu (only on phones that can vibrate or tick)
 function hxRow() { $$('[data-hx-row]').forEach(r => { if (!HX.kind) return; r.hidden = false; const b = $('[data-hx-tg]', r); b.setAttribute('aria-checked', String(HX.on)); $('[data-hx-l]', r).textContent = lang === 'fr' ? 'Vibrations' : lang === 'rw' ? 'Kunyeganyega' : 'Vibration' }) }
-document.addEventListener('click', e => { const b = e.target.closest('[data-hx-tg]'); if (!b) return; HX.set(!HX.on); b.setAttribute('aria-checked', String(HX.on)); if (HX.on) buzz(8) });
+document.addEventListener('click', e => { const b = e.target.closest('[data-hx-tg]'); if (!b) return; HX.set(!HX.on); HXO.sync(); b.setAttribute('aria-checked', String(HX.on)); if (HX.on) buzz(8) });
 // ---- visit statistics (Google Analytics) — only after the visitor says yes; no ads features; the choice is kept in their browser ----
 const GA_ID = 'G-FYW3WNZS9C';
 const STATS_T = { en: { q: 'Help us make this site better?', p: 'Allow Google Analytics to measure visits in full detail, with cookies. It never tells us who you are. No ads, nothing sold.', y: 'Allow', n: 'No thanks', l: 'Privacy' },
