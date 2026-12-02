@@ -3601,3 +3601,5 @@ window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCach
   };
   fix(); document.addEventListener('DOMContentLoaded', fix);
 })();
+// the Message us tab slides away while the page scrolls, and comes back when you stop (phones; see site.css)
+(() => { let t = 0; addEventListener('scroll', () => { const h = document.documentElement; if (!h.classList.contains('ej-scrolling')) h.classList.add('ej-scrolling'); clearTimeout(t); t = setTimeout(() => h.classList.remove('ej-scrolling'), 650) }, { passive: true }) })();
