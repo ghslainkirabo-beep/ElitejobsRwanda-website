@@ -68,3 +68,23 @@ test('the Training page is in the menu, in Kinyarwanda and French too', async ()
   const home = await (await fetch(srv.url + '/')).text(); assert.ok(home.includes('href="/training/"'));
   const rw = await (await fetch(srv.url + '/rw/training/')).text(); assert.ok(rw.includes('Iga ubumenyi'));
 });
+
+test('My Elite: a course follows its own steps in Journey, set by the office in the Hub; Today shows open courses', async () => {
+  await api('/api/hub/courses', { method: 'POST', headers: HUB, body: { courses: [COURSE] } });
+  const { page, errors, close } = await newPage({ width: 390, height: 844 });
+  await signUp(page, { name: 'Diane Mukamana' });
+  const id = (await page.evaluate(async c => (await (await fetch('/api/courses/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: c, consent: true }) })).json()).id, COURSE.id));
+  assert.ok(id, 'registered');
+  let J = await page.evaluate(async () => (await (await fetch('/api/account/journey')).json()).items);
+  assert.equal(J[0].kind, 'course'); assert.equal(J[0].cs, 'new');
+  assert.equal((await api('/api/hub/course-status', { method: 'POST', body: { items: [{ id, status: 'called' }] } })).status, 401, 'only the Hub');
+  assert.equal((await api('/api/hub/course-status', { method: 'POST', headers: HUB, body: { items: [{ id, status: 'enrolled', t: Date.now() }, { id: 'x', status: 'hacked' }] } })).json.n, 1);
+  J = await page.evaluate(async () => (await (await fetch('/api/account/journey')).json()).items);
+  assert.equal(J[0].cs, 'enrolled');
+  await page.goto('/me/'); await page.waitForSelector('.me-learn');
+  assert.match(await page.locator('.me-learn').innerText(), /1\s+course open/);
+  await page.goto('/me/'); await page.evaluate(() => ME.show('journey')); await page.waitForSelector('.me-crs');
+  assert.match(await page.locator('.me-crs').innerText(), /Enrolled/);
+  assert.equal(await page.locator('.me-crs.is-win').count(), 1);
+  assert.deepEqual(errors, []); await close();
+});

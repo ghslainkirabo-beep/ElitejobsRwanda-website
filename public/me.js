@@ -20,7 +20,7 @@ const ME_T = {
     f_all: 'All', f_rw: 'In Rwanda', f_ab: 'Abroad', f_saved: 'Saved', saved_none: 'No saved jobs yet. Tap the heart on a job to keep it here.',
     why_role: 'Your work: {r}', why_field: 'In your field', why_near: 'Near you', chk_cv: 'Add your CV', urgent: 'Urgent', open: 'See and apply',
     j_h: 'Your journey', j_p: 'Every application you sent, and where it is now. Our team updates each step.', j_none: 'Nothing sent yet. Applications you send appear here, and move as our team works on them.', j_find: 'Find jobs for me',
-    j_sent: 'Sent {d}', j_upd: 'Our team updated it {d}', j_win: 'You got the job. Congratulations!', k_urgent: 'Urgent job', k_abroad: 'Job abroad', k_open: 'Open job', k_ask: 'Abroad request', k_course: 'Course',
+    j_sent: 'Sent {d}', j_upd: 'Our team updated it {d}', j_win: 'You got the job. Congratulations!', k_urgent: 'Urgent job', k_abroad: 'Job abroad', k_open: 'Open job', k_ask: 'Abroad request', k_course: 'Course', c0: 'Registered', c1: 'Called', c2: 'Enrolled', c_noans: 'We tried to call you. Keep your phone on, we will call again.', c_no: 'Not this time. You can register for another course.', c_notify: 'We will tell you when a course opens.', tc_h: 'Learn a skill', tc_n: 'courses open for registration', tc_1: 'course open for registration', tc_go: 'See courses',
     a_h: 'Alerts', a_p: 'Only what changed for you. Nothing else.', a_none: 'All caught up. New jobs that fit you and news on your applications appear here.', a_read: 'Mark all as read',
     a_job: 'New job for you: {t}', a_step: '{t}: {s}', a_plan: 'Your plan ends {d}', a_set: 'What to tell me', al_new: 'New jobs that fit me', al_step: 'News on my applications', al_plan: 'My plan ending', al_mail: 'Also by email', soon: 'Coming soon',
     m_h: 'Me', m_edit: 'Edit my profile', m_work: 'My work', m_fields: 'Fields (up to 3)', m_roles: 'Jobs I would do (up to 8)', m_roles_none: 'Choose a field first.', m_where: 'Where and when', m_district: 'Where I live', m_shift: 'When I can work', m_start: 'When I can start',
@@ -49,7 +49,7 @@ const ME_T = {
     f_all: 'Byose', f_rw: 'Mu Rwanda', f_ab: 'Mu mahanga', f_saved: 'Byabitswe', saved_none: 'Nta kazi urabika. Kanda umutima ku kazi kugira ngo kagume hano.',
     why_role: 'Akazi kawe: {r}', why_field: 'Mu cyiciro cyawe', why_near: 'Hafi yawe', chk_cv: 'Ongeraho CV', urgent: 'Byihutirwa', open: 'Reba kandi usabe',
     j_h: 'Urugendo rwawe', j_p: 'Ubusabe bwose wohereje, n’aho bugeze ubu. Ikipe yacu ivugurura buri ntambwe.', j_none: 'Nta cyo uroherereza. Ubusabe wohereje buzagaragara hano, bugende uko ikipe yacu ibukoraho.', j_find: 'Shaka akazi kanjye',
-    j_sent: 'Byoherejwe {d}', j_upd: 'Ikipe yacu yabuvuguruye {d}', j_win: 'Wabonye akazi. Turakwishimiye!', k_urgent: 'Akazi kihutirwa', k_abroad: 'Akazi ko mu mahanga', k_open: 'Akazi gafunguye', k_ask: 'Icyifuzo cyo mu mahanga', k_course: 'Isomo',
+    j_sent: 'Byoherejwe {d}', j_upd: 'Ikipe yacu yabuvuguruye {d}', j_win: 'Wabonye akazi. Turakwishimiye!', k_urgent: 'Akazi kihutirwa', k_abroad: 'Akazi ko mu mahanga', k_open: 'Akazi gafunguye', k_ask: 'Icyifuzo cyo mu mahanga', k_course: 'Isomo', c0: 'Wiyandikishije', c1: 'Twaguhamagaye', c2: 'Wemerewe kwiga', c_noans: 'Twagerageje kuguhamagara. Gumana telefoni ifunguye, turongera kuguhamagara.', c_no: 'Ubu ntibyakunze. Ushobora kwiyandikisha ku rindi somo.', c_notify: 'Tuzakumenyesha isomo nirifungura.', tc_h: 'Iga ubumenyi', tc_n: 'amasomo arimo kwandikisha', tc_1: 'isomo ririmo kwandikisha', tc_go: 'Reba amasomo',
     a_h: 'Imenyesha', a_p: 'Ibyakuvuguruye gusa. Nta kindi.', a_none: 'Nta gishya. Akazi gashya kagukwiye n’amakuru ku busabe bwawe bizagaragara hano.', a_read: 'Byose byasomwe',
     a_job: 'Akazi gashya kagukwiye: {t}', a_step: '{t}: {s}', a_plan: 'Gahunda yawe irangira {d}', a_set: 'Icyo nshaka kumenyeshwa', al_new: 'Akazi gashya kankwiye', al_step: 'Amakuru ku busabe bwanjye', al_plan: 'Irangira rya gahunda yanjye', al_mail: 'No kuri email', soon: 'Biraje vuba',
     m_h: 'Njye', m_edit: 'Hindura umwirondoro', m_work: 'Akazi kanjye', m_fields: 'Ibyiciro (bigera kuri 3)', m_roles: 'Imirimo nakora (igera kuri 8)', m_roles_none: 'Banza uhitemo icyiciro.', m_where: 'Hehe kandi ryari', m_district: 'Aho ntuye', m_shift: 'Igihe nshobora gukora', m_start: 'Igihe nshobora gutangira',
@@ -78,7 +78,7 @@ const ME_T = {
     f_all: 'Toutes', f_rw: 'Au Rwanda', f_ab: 'À l’étranger', f_saved: 'Enregistrées', saved_none: 'Aucune offre enregistrée. Touchez le cœur d’une offre pour la garder ici.',
     why_role: 'Votre travail : {r}', why_field: 'Dans votre domaine', why_near: 'Près de chez vous', chk_cv: 'Ajoutez votre CV', urgent: 'Urgent', open: 'Voir et postuler',
     j_h: 'Votre parcours', j_p: 'Chaque candidature envoyée, et où elle en est. Notre équipe met à jour chaque étape.', j_none: 'Rien d’envoyé pour l’instant. Vos candidatures apparaîtront ici et avanceront avec le travail de notre équipe.', j_find: 'Trouver mes offres',
-    j_sent: 'Envoyée {d}', j_upd: 'Mise à jour par notre équipe {d}', j_win: 'Vous avez le poste. Félicitations !', k_urgent: 'Offre urgente', k_abroad: 'Offre à l’étranger', k_open: 'Offre ouverte', k_ask: 'Demande à l’étranger', k_course: 'Formation',
+    j_sent: 'Envoyée {d}', j_upd: 'Mise à jour par notre équipe {d}', j_win: 'Vous avez le poste. Félicitations !', k_urgent: 'Offre urgente', k_abroad: 'Offre à l’étranger', k_open: 'Offre ouverte', k_ask: 'Demande à l’étranger', k_course: 'Formation', c0: 'Inscrit', c1: 'Appelé', c2: 'Admis', c_noans: 'Nous avons essayé de vous appeler. Gardez votre téléphone allumé, nous rappellerons.', c_no: 'Pas cette fois. Vous pouvez vous inscrire à une autre formation.', c_notify: 'Nous vous dirons quand une formation ouvre.', tc_h: 'Apprendre un métier', tc_n: 'formations ouvertes aux inscriptions', tc_1: 'formation ouverte aux inscriptions', tc_go: 'Voir les formations',
     a_h: 'Alertes', a_p: 'Seulement ce qui a changé pour vous.', a_none: 'Vous êtes à jour. Les nouvelles offres pour vous et les nouvelles de vos candidatures apparaîtront ici.', a_read: 'Tout marquer comme lu',
     a_job: 'Nouvelle offre pour vous : {t}', a_step: '{t} : {s}', a_plan: 'Votre forfait se termine {d}', a_set: 'Ce que je veux savoir', al_new: 'Nouvelles offres pour moi', al_step: 'Nouvelles de mes candidatures', al_plan: 'Fin de mon forfait', al_mail: 'Aussi par e-mail', soon: 'Bientôt',
     m_h: 'Moi', m_edit: 'Modifier mon profil', m_work: 'Mon travail', m_fields: 'Domaines (jusqu’à 3)', m_roles: 'Postes que je ferais (jusqu’à 8)', m_roles_none: 'Choisissez d’abord un domaine.', m_where: 'Où et quand', m_district: 'Où j’habite', m_shift: 'Quand je peux travailler', m_start: 'Quand je peux commencer',
@@ -142,6 +142,7 @@ const ME = {
     try { ME.D = await acApi('me'); ME.offline = false; try { localStorage.setItem('ej-me', JSON.stringify(ME.D)) } catch (e) {}
       if (ME.prevSeen === undefined) { ME.prevSeen = Number((ME.D.profile || {}).seen) || 0; acApi('profile', { seen: String(Date.now()) }).catch(() => {}) }
       ME.frame();
+      fetch('/api/courses').then(r => r.json()).then(x => { ME.C = x.courses || []; if (ME.tab === 'today') ME.paint() }).catch(() => {});
       const [m, , j] = await Promise.all([EJ.matchData().catch(() => null), EJ.loadUrgent().catch(() => null), acApi('journey').catch(() => null)]);
       if (m) window.__EJMATCH = m; if (j) ME.J = j.items; ME.ready = true;
       acApi('rate').then(r => { ME.rt = Object.fromEntries((r.list || []).map(x => [x.ref, x.stars])); if (ME.tab === 'journey') ME.paint() }).catch(() => {});
@@ -274,7 +275,8 @@ ME.resume = () => {
 };
 // ---------------- Today ----------------
 const meNext = D => { const u = D.user || {}, P = D.profile || {}; return [['phone', !!u.phone], ['fields', !!P.fields], ['district', !!P.district], ['shift', !!P.shift], ['start', !!P.start], ['exp', !!P.exp], ['edu', !!P.edu], ['langs', !!P.langs], ['cv', !!u.cv], ['email', !!P.email]].find(x => !x[1]) };
-function meStep(it) { return it.end && it.step < 4 ? meT('closed') : meT('s' + Math.max(0, Math.min(4, it.step || 0))) }
+const meCs = it => ({ called: 1, noanswer: 0, enrolled: 2, no: 1 })[it.cs] || 0;
+function meStep(it) { if (it.kind === 'course') return it.job === '_notify' ? meT('k_course') : it.cs === 'no' ? meT('closed') : meT('c' + meCs(it)); return it.end && it.step < 4 ? meT('closed') : meT('s' + Math.max(0, Math.min(4, it.step || 0))) }
 ME.draw.today = D => {
   const u = D.user || {}, h = new Date().getHours(), first = (u.name || '').split(' ')[0];
   const hello = meT(h >= 5 && h < 12 ? 'hello_m' : h >= 12 && h < 18 ? 'hello_a' : 'hello_e', { n: first });
@@ -294,7 +296,9 @@ ME.draw.today = D => {
     const pl = {}; all.filter(p => p.created >= wk).forEach(p => { const k = String((p.meta && p.meta.loc) || p.place || '').split(',')[0].trim(); if (k) pl[k] = (pl[k] || 0) + 1 });
     const top = Object.entries(pl).sort((a, b) => b[1] - a[1])[0], tot = all.filter(p => p.created >= wk).length;
     if (tot) trend = `<div class="me-card me-trend"><h2>${esc(meT('tr_h'))}</h2><p><b class="me-big">${tot}</b> ${esc(meT('tr_all'))}</p>${jobs ? `<p>${esc(meT('tr_mine', { n: mine }))}</p>` : ''}${top ? `<p class="me-muted">${esc(meT('tr_top', { p: top[0], n: top[1] }))}</p>` : ''}</div>` }
-  return `<header class="me-hello"><h1 class="me-h1" data-me-hello>${esc(hello)}</h1><p class="me-muted">${esc(day)}</p></header><div class="me-bento">${newCard}${ring}${latest}${trend}${abroad}</div>`;
+  const oc = (ME.C || []).filter(c => c.status === 'open').length;
+  const learn = oc ? `<div class="me-card me-learn"><h2>${esc(meT('tc_h'))}</h2><p><b class="me-big">${oc}</b> ${esc(meT(oc === 1 ? 'tc_1' : 'tc_n'))}</p><a class="btn btn-g" href="${EJ.lang === 'en' ? '' : '/' + EJ.lang}/training/">${esc(meT('tc_go'))}</a></div>` : '';
+  return `<header class="me-hello"><h1 class="me-h1" data-me-hello>${esc(hello)}</h1><p class="me-muted">${esc(day)}</p></header><div class="me-bento">${newCard}${ring}${latest}${trend}${learn}${abroad}</div>`;
 };
 // ---------------- For me ----------------
 ME.draw['for-me'] = D => {
@@ -323,6 +327,10 @@ ME.draw.journey = () => {
   if (!J.length) return `<h1 class="me-h1">${esc(meT('j_h'))}</h1><div class="me-card me-empty" data-me-empty="journey"><div class="me-empty-art" aria-hidden="true">${ME_IC.journey}</div><p>${esc(meT('j_none'))}</p><button class="btn btn-p" type="button" data-tab-go="for-me">${esc(meT('j_find'))}</button></div>`;
   const steps = [0, 1, 2, 3, 4].map(i => meT('s' + i));
   return `<h1 class="me-h1">${esc(meT('j_h'))}</h1><p class="me-muted me-lead">${esc(meT('j_p'))}</p><div class="me-apps">${J.map(it => {
+    if (it.kind === 'course') { const cs = meCs(it), no = it.cs === 'no', note = it.job === '_notify' ? 'c_notify' : no ? 'c_no' : it.cs === 'noanswer' ? 'c_noans' : '';
+      return `<article class="me-card me-app me-crs ${it.cs === 'enrolled' ? 'is-win' : ''} ${no ? 'is-end' : ''}" data-me-app data-ref="${esc(it.ref)}"><header><span class="me-kind">${esc(meT('k_course'))}</span><h2>${esc(it.title)}</h2><p class="me-muted">${esc(meT('j_sent', { d: meDay(it.t) }))}${it.upd ? ' · ' + esc(meT('j_upd', { d: meDay(it.upd) })) : ''}</p></header>
+      ${it.job === '_notify' ? '' : `<ol class="me-track me-track3" style="--s:${cs}" aria-label="${esc(meStep(it))}">${[0, 1, 2].map(i => `<li class="${i < cs ? 'is-done' : i === cs ? (no ? 'is-end' : 'is-now') : ''}"><i aria-hidden="true"></i><span>${esc(i === cs && no ? meT('closed') : meT('c' + i))}</span></li>`).join('')}</ol>`}
+      ${note ? `<p class="me-muted me-crs-note">${esc(meT(note))}</p>` : ''}</article>` }
     const st = Math.max(0, Math.min(4, it.step || 0)), won = st === 4 && !it.end, ended = it.end && st < 4;
     return `<article class="me-card me-app ${won ? 'is-win' : ''} ${ended ? 'is-end' : ''}" data-me-app data-step="${st}" data-ref="${esc(it.ref)}">
       <header><span class="me-kind">${esc(meT('k_' + (it.kind || 'open')))}</span><h2>${esc(it.title)}</h2><p class="me-muted">${esc(meT('j_sent', { d: meDay(it.t) }))}${it.ref ? ` · <span class="me-ref">${esc(it.ref)}</span>` : ''}</p></header>
@@ -343,7 +351,7 @@ const meOn = (P, k) => P[k] !== 'off';
 function meAlerts(D) {
   const P = D.profile || {}, alr = Number(P.alr) || 0, out = [];
   if (meOn(P, 'al_new')) for (const x of meJobs(D) || []) if (x.created) out.push({ k: 'job', t: x.created, txt: meT('a_job', { t: x.title }), go: 'for-me' });
-  if (meOn(P, 'al_step')) for (const it of ME.J || []) if (it.upd && (it.step > 0 || it.end)) out.push({ k: 'step', t: it.upd, txt: meT('a_step', { t: it.title, s: meStep(it) }), go: 'journey' });
+  if (meOn(P, 'al_step')) for (const it of ME.J || []) if (it.upd && (it.kind === 'course' ? it.cs !== 'new' : it.step > 0 || it.end)) out.push({ k: 'step', t: it.upd, txt: meT('a_step', { t: it.title, s: meStep(it) }), go: 'journey' });
   const q = D.quota; if (meOn(P, 'al_plan') && q && q.plan && q.plan.e && q.plan.e - Date.now() < 7 * 864e5 && q.plan.e > Date.now()) out.push({ k: 'plan', t: q.plan.e - 7 * 864e5, txt: meT('a_plan', { d: meDay(q.plan.e) }), go: 'me' });
   return out.sort((a, b) => b.t - a.t).map(a => ({ ...a, isNew: a.t > alr }));
 }

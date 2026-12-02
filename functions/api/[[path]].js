@@ -58,6 +58,7 @@ async function setup(db) {
     // every application sent from an account, merged on that account (My Elite → Journey): only what it was, never the answers, photos or ID
     db.prepare(`CREATE TABLE IF NOT EXISTS myapps (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, job TEXT, title TEXT, ref TEXT, t INTEGER)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS myapps_uid ON myapps (uid, t)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS crsstat (id TEXT PRIMARY KEY, status TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS smscodes (phone TEXT PRIMARY KEY, code TEXT, why TEXT, t INTEGER, tries INTEGER DEFAULT 0, plain TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS st (h TEXT PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, data TEXT, t INTEGER)`),
@@ -296,6 +297,12 @@ export async function onRequest(ctx) {
       if (parts[1] === 'course-regs' && parts.length === 2 && m === 'GET') {        // registrations: the Hub collects them, then the website deletes its copy
         const r = await db.prepare(`SELECT id,created,data FROM coursereg ORDER BY created ASC LIMIT 200`).all();
         return json({ regs: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}') })) });
+      }
+      if (parts[1] === 'course-status' && m === 'POST') {                          // what the office did with each course registration, shown to the person in My Elite → Journey
+        const b = await req.json().catch(() => ({})), ok = ['new', 'called', 'noanswer', 'enrolled', 'no'];
+        const L = (Array.isArray(b.items) ? b.items : []).slice(0, 500).map(x => ({ id: clean(x && x.id, 40), status: String(x && x.status || ''), t: Math.round(Number(x && x.t)) || now() })).filter(x => x.id && ok.includes(x.status));
+        for (let i = 0; i < L.length; i += 50) await db.batch(L.slice(i, i + 50).map(x => db.prepare(`INSERT INTO crsstat (id,status,t) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status, t=excluded.t`).bind(x.id, x.status, x.t)));
+        return json({ ok: true, n: L.length });
       }
       if (parts[1] === 'course-regs' && parts[2] === 'ack' && m === 'POST') {
         const b = await req.json().catch(() => ({})), ids = (Array.isArray(b.ids) ? b.ids : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 200);
@@ -701,7 +708,13 @@ async function account(req, db, parts, env) {
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
     const st = u.phone ? await db.prepare(`SELECT data,t FROM st WHERE h=?`).bind((await sha('ejs:' + u.phone + '|acct')).slice(0, 32)).first() : null;
     let hub = []; try { hub = st ? JSON.parse(st.data) : [] } catch (e) {}
-    return json({ ok: true, items: mergeJourney(mine, hub, st ? st.t : null) });
+    const items = mergeJourney(mine.filter(x => x.kind !== 'course'), hub, st ? st.t : null);
+    for (const x of mine.filter(x => x.kind === 'course')) {                       // courses follow their own steps: Registered → Called → Enrolled
+      const c = x.ref ? await db.prepare(`SELECT status,t FROM crsstat WHERE id=?`).bind(x.ref).first().catch(() => null) : null;
+      items.push({ kind: 'course', job: x.job, title: x.title, ref: x.ref, t: x.t, cs: c ? c.status : 'new', upd: c ? c.t : null });
+    }
+    items.sort((a, b) => b.t - a.t);
+    return json({ ok: true, items });
   }
   if (act === 'rate' && m === 'POST') {                                              // after a placement: a private rating of the employer, seen only by our office
     const ref = String(body.ref || '').slice(0, 40), stars = Math.round(Number(body.stars)); if (!ref || !(stars >= 1 && stars <= 5)) return bad('Choose 1 to 5 stars.');
