@@ -67,6 +67,7 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS cvpay (id TEXT PRIMARY KEY, uid TEXT, phone TEXT, plan TEXT, usd REAL, rwf INTEGER, rate REAL, via TEXT, net TEXT, ref TEXT, xref TEXT, status TEXT, created INTEGER, done INTEGER, by TEXT, note TEXT)`),
     db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS cvpay_ref ON cvpay(ref)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS coursereg (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
     // job photos chosen from Pixabay in the Hub: Pixabay doesn't allow showing its photos from its own address, so we keep our copy
     db.prepare(`CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER)`)
   ]);
@@ -85,6 +86,20 @@ const SAL = new Set(['month', 'week', 'day', 'hour', 'job']);
 // our own stored photos (from Pixabay, via the Hub) — the only photo addresses the website accepts
 const MEDIA = /^\/api\/media\/[A-Za-z0-9_-]{6,40}$/;
 // photos for posts made without their own: the Hub fills these groups from Pixabay (tpl:hosp, job:waiter, field:hospitality …)
+// ---- Training & courses: the Hub keeps the list (Admin, IT, the Training coach); the website shows it and takes registrations ----
+const CRS_ID = /^[a-z0-9][a-z0-9-]{2,39}$/;
+function cleanCourse(c) {
+  c = c || {}; const id = String(c.id || ''); if (!CRS_ID.test(id)) return null;
+  const list = (v, n, max) => (Array.isArray(v) ? v : []).map(x => clean(x, max)).filter(Boolean).slice(0, n);
+  const num = (v, lo, hi) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : null; };
+  const title = clean(c.title, 80); if (title.length < 3) return null;
+  const starts = /^\d{4}-\d{2}-\d{2}$/.test(c.starts || '') ? c.starts : '';
+  const seats = num(c.seats, 0, 500), left = num(c.left, 0, 500);
+  return { id, title, field: /^[a-z-]{2,40}$/.test(c.field || '') ? c.field : 'other', summary: clean(c.summary, 300), learn: list(c.learn, 8, 100), who: clean(c.who, 160),
+    duration: clean(c.duration, 40), schedule: clean(c.schedule, 80), place: clean(c.place, 60), starts, sessions: list(c.sessions, 4, 30), seats, left: left == null ? seats : left,
+    fee: clean(c.fee, 40), cert: clean(c.cert, 80), status: ['open', 'full', 'soon'].includes(c.status) ? c.status : 'open', photo: MEDIA.test(c.photo || '') ? c.photo : '' };
+}
+async function courseList(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='courses'`).first(); return r ? JSON.parse(r.v) : []; } catch (e) { return []; } }
 async function fieldPics(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
 const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
 function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
@@ -224,6 +239,29 @@ export async function onRequest(ctx) {
       if (!r) return bad('Not found', 404);
       return new Response(new Uint8Array(r.data), { headers: { 'Content-Type': r.mime, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
     }
+    if (parts[0] === 'courses' && parts.length === 1 && m === 'GET') return new Response(JSON.stringify({ courses: await courseList(db) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+    if (parts[0] === 'courses' && parts[1] === 'register' && m === 'POST') {   // register for a course (or ask to be told when one opens), from the person's own account
+      const u = await me(req, db); if (!u || !u.ok) return needAccount();
+      if (!u.phone) return bad('Add your phone number in My Elite first.');
+      const ip = req.headers.get('CF-Connecting-IP') || 'local', k = `crs:${ip}:${Math.floor(now() / 36e5)}`;
+      const h = await db.prepare(`SELECT n FROM hits WHERE k=?`).bind(k).first(); if (h && h.n >= 8) return bad('Too many registrations from this connection. Please try again in an hour.', 429);
+      const b = await req.json().catch(() => ({})); if (clean(b.website)) return json({ ok: true });
+      if (b.consent !== true) return bad('Please agree that our team may call you about this course.');
+      const L = await courseList(db), notify = b.course === '_notify';
+      const c = notify ? null : L.find(x => x.id === b.course);
+      if (!notify && !c) return bad('This course is no longer open. Choose another one.');
+      if (c && c.status !== 'open') return bad(c.status === 'full' ? 'This course is full. Choose another one, or ask us to tell you when it opens again.' : 'This course is not open for registration yet.');
+      if (c && c.seats && c.left === 0) return bad('This course is full. Choose another one.');
+      const job = notify ? '_notify' : c.id;
+      const dup = await db.prepare(`SELECT id FROM myapps WHERE uid=? AND kind='course' AND job=?`).bind(u.id, job).first();
+      if (dup) return bad(notify ? 'We already have your request. We will tell you when a course opens.' : 'You are already registered for this course. Our team will call you.', 409);
+      const session = c && c.sessions.includes(b.session) ? b.session : '', field = notify ? clean(b.field, 40) : c.field;
+      const id = rid('CR'), data = { course: job, title: notify ? 'Tell me when a course opens' : c.title, field, session, note: clean(b.note, 200), name: u.name, phone: rwPhone(u.phone), lang: clean(b.lang, 2), mid: u.id };
+      await db.batch([db.prepare(`INSERT INTO coursereg (id,created,data) VALUES (?,?,?)`).bind(id, now(), JSON.stringify(data)),
+        db.prepare(`INSERT INTO hits (k,n,t) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1`).bind(k, now())]);
+      await recordMine(db, u.id, { kind: 'course', job, title: data.title, ref: id });
+      return json({ ok: true, id });
+    }
     if (parts[0] === 'fieldpics' && m === 'GET') return new Response(JSON.stringify(await fieldPics(db)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } });
     // ---------------- Hub only ----------------
     if (parts[0] === 'hub') {
@@ -248,6 +286,21 @@ export async function onRequest(ctx) {
         const gone = all.map(r => r.id).filter(id => !keep.has('/api/media/' + id));
         for (let i = 0; i < gone.length; i += 50) { const part = gone.slice(i, i + 50); await db.prepare(`DELETE FROM media WHERE id IN (${part.map(() => '?').join(',')})`).bind(...part).run(); }
         return json({ ok: true, deleted: gone.map(id => '/api/media/' + id) });
+      }
+      if (parts[1] === 'courses' && m === 'POST') {                                // the course list, kept in the Hub
+        const b = await req.json().catch(() => ({})), seen = new Set();
+        const out = (Array.isArray(b.courses) ? b.courses : []).slice(0, 60).map(cleanCourse).filter(c => c && !seen.has(c.id) && seen.add(c.id));
+        await db.prepare(`INSERT INTO kv (k,v,t) VALUES ('courses',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, t=excluded.t`).bind(JSON.stringify(out), now()).run();
+        return json({ ok: true, n: out.length });
+      }
+      if (parts[1] === 'course-regs' && parts.length === 2 && m === 'GET') {        // registrations: the Hub collects them, then the website deletes its copy
+        const r = await db.prepare(`SELECT id,created,data FROM coursereg ORDER BY created ASC LIMIT 200`).all();
+        return json({ regs: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}') })) });
+      }
+      if (parts[1] === 'course-regs' && parts[2] === 'ack' && m === 'POST') {
+        const b = await req.json().catch(() => ({})), ids = (Array.isArray(b.ids) ? b.ids : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 200);
+        if (ids.length) await db.batch(ids.map(id => db.prepare(`DELETE FROM coursereg WHERE id=?`).bind(id)));
+        return json({ ok: true, n: ids.length });
       }
       if (parts[1] === 'fieldpics' && m === 'POST') {                              // default photos for each field and job, filled from Pixabay by the Hub
         const b = await req.json().catch(() => ({})), out = {};

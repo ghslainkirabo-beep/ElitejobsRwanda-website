@@ -20,7 +20,7 @@ const ME_T = {
     f_all: 'All', f_rw: 'In Rwanda', f_ab: 'Abroad', f_saved: 'Saved', saved_none: 'No saved jobs yet. Tap the heart on a job to keep it here.',
     why_role: 'Your work: {r}', why_field: 'In your field', why_near: 'Near you', chk_cv: 'Add your CV', urgent: 'Urgent', open: 'See and apply',
     j_h: 'Your journey', j_p: 'Every application you sent, and where it is now. Our team updates each step.', j_none: 'Nothing sent yet. Applications you send appear here, and move as our team works on them.', j_find: 'Find jobs for me',
-    j_sent: 'Sent {d}', j_upd: 'Our team updated it {d}', j_win: 'You got the job. Congratulations!', k_urgent: 'Urgent job', k_abroad: 'Job abroad', k_open: 'Open job', k_ask: 'Abroad request',
+    j_sent: 'Sent {d}', j_upd: 'Our team updated it {d}', j_win: 'You got the job. Congratulations!', k_urgent: 'Urgent job', k_abroad: 'Job abroad', k_open: 'Open job', k_ask: 'Abroad request', k_course: 'Course',
     a_h: 'Alerts', a_p: 'Only what changed for you. Nothing else.', a_none: 'All caught up. New jobs that fit you and news on your applications appear here.', a_read: 'Mark all as read',
     a_job: 'New job for you: {t}', a_step: '{t}: {s}', a_plan: 'Your plan ends {d}', a_set: 'What to tell me', al_new: 'New jobs that fit me', al_step: 'News on my applications', al_plan: 'My plan ending', al_mail: 'Also by email', soon: 'Coming soon',
     m_h: 'Me', m_edit: 'Edit my profile', m_work: 'My work', m_fields: 'Fields (up to 3)', m_roles: 'Jobs I would do (up to 8)', m_roles_none: 'Choose a field first.', m_where: 'Where and when', m_district: 'Where I live', m_shift: 'When I can work', m_start: 'When I can start',
@@ -49,7 +49,7 @@ const ME_T = {
     f_all: 'Byose', f_rw: 'Mu Rwanda', f_ab: 'Mu mahanga', f_saved: 'Byabitswe', saved_none: 'Nta kazi urabika. Kanda umutima ku kazi kugira ngo kagume hano.',
     why_role: 'Akazi kawe: {r}', why_field: 'Mu cyiciro cyawe', why_near: 'Hafi yawe', chk_cv: 'Ongeraho CV', urgent: 'Byihutirwa', open: 'Reba kandi usabe',
     j_h: 'Urugendo rwawe', j_p: 'Ubusabe bwose wohereje, n’aho bugeze ubu. Ikipe yacu ivugurura buri ntambwe.', j_none: 'Nta cyo uroherereza. Ubusabe wohereje buzagaragara hano, bugende uko ikipe yacu ibukoraho.', j_find: 'Shaka akazi kanjye',
-    j_sent: 'Byoherejwe {d}', j_upd: 'Ikipe yacu yabuvuguruye {d}', j_win: 'Wabonye akazi. Turakwishimiye!', k_urgent: 'Akazi kihutirwa', k_abroad: 'Akazi ko mu mahanga', k_open: 'Akazi gafunguye', k_ask: 'Icyifuzo cyo mu mahanga',
+    j_sent: 'Byoherejwe {d}', j_upd: 'Ikipe yacu yabuvuguruye {d}', j_win: 'Wabonye akazi. Turakwishimiye!', k_urgent: 'Akazi kihutirwa', k_abroad: 'Akazi ko mu mahanga', k_open: 'Akazi gafunguye', k_ask: 'Icyifuzo cyo mu mahanga', k_course: 'Isomo',
     a_h: 'Imenyesha', a_p: 'Ibyakuvuguruye gusa. Nta kindi.', a_none: 'Nta gishya. Akazi gashya kagukwiye n’amakuru ku busabe bwawe bizagaragara hano.', a_read: 'Byose byasomwe',
     a_job: 'Akazi gashya kagukwiye: {t}', a_step: '{t}: {s}', a_plan: 'Gahunda yawe irangira {d}', a_set: 'Icyo nshaka kumenyeshwa', al_new: 'Akazi gashya kankwiye', al_step: 'Amakuru ku busabe bwanjye', al_plan: 'Irangira rya gahunda yanjye', al_mail: 'No kuri email', soon: 'Biraje vuba',
     m_h: 'Njye', m_edit: 'Hindura umwirondoro', m_work: 'Akazi kanjye', m_fields: 'Ibyiciro (bigera kuri 3)', m_roles: 'Imirimo nakora (igera kuri 8)', m_roles_none: 'Banza uhitemo icyiciro.', m_where: 'Hehe kandi ryari', m_district: 'Aho ntuye', m_shift: 'Igihe nshobora gukora', m_start: 'Igihe nshobora gutangira',
@@ -78,7 +78,7 @@ const ME_T = {
     f_all: 'Toutes', f_rw: 'Au Rwanda', f_ab: 'À l’étranger', f_saved: 'Enregistrées', saved_none: 'Aucune offre enregistrée. Touchez le cœur d’une offre pour la garder ici.',
     why_role: 'Votre travail : {r}', why_field: 'Dans votre domaine', why_near: 'Près de chez vous', chk_cv: 'Ajoutez votre CV', urgent: 'Urgent', open: 'Voir et postuler',
     j_h: 'Votre parcours', j_p: 'Chaque candidature envoyée, et où elle en est. Notre équipe met à jour chaque étape.', j_none: 'Rien d’envoyé pour l’instant. Vos candidatures apparaîtront ici et avanceront avec le travail de notre équipe.', j_find: 'Trouver mes offres',
-    j_sent: 'Envoyée {d}', j_upd: 'Mise à jour par notre équipe {d}', j_win: 'Vous avez le poste. Félicitations !', k_urgent: 'Offre urgente', k_abroad: 'Offre à l’étranger', k_open: 'Offre ouverte', k_ask: 'Demande à l’étranger',
+    j_sent: 'Envoyée {d}', j_upd: 'Mise à jour par notre équipe {d}', j_win: 'Vous avez le poste. Félicitations !', k_urgent: 'Offre urgente', k_abroad: 'Offre à l’étranger', k_open: 'Offre ouverte', k_ask: 'Demande à l’étranger', k_course: 'Formation',
     a_h: 'Alertes', a_p: 'Seulement ce qui a changé pour vous.', a_none: 'Vous êtes à jour. Les nouvelles offres pour vous et les nouvelles de vos candidatures apparaîtront ici.', a_read: 'Tout marquer comme lu',
     a_job: 'Nouvelle offre pour vous : {t}', a_step: '{t} : {s}', a_plan: 'Votre forfait se termine {d}', a_set: 'Ce que je veux savoir', al_new: 'Nouvelles offres pour moi', al_step: 'Nouvelles de mes candidatures', al_plan: 'Fin de mon forfait', al_mail: 'Aussi par e-mail', soon: 'Bientôt',
     m_h: 'Moi', m_edit: 'Modifier mon profil', m_work: 'Mon travail', m_fields: 'Domaines (jusqu’à 3)', m_roles: 'Postes que je ferais (jusqu’à 8)', m_roles_none: 'Choisissez d’abord un domaine.', m_where: 'Où et quand', m_district: 'Où j’habite', m_shift: 'Quand je peux travailler', m_start: 'Quand je peux commencer',
@@ -269,6 +269,7 @@ ME.resume = () => {
   if (!r || Date.now() - (r.at || 0) > 864e5) return; EJ.store.set('ej-resume', '');
   if (r.t === 'urgent') { if (!EJ.openUrgent(r.id)) ME.show('for-me') }
   else if (r.t === 'open') EJ.openApp(r.title, r.kind);
+  else if (r.t === 'course') location.href = (EJ.lang === 'en' ? '' : '/' + EJ.lang) + '/training/?c=' + encodeURIComponent(r.id || '_notify');
   else if (r.t === 'ask') { ME.where = 'abroad'; ME.ask = { country: r.country, work: r.work }; if (ME.tab === 'for-me') ME.paint(); else ME.show('for-me') }
 };
 // ---------------- Today ----------------

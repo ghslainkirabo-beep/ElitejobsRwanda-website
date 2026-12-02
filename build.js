@@ -100,6 +100,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
     <a href="/careers/" data-i18n="nav.careers">Careers</a>
     <a href="/guides/" data-i18n="nav.guides">Guides</a>
+    <a href="/training/" data-i18n="nav.training">Training</a>
     <a href="/employers/" data-i18n="nav.employers">For employers</a>
     <a href="/contact/" data-i18n="nav.contact">Contact</a>
   </nav>
@@ -111,7 +112,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
 </div></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
-  <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/abroad/" class="menu-abroad"><img src="/img/globe.svg" alt="" width="22" height="22"><span data-i18n="ab.nav">Abroad</span></a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
+  <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/training/" data-i18n="nav.training">Training</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/abroad/" class="menu-abroad"><img src="/img/globe.svg" alt="" width="22" height="22"><span data-i18n="ab.nav">Abroad</span></a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
   <button type="button" class="btn btn-p install drawer-install" data-install><span data-i18n="install">Install the app</span></button><div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div><div class="hx-row" data-hx-row hidden><span data-hx-l>Vibration</span><button type="button" class="hx-tg" role="switch" aria-checked="true" data-hx-tg aria-label="Vibration"></button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
@@ -136,7 +137,7 @@ ${body}
     <a class="ft-line" href="tel:${site.phones[0].raw}">${I.phone}<span><b>${site.phones[0].display}</b><small data-i18n="c.call">Call</small></span></a>
   </div>
   <nav class="ft-col" aria-label="Footer"><h2 class="ft-h" data-i18n="ft.site">Explore</h2>
-    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/abroad/" data-i18n="ab.nav2">Jobs abroad</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a><a href="/terms/" data-i18n="nav.terms">Terms</a>
+    <a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/training/" data-i18n="nav.training">Training</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/abroad/" data-i18n="ab.nav2">Jobs abroad</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/saved/" data-i18n="nav.saved">Saved</a><a href="/status/" data-i18n="nav.status">My application</a><a href="/privacy/" data-i18n="nav.privacy">Privacy</a><a href="/terms/" data-i18n="nav.terms">Terms</a>
   </nav>
   <div class="ft-col"><h2 class="ft-h" data-i18n="ft.follow">Follow us</h2>
     <div class="ft-soc"><a class="icon-btn" href="${site.social.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${I.ig}</a><a class="icon-btn" href="${site.social.tiktok}" rel="noopener" target="_blank" aria-label="TikTok">${I.tt}</a>${site.social.channel.url ? `<a class="icon-btn" href="${site.social.channel.url}" rel="noopener" target="_blank" aria-label="WhatsApp channel: ${esc(site.social.channel.name)}">${icon('channel')}</a>` : ''}</div>
@@ -606,6 +607,28 @@ ${builderBlock()}
 <section class="sec" style="padding-top:0"><div class="wrap"><p class="tk-link"><a href="/employers/toolkit/">Free hiring toolkit: job descriptions and plain hiring words →</a></p>${contactBlock('ch')}</div></section>`;
   return page({ pageId: 'employers', canonical: '/employers/', title: `Hire staff in Kigali — ${site.name}`, desc: 'Need bar, restaurant, hotel, office, sales or driving staff in Kigali? Tell us who you need and we send you checked candidates.', body, ld: orgLd });
 }
+function trainingPage() {
+  // Training & courses: the list comes from the Hub (Admin, IT and the Training coach keep it); people register from their own account
+  const step = (n, t, p) => `<li class="tr-step"><b class="tr-sn">${n}</b><h3 data-i18n="tr.s${n}">${t}</h3><p data-i18n="tr.s${n}p">${p}</p></li>`;
+  const body = `<section class="tr-page" data-training aria-labelledby="tr-h"><div class="wrap">
+  <div class="tr-hero"><p class="tr-eye" data-i18n="tr.eye">Training &amp; courses</p>
+    <h1 id="tr-h" data-i18n="tr.h">Learn the skill. Get the job.</h1>
+    <p data-i18n="tr.p">Short, practical courses for the work employers ask us for. Register in a minute — a person from our team calls you to confirm your place.</p>
+    <div class="tr-cta"><a class="btn tr-b1" href="#tr-list" data-i18n="tr.c1">See the courses</a></div></div>
+  <ol class="tr-steps">${step(1, 'Choose a course', 'See what you will learn, when it starts and where.')}${step(2, 'Register', 'From your account, in under a minute.')}${step(3, 'We call you', 'Our team confirms your place and answers your questions.')}${step(4, 'Learn and get hired', 'Finish the course; we put you forward for jobs that need it.')}</ol>
+  <div id="tr-list" class="tr-anchor"></div>
+  <div class="tr-head"><h2 class="tr-h2" data-i18n="tr.now">Open for registration</h2><div class="tr-chips" data-tr-chips role="group" aria-label="Filter by field"></div></div>
+  <div class="tr-grid" data-tr-grid aria-live="polite"><p class="muted" data-i18n="tr.load">Loading courses…</p></div>
+  <div class="tr-none" data-tr-none hidden><div><h2 class="tr-h2" data-i18n="tr.soon">New courses are being prepared</h2><p data-i18n="tr.soonp">Tell us what you want to learn. We will call you as soon as a course opens.</p></div>
+    <form class="tr-notify" data-tr-notify novalidate><label><span data-i18n="tr.what">What do you want to learn?</span><input name="w" maxlength="40" placeholder="Hospitality, driving, computer skills…" required></label>
+    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <label class="tr-ok"><input type="checkbox" name="ok" required> <span data-i18n="tr.ok">Our team may call me about courses.</span></label>
+    <p class="tr-err" data-tr-err role="alert"></p><button class="btn btn-p" type="submit" data-i18n="tr.tell">Tell me when a course opens</button></form>
+    <div class="tr-sent" data-tr-nsent hidden></div></div>
+</div></section>
+<div class="tr-sheet" data-tr-sheet hidden><div class="tr-bg" data-tr-close></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="tr-sh" data-tr-in></div></div>`;
+  return page({ pageId: 'training', canonical: '/training/', title: `Training & courses — ${site.name}`, desc: 'Short, practical courses from Elite Jobs Rwanda for the work employers ask for. See what you learn, when and where, and register in a minute.', body });
+}
 function contactPage() {
   // a confident page with a point of view: why we exist, then the one right door for each visitor
   const door = (n, title, p, action) => `<article class="cn-door" data-cn-tilt><i class="cn-spot" aria-hidden="true"></i><span class="cn-door-n" aria-hidden="true">${icon(["compass","hands","chat"][n - 1])}</span><h2 class="cn-dh" data-i18n="cn.d${n}">${title}</h2><p class="muted" data-i18n="cn.d${n}p">${p}</p><div class="cn-door-a">${action}</div></article>`;
@@ -964,7 +987,7 @@ copyDir(path.join(ROOT, 'public'), OUT);
 { const cssPath = path.join(OUT, 'site.css'); const css = fs.readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/ {2,}/g, ' ').trim(); fs.writeFileSync(cssPath, css); }
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + fs.readFileSync(path.join(ROOT, 'public/me.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
-  'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(),
+  'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(), 'training/index.html': trainingPage(),
   's/index.html': shortlistPage(), 'employers/toolkit/index.html': toolkitPage(), 'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
@@ -984,6 +1007,7 @@ fs.writeFileSync(path.join(OUT, 'llms.txt'), [
   `- [Open jobs](${site.url}/jobs/): every open job, searchable, with how to apply`,
   `- [Careers](${site.url}/careers/): what each kind of work involves and how to start`,
   `- [Guides](${site.url}/guides/): writing a CV, interviews, the first week, staying safe from job scams`,
+  `- [Training & courses](${site.url}/training/): short practical courses; register from your account`,
   `- [For employers](${site.url}/employers/): how to ask for staff`,
   `- [Where is my application?](${site.url}/status/): check the step an application has reached`,
   `- [My account](${site.url}/account/): applications, profile and CV for job seekers`,
@@ -993,7 +1017,7 @@ fs.writeFileSync(path.join(OUT, 'llms.txt'), [
 ].join('\n'));
 
 // search engines
-const urls = ['/', '/jobs/', '/abroad/', '/careers/', '/guides/', '/employers/', '/employers/toolkit/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
+const urls = ['/', '/jobs/', '/abroad/', '/training/', '/careers/', '/guides/', '/employers/', '/employers/toolkit/', '/contact/', '/account/', '/status/', '/privacy/', '/terms/', ...jobs.map(j => `/jobs/${j.id}/`), ...careers.map(c => `/jobs/field/${c.slug}/`), ...careers.map(c => `/careers/${c.slug}/`), ...guides.map(g => `/guides/${g.slug}/`)];
 // Kinyarwanda and French copies of every page (/rw/…, /fr/…): the same page with its interface words translated,
 // so Google can show each language to the people searching in it. Words without a translation stay in English.
 const T18 = (() => { const m = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n\});/); return require('vm').runInNewContext('(' + m[1] + ')'); })();
@@ -1034,7 +1058,7 @@ write('manifest.webmanifest', JSON.stringify({
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
     { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
   ],
-  shortcuts: [{ name: 'Open jobs', url: '/jobs/' }, { name: 'Urgent hiring', url: '/#urgent' }, { name: 'Jobs abroad', url: '/abroad/' }, { name: 'My account', url: '/account/' }],
+  shortcuts: [{ name: 'Open jobs', url: '/jobs/' }, { name: 'Urgent hiring', url: '/#urgent' }, { name: 'Jobs abroad', url: '/abroad/' }, { name: 'Training', url: '/training/' }, { name: 'My account', url: '/account/' }],
   categories: ['business', 'productivity'], orientation: 'any', dir: 'ltr',
   // real screenshots of the site: Chrome shows them in its install window on Android and on computers
   screenshots: [
