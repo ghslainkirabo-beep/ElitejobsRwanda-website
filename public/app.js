@@ -2501,6 +2501,7 @@ function trSheet(id) {
     : `<p class="tr-closed">${esc(state === 'full' ? T.full : T.soon)}</p>`;
   $('[data-tr-in]', sh).innerHTML = `<button type="button" class="icon-btn tr-x" data-tr-close aria-label="${esc(T.close)}">✕</button>
     ${c.photo ? `<img class="tr-hero-img" src="${esc(c.photo)}" alt="">` : ''}<small class="tr-f">${esc(trF(c.field))}</small><h2 id="tr-sh">${esc(c.title)}</h2><p class="tr-lead">${esc(c.summary)}</p>
+    <div class="tr-share"><a class="btn btn-g" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(c.title + ' — ' + location.origin + '/training/?c=' + c.id)}" data-tr-wa>WhatsApp</a><button type="button" class="btn btn-g" data-tr-share="${esc(c.id)}">${esc(T.share)}</button></div>
     <dl class="tr-dl">${row(T.starts, c.starts && T.date(c.starts))}${row(T.dur, c.duration)}${row(T.when, c.schedule)}${row(T.where, c.place)}${c.seats ? row(state === 'full' ? T.full : '', state === 'full' ? '' : T.seats(c.left)) : ''}${row(T.fee, c.fee)}${row(T.cert, c.cert)}</dl>
     ${c.learn.length ? `<h3>${esc(T.learn)}</h3><ul class="tr-learn">${c.learn.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${c.who ? `<h3>${esc(T.who)}</h3><p>${esc(c.who)}</p>` : ''}${form}`;
   sh.hidden = false; document.documentElement.classList.add('tr-lock'); buzz(6);
@@ -2523,6 +2524,8 @@ function trSend(body, done, fail) {
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-tr-open]'); if (o && !e.metaKey && !e.ctrlKey) { e.preventDefault(); trSheet(o.dataset.trOpen); return }
   if (e.target.closest('[data-tr-close]')) { trClose(); return }
+  const sh = e.target.closest('[data-tr-share]'); if (sh) { const c = (TRC || []).find(x => x.id === sh.dataset.trShare), u = location.origin + '/training/?c=' + encodeURIComponent(sh.dataset.trShare); buzz(6);
+    if (navigator.share) navigator.share({ title: c ? c.title : 'Training', url: u }).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(u).then(() => { sh.textContent = '✓ Link copied' }).catch(() => {}); return }
   const f = e.target.closest('[data-tr-f]'); if (f) { trPick = f.dataset.trF; buzz(6); const box = $('[data-training]'); box && trPaint(box) }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') trClose() });

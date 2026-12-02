@@ -518,6 +518,14 @@ function fieldPage(c, i) {
 }
 
 const fmtDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Kigali' });
+// the picture shown when a job is shared (WhatsApp, Facebook, LinkedIn): the job's own photo, else its field's share picture
+const OG_FIELD = { hospitality: 'hospitality', corporate: 'office-admin', operations: 'driving-logistics', cleaning: 'cleaning', security: 'security', health: 'health-care', sales: 'sales-marketing' };
+const OG_WORD = [[/driv/i, 'driving-logistics'], [/sales|seller/i, 'sales-marketing'], [/clean|janit|housek/i, 'cleaning'], [/guard|secur/i, 'security'], [/nurse|care/i, 'health-care'], [/develop|software|it /i, 'it-technology']];
+function jobOg(j) {
+  if (j.image && !/^fp:/.test(j.image) && /^https?:/.test(j.image)) return j.image;
+  const w = OG_WORD.find(([re]) => re.test(j.title)), slug = w ? w[1] : OG_FIELD[j.category];
+  return slug && fs.existsSync(path.join(ROOT, 'public/og/field', slug + '.jpg')) ? `${site.url}/og/field/${slug}.jpg` : `${site.url}/img/og.png`;
+}
 function jobPage(j) {
   const posted = j.posted || '2026-11-08';
   const until = j.validThrough || new Date(Date.parse(posted) + 60 * 864e5).toISOString().slice(0, 10);
@@ -576,7 +584,7 @@ function jobPage(j) {
   </aside>
 </div>
 <div class="applybar"><button class="btn btn-p" type="button" data-inq="${esc(j.title)}" data-direct>${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button><button class="btn btn-g" type="button" data-call aria-label="Call">${I.phone}</button></div>`;
-  return page({ pageId: 'job', bodyClass: 'has-applybar', canonical: `/jobs/${j.id}/`, title: `${j.title} job in ${j.location} — ${site.name}`, desc: `${j.summary} Apply with your name and number, by phone or by email.`, body, ld, image: img(j.image, 1200) });
+  return page({ pageId: 'job', bodyClass: 'has-applybar', canonical: `/jobs/${j.id}/`, title: `${j.title} job in ${j.location} — ${site.name}`, desc: `${j.summary} Apply with your name and number, by phone or by email.`, body, ld, image: jobOg(j) });
 }
 
 function builderBlock() {
@@ -627,7 +635,7 @@ function trainingPage() {
     <div class="tr-sent" data-tr-nsent hidden></div></div>
 </div></section>
 <div class="tr-sheet" data-tr-sheet hidden><div class="tr-bg" data-tr-close></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="tr-sh" data-tr-in></div></div>`;
-  return page({ pageId: 'training', canonical: '/training/', title: `Training & courses — ${site.name}`, desc: 'Short, practical courses from Elite Jobs Rwanda for the work employers ask for. See what you learn, when and where, and register in a minute.', body });
+  return page({ pageId: 'training', canonical: '/training/', image: `${site.url}/og/training.jpg`, title: `Training & courses — ${site.name}`, desc: 'Short, practical courses from Elite Jobs Rwanda for the work employers ask for. See what you learn, when and where, and register in a minute.', body });
 }
 function contactPage() {
   // a confident page with a point of view: why we exist, then the one right door for each visitor
