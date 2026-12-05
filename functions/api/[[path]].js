@@ -113,6 +113,7 @@ function cleanMeta(m) {
   return { cat: TPLS.has(m.cat) ? m.cat : 'gen', type: clean(m.type, 30), salMin: n(m.salMin), salMax: n(m.salMax), per: SAL.has(m.per) ? m.per : 'month', neg: !!m.neg,
     loc: clean(m.loc, 80), openings: Math.min(n(m.openings), 999) || 1, exp: clean(m.exp, 40), edu: clean(m.edu, 40), req: list(m.req, 8, 70), duties: list(m.duties, 8, 100), ben: list(m.ben, 6, 30), desc: clean(m.desc, 600),
     photos: (Array.isArray(m.photos) ? m.photos : []).map(String).filter(u => MEDIA.test(u)).slice(0, 2),
+    job: /^[a-z0-9][a-z0-9-]{1,79}$/.test(String(m.job || '')) ? String(m.job) : '',   // the open position this urgent post boosts (one position, not a copy)
     credit: list(m.credit, 2, 60), country: CTRY.code(m.country) || 'RW', cur: CTRY.CURS.includes(String(m.cur || '').toUpperCase()) ? String(m.cur).toUpperCase() : CTRY.cur(m.country) };
 }
 // what an urgent post asks of applicants — set when posting in the Hub: CV, diploma, and who the employer is looking for
