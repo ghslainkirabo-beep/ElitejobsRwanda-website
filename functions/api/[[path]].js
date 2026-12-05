@@ -59,6 +59,8 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS myapps (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, job TEXT, title TEXT, ref TEXT, t INTEGER)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS myapps_uid ON myapps (uid, t)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS crsstat (id TEXT PRIMARY KEY, status TEXT, t INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS appst (ref TEXT PRIMARY KEY, uid TEXT, data TEXT, t INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS appact (id TEXT PRIMARY KEY, uid TEXT, ref TEXT, act TEXT, text TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS smscodes (phone TEXT PRIMARY KEY, code TEXT, why TEXT, t INTEGER, tries INTEGER DEFAULT 0, plain TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS st (h TEXT PRIMARY KEY, data TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS quota (id INTEGER PRIMARY KEY, data TEXT, t INTEGER)`),
@@ -297,6 +299,24 @@ export async function onRequest(ctx) {
       if (parts[1] === 'course-regs' && parts.length === 2 && m === 'GET') {        // registrations: the Hub collects them, then the website deletes its copy
         const r = await db.prepare(`SELECT id,created,data FROM coursereg ORDER BY created ASC LIMIT 200`).all();
         return json({ regs: r.results.map(x => ({ id: x.id, created: x.created, ...JSON.parse(x.data || '{}') })) });
+      }
+      if (parts[1] === 'app-status' && m === 'POST') {                             // the application cycle, per application made from an account (Hub → My Elite)
+        const b = await req.json().catch(() => ({})), OK = ['submitted', 'reviewing', 'shortlisted', 'interview', 'offered', 'hired', 'rejected', 'withdrawn'];
+        const L = (Array.isArray(b.items) ? b.items : []).slice(0, 500).map(x => x && ({ ref: clean(x.ref, 40), uid: clean(x.uid, 40), st: OK.includes(x.st) ? x.st : '',
+          hist: (Array.isArray(x.hist) ? x.hist : []).slice(-12).map(h => ({ st: OK.includes(h && h.st) ? h.st : '', t: Number(h && h.t) || 0 })).filter(h => h.st),
+          result: x.result && Number(x.result.s20) >= 0 && Number(x.result.s20) <= 20 ? { s20: Math.round(Number(x.result.s20) * 10) / 10, note: clean(x.result.note, 400) } : null,
+          appeal: x.appeal && ['sent', 'accepted', 'kept'].includes(x.appeal.st) ? { st: x.appeal.st, answer: clean(x.appeal.answer, 400) } : null })).filter(x => x && x.ref && x.uid && x.st);
+        for (let i = 0; i < L.length; i += 50) await db.batch(L.slice(i, i + 50).map(x => db.prepare(`INSERT INTO appst (ref,uid,data,t) VALUES (?,?,?,?) ON CONFLICT(ref) DO UPDATE SET uid=excluded.uid, data=excluded.data, t=excluded.t`).bind(x.ref, x.uid, JSON.stringify(x), now())));
+        return json({ ok: true, n: L.length });
+      }
+      if (parts[1] === 'app-acts' && parts.length === 2 && m === 'GET') {           // withdrawals and appeals made in My Elite, for the Hub to collect
+        const r = await db.prepare(`SELECT id,uid,ref,act,text,t FROM appact ORDER BY t ASC LIMIT 200`).all();
+        return json({ acts: r.results || [] });
+      }
+      if (parts[1] === 'app-acts' && parts[2] === 'ack' && m === 'POST') {
+        const b = await req.json().catch(() => ({})), ids = (Array.isArray(b.ids) ? b.ids : []).map(x => clean(x, 40)).filter(Boolean).slice(0, 200);
+        if (ids.length) await db.batch(ids.map(id => db.prepare(`DELETE FROM appact WHERE id=?`).bind(id)));
+        return json({ ok: true, n: ids.length });
       }
       if (parts[1] === 'course-status' && m === 'POST') {                          // what the office did with each course registration, shown to the person in My Elite → Journey
         const b = await req.json().catch(() => ({})), ok = ['new', 'called', 'noanswer', 'enrolled', 'no'];
@@ -713,8 +733,26 @@ async function account(req, db, parts, env) {
       const c = x.ref ? await db.prepare(`SELECT status,t FROM crsstat WHERE id=?`).bind(x.ref).first().catch(() => null) : null;
       items.push({ kind: 'course', job: x.job, title: x.title, ref: x.ref, t: x.t, cs: c ? c.status : 'new', upd: c ? c.t : null });
     }
+    for (const it of items) if (it.ref && it.kind !== 'course') {                  // the application cycle, when the office manages it in the Hub
+      const c = await db.prepare(`SELECT data,t FROM appst WHERE ref=? AND uid=?`).bind(it.ref, u.id).first().catch(() => null);
+      if (c) { try { it.cy = JSON.parse(c.data); it.cyT = c.t; } catch (e) {} }
+      const pend = await db.prepare(`SELECT act FROM appact WHERE ref=? AND uid=?`).bind(it.ref, u.id).first().catch(() => null); if (pend) it.pend = pend.act;
+    }
     items.sort((a, b) => b.t - a.t);
     return json({ ok: true, items });
+  }
+  if (act === 'app-act' && m === 'POST') {                                          // My Elite → Journey: withdraw an application, or appeal a rejection once
+    const b = body || {}, ref = clean(b.ref, 40), what = b.act === 'appeal' ? 'appeal' : b.act === 'withdraw' ? 'withdraw' : '';
+    if (!ref || !what) return bad('Choose what to do.');
+    const mine = await db.prepare(`SELECT title FROM myapps WHERE uid=? AND ref=?`).bind(u.id, ref).first(); if (!mine) return bad('Not found', 404);
+    const c = await db.prepare(`SELECT data FROM appst WHERE ref=? AND uid=?`).bind(ref, u.id).first(); let cy = null; try { cy = c ? JSON.parse(c.data) : null } catch (e) {}
+    const st = cy ? cy.st : 'submitted';
+    if (await db.prepare(`SELECT id FROM appact WHERE ref=? AND uid=? AND act=?`).bind(ref, u.id, what).first()) return bad(what === 'appeal' ? 'Your appeal is already sent.' : 'Your request is already sent.', 409);
+    if (what === 'withdraw' && ['hired', 'rejected', 'withdrawn'].includes(st)) return bad('This application is already closed.', 409);
+    const text = clean(b.text, 600);
+    if (what === 'appeal') { if (st !== 'rejected') return bad('You can appeal only after a rejection.', 409); if (cy && cy.appeal) return bad('You already appealed this decision.', 409); if (text.length < 15) return bad('Tell us in a sentence or two why we should look again.'); }
+    await db.prepare(`INSERT INTO appact (id,uid,ref,act,text,t) VALUES (?,?,?,?,?,?)`).bind(rid('AA'), u.id, ref, what, text, now()).run();
+    return json({ ok: true });
   }
   if (act === 'rate' && m === 'POST') {                                              // after a placement: a private rating of the employer, seen only by our office
     const ref = String(body.ref || '').slice(0, 40), stars = Math.round(Number(body.stars)); if (!ref || !(stars >= 1 && stars <= 5)) return bad('Choose 1 to 5 stars.');
