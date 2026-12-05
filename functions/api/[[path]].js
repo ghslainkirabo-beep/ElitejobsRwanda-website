@@ -104,8 +104,8 @@ function cleanCourse(c) {
 }
 async function courseList(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='courses'`).first(); return r ? JSON.parse(r.v) : []; } catch (e) { return []; } }
 async function fieldPics(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
-const JOBW = ['waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
-function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
+const JOBW = ['data entry', 'waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
+function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w.replace(/ /g, '-')]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
 const TPLS = new Set(['hosp', 'clean', 'secur', 'drive', 'tech', 'fin', 'sales', 'health', 'build', 'edu', 'office', 'gen']);
 function cleanMeta(m) {
   m = m || {}; const n = v => { v = Math.round(Number(v)); return v > 0 && v < 1e9 ? v : 0 };
