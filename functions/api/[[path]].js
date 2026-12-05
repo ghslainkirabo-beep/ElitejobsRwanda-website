@@ -271,14 +271,14 @@ export async function onRequest(ctx) {
     if (parts[0] === 'hub') {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!env.HUB_TOKEN || !sameSecret(tok, env.HUB_TOKEN)) return bad('Not allowed', 401);
-      if (parts[1] === 'media' && m === 'POST') {                                  // a photo chosen from Pixabay in the Hub: we keep our own copy
+      if (parts[1] === 'media' && m === 'POST') {                                  // a photo uploaded in the Hub's Category photos (or, before Dec 2026, chosen from Pixabay): we keep our own copy
         const b = await req.json().catch(() => ({})), mime = String(b.mime || '');
         if (!/^image\/(jpeg|png|webp)$/.test(mime) || typeof b.b64 !== 'string') return bad('A JPEG, PNG or WebP photo is needed.');
         const data = b64(b.b64); if (!data || data.length < 2000 || data.length > 1.6e6) return bad('The photo must be under 1.5 MB.');
         const sig = [...data.slice(0, 4)].map(x => x.toString(16).padStart(2, '0')).join('');
         if (!(sig.startsWith('ffd8') || sig === '89504e47' || sig === '52494646')) return bad('That file is not a photo.');
         const id = 'px' + [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 20);
-        await db.prepare(`INSERT INTO media (id,mime,data,size,src,page,by,tags,t) VALUES (?,?,?,?,?,?,?,?,?)`).bind(id, mime, data, data.length, 'pixabay',
+        await db.prepare(`INSERT INTO media (id,mime,data,size,src,page,by,tags,t) VALUES (?,?,?,?,?,?,?,?,?)`).bind(id, mime, data, data.length, b.src === 'upload' ? 'upload' : 'pixabay',
           /^https:\/\/pixabay\.com\//.test(b.page || '') ? String(b.page).slice(0, 300) : '', clean(b.by, 60), clean(b.tags, 120), now()).run();
         return json({ ok: true, url: '/api/media/' + id });
       }
