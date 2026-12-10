@@ -1,0 +1,8 @@
+﻿name = "elitejobs-local"
+pages_build_output_dir = "./dist"
+compatibility_date = "2024-03-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elitejobs-db"
+database_id = "local-placeholder-id"
