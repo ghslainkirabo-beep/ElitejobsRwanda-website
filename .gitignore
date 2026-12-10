@@ -2,3 +2,5 @@ dist/
 node_modules/
 .wrangler/
 .superpowers/
+
+wrangler.toml

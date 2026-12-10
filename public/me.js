@@ -162,13 +162,13 @@ const ME = {
     const n = ME.unread ? ME.unread() : 0, i = ME_TABS.indexOf(ME.tab);
     const crumb = ME.tab === 'journey' && ME.app && (ME.J || []).find(x => x.ref === ME.app);
     box.innerHTML = `<div class="me-shell"><aside class="me-side">
-      <div class="me-side-h"><a class="me-side-brand" href="#today" data-tab-go="today"><img src="/img/logo.svg?v=g1" alt="" width="28" height="28"><span>${meT('brand')}</span></a></div>
+      <div class="me-side-h"><a class="me-side-brand" href="#today" data-tab-go="today"><img src="/img/logo.svg?v=b1" alt="" width="28" height="28"><span>${meT('brand')}</span></a></div>
       <nav class="me-tabs" data-me-tabs aria-label="${esc(meT('brand'))}" style="--i:${i}"><i class="me-drop" aria-hidden="true"></i>
       ${ME_TABS.map(t => `<button type="button" data-tab="${t}" ${t === ME.tab ? 'aria-current="page"' : ''}>${ME_IC[t]}<span>${esc(meT(t))}</span>${t === 'alerts' && n ? `<b class="me-dot">${n > 9 ? '9+' : n}</b>` : ''}${t === 'journey' ? '<svg class="me-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>' : ''}</button>${t === 'journey' ? `<div class="me-sub" ${ME.tab === 'journey' ? '' : 'hidden'}>${[['', 'cy_all'], ['prog', 'd_inprog'], ['interview', 'd_ints'], ['offered', 'd_offers']].map(([k, l]) => `<button type="button" data-me-jf2="${k}" ${(ME.jf2 || '') === k ? 'aria-current="true"' : ''}>${esc(meT(l))}</button>`).join('')}</div>` : ''}`).join('')}
       </nav></aside><div class="me-col">
     <header class="me-bar">
       <p class="me-crumb"><span>${esc(meT(ME.tab))}</span>${crumb ? ` <i>/</i> <b>${esc(crumb.title)}</b>` : ''}</p>
-      <a class="me-brand" href="#today" data-tab-go="today"><img src="/img/logo.svg?v=g1" alt="" width="30" height="30"><span>${meT('brand')}</span></a>
+      <a class="me-brand" href="#today" data-tab-go="today"><img src="/img/logo.svg?v=b1" alt="" width="30" height="30"><span>${meT('brand')}</span></a>
       <div class="me-acts">
         <button class="me-ib me-bell" type="button" data-tab-go="alerts" aria-label="${esc(meT('bell'))}${n ? ' · ' + esc(meT('unread', { n })) : ''}">${ME_IC.alerts}${n ? `<b class="me-dot">${n > 9 ? '9+' : n}</b>` : ''}</button>
         <button class="me-av" type="button" data-me-avatar aria-haspopup="menu" aria-expanded="false" aria-label="${esc(meT('menu'))}"><span>${esc(ini || '·')}</span></button>

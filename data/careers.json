@@ -27,7 +27,7 @@
   "slug": "cleaning",
   "ic": "sparkle",
   "c": [
-   "#2E9C8A",
+   "#2E569C",
    "#155E57"
   ],
   "jobs": [],
@@ -98,7 +98,7 @@
   "ic": "note",
   "c": [
    "#2F8F55",
-   "#145233"
+   "#142B52"
   ],
   "jobs": [
    "cashier"
