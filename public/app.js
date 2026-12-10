@@ -102,7 +102,7 @@ function toggleTheme() {
 
 // ---------------- sheet: choose a number ----------------
 const waText = title => title ? `Hello Elite Jobs Rwanda, I would like to apply for the ${title} position.` : 'Hello Elite Jobs Rwanda, I am reaching out about job opportunities.';
-const WA_ICON = '<svg viewBox="0 0 24 24" fill="#1C9B5F" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>';
+const WA_ICON = '<svg viewBox="0 0 24 24" fill="#1C4B9B" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>';
 const PH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>';
 let lastFocus = null;
 function openSheet(title, items) {
@@ -772,7 +772,7 @@ function urgSheetOpen() {
   $('[data-us-date]', el).textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const u = urgPic(URG[urgIdx]); $('[data-us-wall]', el).style.backgroundImage = u ? `url("${u.replace(/"/g, '%22')}")` : '';
   $('[data-us-list]', el).innerHTML = URG.map((p, k) => `<li style="--i:${Math.min(k, 12)}"${p.full ? ' class="u-full"' : ''}><button type="button" class="us-n" data-us-pick="${k}"${k === urgIdx ? ' aria-current="true"' : ''}>${p.full ? `<b class="u-fullchip">${esc(t('u.full'))}</b>` : ''}
-    <span class="us-app"><img src="/img/logo.svg?v=g1" alt="" width="38" height="38"></span>
+    <span class="us-app"><img src="/img/logo.svg?v=b1" alt="" width="38" height="38"></span>
     <span class="us-t"><span class="us-top"><b>Elite Jobs</b><em>${esc(leftTxt(p.expires - Date.now()))} left</em></span>
       <strong>${esc(p.title)}</strong><small>${esc([p.role, p.place || (p.meta && p.meta.loc)].filter(Boolean).join(' · ') || 'Urgent job')} · Tap to see the job</small></span>
     <span class="us-th">${urgNb(p)}</span></button></li>`).join('');
@@ -1502,7 +1502,7 @@ const acFormIn = (err) => `<form data-acf="login" novalidate>${acTel(AC.phone ||
 const acFormUp = (err) => `<form data-acf="signup" novalidate>${acIn('name', acT('name'), 'text', `autocomplete="name" maxlength="60" required value="${esc(AC.name || '')}"`)}${acTel(AC.phone)}<div class="ac-pwbox">${acIn('email', acT(acMailReq() ? 'email_r' : 'email_o'), 'email', `autocomplete="email" inputmode="email" maxlength="120" value="${esc(AC.email || '')}"`)}<small class="ac-hint">${acT(acMailReq() ? 'email_rh' : 'email_h')}</small></div>${acPw(acT('pw_s'), 1)}${acKeepMe()}${err ? acErr() : ''}${acGo('signup', acT('go_up'))}</form>`;
 const acMailReq = () => false;   // no hindrances: email is optional, the account opens at once
 const meHome = (tab = '') => (lang === 'en' ? '' : '/' + lang) + '/me/' + (tab ? '#' + tab : '');
-const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=g1" alt="" width="56" height="56">';
+const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=b1" alt="" width="56" height="56">';
 const acApplyNote = () => /[?&]apply=1/.test(location.search) && (AC.v === 'login' || AC.v === 'signup') ? `<p class="ac-apply-note" data-ac-apply-note role="status">${({ en: 'Sign in or create your free account to apply. What you typed is kept.', rw: 'Injira cyangwa ufungure konti yawe y’ubuntu kugira ngo usabe. Ibyo wanditse birabitswe.', fr: 'Connectez-vous ou créez votre compte gratuit pour postuler. Ce que vous avez saisi est gardé.' })[lang]}</p>` : '';
 // every application needs an account: a signed-out Apply goes to sign in first, and comes back to the same application afterwards
 const signedIn = () => /(?:^|;\s*)ejin=1/.test(document.cookie);
@@ -1524,7 +1524,7 @@ function acAuth() {
     const fUp = `<h1>${acT('h_up')}</h1><p class="muted">${acT('p_up')}</p>${gb}${acFormUp(v === 'signup')}<p class="ac-sw">${acT('have')} <button class="ac-link" data-ac="login">${acT('in')}</button></p>`;
     const keys = `<ul class="ac-keys">${['k1', 'k2', 'k3'].map(k => `<li>${acTick}<span>${acT(k)}</span></li>`).join('')}</ul>`;
     return `${acApplyNote()}<div class="ac-dual" data-mode="${v}"><section class="ac-pane ac-pin" ${v === 'login' ? '' : 'inert'}>${fIn}</section><section class="ac-pane ac-pup" ${v === 'signup' ? '' : 'inert'}>${fUp}</section>
-      <div class="ac-blade" aria-hidden="true"><div class="ac-bin"><span class="ac-bk"><img src="/img/logo.svg?v=g1" alt="" width="28" height="28">Elite Jobs Rwanda</span><div class="ac-bt ac-bt-in"><h2>${acT('b_in')}</h2><p>${acT('b_inp')}</p></div><div class="ac-bt ac-bt-up"><h2>${acT('b_up')}</h2><p>${acT('b_upp')}</p>${keys}</div></div></div></div>`;
+      <div class="ac-blade" aria-hidden="true"><div class="ac-bin"><span class="ac-bk"><img src="/img/logo.svg?v=b1" alt="" width="28" height="28">Elite Jobs Rwanda</span><div class="ac-bt ac-bt-in"><h2>${acT('b_in')}</h2><p>${acT('b_inp')}</p></div><div class="ac-bt ac-bt-up"><h2>${acT('b_up')}</h2><p>${acT('b_upp')}</p>${keys}</div></div></div></div>`;
   }
   return `${acApplyNote()}<div class="ac-auth" data-v="${v}">${acLogo}${tabs}${f}</div>`;
 }
@@ -2299,7 +2299,7 @@ function ntShow(head, p, more, fit) {
   if (!p || $('#ejnote')) return; const L = ntT(), m = p.meta || {}, pic = urgPic(p);
   const pay = m.salMin ? L.pay + ' ' + m.salMin.toLocaleString('en-US') + ' ' + curOf(m) : '', place = (p.kind === 'card' && m.loc) || p.place || '';
   const el = document.createElement('div'); el.id = 'ejnote'; el.className = 'ej-note' + (fit ? ' fit' : ''); el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="ejn-top"><img src="/img/logo.svg?v=g1" alt="" width="20" height="20"><b>Elite Jobs</b>${fit ? `<i>· ${L.fy}</i>` : ''}<span>${L.now}</span><button type="button" class="ejn-x" data-ejn-x aria-label="${L.close}">×</button></div>
+  el.innerHTML = `<div class="ejn-top"><img src="/img/logo.svg?v=b1" alt="" width="20" height="20"><b>Elite Jobs</b>${fit ? `<i>· ${L.fy}</i>` : ''}<span>${L.now}</span><button type="button" class="ejn-x" data-ejn-x aria-label="${L.close}">×</button></div>
     <div class="ejn-body"><div><strong>${esc(head)}</strong><p>${esc(ulNice ? ulNice(p.title) : p.title)}${place ? ' · ' + esc(ulNice ? ulNice(place) : place) : ''}${pay ? ' · ' + esc(pay) : ''}</p><small>${L.ends} ${esc(leftTxt(p.expires - Date.now()))}${more > 0 ? ' · ' + esc(L.more(more)) : ''}</small></div>${pic ? `<span class="ejn-pic" style="background-image:url('${String(pic).replace(/'/g, '%27')}')"></span>` : ''}</div>
     <div class="ejn-act"><button type="button" class="btn btn-p" data-ejn-go>${more > 0 && !fit ? L.all : L.see}</button></div>`;
   document.body.append(el); requestAnimationFrame(() => el.classList.add('on')); buzz([8, 60, 8]);
@@ -3481,13 +3481,13 @@ const EJ_GLYPH = {"cup": "<path d='M5 9.5h11v4.2A5.3 5.3 0 0 1 10.7 19h-.4A5.3 5
 const ejIco = (n, c) => `<svg class="ico${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${EJ_GLYPH[n] || EJ_GLYPH.bolt}</svg>`;
 const EJ_TPL = {
   hosp:  { n: 'Hospitality', ic: '☕', g: 'cup', c: ['#FF8A3D', '#E8335A', '#FFC857'], kw: 'waiter waitress waiters server barista bartender barman barmaid chef cook kitchen restaurant hotel cafe coffee bar mucoma dishwasher steward catering food hospitality serveur serveuse cuisinier cuisine umutetsi umukarani' },
-  clean: { n: 'Cleaning', ic: '✨', g: 'sparkle', c: ['#14B8A6', '#0EA5E9', '#A7F3D0'], kw: 'cleaner cleaning housekeeper housekeeping laundry janitor sweeper maid hygiene sanitation nettoyage menage umukozi isuku' },
+  clean: { n: 'Cleaning', ic: '✨', g: 'sparkle', c: ['#14B8A6', '#0EA5E9', '#A7C3F3'], kw: 'cleaner cleaning housekeeper housekeeping laundry janitor sweeper maid hygiene sanitation nettoyage menage umukozi isuku' },
   secur: { n: 'Security', ic: '🛡️', g: 'shield', c: ['#1E3A8A', '#2563EB', '#67E8F9'], kw: 'guard security watchman askari bouncer patrol cctv surveillance gardien securite' },
   drive: { n: 'Driving & logistics', ic: '🚚', g: 'truck', c: ['#F97316', '#374151', '#FDBA74'], kw: 'driver moto motorcycle rider delivery courier logistics warehouse loader truck transport dispatch chauffeur livreur umushoferi' },
   tech:  { n: 'Technology', ic: '💻', g: 'laptop', c: ['#6D28D9', '#06B6D4', '#A78BFA'], kw: 'developer software programmer engineer it network helpdesk support data analyst designer web android devops technician computer developpeur informatique' },
-  fin:   { n: 'Finance', ic: '💰', g: 'note', c: ['#047857', '#0D9488', '#FCD34D'], kw: 'accountant accounting cashier bookkeeper finance auditor teller payroll tax budget comptable caissier umubaruramari' },
+  fin:   { n: 'Finance', ic: '💰', g: 'note', c: ['#042F78', '#0D9488', '#FCD34D'], kw: 'accountant accounting cashier bookkeeper finance auditor teller payroll tax budget comptable caissier umubaruramari' },
   sales: { n: 'Sales & marketing', ic: '📣', g: 'megaphone', c: ['#DB2777', '#F43F5E', '#FDA4AF'], kw: 'sales marketing promoter agent brand merchandiser representative advertising commercial vendeur commercial umucuruzi' },
-  health:{ n: 'Health & care', ic: '🩺', g: 'pulse', c: ['#0E7490', '#10B981', '#FECDD3'], kw: 'nurse doctor pharmacist caregiver lab laboratory clinic hospital midwife dentist medical health care infirmier umuforomo' },
+  health:{ n: 'Health & care', ic: '🩺', g: 'pulse', c: ['#0E7490', '#104EB9', '#FECDD3'], kw: 'nurse doctor pharmacist caregiver lab laboratory clinic hospital midwife dentist medical health care infirmier umuforomo' },
   build: { n: 'Construction & trades', ic: '🔧', g: 'hardhat', c: ['#CA8A04', '#475569', '#FDE047'], kw: 'mason builder plumber electrician carpenter welder mechanic painter construction foreman technician tiler carreleur macon umwubatsi' },
   edu:   { n: 'Education', ic: '🎓', g: 'cap', c: ['#0284C7', '#F59E0B', '#7DD3FC'], kw: 'teacher tutor nanny daycare trainer instructor lecturer school childcare nursery enseignant nounou umwarimu' },
   office:{ n: 'Office & admin', ic: '🗂️', g: 'folder', c: ['#4338CA', '#7C3AED', '#C4B5FD'], kw: 'receptionist secretary admin administrator assistant clerk manager supervisor hr officer coordinator customer service call center callcenter data entry reception secretaire gestionnaire' },

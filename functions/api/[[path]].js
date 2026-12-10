@@ -598,7 +598,7 @@ async function mailCode(db, env, phone, email, why) {
   const what = why === 'msignup' ? 'to open your account' : 'to set a new password';
   const ok = await sendMail(env, email, `${code} is your Elite Jobs Rwanda code`,
     `Hello,\n\nYour code ${what} on elitejobsrwanda.com is ${code}. It works for 30 minutes.\n\nIf you didn’t ask for this, ignore this email. Never share this code.\n\nElite Jobs Rwanda · BK Arena, Kigali · +250 782 091 442`,
-    `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1d1d1f"><p style="font-size:15px">Hello,</p><p style="font-size:15px">Your code ${what} on elitejobsrwanda.com:</p><p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:18px 0;color:#0A7A5A">${code}</p><p style="font-size:14px;color:#555">It works for 30 minutes. If you didn’t ask for this, ignore this email. Never share this code.</p><p style="font-size:13px;color:#888;margin-top:28px">Elite Jobs Rwanda · BK Arena, Kigali · +250 782 091 442</p></div>`);
+    `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1d1d1f"><p style="font-size:15px">Hello,</p><p style="font-size:15px">Your code ${what} on elitejobsrwanda.com:</p><p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:18px 0;color:#0A337A">${code}</p><p style="font-size:14px;color:#555">It works for 30 minutes. If you didn’t ask for this, ignore this email. Never share this code.</p><p style="font-size:13px;color:#888;margin-top:28px">Elite Jobs Rwanda · BK Arena, Kigali · +250 782 091 442</p></div>`);
   if (!ok) await db.prepare(`DELETE FROM smscodes WHERE phone=?`).bind(phone).run();
   return { sent: ok, wait: 60 };
 }

@@ -71,7 +71,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ['en', 'rw', 'fr'].map(l => `\n<link rel="alternate" hreflang="${l}" href="${site.url}${l === 'en' ? '' : '/' + l}${canonical || '/'}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${url}">`}
-<meta name="theme-color" content="#E4E4E8" data-theme-color>
+<meta name="theme-color" content="#F3F6FC" data-theme-color>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -82,7 +82,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/favicon-96.png" sizes="96x96" type="image/png">
-<link rel="icon" href="/img/logo.svg?v=g1" type="image/svg+xml">
+<link rel="icon" href="/img/logo.svg?v=b1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EliteJobs">
@@ -94,7 +94,13 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <body class="${bodyClass || ''}"><!--email_off-->${pageId === 'home' ? introMarkup() : ''}
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
-  <a class="brand" href="/"><img src="/img/logo.svg?v=g1" alt="" width="34" height="34"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a><span class="nav-title" aria-hidden="true"></span>
+  <a class="brand" href="/" aria-label="Elite Jobs Rwanda Home">
+  <img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">
+  <div class="brand-text">
+    <b>Elite Jobs</b>
+    <small>Rwanda</small>
+  </div>
+</a><span class="nav-title" aria-hidden="true"></span>
   <nav class="nav-links" aria-label="Main">
     <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
@@ -127,7 +133,13 @@ ${body}
 </nav>
 <footer class="ft"><div class="wrap ft-in">
   <div class="ft-brand">
-    <a class="brand" href="/"><img src="/img/logo.svg?v=g1" alt="" width="34" height="34" loading="lazy"><span><b>EliteJobs</b> <small>Rwanda</small><span class="sr">, home</span></span></a>
+    <a class="brand" href="/" aria-label="Elite Jobs Rwanda Home">
+  <img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">
+  <div class="brand-text">
+    <b>Elite Jobs</b>
+    <small>Rwanda</small>
+  </div>
+</a>
     <p class="ft-line">${icon('pin')}<span>${esc(site.address)}</span></p>
     <p class="ft-line">${icon('clock')}<span><span data-i18n="ft.days">${esc(site.hours.days)}</span>${esc(site.hours.time)}</span></p>
   </div>
@@ -274,7 +286,7 @@ function introMarkup() {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
     return `<i style="--x:${(Math.cos(a) * 31).toFixed(2)}vmin;--y:${(Math.sin(a) * 31).toFixed(2)}vmin;--w:${(.25 + i * .07).toFixed(2)}s">${icon(c.ic)}</i>`;
   }).join('');
-  return `<div class="in-box" aria-hidden="true"><div class="in-tiles">${tiles}</div><div class="in-coin"><img src="/img/logo.svg?v=g1" alt="" width="200" height="200"></div><div class="in-load"><b>EliteJobs <span>Rwanda</span></b><span class="in-bar"><i></i></span></div></div>`;
+  return `<div class="in-box" aria-hidden="true"><div class="in-tiles">${tiles}</div><div class="in-coin"><img src="/img/logo.svg?v=b1" alt="" width="200" height="200"></div><div class="in-load"><b>EliteJobs <span>Rwanda</span></b><span class="in-bar"><i></i></span></div></div>`;
 }
 function home() {
   const orbitJobs = jobs.slice(0, 8);
@@ -297,7 +309,7 @@ function home() {
   </div>
   <div class="orbit" aria-label="Open roles">
     <div class="ring"></div><div class="ring r2"></div><div class="glow"></div>
-    <div class="hub"><img src="/img/logo.svg?v=g1" alt="" width="200" height="200"></div>
+    <div class="hub"><img src="/img/logo.svg?v=b1" alt="" width="200" height="200"></div>
     <ul class="chips" role="list" style="list-style:none;margin:0;padding:0">${chips}</ul>
   </div>
 </div></section>
@@ -361,7 +373,7 @@ ${pathsBlock()}
       <div class="step" data-step="2"><span class="n">3</span><div><h3 data-i18n="how.3">Send your CV and start</h3><p data-i18n="how.3p">We ask for your CV, arrange an interview and connect you with the employer.</p></div></div>
     </div>
     <div class="phone" aria-hidden="true"><div class="screen">
-      <div class="top"><img src="/img/logo.svg?v=g1" alt=""><div><b>Elite Jobs Rwanda</b><small>online</small></div></div>
+      <div class="top"><img src="/img/logo.svg?v=b1" alt=""><div><b>Elite Jobs Rwanda</b><small>online</small></div></div>
       <div class="msgs">
         <div class="msg me" data-m="0">Hello Elite Jobs Rwanda, I would like to apply for the Waiter position.</div>
         <div class="msg them" data-m="1">Hello! Thanks for reaching out. Please send us your CV here or by email.</div>
@@ -387,7 +399,7 @@ function urgentBlock() {
     <div class="duo-ph ip" aria-label="All urgent jobs"><i class="ip-btn ip-act" aria-hidden="true"></i><i class="ip-btn ip-vu" aria-hidden="true"></i><i class="ip-btn ip-vd" aria-hidden="true"></i><i class="ip-btn ip-pw" aria-hidden="true"></i>
       <div class="duo-s"><div class="ip-bar"><b data-u-time>9:41</b><span class="ip-ico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div><p class="duo-h ip-title" data-i18n="u.all">All urgent jobs</p><ul data-u-list></ul><i class="ip-home" aria-hidden="true"></i></div>
       <span class="duo-hinge" aria-hidden="true"></span>
-      <div class="duo-s duo-2"><div class="ip-island" data-u-island aria-hidden="true"><span class="ip-la-l"></span><span class="ip-la-r"></span></div><div class="ip-bar"><b data-u-time>9:41</b><span class="ip-ico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div><img class="ip-logo" src="/img/logo.svg?v=g1" alt="" width="22" height="22"><p class="ip-date" data-u-date></p><p class="ip-big" data-u-time>9:41</p><div class="ip-widget"><p class="duo-h" data-i18n="u.ends">Ends in</p><p class="duo-clock" data-u-clock>—</p><p class="duo-note" data-i18n="u.note">Urgent jobs close when the employer has enough people.</p></div><i class="ip-home" aria-hidden="true"></i></div>
+      <div class="duo-s duo-2"><div class="ip-island" data-u-island aria-hidden="true"><span class="ip-la-l"></span><span class="ip-la-r"></span></div><div class="ip-bar"><b data-u-time>9:41</b><span class="ip-ico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div><img class="ip-logo" src="/img/logo.svg?v=b1" alt="" width="22" height="22"><p class="ip-date" data-u-date></p><p class="ip-big" data-u-time>9:41</p><div class="ip-widget"><p class="duo-h" data-i18n="u.ends">Ends in</p><p class="duo-clock" data-u-clock>—</p><p class="duo-note" data-i18n="u.note">Urgent jobs close when the employer has enough people.</p></div><i class="ip-home" aria-hidden="true"></i></div>
     </div>
     <div class="fold" aria-label="Urgent job">
       <div class="fold-screen"><i class="mb-cam" aria-hidden="true"></i><div class="mb-status" aria-hidden="true"><span class="mb-app"><img src="/img/logo-mark.svg" alt="" width="12" height="12">Elite Jobs</span><span class="mb-sys"><svg viewBox="0 0 16 12"><path d="M8 11.5 1 4.6a10 10 0 0 1 14 0Z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="14" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg><b data-u-time>9:41</b></span></div>
@@ -1060,7 +1072,7 @@ write('_routes.json', JSON.stringify({ version: 1, description: 'Functions run o
 // installable app
 write('manifest.webmanifest', JSON.stringify({
   name: site.name, short_name: 'EliteJobs', description: 'Jobs in Kigali, across Rwanda and abroad. Apply in minutes; a person from our team calls you back.', id: '/', start_url: '/?source=app', scope: '/',
-  display: 'standalone', background_color: '#E4E4E8', theme_color: '#E4E4E8', lang: 'en',
+  display: 'standalone', background_color: '#F3F6FC', theme_color: '#F3F6FC', lang: 'en',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -1079,7 +1091,7 @@ write('manifest.webmanifest', JSON.stringify({
 }, null, 2));
 // the service worker gets the build version, so each publish refreshes the cache
 fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`)); fs.copyFileSync(path.join(OUT, 'me.js'), path.join(OUT, `me.${VERSION}.js`));
-write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/?source=app', '/jobs/', '/abroad/', '/careers/', '/saved/', '/contact/', '/employers/', '/offline', '/icons/icon-192.png', '/img/globe.svg', ...require(path.join(ROOT, 'public/countries.js')).LIST.map(c => `/flags/${c.code.toLowerCase()}.svg`), `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=g1', '/img/logo-mark.svg'])));
+write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/?source=app', '/jobs/', '/abroad/', '/careers/', '/saved/', '/contact/', '/employers/', '/offline', '/icons/icon-192.png', '/img/globe.svg', ...require(path.join(ROOT, 'public/countries.js')).LIST.map(c => `/flags/${c.code.toLowerCase()}.svg`), `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=b1', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
 // Content security policy: only our own scripts run — each inline script and the three picture fallbacks are allowed by their exact fingerprint
 const CSP = (() => {

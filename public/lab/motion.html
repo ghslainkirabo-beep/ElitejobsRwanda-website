@@ -7,7 +7,7 @@
 <style>
 @font-face{font-family:Geist;src:url(/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Layout: one column of test cards, each = one motion + the vibration it pairs with */
-:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--mu:#6E6E73;--line:rgba(0,0,0,.08);--green:#0A7A5A;--green2:#0B8A65;--mint:#7CF0C2;--red:#C8341F;--glass:rgba(255,255,255,.62);
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--mu:#6E6E73;--line:rgba(0,0,0,.08);--green:#0A337A;--green2:#0B3A8A;--mint:#7CA7F0;--red:#C8341F;--glass:rgba(255,255,255,.62);
  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121 24%,1.149 26.6%,1.159,1.154 31.6%,1.127 35.1%,1.033 43.3%,.997 47.4%,.977 51%,.974 54.5%,.985 61.3%,1.002 69%,1.003 78.8%,1);
  --snap:cubic-bezier(.3,1.5,.5,1);--f:Geist,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1C1C1E;--ink:#F5F5F7;--mu:#98989D;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.14);color-scheme:dark}}
@@ -38,14 +38,14 @@ button{font:inherit;color:inherit}
 .sw .o{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px;color:var(--mu);transition:color .3s}
 .sw[data-on=rw] .o.rw,.sw[data-on=ab] .o.ab{color:var(--ink)}
 .sw .th{position:absolute;top:3px;left:3px;width:var(--w);height:34px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));backdrop-filter:blur(1.5px) saturate(1.9);-webkit-backdrop-filter:blur(1.5px) saturate(1.9);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.8),inset 0 -6px 10px -6px rgba(124,240,194,.4),0 2px 4px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.28);transition:transform .5s var(--spring)}
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.8),inset 0 -6px 10px -6px rgba(124,167,240,.4),0 2px 4px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.28);transition:transform .5s var(--spring)}
 .sw[data-on=ab] .th{transform:translateX(var(--w))}
 .sw.press .th{transform:scale(1.12,1.2)}.sw.press[data-on=ab] .th{transform:translateX(var(--w)) scale(1.12,1.2)}
 .flag{width:16px;height:16px;border-radius:50%;flex:none;background:linear-gradient(#20603D 0 0) bottom/100% 33% no-repeat,linear-gradient(#FAD201 0 0) center/100% 34% no-repeat,#00A1DE}
 .globe{width:16px;height:16px;flex:none}
 
 /* 2 press */
-.btn{height:50px;padding:0 26px;border-radius:99px;border:0;background:var(--green);color:#fff;font-weight:650;font-size:16px;cursor:pointer;transition:transform .5s var(--spring),background .2s;box-shadow:0 10px 24px -12px rgba(10,122,90,.8)}
+.btn{height:50px;padding:0 26px;border-radius:99px;border:0;background:var(--green);color:#fff;font-weight:650;font-size:16px;cursor:pointer;transition:transform .5s var(--spring),background .2s;box-shadow:0 10px 24px -12px rgba(10,51,122,.8)}
 .btn:active,.btn.down{transform:scale(.95);transition:transform .12s ease-out}
 .card-j{width:min(320px,100%);background:var(--card);border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 20px -12px rgba(0,0,0,.25);cursor:pointer;transition:transform .5s var(--spring)}
 .card-j:active{transform:scale(.97);transition:transform .12s ease-out}
@@ -62,7 +62,7 @@ button{font:inherit;color:inherit}
 .apply.busy .ring{opacity:1;animation:spin .8s linear infinite}
 .apply .ring circle{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:44 100}
 @keyframes spin{to{transform:rotate(360deg)}}
-.apply.ok{width:240px;background:#0B8A65}.apply.ok .tick{opacity:1;left:22px;margin-left:0}
+.apply.ok{width:240px;background:#0B3A8A}.apply.ok .tick{opacity:1;left:22px;margin-left:0}
 .apply .tick path{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
 .apply.ok .tick path{animation:draw .45s .1s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
