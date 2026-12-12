@@ -772,7 +772,7 @@ function urgSheetOpen() {
   $('[data-us-date]', el).textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const u = urgPic(URG[urgIdx]); $('[data-us-wall]', el).style.backgroundImage = u ? `url("${u.replace(/"/g, '%22')}")` : '';
   $('[data-us-list]', el).innerHTML = URG.map((p, k) => `<li style="--i:${Math.min(k, 12)}"${p.full ? ' class="u-full"' : ''}><button type="button" class="us-n" data-us-pick="${k}"${k === urgIdx ? ' aria-current="true"' : ''}>${p.full ? `<b class="u-fullchip">${esc(t('u.full'))}</b>` : ''}
-    <span class="us-app"><img src="/img/logo.svg?v=b1" alt="" width="38" height="38"></span>
+    <span class="us-app"><img src="/img/logo.svg?v=b2" alt="" width="38" height="38"></span>
     <span class="us-t"><span class="us-top"><b>Elite Jobs</b><em>${esc(leftTxt(p.expires - Date.now()))} left</em></span>
       <strong>${esc(p.title)}</strong><small>${esc([p.role, p.place || (p.meta && p.meta.loc)].filter(Boolean).join(' · ') || 'Urgent job')} · Tap to see the job</small></span>
     <span class="us-th">${urgNb(p)}</span></button></li>`).join('');
@@ -1502,7 +1502,7 @@ const acFormIn = (err) => `<form data-acf="login" novalidate>${acTel(AC.phone ||
 const acFormUp = (err) => `<form data-acf="signup" novalidate>${acIn('name', acT('name'), 'text', `autocomplete="name" maxlength="60" required value="${esc(AC.name || '')}"`)}${acTel(AC.phone)}<div class="ac-pwbox">${acIn('email', acT(acMailReq() ? 'email_r' : 'email_o'), 'email', `autocomplete="email" inputmode="email" maxlength="120" value="${esc(AC.email || '')}"`)}<small class="ac-hint">${acT(acMailReq() ? 'email_rh' : 'email_h')}</small></div>${acPw(acT('pw_s'), 1)}${acKeepMe()}${err ? acErr() : ''}${acGo('signup', acT('go_up'))}</form>`;
 const acMailReq = () => false;   // no hindrances: email is optional, the account opens at once
 const meHome = (tab = '') => (lang === 'en' ? '' : '/' + lang) + '/me/' + (tab ? '#' + tab : '');
-const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=b1" alt="" width="56" height="56">';
+const acLogo = '<img class="ac-logo" src="/img/logo.svg?v=b2" alt="" width="56" height="56">';
 const acApplyNote = () => /[?&]apply=1/.test(location.search) && (AC.v === 'login' || AC.v === 'signup') ? `<p class="ac-apply-note" data-ac-apply-note role="status">${({ en: 'Sign in or create your free account to apply. What you typed is kept.', rw: 'Injira cyangwa ufungure konti yawe y’ubuntu kugira ngo usabe. Ibyo wanditse birabitswe.', fr: 'Connectez-vous ou créez votre compte gratuit pour postuler. Ce que vous avez saisi est gardé.' })[lang]}</p>` : '';
 // every application needs an account: a signed-out Apply goes to sign in first, and comes back to the same application afterwards
 const signedIn = () => /(?:^|;\s*)ejin=1/.test(document.cookie);
@@ -1524,7 +1524,7 @@ function acAuth() {
     const fUp = `<h1>${acT('h_up')}</h1><p class="muted">${acT('p_up')}</p>${gb}${acFormUp(v === 'signup')}<p class="ac-sw">${acT('have')} <button class="ac-link" data-ac="login">${acT('in')}</button></p>`;
     const keys = `<ul class="ac-keys">${['k1', 'k2', 'k3'].map(k => `<li>${acTick}<span>${acT(k)}</span></li>`).join('')}</ul>`;
     return `${acApplyNote()}<div class="ac-dual" data-mode="${v}"><section class="ac-pane ac-pin" ${v === 'login' ? '' : 'inert'}>${fIn}</section><section class="ac-pane ac-pup" ${v === 'signup' ? '' : 'inert'}>${fUp}</section>
-      <div class="ac-blade" aria-hidden="true"><div class="ac-bin"><span class="ac-bk"><img src="/img/logo.svg?v=b1" alt="" width="28" height="28">Elite Jobs Rwanda</span><div class="ac-bt ac-bt-in"><h2>${acT('b_in')}</h2><p>${acT('b_inp')}</p></div><div class="ac-bt ac-bt-up"><h2>${acT('b_up')}</h2><p>${acT('b_upp')}</p>${keys}</div></div></div></div>`;
+      <div class="ac-blade" aria-hidden="true"><div class="ac-bin"><span class="ac-bk"><img src="/img/logo.svg?v=b2" alt="" width="28" height="28">Elite Jobs Rwanda</span><div class="ac-bt ac-bt-in"><h2>${acT('b_in')}</h2><p>${acT('b_inp')}</p></div><div class="ac-bt ac-bt-up"><h2>${acT('b_up')}</h2><p>${acT('b_upp')}</p>${keys}</div></div></div></div>`;
   }
   return `${acApplyNote()}<div class="ac-auth" data-v="${v}">${acLogo}${tabs}${f}</div>`;
 }
@@ -2299,7 +2299,7 @@ function ntShow(head, p, more, fit) {
   if (!p || $('#ejnote')) return; const L = ntT(), m = p.meta || {}, pic = urgPic(p);
   const pay = m.salMin ? L.pay + ' ' + m.salMin.toLocaleString('en-US') + ' ' + curOf(m) : '', place = (p.kind === 'card' && m.loc) || p.place || '';
   const el = document.createElement('div'); el.id = 'ejnote'; el.className = 'ej-note' + (fit ? ' fit' : ''); el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="ejn-top"><img src="/img/logo.svg?v=b1" alt="" width="20" height="20"><b>Elite Jobs</b>${fit ? `<i>· ${L.fy}</i>` : ''}<span>${L.now}</span><button type="button" class="ejn-x" data-ejn-x aria-label="${L.close}">×</button></div>
+  el.innerHTML = `<div class="ejn-top"><img src="/img/logo.svg?v=b2" alt="" width="20" height="20"><b>Elite Jobs</b>${fit ? `<i>· ${L.fy}</i>` : ''}<span>${L.now}</span><button type="button" class="ejn-x" data-ejn-x aria-label="${L.close}">×</button></div>
     <div class="ejn-body"><div><strong>${esc(head)}</strong><p>${esc(ulNice ? ulNice(p.title) : p.title)}${place ? ' · ' + esc(ulNice ? ulNice(place) : place) : ''}${pay ? ' · ' + esc(pay) : ''}</p><small>${L.ends} ${esc(leftTxt(p.expires - Date.now()))}${more > 0 ? ' · ' + esc(L.more(more)) : ''}</small></div>${pic ? `<span class="ejn-pic" style="background-image:url('${String(pic).replace(/'/g, '%27')}')"></span>` : ''}</div>
     <div class="ejn-act"><button type="button" class="btn btn-p" data-ejn-go>${more > 0 && !fit ? L.all : L.see}</button></div>`;
   document.body.append(el); requestAnimationFrame(() => el.classList.add('on')); buzz([8, 60, 8]);
@@ -3625,3 +3625,50 @@ window.EJ = { get lang() { return lang }, $, $$, esc, buzz, store, acApi, acCach
 })();
 // the Message us tab slides away while the page scrolls, and comes back when you stop (phones; see site.css)
 (() => { let t = 0; addEventListener('scroll', () => { const h = document.documentElement; if (!h.classList.contains('ej-scrolling')) h.classList.add('ej-scrolling'); clearTimeout(t); t = setTimeout(() => h.classList.remove('ej-scrolling'), 650) }, { passive: true }) })();
+
+/* brand: rotating slogan, contact icons, hero video */
+(()=>{
+const svg=(bg,d)=>`<svg class="ej-ic" aria-hidden="true" viewBox="0 0 24 24" style="background:${bg}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const phone='<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>';
+const ICONS=[
+ ['a[href*="wa.me"],a[href*="whatsapp.com/channel"]',svg('#25D366','<path d="M3 21l1.650-4.950a9 9 0 1 1 3.300 3.300z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2.500-1-1 1c-1-.500-2-1.500-2.500-2.500l1-1-1-2.500z"/>')],
+ ['a[href^="mailto:"]',svg('#EA4335','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')],
+ ['a[href^="tel:"]',svg('#2563EB',phone)],
+ ['a[href*="instagram.com"]',svg('linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.010"/>')],
+ ['a[href*="tiktok.com"]',svg('#010101','<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.500 3 2.500 4.500 5 5"/>')],
+ ['a[href*="google.com/maps"]',svg('#D93025','<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/>')]
+];
+const lines=[['Rwanda',''],['Empowering Careers',''],['Elevating Companies','blue']];
+let n=0;
+function paint(){
+ ICONS.forEach(([q,icon])=>document.querySelectorAll(q).forEach(a=>{
+  if(a.dataset.ej||a.matches('.btn,.brand'))return;a.dataset.ej=1;
+  const old=a.querySelector('svg');
+  if(old)old.outerHTML=icon;else a.insertAdjacentHTML('afterbegin',icon);
+ }));
+}
+function video(){
+ const hero=document.querySelector('.hero');
+ if(!hero||matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
+ const v=document.createElement('video');
+ Object.assign(v,{className:'ej-video',muted:true,loop:true,autoplay:true,playsInline:true,src:'/video/kigali.mp4'});
+ v.setAttribute('aria-hidden','true');
+ v.onloadeddata=()=>{
+  hero.classList.add('has-video');
+  const b=document.createElement('button');b.type='button';b.className='ej-pause';b.textContent='Pause video';
+  b.onclick=()=>{if(v.paused){v.play();b.textContent='Pause video'}else{v.pause();b.textContent='Play video'}};
+  hero.append(b);
+ };
+ v.onerror=()=>v.remove();
+ hero.prepend(v);
+}
+function start(){
+ paint();video();
+ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+ setInterval(()=>{
+  const els=document.querySelectorAll('.ej-r');els.forEach(e=>e.classList.add('out'));
+  setTimeout(()=>{n=(n+1)%lines.length;els.forEach(e=>{e.textContent=lines[n][0];e.className='ej-r '+lines[n][1];});},500);
+ },3200);
+}
+document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
+})();
