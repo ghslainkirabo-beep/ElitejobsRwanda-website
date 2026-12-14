@@ -71,7 +71,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex">' : ['en', 'rw', 'fr'].map(l => `\n<link rel="alternate" hreflang="${l}" href="${site.url}${l === 'en' ? '' : '/' + l}${canonical || '/'}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${url}">`}
-<meta name="theme-color" content="#F3F6FC" data-theme-color>
+<meta name="theme-color" content="#F3F6FC" data-theme-color>${fs.existsSync(path.join(ROOT,"public/video/kigali.mp4"))?'<meta name="ej-video" content="1">':''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -288,31 +288,64 @@ function introMarkup() {
   }).join('');
   return `<div class="in-box" aria-hidden="true"><div class="in-tiles">${tiles}</div><div class="in-coin"><img src="/img/logo.svg?v=b2" alt="" width="200" height="200"></div><div class="in-load"><b>EliteJobs <span>Rwanda</span></b><span class="in-bar"><i></i></span></div></div>`;
 }
+// hero pictures live in public/img/hero/ (made by tools/make-hero-images.py): <name>-<width>.avif|webp|jpg. A missing picture falls back to the plain navy hero.
+function heroPic(name, widths, w, h, attrs, sizes) {
+  const dir = path.join(ROOT, 'public/img/hero'), has = (n, e) => fs.existsSync(path.join(dir, name + '-' + n + '.' + e));
+  const fmts = ['avif', 'webp', 'jpg'].filter(e => widths.every(n => has(n, e)));
+  if (!fmts.length) return '';
+  const set = e => widths.map(n => '/img/hero/' + name + '-' + n + '.' + e + ' ' + n + 'w').join(', '), last = fmts[fmts.length - 1];
+  const src = fmts.slice(0, -1).map(e => '<source type="image/' + e + '" srcset="' + set(e) + '" sizes="' + sizes + '">').join('');
+  return '<picture>' + src + '<img src="/img/hero/' + name + '-' + widths[widths.length - 1] + '.' + last + '" srcset="' + set(last) + '" sizes="' + sizes + '" alt="" width="' + w + '" height="' + h + '" decoding="async" ' + attrs + '></picture>';
+}
+function heroMedia(name) {
+  const p = heroPic(name, [640, 1200], 1200, 900, name === 'job-seekers' ? 'fetchpriority="high"' : 'loading="lazy"', '(max-width:900px) 92vw, 46vw');
+  return p ? '<div class="ej-media">' + p + '</div>' : '<div class="ej-media empty" aria-hidden="true"></div>';
+}
+function heroBg() { const p = heroPic('bk-arena', [640, 1115], 1115, 627, 'fetchpriority="high"', '100vw'); return p ? '<div class="ej-bgimg" aria-hidden="true">' + p + '</div>' : ''; }
 function home() {
   const orbitJobs = jobs.slice(0, 8);
   const chips = orbitJobs.map((j, i) => `<li class="chip" style="--a:${Math.round(i * 360 / orbitJobs.length)}deg;--d:${i % 2 ? '33cqw' : '47cqw'}"><a href="/jobs/${j.id}/"><i></i>${esc(j.title)}</a></li>`).join('');
   const counts = Object.keys(site.categories).filter(k => jobs.some(j => j.category === k)).length;
   const body = `
-<section class="hero"><div class="wrap hero-grid">
-  <div>
-    <h1 class="display" data-i18n="hero.h">Find your next job in Kigali.</h1>
-    <p class="lead" data-i18n="hero.p">We place people in hotels, restaurants, offices and transport companies across Kigali. Pick a role, leave your name and number, and we take it from there.</p>
-    <div class="cta-row">
-      <a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a>
-      <button class="btn btn-g" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button>
+<section class="hero ej-hero${heroBg() ? ' has-bgimg' : ''}" data-eh data-eh-i="0" aria-label="Elite Jobs Rwanda">
+  ${heroBg()}
+  <div class="wrap ej-wrap">
+    <div class="ej-tabs" role="tablist" aria-label="Who are you?">
+      <button class="ej-tab" role="tab" id="eh-t0" type="button" aria-selected="true" aria-controls="eh-p0" data-eh-tab="0" data-i18n="hero.seek">Job seekers</button>
+      <button class="ej-tab" role="tab" id="eh-t1" type="button" aria-selected="false" aria-controls="eh-p1" tabindex="-1" data-eh-tab="1" data-i18n="nav.employers">For employers</button>
     </div>
-    <div class="facts">
-      <span class="fact"><b data-count="${jobs.length}">${jobs.length}</b><span data-i18n="facts.roles">open roles</span></span>
-      <span class="fact"><b data-count="${counts}">${counts}</b><span data-i18n="facts.areas">job areas</span></span>
-      <span class="fact"><b>Kigali</b><span data-i18n="facts.where">and across Rwanda</span></span>
+    <div class="ej-stage" data-eh-stage aria-live="off">
+      <div class="ej-slide on" role="tabpanel" id="eh-p0" aria-labelledby="eh-t0">
+        <div class="ej-copy">
+          <h1 class="display" data-i18n="hero.h">Find your next job in Kigali.</h1>
+          <p class="lead" data-i18n="hero.p">We place people in hotels, restaurants, offices and transport companies across Kigali. Pick a role, leave your name and number, and we take it from there.</p>
+          <div class="cta-row">
+            <a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a>
+            <button class="btn btn-g" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button>
+          </div>
+        </div>
+        ${heroMedia('job-seekers')}
+      </div>
+      <div class="ej-slide rev" role="tabpanel" id="eh-p1" aria-labelledby="eh-t1" inert>
+        ${heroMedia('employers')}
+        <div class="ej-copy">
+          <h2 class="display" data-i18n="emp.h">Need staff? Tell us who you're looking for.</h2>
+          <ul class="ej-list">
+            <li>${I.check}<span data-i18n="emp.1">Bar, restaurant, hotel, office, sales and driving staff</span></li>
+            <li>${I.check}<span data-i18n="emp.2">We find candidates, check them and send you a shortlist</span></li>
+            <li>${I.check}<span data-i18n="emp.3">One person or a whole team, in Kigali and across Rwanda</span></li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-p" href="/employers/#b-h" data-i18n="emp.build">Build a staff request</a>
+            <button class="btn btn-wa" type="button" data-wa-text="${esc('Hello Elite Jobs Rwanda, our business needs staff. Role(s): ___ . How many: ___ . Start date: ___ .')}">${I.wa}<span data-i18n="emp.wa">Request staff on WhatsApp</span></button>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="ej-ctl"><button class="ej-arr" type="button" data-eh-step="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span class="sr" data-i18n="ctl.prev">Previous</span></button><button class="ej-arr ej-pp" type="button" data-eh-play aria-pressed="true"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="sr l-pause" data-i18n="ctl.pause">Pause</span><span class="sr l-play" data-i18n="ctl.play">Play</span></button><button class="ej-arr" type="button" data-eh-step="1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span class="sr" data-i18n="ctl.next">Next</span></button></div>
+    <ul class="ej-stats" role="list" aria-label="Elite Jobs Rwanda in numbers"><li class="ej-stat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4z"/><path d="M9 8V6h6v2M4 13h16"/></svg><div><b data-ej-n="487">487</b><span data-i18n="st.jobs">Jobs posted</span></div></li><li class="ej-stat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3"/></svg><div><b data-ej-n="19">19</b><span data-i18n="st.cos">Hiring companies</span></div></li><li class="ej-stat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6"/><circle cx="17" cy="9" r="2.400"/><path d="M16 14.200c3 .2 5 2.200 5 5.200"/></svg><div><b data-ej-n="17102">17,102</b><span data-i18n="st.seekers">Job seekers</span></div></li><li class="ej-stat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="m8.200 12.300 2.700 2.700 5-5.300"/></svg><div><b data-ej-n="1200">1,200</b><span data-i18n="st.hired">People hired</span></div></li></ul>
   </div>
-  <div class="orbit" aria-label="Open roles">
-    <div class="ring"></div><div class="ring r2"></div><div class="glow"></div>
-    <div class="hub"><img src="/img/logo.svg?v=b2" alt="" width="200" height="200"></div>
-    <ul class="chips" role="list" style="list-style:none;margin:0;padding:0">${chips}</ul>
-  </div>
-</div></section>
+</section>
 
 ${urgentBlock()}
 
@@ -821,7 +854,7 @@ function privacyPage() {
 <h2>What we collect</h2>
 <p><b>When you apply on this website</b>, we receive what you type and upload in the application: your name, phone and WhatsApp numbers, email, gender, date of birth, national ID number, where you live and where you want to work, the shifts and days you can work, the salary you expect, your education and work experience, three photos of you, and, if you add them, your CV and a certificate. Short applications for urgent jobs ask for less: your name, phone, where you live, your experience, when you can start, photos and, for some jobs, a CV.</p>
 <p><b>When you leave your number, message us on WhatsApp, call or email</b>, we receive what you choose to send.</p>
-<p><b>Your photos</b> are checked for the camera details saved inside the file (for example the camera model and the date taken), to help us spot edited or generated pictures. A person always makes the final decision.</p>
+<p><b>Your photos</b> are checked for the camera details saved inside the file (for example the camera model and the date taken), and noted for the person who reviews your application. An edited, filtered, resized or compressed photo is not refused for that reason. A person always makes the final decision, and uploading a photo does not verify your identity.</p>
 <p><b>On your device</b>, this site remembers a few things only in your own browser: the jobs you saved, the jobs you already applied for, your language, light or dark look, the ticks on a job's "Before you apply" list, and the details you typed in an application, so your next application is filled in for you. These stay on your device and are not sent to us; clearing your browser's data for this site removes them.</p>
 <p><b>If you make an account</b>, we keep your name, your phone number, your password (stored scrambled, so nobody, not even our staff, can read it), the details you add to your profile and the CV you make or upload. To prove the phone is yours, our office sends you a code by SMS; the website forgets the code once it is used. Your account shows how far your applications have gone; the website only receives the step (for example "interview"), never notes about you.</p>
 <p><b>Cookies.</b> When you sign in, the website sets one cookie that keeps you signed in. It is needed for the account to work and is removed when you sign out. This website does not use advertising trackers or advertising cookies. We count visits with Cloudflare Web Analytics, which does not use cookies and does not follow you to other sites.</p>
@@ -849,7 +882,7 @@ function termsPage() {
 <p>${esc(site.name)} is a recruitment agency in Kigali, Rwanda. We find work for job seekers and find staff for employers. Our office is at BK Arena, Kigali. You can reach us at <a href="mailto:${site.email}">${site.email}</a> or ${esc(site.phones[0].display)}.</p>
 <h2>Looking for work</h2>
 <ul>
-<li>Give true details. Your name, phone number, experience and documents must be your own and correct. Photos must be real photos of you, not edited or made by a computer.</li>
+<li>Give true details. Your name, phone number, experience and documents must be your own and correct. Photos must be clear photos of you, not of another person, not an ID card or document and not a screenshot.</li>
 <li>We check what you send. If details are false, we can stop the application and close the account.</li>
 <li>Applying does not promise you a job. We call the people who fit, arrange interviews, and the employer makes the final choice.</li>
 <li>We may limit how many applications one person can send, so every application gets real attention. If you reach the limit, the website tells you, and our office explains what you can do.</li>

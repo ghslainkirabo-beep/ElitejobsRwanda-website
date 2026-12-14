@@ -1,0 +1,27 @@
+ELITE JOBS RWANDA - HOW TO APPLY THESE CHANGES
+
+1. Close the dev server (Ctrl+C) and keep a backup copy of your project folder.
+2. Extract this zip INTO your project folder (ElitejobsRwanda-website). Choose "Replace" when asked.
+   It replaces only these files and adds the new ones:
+     build.js, public/app.js, public/site.css
+     public/img/hero/ (18 optimised pictures)
+     media/hero-originals/ (your 3 original photos, kept safe)
+     tools/make-hero-images.py, tools/i18n-report.mjs
+     docs/i18n-report.txt, docs/image-credits.txt
+3. Delete the 3 raw photos that are still in public/img/hero (they are not needed there and would be published):
+     del public\img\hero\bk-arena.png
+     del public\img\hero\employers.jpg
+     del public\img\hero\job-seekers.jpg
+4. Build and run:
+     node build.js
+     npx wrangler pages dev dist --d1=DB
+5. Check it in the browser: http://127.0.0.1:8788  (light mode, dark mode with the moon button, phone size with F12).
+6. If you are happy:
+     git status
+     git add build.js public docs tools media
+     git commit -m "feat: navy header, two-slide hero with BK Arena photo, stats, photo upload rules"
+     git push
+   (Run "git status" first and check only these paths are listed.)
+
+NOTE ABOUT public/site.css: the copy on your disk was missing about 3,100 lines (Careers, Guides, scroll scenes, icons)
+compared with the committed version. The file in this zip is complete, so the Careers and Guides pages are styled again.
