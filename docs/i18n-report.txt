@@ -1,0 +1,10 @@
+Keys used in built pages: 270
+
+[rw] 267/270 keys translated (98.9%)
+  MISSING: cx.hh, cx.hp, cx.all
+
+[fr] 267/270 keys translated (98.9%)
+  MISSING: cx.hh, cx.hp, cx.all
+
+Languages with a dictionary: rw, fr (English is the page text itself; Kiswahili has no dictionary)
+Not covered by this report: text built in JavaScript outside T (forms, errors, job content from the database) and machine-translated strings still need a native-speaker review.

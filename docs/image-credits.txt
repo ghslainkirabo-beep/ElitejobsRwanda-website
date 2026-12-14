@@ -1,0 +1,6 @@
+HERO PICTURES (public/img/hero/) - fill in before going live
+bk-arena-*     BK Arena at night. Supplied by the site owner. Photographer, source and licence: NOT RECORDED.
+               The supplied file was a screenshot from a Google image search (it had a Google Lens badge in one corner); that corner was cropped out.
+job-seekers-*  Supplied by the site owner as Job_seekers.jpg (a woman working at a laptop). Photographer, source and licence: NOT RECORDED.
+employers-*    Supplied by the site owner as EMPLOYERS.jpg (three people at an interview table). Photographer, source and licence: NOT RECORDED.
+Confirm you have the right to use each picture commercially on this website. If not, replace it with a licensed photo and rebuild with tools/make-hero-images.py.
