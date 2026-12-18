@@ -29,7 +29,7 @@ export async function startServer({ port = 8788, vars = {} } = {}) {
   }
   browser = browser || await chromium.launch();
   return {
-    url: base, log: () => log,
+    url: base, dir, log: () => log,
     async stop() { await browser?.close(); browser = null; try { process.kill(-child.pid, 'SIGTERM') } catch (e) {} await new Promise(r => setTimeout(r, 500)); try { process.kill(-child.pid, 'SIGKILL') } catch (e) {} try { rmSync(dir, { recursive: true, force: true }) } catch (e) {} }
   };
 }

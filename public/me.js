@@ -308,10 +308,11 @@ ME.draw.today = D => {
 };
 // ---------------- For me ----------------
 ME.draw['for-me'] = D => {
-  const all = ME.ready ? meJobs(D) : [], w = ME.where;
+  const all0 = ME.ready ? meJobs(D) : [], w = ME.where, all = all0 === null && w === 'saved' ? [] : all0;
+  const saved = new Set(EJ.getSaved()), U = EJ.urgent || { rw: [], abroad: [] };   // saved vacancies are listed whether or not they fit the profile
+  const savedV = [['urgent', U.rw], ['abroad', U.abroad]].flatMap(([kind, l]) => (l || []).filter(p => saved.has('v:' + p.id)).map(p => ({ kind, id: p.id, title: p.title, place: kind === 'abroad' ? [(p.meta && p.meta.loc) || p.place, EJ.ctryName(p.country)].filter(Boolean).join(', ') : (p.meta && p.meta.loc) || p.place || 'Kigali', created: p.created || 0, why: [], check: [] })));
   if (all === null) return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1>${w === 'abroad' ? meAsk() : ''}${meEmptyWork()}`;
-  const saved = new Set(EJ.getSaved());
-  const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.has(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [] })) : all;
+  const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.has(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [] })).concat(savedV) : all;
   list.sort((a, b) => (b.created || 0) - (a.created || 0));
   const chip = (k, l) => `<button type="button" class="me-filter" data-me-where="${k}" aria-pressed="${w === k}">${esc(meT(l))}</button>`;
   return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1><p class="me-muted me-lead">${esc(meT('fm_p'))}</p>

@@ -11,6 +11,10 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = __dirname, OUT = path.join(ROOT, 'dist');
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site.json'), 'utf8'));
+// Seasonal branding (Christmas): a removable layer over the standard logo. Switch it off with "on": false in data/site.json, or it ends by itself on the "to" date.
+const SEASON = site.season && site.season.on ? site.season : null, TODAYISO = new Date().toISOString().slice(0, 10);
+const SEASON_ATTR = SEASON ? ` data-season-name="${SEASON.name}" data-season-from="${SEASON.from}" data-season-to="${SEASON.to}"${TODAYISO >= SEASON.from && TODAYISO <= SEASON.to ? ` data-season="${SEASON.name}"` : ''}` : '';
+const XM_DECO = '<i class="xm xm-hat"></i><svg class="xm xm-snow" viewBox="0 0 100 100" aria-hidden="true"><path d="M55,2 A49,49 0 0 1 92,21" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M57,6.5 A45,45 0 0 1 89,24" fill="none" stroke="#bcd3ea" stroke-width="1.4"/><path d="M63,4 q0,7 3,8 q3,-1 3,-8z M75,8 q0,8 3,9 q3,-1 3,-8z M86,15 q0,6 2.5,7 q2.5,-1 2.5,-7z" fill="#fff"/></svg><i class="xm xm-holly"></i>';
 const jobs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jobs.json'), 'utf8')).filter(j => j.open !== false);
 const TODAY = new Date().toISOString().slice(0, 10);
 const careers = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/careers.json'), 'utf8'));
@@ -64,7 +68,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
   const url = site.url + (canonical || '/');
   const og = image || site.url + '/img/og.png';
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${SEASON_ATTR}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -95,7 +99,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
   <a class="brand ej" href="/" aria-label="Elite Jobs Rwanda Home">
-  <img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">
+  <i class="xm-wrap xm-for-brand-mark"><img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">${XM_DECO}</i>
   <div class="brand-text">
     <b><i>Elite</i> <em>Jobs</em></b>
     <small class="ej-r">Rwanda</small>
@@ -531,8 +535,8 @@ function fieldCard(c, i, h = 3) {
 }
 function jobsPage() {
   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
-  const body = `<section class="sec kc-sec" style="padding-top:92px" aria-labelledby="jh"><div class="wrap">
-  <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
+  const body = `<section class="jb-hero" aria-labelledby="jb-h"><div class="wrap"><p class="jb-eye" data-i18n="jb.eye">Jobs in Rwanda</p><h1 id="jb-h" data-i18n="jb.h">Open jobs available in Rwanda</h1><p class="jb-lead" data-i18n="jb.p">Vacancies posted by our Kigali team, each with the time left. Not seeing yours? Tell us what you do and we will call when one fits.</p><div class="jb-cta"><a class="btn btn-p" href="#vacancies" data-i18n="jb.see">See every job</a><button class="btn btn-g" type="button" data-inq="" data-i18n="jb.tell">Tell me when one fits</button></div><p class="jb-links"><a href="/abroad/" data-i18n="jb.abroad">Jobs abroad</a> · <a href="/guides/" data-i18n="jb.safe">Is this offer real?</a></p></div></section><section class="sec jb-board" id="vacancies" aria-labelledby="jb-vh"><div class="wrap"><h2 id="jb-vh" class="sr" data-i18n="jb.vh">Open vacancies</h2><div data-jb></div></div></section><section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
+  <div class="sec-head kc-head"><h2 id="jh" class="h2" data-i18n="jb.roles">Roles we recruit for</h2><p class="muted jb-note" data-i18n="jb.rp">These are the kinds of work we recruit for, not open vacancies. Tell us what you do and we will call when one opens.</p><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>.</p></div>
   <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
   <div class="kc-grid" data-kc-grid>${careers.map((c, i) => fieldCard(c, i, 2)).join('')}</div>
   <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px">${I.msg}<span data-i18n="cta.msg">Message us</span></button></div>
@@ -572,8 +576,7 @@ function jobOg(j) {
   return slug && fs.existsSync(path.join(ROOT, 'public/og/field', slug + '.jpg')) ? `${site.url}/og/field/${slug}.jpg` : `${site.url}/img/og.png`;
 }
 function jobPage(j) {
-  const posted = j.posted || '2026-11-08';
-  const until = j.validThrough || new Date(Date.parse(posted) + 60 * 864e5).toISOString().slice(0, 10);
+  const posted = j.posted, until = j.validThrough;
   const others = jobs.filter(o => o.id !== j.id && o.category === j.category).slice(0, 3);
   // the full job: same guide the website's job view uses, built into the page so Google can read it too
   const gField = (careers.find(c => (c.jobs || []).includes(j.id)) || {}).name || 'Other';
@@ -589,7 +592,7 @@ function jobPage(j) {
     ${gList(G.tips)}<h3 class="jg-h">What to wear</h3><p>${esc(G.wear)}</p>
     <h2>How to apply</h2><ol class="jv-time steps">${['Read this page so you know the job well', 'Press Apply now and fill in the form — it takes a few minutes', 'We call you to talk about the job', 'Come for your interview at our office, BK Arena', 'If it is a fit, we introduce you to the employer'].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
     <h3 class="jg-h">What we will ask when we call you</h3>${gList(G.callAsks)}`;
-  const ld = {
+  const ld = !(posted && until >= new Date().toISOString().slice(0, 10)) ? null : {
     '@context': 'https://schema.org', '@type': 'JobPosting', title: j.title,
     description: `<p>${esc(j.description)}</p><ul>${j.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul><h3>Responsibilities</h3><ul>${G.responsibilities.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`,
     responsibilities: G.responsibilities.join('; '), skills: G.skills.join(', '), qualifications: G.qualifications,
@@ -599,7 +602,7 @@ function jobPage(j) {
     identifier: { '@type': 'PropertyValue', name: site.name, value: j.id }
   };
   if (j.employmentType) ld.employmentType = j.employmentType;
-  ld.directApply = true;
+  if (ld) ld.directApply = true;
   const body = `<div class="wrap jhero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><span aria-hidden="true">/</span><span>${esc(j.title)}</span></nav>
   <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}"${fpd(j.image)} sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
@@ -619,7 +622,7 @@ function jobPage(j) {
   </div>
   <aside class="apply-card" aria-label="Apply">
     <h2 class="h3" style="margin:0 0 4px" data-i18n="job.apply">Apply for this job</h2>
-    <p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>
+    ${posted && until ? `<p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>` : ''}
     ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</p>` : ''}
     <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Apply in 4 short chapters. We call you back — no WhatsApp needed.</p>
     <button class="btn btn-p" type="button" data-inq="${esc(j.title)}" data-direct>${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
@@ -728,6 +731,7 @@ function savedPage() {
   <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved</h1><p class="muted" data-i18n="saved.p">Jobs, fields and kinds of work you saved on this device. Apply when you're ready.</p></div>
   <div class="sv-block" data-sv-fields hidden><h2 class="sv-h" data-i18n="saved.f">Fields</h2><div class="kc-grid sv-kc">${careers.map((c, i) => fieldCard(c, i, 3).replace('<a class="kc"', `<a class="kc" data-sv-f="${c.slug}" hidden`)).join('')}</div></div>
   <div class="sv-block" data-sv-pos hidden><h2 class="sv-h" data-i18n="saved.k">Kinds of work</h2><div class="kf-grid" data-sv-poslist></div></div>
+  <div class="sv-block" data-sv-vac hidden><h2 class="sv-h" data-i18n="saved.v">Vacancies</h2><div class="jb-grid" data-sv-vaclist></div></div>
   <div class="sv-block" data-sv-jobs hidden><h2 class="sv-h" data-i18n="saved.j">Jobs</h2><div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div></div>
   <div class="empty sv-empty" data-saved-empty><span class="sv-ic" aria-hidden="true">${I.heart}</span><p data-i18n="saved.none">Nothing saved yet. Tap the heart on a job, a field or a kind of work to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
 </div></section><script type="application/json" id="sv-fields">${JSON.stringify(F).replace(/</g, '\\u003c')}</script>`;
