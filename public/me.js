@@ -220,6 +220,7 @@ const ME = {
     const g = e.target.closest('[data-tab-go]'); if (g) { e.preventDefault(); return ME.show(g.dataset.tabGo) }
     if (e.target.closest('[data-me-avatar]')) return ME.menu();
     if (e.target.closest('[data-me-signout]')) return ME.signout();
+    const b = e.target.closest('[data-save]'); if (b && b.closest('[data-me-job]')) return EJ.toggleSave(b);
     if (!e.target.closest('[data-me-menu]')) ME.menu(false);
   }
 };

@@ -1084,6 +1084,7 @@ function translate(html, L, u) {
   const T = T18[L], abs = site.url + u;
   return html
     .replace('<html lang="en">', `<html lang="${L}">`)
+    .replace('<html lang="en"', `<html lang="${L}"`)
     .replace(`<link rel="canonical" href="${abs}">`, `<link rel="canonical" href="${site.url}/${L}${u}">`)
     .replace(`<meta property="og:url" content="${abs}">`, `<meta property="og:url" content="${site.url}/${L}${u}">`)
     .replace(/(<([a-z0-9]+)\b[^>]*?\sdata-i18n="([^"]+)")([^>]*>)([^<]*)(<\/\2>)/g, (m, a, tag, k, b, txt, end) =>
