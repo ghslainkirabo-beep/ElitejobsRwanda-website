@@ -18,19 +18,19 @@ export async function startServer({ port = 8788, vars = {} } = {}) {
   const env = { HUB_TOKEN: 'test-hub-token', RESEND_API_KEY: 'test-key', MAIL_API: 'http://127.0.0.1:9/mail', ...vars };
   const args = ['--yes', 'wrangler', 'pages', 'dev', 'dist', '--d1', 'DB', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', dir, '--compatibility-date', '2024-09-23', '--show-interactive-dev-session=false'];
   for (const [k, v] of Object.entries(env)) args.push('--binding', `${k}=${v}`);
-  const child = spawn('npx', args, { cwd: ROOT, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn('npx', args, { cwd: ROOT, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true, shell: true });
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   base = `http://127.0.0.1:${port}`;
   const t0 = Date.now();
   for (;;) {
     try { const r = await fetch(base + '/'); if (r.status === 200) break; } catch (e) {}
-    if (Date.now() - t0 > 90e3) { try { process.kill(-child.pid, 'SIGKILL') } catch (e) {} throw new Error('wrangler did not start:\n' + log.slice(-3000)); }
+    if (Date.now() - t0 > 90e3) { try { child.kill('SIGKILL') } catch (e) {} throw new Error('wrangler did not start:\n' + log.slice(-3000)); }
     await new Promise(r => setTimeout(r, 400));
   }
   browser = browser || await chromium.launch();
   return {
     url: base, dir, log: () => log,
-    async stop() { await browser?.close(); browser = null; try { process.kill(-child.pid, 'SIGTERM') } catch (e) {} await new Promise(r => setTimeout(r, 500)); try { process.kill(-child.pid, 'SIGKILL') } catch (e) {} try { rmSync(dir, { recursive: true, force: true }) } catch (e) {} }
+    async stop() { await browser?.close(); browser = null; try { child.kill('SIGTERM') } catch (e) {} await new Promise(r => setTimeout(r, 500)); try { child.kill('SIGKILL') } catch (e) {} try { rmSync(dir, { recursive: true, force: true }) } catch (e) {} }
   };
 }
 

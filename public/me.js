@@ -253,12 +253,16 @@ function meJobs(D) {
   }
   return out;
 }
+const ME_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7C1.3 8.2 3.1 4.8 6.6 4.5c2-.2 3.6 1 5.4 3 1.8-2 3.4-3.2 5.4-3 3.5.3 5.3 3.7 3.8 6.8C19 15.6 12 20 12 20Z"/></svg>';
 const meIc = k => ({ pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>', arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>', plane: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5 3.5 6l2.7 6.5-2.7 6.5z"/><path d="M6.2 12.5H13"/></svg>' }[k]);
 function meJobCard(x) {
   const act = x.kind === 'open' ? `data-inq="${esc(x.title)}"` : `data-me-urgent="${esc(x.id)}"`;
+  const idVal = x.kind === 'open' ? x.id : `v:${x.id}`;
+  const savedAttr = x.isSaved ? 'aria-pressed="true"' : 'aria-pressed="false"';
   return `<article class="me-job" data-me-job data-kind="${x.kind}"><button type="button" class="me-job-in" ${act}>
     <div class="me-job-top">${x.kind !== 'open' ? `<span class="me-tag ${x.kind === 'abroad' ? 'is-ab' : ''}">${x.kind === 'abroad' ? meIc('plane') + esc(meT('f_ab')) : esc(meT('urgent'))}</span>` : ''}<h3>${esc(x.title)}</h3><p class="me-place">${meIc('pin')}<span>${esc(x.place)}</span></p></div>
     <div class="me-why">${x.why.map(w => `<span class="me-chip is-ok">${esc(w)}</span>`).join('')}${x.check.map(w => `<span class="me-chip is-chk">${esc(w)}</span>`).join('')}</div>
+    <button type="button" class="save" data-save="${idVal}" ${savedAttr} aria-label="Save ${esc(x.title)}">${ME_HEART}</button>
     <span class="me-go">${esc(meT('open'))}${meIc('arrow')}</span></button></article>`;
 }
 const meEmptyWork = () => `<div class="me-card me-empty" data-me-empty="work"><div class="me-empty-art" aria-hidden="true">${ME_IC['for-me']}</div><h2>${esc(meT('work_h'))}</h2><p>${esc(meT('work_p'))}</p><button class="btn btn-p" type="button" data-me-setup>${esc(meT('work_go'))}</button></div>`;
@@ -309,10 +313,11 @@ ME.draw.today = D => {
 // ---------------- For me ----------------
 ME.draw['for-me'] = D => {
   const all0 = ME.ready ? meJobs(D) : [], w = ME.where, all = all0 === null && w === 'saved' ? [] : all0;
-  const saved = new Set(EJ.getSaved()), U = EJ.urgent || { rw: [], abroad: [] };   // saved vacancies are listed whether or not they fit the profile
-  const savedV = [['urgent', U.rw], ['abroad', U.abroad]].flatMap(([kind, l]) => (l || []).filter(p => saved.has('v:' + p.id)).map(p => ({ kind, id: p.id, title: p.title, place: kind === 'abroad' ? [(p.meta && p.meta.loc) || p.place, EJ.ctryName(p.country)].filter(Boolean).join(', ') : (p.meta && p.meta.loc) || p.place || 'Kigali', created: p.created || 0, why: [], check: [] })));
+  const saved = EJ.getSaved(), U = EJ.urgent || { rw: [], abroad: [] };   // saved vacancies are listed whether or not they fit the profile
+  const savedV = [['urgent', U.rw], ['abroad', U.abroad]].flatMap(([kind, l]) => (l || []).filter(p => saved.includes('v:' + p.id)).map(p => ({ kind, id: p.id, title: p.title, place: kind === 'abroad' ? [(p.meta && p.meta.loc) || p.place, EJ.ctryName(p.country)].filter(Boolean).join(', ') : (p.meta && p.meta.loc) || p.place || 'Kigali', created: p.created || 0, why: [], check: [] })));
   if (all === null) return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1>${w === 'abroad' ? meAsk() : ''}${meEmptyWork()}`;
-  const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.has(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [] })).concat(savedV) : all;
+  const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.includes(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [], isSaved: true })).concat(savedV.map(j => ({ ...j, isSaved: true }))) : all;
+  list.forEach(x => { if (x.kind === 'open') x.isSaved = saved.includes(x.id); else x.isSaved = saved.includes('v:' + x.id) });
   list.sort((a, b) => (b.created || 0) - (a.created || 0));
   const chip = (k, l) => `<button type="button" class="me-filter" data-me-where="${k}" aria-pressed="${w === k}">${esc(meT(l))}</button>`;
   return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1><p class="me-muted me-lead">${esc(meT('fm_p'))}</p>
