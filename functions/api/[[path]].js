@@ -27,6 +27,7 @@ import JOBS from '../../data/jobs.json';
 import RW from '../../public/rw.json';
 import CTRY from '../../public/countries.js';
 import { mergeJourney } from '../../lib/journey.js';
+import { employerAccount, partnerAccount, hubApi } from './orgs.js';
 
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
 const bad = (msg, s = 400) => json({ error: msg }, s);
@@ -73,14 +74,19 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS coursereg (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
     // job photos chosen from Pixabay in the Hub: Pixabay doesn't allow showing its photos from its own address, so we keep our copy
-    db.prepare(`CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER)`),
+    // Phase 2: Employer / Partner accounts and Hub decisions
+    db.prepare(`CREATE TABLE IF NOT EXISTS employer_accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, company TEXT, contact TEXT, phone TEXT, status TEXT DEFAULT 'pending', created INTEGER, approved INTEGER, approved_by TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS partner_accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, org TEXT, contact TEXT, phone TEXT, status TEXT DEFAULT 'pending', created INTEGER, approved INTEGER, approved_by TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS audit_decisions (id TEXT PRIMARY KEY, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, nonce TEXT NOT NULL, action TEXT NOT NULL, by TEXT, note TEXT, created INTEGER, UNIQUE(entity_type, entity_id, nonce))`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
-  for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
-  // vf: the phone was proven (SMS code, or a code from our office). Accounts made before this column existed were all proven by SMS.
+  const postAdd = [['employer_id', 'TEXT'], ['kind', `TEXT DEFAULT 'flyer'`], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
+  for (const [n, t] of postAdd) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
+  // users table: add account_type, badges, and other columns
   const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
+  if (!ucols.includes('account_type')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN account_type TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('badges')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN badges TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('gsub')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN gsub TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('vf')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN vf INTEGER DEFAULT 0`).run(); await db.prepare(`UPDATE users SET vf=1 WHERE ok=1`).run(); } catch (e) {} }
@@ -404,7 +410,7 @@ export async function onRequest(ctx) {
         let expires = p.expires;
         if (b.expires !== undefined) { expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5); if (expires <= now()) return bad('Choose an end time in the future.'); }
         let meta = p.meta, text = p.text, place = p.place;
-        if (card && b.meta) { let old = {}; try { old = JSON.parse(p.meta || '{}') } catch (e) {} const nm = cleanMeta({ ...old, ...b.meta }); if (!nm.loc) return bad('Add where the job is.'); meta = JSON.stringify(nm); text = nm.desc; place = nm.loc; }
+        if (card && b.meta) { let old = {}; try { old = JSON.parse(p.meta || '{}') } catch (e) {} const nm = cleanMeta({ ...old, ...b.meta }); if (!nm.loc) return bad('Add where the job is.'); meta = JSON.stringify(nm); text = nm.desc; place = nm.loc; } if (b.urgent === true) { let mm = {}; try { mm = JSON.parse(meta || '{}') } catch (e) {} mm.type = 'urgent'; meta = JSON.stringify(mm) }
         if (!card) { if (b.text !== undefined) text = clean(b.text, 600); if (b.place !== undefined) place = clean(b.place, 80); }
         const rules = b.rules ? JSON.stringify(cleanRules(b.rules)) : p.rules;
         let country = p.country || 'RW'; if (b.country !== undefined) country = CTRY.code(b.country) || 'RW'; else if (card && b.meta && b.meta.country) country = CTRY.code(b.meta.country) || country;
@@ -535,13 +541,24 @@ export async function onRequest(ctx) {
         await db.batch([db.prepare(`DELETE FROM photos WHERE app_id=?`).bind(parts[2]), db.prepare(`DELETE FROM apps WHERE id=?`).bind(parts[2])]);
         return json({ ok: true });
       }
+      }
+    // Employer and Partner API routing
+    const hToken = req.headers.get('X-Hub-Token') || '';
+    if (parts[0] === 'employer') {
+      return employerAccount(req, db, parts, env, hToken);
+    }
+    if (parts[0] === 'partner') {
+      return partnerAccount(req, db, parts, env, hToken);
+    }
+    // Hub orgs routes - delegate to hubApi with HMAC verification
+    if (parts[0] === 'hub' && (parts[1] === 'orgs' || parts[2] === 'orgs' || parts[1] === 'orgs/' || parts[2] === 'orgs/decision')) {
+      return hubApi(req, db, parts, env);
     }
     return bad('Not found', 404);
   } catch (e) {
     return bad('Something went wrong on our side. Please try again in a minute.', 500);
   }
 }
-
 
 // ================= job seeker accounts =================
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');

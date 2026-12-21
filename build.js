@@ -187,10 +187,10 @@ ${body}
     <fieldset class="ua-ch" data-ch="1" hidden><legend data-i18n="u.c2">Your experience</legend>
       <label class="f"><span>Experience in this kind of work *</span><select name="experience" required><option value="">Choose</option><option>None yet</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>More than 5 years</option></select></label>
       <label class="f"><span>Last place you worked</span><input name="lastJob" maxlength="80" placeholder="Business name"></label>
-      <div class="f2"><label class="f"><span>Education</span><select name="education"><option value="">Choose</option><option>Primary</option><option>Secondary</option><option>TVET or diploma</option><option>Bachelor’s degree</option><option>Other</option></select></label>
+      <div class="f2"><label class="f"><span>Education</span><select name="education"><option value="">Choose</option><option>Primary</option><option>Secondary</option><option>TVET or diploma</option><option>Bachelor's degree</option><option>Other</option></select></label>
       <label class="f"><span>When can you start? *</span><select name="start" required><option value="">Choose</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>Next week</option></select></label></div>
       <div class="f"><span>Languages you speak</span><div class="langs" data-langs>${['Kinyarwanda', 'English', 'French', 'Swahili'].map(l => `<label><input type="checkbox" value="${l}"><span>${l}</span></label>`).join('')}</div></div>
-      <label class="f"><span>A few words about you</span><textarea name="about" rows="3" maxlength="600" placeholder="What you’re good at, the shifts you can work…"></textarea></label>
+      <label class="f"><span>A few words about you</span><textarea name="about" rows="3" maxlength="600" placeholder="What you're good at, the shifts you can work…"></textarea></label>
     </fieldset>
     <fieldset class="ua-ch" data-ch="2" hidden><legend data-i18n="u.c3">Photos and documents</legend>
       <p class="muted" style="margin:0 0 14px" data-i18n="u.c3p">Clear photos taken with your phone are fine.</p>
@@ -218,21 +218,32 @@ ${body}
 <script>window.SITE=${JSON.stringify({ whatsapp: site.whatsapp, phones: site.phones, email: site.email })};window.JOBS=${JSON.stringify(jobs.map(j => ({ id: j.id, t: j.title, c: catName(j.category), s: j.summary, l: j.location, i: /^\/api\/media\//.test(j.image || "") ? j.image : "", g: j.gender || "", k: j.category || "", ...(j.salmax !== undefined ? { sm: j.salmax } : {}) })))};window.CAREERS=${JSON.stringify(careers.map(c => ({ n: c.name, u: c.slug })))};window.GUIDES=${JSON.stringify(guides.map(g => ({ t: g.title, u: g.slug, s: g.sum })))}</script>
 <button class="msg-dock" type="button" data-inq="" aria-label="Message us"><i aria-hidden="true"></i>${I.msg}<span data-i18n="cta.msg">Message us</span></button>
 <script src="/countries.js?v=${VERSION}" defer></script>
-<script src="/app.${VERSION}.js?v=${VERSION}" defer></script>${pageId === 'me' ? `\n<script src="/me.${VERSION}.js?v=${VERSION}" defer></script>` : ''}
+<script src="/app.${VERSION}.js?v=${VERSION}" defer></script>${pageId === 'me' ? `\n<script src="/me.${VERSION}.js?v=${VERSION}" defer></script>` : ''}${pageId === 'account' ? `\n<script src="/org.${VERSION}.js?v=${VERSION}" defer></script>` : ''}
 <!--/email_off--></body>
 </html>`;
 }
 
 // ---------- pieces ----------
-function jobCard(j, i) {
-  return `<article class="job" data-cat="${j.category}" data-text="${esc((j.title + ' ' + j.summary + ' ' + catName(j.category)).toLowerCase())}">
-  <div class="ph" data-letter="${esc(j.title[0])}" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}"${fpd(j.image)} alt="" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
-  <button class="save" type="button" data-save="${j.id}" aria-pressed="false" aria-label="Save ${esc(j.title)}">${I.heart}</button>
-  <div class="body">
-    <div class="cat">${esc(catName(j.category))}</div>
-    <h3><a href="/jobs/${j.id}/">${esc(j.title)}</a></h3>${j.gender ? `<span class="job-g">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</span>` : ''}
-    <p>${esc(j.summary)}</p>
-    <div class="row"><span>${esc(j.location)}</span><button class="btn btn-p btn-s go" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="apply">Apply</span></button></div>
+function jobCard(j, i, options = {}) {
+  const { showDetails = true, showApply = true, variant = 'default' } = options;
+  const jobUrl = `/jobs/${j.id}/`;
+  const isUrgent = j.isUrgent || false;
+  const urgentBadge = isUrgent ? '<span class="job-urgent" data-i18n="job.urgent">Urgent hiring</span>' : '';
+
+  return `<article class="job job-${variant}" data-cat="${j.category}" data-text="${esc((j.title + ' ' + j.summary + ' ' + catName(j.category)).toLowerCase())}"${isUrgent ? ' data-urgent="true"' : ''}>
+  <div class="job-img" style="view-transition-name:jp-${j.id}"><img src="${img(j.image, 640)}"${fpd(j.image)} alt="" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>
+  ${urgentBadge}
+  <button class="job-save" type="button" data-save="${j.id}" aria-pressed="false" aria-label="Save ${j.title}">${I.heart}</button>
+  <div class="job-body">
+    <div class="job-cat">${esc(catName(j.category))}</div>
+    <h3><a href="${jobUrl}">${esc(j.title)}</a></h3>${j.gender ? `<span class="job-g">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer's requirement</span>` : ''}
+    <p class="job-summary">${esc(j.summary)}</p>
+    <div class="job-meta"><span class="job-loc">${I.loc}<span>${esc(j.location)}</span></span></div>
+    <div class="job-actions">
+      ${showDetails ? `<button class="btn btn-g job-details" type="button" data-job-details="${esc(j.id)}" data-i18n="job.details">Details</button>` : ''}
+      ${showApply ? `<button class="btn btn-p job-apply" type="button" data-inq="${esc(j.title)}">${I.msg}<span data-i18n="apply">Apply</span></button>` : ''}
+      <button class="job-share" type="button" data-job-share="${esc(j.id)}" aria-label="Share ${j.title}">${I.share}</button>
+    </div>
   </div>
 </article>`;
 }
@@ -428,32 +439,12 @@ ${pathsBlock()}
 }
 
 // Urgent hiring: filled live from the website back-end (published from the Hub).
-// Hidden when nothing is urgent.
+// Shows a modern responsive card grid populated dynamically from /api/urgent
 function urgentBlock() {
   return `<section class="sec urgent" id="urgent" aria-labelledby="u-h" data-urgent hidden><div class="wrap">
-  <div class="sec-head"><div><p class="live-tag"><i class="live" aria-hidden="true"></i><span data-i18n="u.tag">Hiring today</span></p><h2 id="u-h" data-i18n="u.h">Urgent hiring</h2></div><p class="muted" data-i18n="u.p">Employers need people now. Tap a job and apply in 3 short steps.</p></div>
-  <div class="stage stage-duo">
-    <div class="duo-ph ip" aria-label="All urgent jobs"><i class="ip-btn ip-act" aria-hidden="true"></i><i class="ip-btn ip-vu" aria-hidden="true"></i><i class="ip-btn ip-vd" aria-hidden="true"></i><i class="ip-btn ip-pw" aria-hidden="true"></i>
-      <div class="duo-s"><div class="ip-bar"><b data-u-time>9:41</b><span class="ip-ico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div><p class="duo-h ip-title" data-i18n="u.all">All urgent jobs</p><ul data-u-list></ul><i class="ip-home" aria-hidden="true"></i></div>
-      <span class="duo-hinge" aria-hidden="true"></span>
-      <div class="duo-s duo-2"><div class="ip-island" data-u-island aria-hidden="true"><span class="ip-la-l"></span><span class="ip-la-r"></span></div><div class="ip-bar"><b data-u-time>9:41</b><span class="ip-ico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div><img class="ip-logo" src="/img/logo.svg?v=b2" alt="" width="22" height="22"><p class="ip-date" data-u-date></p><p class="ip-big" data-u-time>9:41</p><div class="ip-widget"><p class="duo-h" data-i18n="u.ends">Ends in</p><p class="duo-clock" data-u-clock>—</p><p class="duo-note" data-i18n="u.note">Urgent jobs close when the employer has enough people.</p></div><i class="ip-home" aria-hidden="true"></i></div>
-    </div>
-    <div class="fold" aria-label="Urgent job">
-      <div class="fold-screen"><i class="mb-cam" aria-hidden="true"></i><div class="mb-status" aria-hidden="true"><span class="mb-app"><img src="/img/logo-mark.svg" alt="" width="12" height="12">Elite Jobs</span><span class="mb-sys"><svg viewBox="0 0 16 12"><path d="M8 11.5 1 4.6a10 10 0 0 1 14 0Z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="14" height="7" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg><b data-u-time>9:41</b></span></div>
-        <div class="pane-l" role="button" tabindex="0" data-u-open><span class="sr">Apply: </span><img data-u-img alt="" width="1080" height="1350"><div class="u-card" data-u-card hidden></div></div>
-        <span class="hinge" aria-hidden="true"></span>
-        <div class="pane-r">
-          <div class="u-meta"><span data-u-place></span><span class="u-left" data-u-left></span></div>
-          <h3 data-u-title></h3>
-          <p data-u-text></p>
-          <button class="btn btn-p liquid-sm" type="button" data-u-open><span data-i18n="u.apply">Apply now</span></button>
-          <div class="u-dots" role="tablist" aria-label="Urgent jobs" data-u-dots></div>
-        </div>
-      </div>
-      <div class="mb-crease" aria-hidden="true"><span class="mb-brand">ELITEJOBS</span></div>
-      <div class="fold-base mb-deck" aria-hidden="true"><div class="mb-dock"><i class="mb-ic mb-ej"><img src="/img/logo-mark.svg" alt="" width="22" height="22"></i><i class="mb-ic mb-ic1"></i><i class="mb-ic mb-ic2"></i><i class="mb-ic mb-ic3"></i><i class="mb-ic mb-ic4"></i><i class="mb-ic mb-ic5"></i><i class="mb-ic mb-ic6"></i></div><div class="mb-keys">${"QWERTYUIOP ASDFGHJKL ZXCVBNM".split(" ").map(r => `<div class="mb-row">${[...r].map(k => `<i>${k}</i>`).join("")}</div>`).join("")}<div class="mb-row"><i class="mb-space"></i></div></div><div class="mb-pad"></div></div>
-    </div>
-  </div>
+  <div class="sec-head"><div><p class="live-tag"><i class="live" aria-hidden="true"></i><span data-i18n="u.tag">Hiring today</span></p><h2 id="u-h" data-i18n="u.h">Urgent hiring</h2></div><p class="muted" data-i18n="u.p">Employers need people now. These vacancies are actively hiring — apply in 4 short chapters.</p></div>
+  <div class="grid" data-urgent-grid role="list" aria-label="Urgent job vacancies"></div>
+  <p class="urgent-note" hidden data-i18n="u.none">No urgent vacancies right now. <a href="/jobs/" data-i18n="u.alljobs">View all open jobs</a> or <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px"><span data-i18n="cta.msg">Message us</span></button> what you're looking for.</p>
 </div></section>`;
 }
 
@@ -535,11 +526,24 @@ function fieldCard(c, i, h = 3) {
 }
 function jobsPage() {
   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
-  const body = `<section class="jb-hero" aria-labelledby="jb-h"><div class="wrap"><p class="jb-eye" data-i18n="jb.eye">Jobs in Rwanda</p><h1 id="jb-h" data-i18n="jb.h">Open jobs available in Rwanda</h1><p class="jb-lead" data-i18n="jb.p">Vacancies posted by our Kigali team, each with the time left. Not seeing yours? Tell us what you do and we will call when one fits.</p><div class="jb-cta"><a class="btn btn-p" href="#vacancies" data-i18n="jb.see">See every job</a><button class="btn btn-g" type="button" data-inq="" data-i18n="jb.tell">Tell me when one fits</button></div><p class="jb-links"><a href="/abroad/" data-i18n="jb.abroad">Jobs abroad</a> · <a href="/guides/" data-i18n="jb.safe">Is this offer real?</a></p></div></section><section class="sec jb-board" id="vacancies" aria-labelledby="jb-vh"><div class="wrap"><h2 id="jb-vh" class="sr" data-i18n="jb.vh">Open vacancies</h2><div data-jb></div></div></section><section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
+  const body = `<section class="jb-hero" aria-labelledby="jb-h"><div class="wrap"><p class="jb-eye" data-i18n="jb.eye">Jobs in Rwanda</p><h1 id="jb-h" data-i18n="jb.h">Open jobs available in Rwanda</h1><p class="jb-lead" data-i18n="jb.p">Vacancies posted by our Kigali team, each with the time left. Not seeing yours? Tell us what you do and we will call when one fits.</p><div class="jb-cta"><a class="btn btn-p" href="#vacancies" data-i18n="jb.see">See every job</a><button class="btn btn-g" type="button" data-inq="" data-i18n="jb.tell">Tell me when one fits</button></div><p class="jb-links"><a href="/abroad/" data-i18n="jb.abroad">Jobs abroad</a> · <a href="/guides/" data-i18n="jb.safe">Is this offer real?</a></p></div></section>
+  <section class="sec jb-board" id="vacancies" aria-labelledby="jb-vh"><div class="wrap">
+    <h2 id="jb-vh" class="sr" data-i18n="jb.vh">Open vacancies</h2>
+    <p class="jb-count" data-jb-n role="status" aria-live="polite"></p>
+    <div data-jb>
+      <!-- Job cards populated by JavaScript from /api/urgent or jobs.json -->
+    </div>
+    <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px"><span data-i18n="cta.msg">Message us</span></button></div>
+  </div></section>
+  <section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
   <div class="sec-head kc-head"><h2 id="jh" class="h2" data-i18n="jb.roles">Roles we recruit for</h2><p class="muted jb-note" data-i18n="jb.rp">These are the kinds of work we recruit for, not open vacancies. Tell us what you do and we will call when one opens.</p><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>.</p></div>
-  <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
-  <div class="kc-grid" data-kc-grid>${careers.map((c, i) => fieldCard(c, i, 2)).join('')}</div>
-  <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px">${I.msg}<span data-i18n="cta.msg">Message us</span></button></div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Filter by area">
+      <button type="button" aria-pressed="true" data-filter="all" data-i18n="all">All</button>
+      ${Object.entries(site.categories).filter(([k]) => jobs.some(j => j.category === k)).map(([k, v]) => `<button type="button" aria-pressed="false" data-filter="${k}">${esc(v)}</button>`).join('')}
+    </div>
+    <label class="search">${I.search}<span class="sr">Search jobs</span><input type="search" data-search placeholder="Search, for example driver" autocomplete="off"></label>
+  </div>
 </div></section>`;
   return page({ pageId: 'jobs', canonical: '/jobs/', title: `Open jobs in Kigali and Rwanda — ${careers.length} fields — ${site.name}`, desc: `${careers.length} fields and ${total} kinds of work: ${careers.slice(0, 6).map(c => c.name).join(', ')} and more. ${jobs.length} open now. Apply in four short chapters.`, body,
     ld: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: careers.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site.url}/jobs/field/${c.slug}/`, name: c.name })) } });
@@ -623,7 +627,7 @@ function jobPage(j) {
   <aside class="apply-card" aria-label="Apply">
     <h2 class="h3" style="margin:0 0 4px" data-i18n="job.apply">Apply for this job</h2>
     ${posted && until ? `<p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>` : ''}
-    ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</p>` : ''}
+    ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer's requirement</p>` : ''}
     <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Apply in 4 short chapters. We call you back — no WhatsApp needed.</p>
     <button class="btn btn-p" type="button" data-inq="${esc(j.title)}" data-direct>${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
     <button class="btn btn-g" type="button" data-call>${I.phone}<span data-i18n="c.call">Call</span></button>
@@ -695,7 +699,7 @@ function contactPage() {
 <section class="sec cn-doors-s" aria-label="How to reach us"><div class="wrap"><div class="cn-doors">
   ${door(1, "I'm looking for work", 'Apply in four short chapters. A real person from our team calls you back — not a bot, not a form that disappears.', `<button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button><a class="btn btn-g" href="/jobs/" data-i18n="hero.jobs">See open jobs</a>`)}
   ${door(2, "I'm hiring", 'Tell us the roles and how many people. We find them, check them and bring you a shortlist you can actually use.', `<a class="btn btn-p" href="/employers/" data-i18n="cn.hire">Request staff</a><a class="btn btn-g" href="tel:${site.phones[0].raw}">${I.phone}<span>${site.phones[0].display}</span></a>`)}
-  ${door(3, 'I have a question', 'Partnerships, press, a CV to send, or something we haven’t thought of yet. Write to us — every email is read by a person.', `<a class="btn btn-p cn-mail" href="mailto:${site.email}?subject=${encodeURIComponent('Hello Elite Jobs Rwanda')}">${I.mail}<span data-i18n="c.email">Email us</span></a>`)}
+  ${door(3, "I have a question", 'Partnerships, press, a CV to send, or something we haven\'t thought of yet. Write to us — every email is read by a person.', `<a class="btn btn-p cn-mail" href="mailto:${site.email}?subject=${encodeURIComponent('Hello Elite Jobs Rwanda')}">${I.mail}<span data-i18n="c.email">Email us</span></a>`)}
 </div></div></section>
 <section class="sec cn-lines-s" aria-labelledby="cn-l"><div class="wrap cn-lines">
   <div><h2 id="cn-l" class="h3" data-i18n="cn.l">Direct lines</h2><p class="muted" data-i18n="cn.lp">Monday to Saturday, during working hours. If we miss your call, we call back.</p></div>
@@ -712,14 +716,14 @@ function contactPage() {
 <section class="cn-bel" data-scene data-cn-bel aria-labelledby="cn-b"><div class="cn-bel-stick"><div class="wrap">
   <h2 id="cn-b" class="cn-bel-h" data-i18n="cn.b">What we believe</h2>
   <div class="cn-believe">
-    <figure class="cn-slide" data-n="0"><blockquote data-i18n="cn.b1">Talent is everywhere. Access isn’t.</blockquote><figcaption class="muted" data-i18n="cn.b1p">Most people are one introduction away from the work they were made for. We are that introduction.</figcaption></figure>
+    <figure class="cn-slide" data-n="0"><blockquote data-i18n="cn.b1">Talent is everywhere. Access isn't.</blockquote><figcaption class="muted" data-i18n="cn.b1p">Most people are one introduction away from the work they were made for. We are that introduction.</figcaption></figure>
     <figure class="cn-slide" data-n="1"><blockquote data-i18n="cn.b2">A CV is a summary. A person is a story.</blockquote><figcaption class="muted" data-i18n="cn.b2p">That is why we pick up the phone instead of filtering you out.</figcaption></figure>
-    <figure class="cn-slide" data-n="2"><blockquote data-i18n="cn.b3">The right job doesn’t only pay you. It changes who you become.</blockquote><figcaption class="muted" data-i18n="cn.b3p">So we don’t just fill positions. We place people where they grow.</figcaption></figure>
+    <figure class="cn-slide" data-n="2"><blockquote data-i18n="cn.b3">The right job doesn't only pay you. It changes who you become.</blockquote><figcaption class="muted" data-i18n="cn.b3p">So we don't just fill positions. We place people where they grow.</figcaption></figure>
   </div>
   <div class="cn-dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </div></div></section>
 <section class="cn-endsc" data-scene aria-labelledby="cn-e"><div class="cn-end-stick"><div class="wrap cn-end">
-  <p id="cn-e" class="cn-q" data-cn-words data-cn-scrub data-i18n="cn.q">The question isn’t whether you are ready for work. It’s whether the work is ready for you.</p>
+  <p id="cn-e" class="cn-q" data-cn-words data-cn-scrub data-i18n="cn.q">The question isn't whether you are ready for work. It's whether the work is ready for you.</p>
   <div class="cta-row"><button class="btn btn-p" type="button" data-inq="">${I.msg}<span data-i18n="cta.msg">Message us</span></button><a class="btn btn-g" href="/careers/" data-i18n="cn.explore">Explore careers</a></div>
   <p class="muted cn-promise" data-i18n="cn.promise">Your number is used to talk to you about work — never sold, never shared without your yes.</p>
 </div></div></section>`;
@@ -761,9 +765,9 @@ function abroadPage() {
 
   <h2 class="ab-h2" data-i18n="ab.real">A real offer or a fake one?</h2><p class="ab-sub" data-i18n="ab.realp">Most job offers abroad are real. These are the signs that tell them apart.</p>
   <div class="ab-vs"><div class="ab-ok"><h3 data-i18n="ab.okh">A real offer</h3><ul>
-    <li data-i18n="ab.ok1">A written contract before you travel, in a language you understand</li><li data-i18n="ab.ok2">The employer’s full name and address, which you can check</li><li data-i18n="ab.ok3">Pay, hours, housing and the ticket written down</li><li data-i18n="ab.ok4">A work visa — not a tourist visa — for a job</li><li data-i18n="ab.ok5">You keep your own passport</li></ul></div>
+    <li data-i18n="ab.ok1">A written contract before you travel, in a language you understand</li><li data-i18n="ab.ok2">The employer's full name and address, which you can check</li><li data-i18n="ab.ok3">Pay, hours, housing and the ticket written down</li><li data-i18n="ab.ok4">A work visa — not a tourist visa — for a job</li><li data-i18n="ab.ok5">You keep your own passport</li></ul></div>
   <div class="ab-no"><h3 data-i18n="ab.noh">Warning signs</h3><ul>
-    <li data-i18n="ab.no1">Someone asks you for money to get you the job</li><li data-i18n="ab.no2">Only promises — no contract</li><li data-i18n="ab.no3">You are told to travel on a tourist visa and “sort out the work there”</li><li data-i18n="ab.no4">Pay that seems too good, and pressure to leave fast</li><li data-i18n="ab.no5">Someone wants to keep your passport</li></ul></div></div>
+    <li data-i18n="ab.no1">Someone asks you for money to get you the job</li><li data-i18n="ab.no2">Only promises — no contract</li><li data-i18n="ab.no3">You are told to travel on a tourist visa and "sort out the work there"</li><li data-i18n="ab.no4">Pay that seems too good, and pressure to leave fast</li><li data-i18n="ab.no5">Someone wants to keep your passport</li></ul></div></div>
   <p class="ab-safe" data-ab-warn></p>
 
   <h2 class="ab-h2" data-i18n="ab.ready">Before you go</h2><p class="ab-sub" data-i18n="ab.readyp2">Tick each one when it is ready. Your ticks stay on this phone.</p>
@@ -795,6 +799,10 @@ function accountPage() {
   const body = `<section class="sec ac-page" aria-label="My account"><div class="wrap ac-wrap" data-acct><noscript><p>Turn on JavaScript to use your account.</p></noscript><div class="ac-load" aria-hidden="true"></div></div></section>`;
   return page({ pageId: 'account', canonical: '/account/', title: `My account — ${site.name}`, desc: 'Your Elite Jobs Rwanda account: your applications and their steps, your plan, your profile and CV.', body });
 }
+function joinPage() {
+  const body = `<section class="sec ac-page" aria-label="Join Elite Jobs"><div class="wrap ac-wrap" data-org-root data-mode="employer"><noscript><p>Turn on JavaScript to register.</p></noscript><div class="ac-load" aria-hidden="true"></div></div></section>`;
+  return page({ pageId: 'account', canonical: '/join/', title: `Join — ${site.name}`, desc: 'Create your employer or partner account at Elite Jobs Rwanda.', body });
+}
 function statusPage() {
   const body = `<section class="sec st-page" aria-labelledby="sth"><div class="wrap st-wrap">
   <h1 id="sth" class="h2" data-i18n="st.h">Where is my application?</h1>
@@ -821,7 +829,7 @@ function shortlistPage() {
 }
 const JD = [
   ['Housekeeper', 'Keep the home clean and tidy: rooms, kitchen, laundry and ironing. Some cooking on request.', ['Honest and discreet', 'Experience in a home or hotel', 'Can follow a weekly routine']],
-  ['Driver', 'Drive the employer and family safely, keep the car clean and logged, plan routes and run errands.', ['Valid driving licence for the vehicle', 'Clean driving record', 'Knows Kigali’s roads']],
+  ['Driver', 'Drive the employer and family safely, keep the car clean and logged, plan routes and run errands.', ['Valid driving licence for the vehicle', 'Clean driving record', 'Knows Kigali\'s roads']],
   ['Waiter / waitress', 'Welcome guests, take orders, serve food and drinks, and keep tables and the bill accurate.', ['Friendly and quick', 'English and Kinyarwanda', 'Restaurant or hotel experience a plus']],
   ['Security guard', 'Protect the premises and people, control who enters, patrol and write the daily log.', ['Calm and alert', 'Training or past security work', 'Can work night shifts']],
   ['Receptionist', 'Welcome visitors, answer calls and messages, keep the diary and the front desk in order.', ['Clear spoken English', 'Basic computer use', 'Well organised']],
@@ -831,7 +839,7 @@ const JD = [
 const GLOSS = [
   ['Job description', 'A short text that says what the person will do, where, the hours and the pay. The clearer it is, the better the people who apply.'],
   ['Shortlist', 'The few people, out of everyone who applied, who fit best and are invited to an interview.'],
-  ['Probation', 'A first period of work during which employer and worker check the job suits them. Its length is set in the contract within the limits of Rwanda’s labour law.'],
+  ['Probation', 'A first period of work during which employer and worker check the job suits them. Its length is set in the contract within the limits of Rwanda\'s labour law.'],
   ['Employment contract', 'The written agreement between employer and worker: job, pay, hours, leave and how either side can end it.'],
   ['Notice period', 'The time one side must give the other before ending the contract, as written in the contract and the law.'],
   ['RSSB', 'Rwanda Social Security Board. Employers register their workers and pay social security contributions. Check current rates with RSSB.'],
@@ -846,7 +854,7 @@ function toolkitPage() {
 <div class="tk-grid">${JD.map(([t, d, r]) => `<section class="tk-card"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="btn ghost" data-tk-copy>Copy</button></section>`).join('')}</div>
 <h2>Hiring words, in plain language</h2>
 <dl class="tk-gl">${GLOSS.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
-<p>Rules on contracts, probation and contributions come from Rwanda’s labour law and RSSB. For the exact numbers, check the official sources or ask us.</p>
+<p>Rules on contracts, probation and contributions come from Rwanda's labour law and RSSB. For the exact numbers, check the official sources or ask us.</p>
 <p><a class="btn" href="/employers/">Ask us to hire for you</a></p>
 </article></div>`;
   return page({ pageId: 'toolkit', canonical: '/employers/toolkit/', title: `Free hiring toolkit — ${site.name}`, desc: 'Free job description templates and a plain-language hiring glossary for employers in Rwanda.', body });
@@ -928,7 +936,7 @@ function offlinePage() {
   // shown when the app or site is opened without internet on a page that was never opened before
   const body = `<section class="off-page" data-off-page><div class="off-card">
   <div class="off-art" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="off-ring" cx="60" cy="60" r="54"/><g class="off-wifi" fill="none" stroke-linecap="round"><path d="M28 50a46 46 0 0 1 64 0"/><path d="M38 61a31 31 0 0 1 44 0"/><path d="M48 72a16 16 0 0 1 24 0"/><circle cx="60" cy="83" r="4.5" fill="currentColor" stroke="none"/></g><path class="off-cut" d="M33 33 87 87"/></svg></div>
-  <h1 data-i18n="off.h2">You’re offline.</h1>
+  <h1 data-i18n="off.h2">You're offline.</h1>
   <p data-i18n="off.p2">Elite Jobs needs the internet to show new jobs and send applications. The pages you opened before still work — they are below.</p>
   <div class="off-acts"><button class="btn btn-p" type="button" data-off-retry><span data-i18n="off.retry">Try again</span></button></div>
   <div class="off-saved" data-off-saved hidden><h2 data-i18n="off.saved">Saved on this device</h2><div class="off-list" data-off-list></div></div>
@@ -1043,10 +1051,11 @@ function urgentTemplate() {
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(path.join(ROOT, 'public'), OUT);
 { const cssPath = path.join(OUT, 'site.css'); const css = fs.readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/ {2,}/g, ' ').trim(); fs.writeFileSync(cssPath, css); }
-const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + fs.readFileSync(path.join(ROOT, 'public/me.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
+const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + fs.readFileSync(path.join(ROOT, 'public/me.js')) + fs.readFileSync(path.join(ROOT, 'public/org.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
   'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(), 'training/index.html': trainingPage(),
-  's/index.html': shortlistPage(), 'employers/toolkit/index.html': toolkitPage(), 'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate()
+  's/index.html': shortlistPage(), 'employers/toolkit/index.html': toolkitPage(), 'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate(),
+  'join/index.html': joinPage()
 };
 for (const j of jobs) pages[`jobs/${j.id}/index.html`] = jobPage(j);
 careers.forEach((c, i) => { pages[`jobs/field/${c.slug}/index.html`] = fieldPage(c, i); });
@@ -1104,7 +1113,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /urgent-tpl.html\nDisall
 // Cloudflare counts every request that runs a Function (free plan: 100,000 a day). Without this file the middleware ran on every
 // image, font, flag and script. Only these paths need a Function: the API, the live links, and the pages the sign-in redirect looks at.
 const FN = ['/api/*', '/j/*', '/p/*', '/urgent/*', '/sitemap-urgent.xml'];
-const MW = ['/', '/index.html', '/account/', '/account/index.html', '/jobs/*', '/abroad/', '/abroad/index.html', '/saved/', '/saved/index.html', '/status/', '/status/index.html', '/me/', '/me/index.html'];
+const MW = ['/', '/index.html', '/account/', '/account/index.html', '/jobs/*', '/abroad/', '/abroad/index.html', '/saved/', '/saved/index.html', '/status/', '/status/index.html', '/me/', '/me/index.html', '/join/', '/join/index.html'];
 write('_routes.json', JSON.stringify({ version: 1, description: 'Functions run only where needed; everything else is a free static file.',
   include: [...FN, ...MW, ...MW.map(p => '/rw' + p), ...MW.map(p => '/fr' + p), '/rw/urgent/*', '/fr/urgent/*'], exclude: [] }, null, 1));
 
@@ -1129,7 +1138,7 @@ write('manifest.webmanifest', JSON.stringify({
   related_applications: [{ platform: 'webapp', url: site.url + '/manifest.webmanifest' }]
 }, null, 2));
 // the service worker gets the build version, so each publish refreshes the cache
-fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`)); fs.copyFileSync(path.join(OUT, 'me.js'), path.join(OUT, `me.${VERSION}.js`));
+fs.copyFileSync(path.join(OUT, 'site.css'), path.join(OUT, `site.${VERSION}.css`)); fs.copyFileSync(path.join(OUT, 'app.js'), path.join(OUT, `app.${VERSION}.js`)); fs.copyFileSync(path.join(OUT, 'me.js'), path.join(OUT, `me.${VERSION}.js`)); fs.copyFileSync(path.join(OUT, 'org.js'), path.join(OUT, `org.${VERSION}.js`));
 write('sw.js', fs.readFileSync(path.join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', VERSION).replace('__PRECACHE__', JSON.stringify(['/', '/?source=app', '/jobs/', '/abroad/', '/careers/', '/saved/', '/contact/', '/employers/', '/offline', '/icons/icon-192.png', '/img/globe.svg', ...require(path.join(ROOT, 'public/countries.js')).LIST.map(c => `/flags/${c.code.toLowerCase()}.svg`), `/site.${VERSION}.css?v=${VERSION}`, `/app.${VERSION}.js?v=${VERSION}`, '/fonts/Geist-Variable.woff2', '/img/logo.svg?v=b2', '/img/logo-mark.svg'])));
 // Cloudflare Pages: caching and security headers
 // Content security policy: only our own scripts run — each inline script and the three picture fallbacks are allowed by their exact fingerprint

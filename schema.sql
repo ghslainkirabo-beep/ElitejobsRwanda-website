@@ -22,3 +22,7 @@ CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER);
 CREATE TABLE IF NOT EXISTS coursereg (id TEXT PRIMARY KEY, created INTEGER, data TEXT);
 CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER);
 CREATE TABLE IF NOT EXISTS saved_jobs (uid TEXT NOT NULL, ref TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, ref));
+-- Phase 2: Employer / Partner accounts and Hub decisions
+CREATE TABLE IF NOT EXISTS employer_accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, company TEXT, contact TEXT, phone TEXT, status TEXT DEFAULT 'pending', created INTEGER, approved INTEGER, approved_by TEXT);
+CREATE TABLE IF NOT EXISTS partner_accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, org TEXT, contact TEXT, phone TEXT, status TEXT DEFAULT 'pending', created INTEGER, approved INTEGER, approved_by TEXT);
+CREATE TABLE IF NOT EXISTS audit_decisions (id TEXT PRIMARY KEY, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, nonce TEXT NOT NULL, action TEXT NOT NULL, by TEXT, note TEXT, created INTEGER, UNIQUE(entity_type, entity_id, nonce));
