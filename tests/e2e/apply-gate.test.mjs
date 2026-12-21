@@ -33,14 +33,10 @@ test('what was typed survives signing in again', async () => {
   await close();
 });
 
-test('Continue with Google is always there; until it is switched on it says it is coming soon', async () => {
-  const { page, close } = await newPage({ width: 390 });
-  await page.goto('/account/'); await page.waitForSelector('[data-ac-g]');
-  await page.locator('[data-ac-g]:visible').first().click();
-  await page.waitForSelector('[data-ac-gsoon]:visible');
-  assert.match(await page.locator('[data-ac-gsoon]:visible').first().textContent(), /coming soon/i);
-  assert.ok(new URL(page.url()).pathname === '/account/', 'stays on the page');
-  await close();
+test('Google sign-in stays hidden until it is configured', async () => {
+  const { page, close } = await newPage(); await page.goto('/account/');
+  await page.waitForSelector('[data-acct] input[name="phone"]'); await page.waitForTimeout(800);
+  assert.equal(await page.locator('[data-ac-g]').count(), 0); await close();
 });
 
 test('the Abroad request asks to sign in first, then opens inside My Elite', async () => {

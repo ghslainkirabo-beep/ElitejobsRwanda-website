@@ -1,0 +1,1559 @@
+diff --git a/build.js b/build.js
+index e9bc0ae..9d91ef7 100644
+--- a/build.js
++++ b/build.js
+@@ -11,6 +11,10 @@
+ const fs = require('fs'), path = require('path'), crypto = require('crypto');
+ const ROOT = __dirname, OUT = path.join(ROOT, 'dist');
+ const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site.json'), 'utf8'));
++// Seasonal branding (Christmas): a removable layer over the standard logo. Switch it off with "on": false in data/site.json, or it ends by itself on the "to" date.
++const SEASON = site.season && site.season.on ? site.season : null, TODAYISO = new Date().toISOString().slice(0, 10);
++const SEASON_ATTR = SEASON ? ` data-season-name="${SEASON.name}" data-season-from="${SEASON.from}" data-season-to="${SEASON.to}"${TODAYISO >= SEASON.from && TODAYISO <= SEASON.to ? ` data-season="${SEASON.name}"` : ''}` : '';
++const XM_DECO = '<i class="xm xm-hat"></i><svg class="xm xm-snow" viewBox="0 0 100 100" aria-hidden="true"><path d="M55,2 A49,49 0 0 1 92,21" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M57,6.5 A45,45 0 0 1 89,24" fill="none" stroke="#bcd3ea" stroke-width="1.4"/><path d="M63,4 q0,7 3,8 q3,-1 3,-8z M75,8 q0,8 3,9 q3,-1 3,-8z M86,15 q0,6 2.5,7 q2.5,-1 2.5,-7z" fill="#fff"/></svg><i class="xm xm-holly"></i>';
+ const jobs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jobs.json'), 'utf8')).filter(j => j.open !== false);
+ const TODAY = new Date().toISOString().slice(0, 10);
+ const careers = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/careers.json'), 'utf8'));
+@@ -64,7 +68,7 @@ function page({ rel, title, desc, body, canonical, ld, image, bodyClass, pageId,
+   const url = site.url + (canonical || '/');
+   const og = image || site.url + '/img/og.png';
+   return `<!doctype html>
+-<html lang="en">
++<html lang="en"${SEASON_ATTR}>
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+@@ -95,7 +99,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
+ <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+ <header class="nav"><div class="nav-in">
+   <a class="brand ej" href="/" aria-label="Elite Jobs Rwanda Home">
+-  <img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">
++  <i class="xm-wrap xm-for-brand-mark"><img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">${XM_DECO}</i>
+   <div class="brand-text">
+     <b><i>Elite</i> <em>Jobs</em></b>
+     <small class="ej-r">Rwanda</small>
+@@ -531,8 +535,8 @@ function fieldCard(c, i, h = 3) {
+ }
+ function jobsPage() {
+   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
+-  const body = `<section class="sec kc-sec" style="padding-top:92px" aria-labelledby="jh"><div class="wrap">
+-  <div class="sec-head kc-head"><h1 id="jh" class="h2" data-i18n="jobs.h">Open jobs</h1><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>, ${jobs.length} <span data-i18n="facts.roles">open roles</span>.</p></div>
++  const body = `<section class="jb-hero" aria-labelledby="jb-h"><div class="wrap"><p class="jb-eye" data-i18n="jb.eye">Jobs in Rwanda</p><h1 id="jb-h" data-i18n="jb.h">Open jobs available in Rwanda</h1><p class="jb-lead" data-i18n="jb.p">Vacancies posted by our Kigali team, each with the time left. Not seeing yours? Tell us what you do and we will call when one fits.</p><div class="jb-cta"><a class="btn btn-p" href="#vacancies" data-i18n="jb.see">See every job</a><button class="btn btn-g" type="button" data-inq="" data-i18n="jb.tell">Tell me when one fits</button></div><p class="jb-links"><a href="/abroad/" data-i18n="jb.abroad">Jobs abroad</a> · <a href="/guides/" data-i18n="jb.safe">Is this offer real?</a></p></div></section><section class="sec jb-board" id="vacancies" aria-labelledby="jb-vh"><div class="wrap"><h2 id="jb-vh" class="sr" data-i18n="jb.vh">Open vacancies</h2><div data-jb></div></div></section><section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
++  <div class="sec-head kc-head"><h2 id="jh" class="h2" data-i18n="jb.roles">Roles we recruit for</h2><p class="muted jb-note" data-i18n="jb.rp">These are the kinds of work we recruit for, not open vacancies. Tell us what you do and we will call when one opens.</p><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>.</p></div>
+   <label class="cx-search kc-search">${I.search}<span class="sr">Find a field by any job</span><input type="search" data-kc-find placeholder="Find any job — waiter, driver…" autocomplete="off"></label>
+   <div class="kc-grid" data-kc-grid>${careers.map((c, i) => fieldCard(c, i, 2)).join('')}</div>
+   <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px">${I.msg}<span data-i18n="cta.msg">Message us</span></button></div>
+@@ -572,8 +576,7 @@ function jobOg(j) {
+   return slug && fs.existsSync(path.join(ROOT, 'public/og/field', slug + '.jpg')) ? `${site.url}/og/field/${slug}.jpg` : `${site.url}/img/og.png`;
+ }
+ function jobPage(j) {
+-  const posted = j.posted || '2026-11-08';
+-  const until = j.validThrough || new Date(Date.parse(posted) + 60 * 864e5).toISOString().slice(0, 10);
++  const posted = j.posted, until = j.validThrough;
+   const others = jobs.filter(o => o.id !== j.id && o.category === j.category).slice(0, 3);
+   // the full job: same guide the website's job view uses, built into the page so Google can read it too
+   const gField = (careers.find(c => (c.jobs || []).includes(j.id)) || {}).name || 'Other';
+@@ -589,7 +592,7 @@ function jobPage(j) {
+     ${gList(G.tips)}<h3 class="jg-h">What to wear</h3><p>${esc(G.wear)}</p>
+     <h2>How to apply</h2><ol class="jv-time steps">${['Read this page so you know the job well', 'Press Apply now and fill in the form — it takes a few minutes', 'We call you to talk about the job', 'Come for your interview at our office, BK Arena', 'If it is a fit, we introduce you to the employer'].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+     <h3 class="jg-h">What we will ask when we call you</h3>${gList(G.callAsks)}`;
+-  const ld = {
++  const ld = !(posted && until >= new Date().toISOString().slice(0, 10)) ? null : {
+     '@context': 'https://schema.org', '@type': 'JobPosting', title: j.title,
+     description: `<p>${esc(j.description)}</p><ul>${j.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul><h3>Responsibilities</h3><ul>${G.responsibilities.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`,
+     responsibilities: G.responsibilities.join('; '), skills: G.skills.join(', '), qualifications: G.qualifications,
+@@ -599,7 +602,7 @@ function jobPage(j) {
+     identifier: { '@type': 'PropertyValue', name: site.name, value: j.id }
+   };
+   if (j.employmentType) ld.employmentType = j.employmentType;
+-  ld.directApply = true;
++  if (ld) ld.directApply = true;
+   const body = `<div class="wrap jhero">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><span aria-hidden="true">/</span><span>${esc(j.title)}</span></nav>
+   <div class="jcover"><div class="ph" data-letter="${esc(j.title[0])}" style="position:absolute;inset:0;view-transition-name:jp-${j.id}"><img src="${img(j.image, 1600)}"${fpd(j.image)} sizes="(max-width: 1240px) 100vw, 1180px" alt="" decoding="async" fetchpriority="high" width="1600" height="686" onerror="this.parentNode.classList.add('noimg');this.remove()" style="width:100%;height:100%;object-fit:cover"></div>
+@@ -619,7 +622,7 @@ function jobPage(j) {
+   </div>
+   <aside class="apply-card" aria-label="Apply">
+     <h2 class="h3" style="margin:0 0 4px" data-i18n="job.apply">Apply for this job</h2>
+-    <p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>
++    ${posted && until ? `<p class="jdates">${icon('clock')}<span><span data-i18n="job.posted">Posted</span> ${fmtDay(posted)} · <span data-i18n="job.until">open until</span> ${fmtDay(until)}</span></p>` : ''}
+     ${j.gender ? `<p class="job-g" style="margin-bottom:8px">${j.gender === 'f' ? 'Women only' : 'Men only'} · employer’s requirement</p>` : ''}
+     <p class="muted" style="font-size:15px;margin-bottom:6px" data-i18n="job.applyp">Apply in 4 short chapters. We call you back — no WhatsApp needed.</p>
+     <button class="btn btn-p" type="button" data-inq="${esc(j.title)}" data-direct>${I.msg}<span data-i18n="cta.msgapply">Apply now</span></button>
+@@ -728,6 +731,7 @@ function savedPage() {
+   <div class="sec-head"><h1 id="sh" class="h2" data-i18n="saved.h">Saved</h1><p class="muted" data-i18n="saved.p">Jobs, fields and kinds of work you saved on this device. Apply when you're ready.</p></div>
+   <div class="sv-block" data-sv-fields hidden><h2 class="sv-h" data-i18n="saved.f">Fields</h2><div class="kc-grid sv-kc">${careers.map((c, i) => fieldCard(c, i, 3).replace('<a class="kc"', `<a class="kc" data-sv-f="${c.slug}" hidden`)).join('')}</div></div>
+   <div class="sv-block" data-sv-pos hidden><h2 class="sv-h" data-i18n="saved.k">Kinds of work</h2><div class="kf-grid" data-sv-poslist></div></div>
++  <div class="sv-block" data-sv-vac hidden><h2 class="sv-h" data-i18n="saved.v">Vacancies</h2><div class="jb-grid" data-sv-vaclist></div></div>
+   <div class="sv-block" data-sv-jobs hidden><h2 class="sv-h" data-i18n="saved.j">Jobs</h2><div class="grid" data-saved-grid>${jobs.map(jobCard).join('')}</div></div>
+   <div class="empty sv-empty" data-saved-empty><span class="sv-ic" aria-hidden="true">${I.heart}</span><p data-i18n="saved.none">Nothing saved yet. Tap the heart on a job, a field or a kind of work to keep it here.</p><p style="margin-top:16px"><a class="btn btn-p" href="/jobs/" data-i18n="hero.jobs">See open jobs</a></p></div>
+ </div></section><script type="application/json" id="sv-fields">${JSON.stringify(F).replace(/</g, '\\u003c')}</script>`;
+diff --git a/data/site.json b/data/site.json
+index 4fa014f..fe9ed80 100644
+--- a/data/site.json
++++ b/data/site.json
+@@ -50,4 +50,6 @@
+     "time": "9:00 – 17:00",
+     "ld": "Mo-Sa 09:00-17:00"
+   }
++,
++  "season": { "name": "christmas", "on": true, "from": "2026-12-01", "to": "2027-01-06" }
+ }
+diff --git a/functions/api/[[path]].js b/functions/api/[[path]].js
+index f898c6d..9cc73c3 100644
+--- a/functions/api/[[path]].js
++++ b/functions/api/[[path]].js
+@@ -55,6 +55,7 @@ async function setup(db) {
+     // job seeker accounts: phone + password (PBKDF2), a session cookie, and SMS codes the Hub sends from the office
+     db.prepare(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, ok INTEGER DEFAULT 0, created INTEGER, profile TEXT, cv BLOB, cv_mime TEXT, cv_name TEXT)`),
+     db.prepare(`CREATE TABLE IF NOT EXISTS sessions (k TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`),
++    db.prepare(`CREATE TABLE IF NOT EXISTS saved_jobs (uid TEXT NOT NULL, ref TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, ref))`),
+     // every application sent from an account, merged on that account (My Elite → Journey): only what it was, never the answers, photos or ID
+     db.prepare(`CREATE TABLE IF NOT EXISTS myapps (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, job TEXT, title TEXT, ref TEXT, t INTEGER)`),
+     db.prepare(`CREATE INDEX IF NOT EXISTS myapps_uid ON myapps (uid, t)`),
+@@ -106,6 +107,7 @@ async function courseList(db) { try { const r = await db.prepare(`SELECT v FROM
+ async function fieldPics(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
+ const JOBW = ['data entry', 'waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
+ function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w.replace(/ /g, '-')]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
++const QP = (req, k) => new URL(req.url).searchParams.get(k) === '1';   // ?closed=1 / ?archive=1
+ const TPLS = new Set(['hosp', 'clean', 'secur', 'drive', 'tech', 'fin', 'sales', 'health', 'build', 'edu', 'office', 'gen']);
+ function cleanMeta(m) {
+   m = m || {}; const n = v => { v = Math.round(Number(v)); return v > 0 && v < 1e9 ? v : 0 };
+@@ -160,9 +162,9 @@ export async function onRequest(ctx) {
+     if (parts[0] === 'urgent') {
+       if (parts.length === 1 && m === 'GET') {
+         await purge(db);
+-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
++        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'} ORDER BY ${QP(req, 'closed') ? 'expires' : 'created'} DESC LIMIT 200`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()])).all();
+         const FP = await fieldPics(db);
+-        return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
++        const tot = (await db.prepare(`SELECT COUNT(*) n FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'}`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()])).first()).n; return json({ total: tot, posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
+           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
+           if (m) { const own = (m.photos || []).filter(u => MEDIA.test(u)); if (own.length !== (m.photos || []).length) m.credit = []; m.photos = own; if (!own.length && kind === 'card') { m.photos = defaultPics(FP, p.tpl, p.title); m.credit = []; } }
+           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
+@@ -360,12 +362,20 @@ export async function onRequest(ctx) {
+       }
+       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
+         await purge(db);
+-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
++        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires${QP(req, 'archive') ? '<=' : '>'}? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
+         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
+         return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
+       }
+       if (parts[1] === 'posts' && parts.length === 2 && m === 'POST') {
+         const b = await req.json();
++        {   // refuse data that would be silently misread: an unknown pay period, currency or country, pay that runs backwards, experience text that would be cut
++          const mm = b && typeof b.meta === 'object' && b.meta ? b.meta : {};
++          if (mm.per !== undefined && mm.per !== '' && !SAL.has(mm.per)) return bad('The pay period must be month, week, day, hour or job.', 400);
++          if (mm.cur && !/^[A-Za-z]{3}$/.test(String(mm.cur))) return bad('The currency must be a three-letter code.', 400);
++          for (const c of [b.country, mm.country]) if (c && !CTRY.code(c)) return bad('That country is not recognised.', 400);
++          if (+mm.salMin > 0 && +mm.salMax > 0 && +mm.salMin > +mm.salMax) return bad('The lowest pay is above the highest pay.', 400);
++          if (mm.exp && String(mm.exp).length > 40) return bad('The experience text is too long (40 characters at most).', 400);
++        }
+         const title = clean(b.title, 80), img = b.image || {}, card = b.kind === 'card';
+         if (title.length < 2) return bad('Give the job a title.');
+         let bytes = null;
+@@ -704,6 +714,16 @@ async function account(req, db, parts, env) {
+   }
+   // ---- signed in ----
+   const u = await me(req, db); if (!u || !u.ok) return signedOut(bad('Sign in first.', 401));
++  if (act === 'saved') {   // the account's copy of the saved-jobs list. Contract: GET -> {saved:[{ref,t}]}; POST {add:[ref],remove:[ref]} -> the same. The site does not call it yet.
++    const okRef = r => typeof r === 'string' && /^(v:)?[a-z0-9][a-z0-9-]{0,79}$/i.test(r);
++    if (m === 'POST') {
++      const b = body || {}, add = Array.isArray(b.add) ? b.add : [], rem = Array.isArray(b.remove) ? b.remove : [];
++      if (add.length > 100 || rem.length > 100 || ![...add, ...rem].every(okRef)) return bad('Those jobs could not be saved.', 400);
++      if ((await db.prepare(`SELECT COUNT(*) n FROM saved_jobs WHERE uid=?`).bind(u.id).first()).n + add.length > 500) return bad('Your saved list is full.', 400);
++      await db.batch([db.prepare(`SELECT 1`), ...add.map(r => db.prepare(`INSERT OR IGNORE INTO saved_jobs (uid,ref,t) VALUES (?,?,?)`).bind(u.id, r, now())), ...rem.map(r => db.prepare(`DELETE FROM saved_jobs WHERE uid=? AND ref=?`).bind(u.id, r))]);
++    } else if (m !== 'GET') return bad('Not allowed.', 405);
++    return json({ saved: (await db.prepare(`SELECT ref,t FROM saved_jobs WHERE uid=? ORDER BY t DESC`).bind(u.id).all()).results });
++  }
+   if (act === 'me' && m === 'GET') {
+     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
+     const proven = !!u.vf;                                                              // not proven: the office's records for this number stay hidden
+@@ -852,7 +872,7 @@ async function account(req, db, parts, env) {
+   if (act === 'delete' && m === 'POST') {
+     const r = await db.prepare(`SELECT pass,salt FROM users WHERE id=?`).bind(u.id).first();
+     if (r.salt ? r.pass !== await pbk(String(body.password || ''), r.salt) : String(body.password || '').trim().toUpperCase() !== 'DELETE') return bad(r.salt ? 'The password is not right.' : 'Type DELETE to confirm.', 401);
+-    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM myapps WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
++    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM saved_jobs WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM myapps WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
+     return signedOut(json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) }));
+   }
+   return bad('Not found', 404);
+@@ -960,14 +980,14 @@ async function accountFor(req, db, phone) {
+   return { id: u.id, proven: same && !!u.vf, cv: r && r.cv ? { mime: r.cv_mime, name: r.cv_name || 'CV', data: new Uint8Array(r.cv) } : null };
+ }
+ // ---------------- an application from the website ----------------
+-// posts that ended or were taken down are deleted for good (their flyer image too) — nothing is kept
++// posts taken down by staff are deleted; expired posts stay 90 days as the closed archive, then are deleted
+ async function purge(db) {
+   const t = now();
+-  await db.prepare(`DELETE FROM posts WHERE removed=1 OR expires<=?`).bind(t).run();
++  await db.prepare(`DELETE FROM posts WHERE removed=1 OR expires<=?`).bind(t - 90 * 864e5).run();
+   // applications the Hub never collected are not kept forever: gone after 30 days, photos with them
+   const old = t - 30 * 864e5;
+   await db.batch([db.prepare(`DELETE FROM photos WHERE app_id IN (SELECT id FROM apps WHERE created<?)`).bind(old), db.prepare(`DELETE FROM apps WHERE created<?`).bind(old),
+-    db.prepare(`DELETE FROM applied WHERE post_id NOT IN (SELECT id FROM posts)`)]);   // the job ended: its fingerprints go too
++    db.prepare(`DELETE FROM applied WHERE post_id NOT IN (SELECT id FROM posts WHERE expires>?)`).bind(t)]);   // the job ended: its fingerprints go too
+ }
+ // the same person can apply to a job only once: matched by phone number (last 9 digits) or national ID, per job and position
+ async function prints(postId, position, d) {
+diff --git a/public/app.js b/public/app.js
+index 77ded32..a9a8459 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -32,9 +32,9 @@ const T = {
+     'nav.training': 'Amahugurwa', 'tr.eye': 'Amahugurwa n’amasomo', 'tr.h': 'Iga ubumenyi. Ubone akazi.', 'tr.p': 'Amasomo magufi kandi ngiro ku kazi abakoresha badusaba. Iyandikishe mu munota umwe — umuntu wo mu itsinda ryacu araguhamagara akwemeze umwanya.', 'tr.c1': 'Reba amasomo', 'tr.now': 'Amasomo afunguye kwiyandikisha', 'tr.load': 'Amasomo arimo kuza…', 'tr.soon': 'Amasomo mashya arimo gutegurwa', 'tr.soonp': 'Tubwire icyo wifuza kwiga. Tuzaguhamagara isomo rikimara gufungura.', 'tr.what': 'Wifuza kwiga iki?', 'tr.ok': 'Itsinda ryacu rishobora kumpamagara ku masomo.', 'tr.tell': 'Mbwira isomo nirifungura', 'tr.s1': 'Hitamo isomo', 'tr.s1p': 'Reba ibyo uziga, igihe ritangira n’aho ribera.', 'tr.s2': 'Iyandikishe', 'tr.s2p': 'Kuri konti yawe, mu munota umwe.', 'tr.s3': 'Turaguhamagara', 'tr.s3p': 'Itsinda ryacu rikwemeza umwanya rigasubiza ibibazo byawe.', 'tr.s4': 'Iga, ubone akazi', 'tr.s4p': 'Soza isomo; tukugeza ku kazi kabikeneye.',
+     'ab.c1': 'Reba akazi ko mu mahanga', 'ab.c2': 'Tubwire aho wifuza gukorera', 'ab.nowp': 'Buri kazi ni itike: aho kari, umushahara n’igihe karangirira. Kanda ku kazi ugasome kose mbere yo gusaba.', 'ab.nonep2': 'Akazi gashya ko mu mahanga kagaragara hano mbere. Tubwire hepfo aho wifuza gukorera, tuzaguhamagara akazi kaho nigafunguka.', 'ab.where2': 'Aho ushobora gukorera', 'ab.where2p': 'Isaha yaho ubu, amafaranga bishyuramo n’ururimi rukoreshwa ku kazi. Kanda ku gihugu urebe akazi kaho.', 'ab.how': 'Uko bigenda', 'ab.howp': 'Intambwe zimwe n’iz’akazi ko i Kigali — ariko hari byinshi byo gutegura mbere yo kugenda.', 'ab.s1': 'Saba hano', 'ab.s1p': 'Hitamo akazi ko mu mahanga wohereze ifishi ngufi, hamwe n’amafoto yawe.', 'ab.s2': 'Turaguhamagara', 'ab.s2p': 'Umuntu wo mu ikipe yacu araguhamagara muganire ku kazi n’igihugu.', 'ab.s3': 'Ikiganiro cy’akazi', 'ab.s3p': 'Ngwino mu kiganiro ku biro byacu, BK Arena, i Kigali.', 'ab.s4': 'Tegura impapuro zawe', 'ab.s4p': 'Pasiporo, icyemezo cy’uko utakatiwe, isuzuma ry’ubuzima — urutonde ruri hepfo.', 'ab.s5': 'Soma amasezerano, hanyuma ugende', 'ab.s5p': 'Umushahara, amasaha, icumbi n’itike byanditse mu rurimi wumva.', 'ab.real': 'Akazi nyakuri cyangwa ak’ikinyoma?', 'ab.realp': 'Akazi kenshi ko mu mahanga ni nyakuri. Ibi ni ibimenyetso bibitandukanya.', 'ab.okh': 'Akazi nyakuri', 'ab.ok1': 'Amasezerano yanditse mbere yo kugenda, mu rurimi wumva', 'ab.ok2': 'Izina n’aderesi by’umukoresha, ushobora kugenzura', 'ab.ok3': 'Umushahara, amasaha, icumbi n’itike byanditse', 'ab.ok4': 'Viza y’akazi — si viza y’ubukerarugendo — ku kazi', 'ab.ok5': 'Ugumana pasiporo yawe', 'ab.noh': 'Ibimenyetso byo kwitondera', 'ab.no1': 'Umuntu agusaba amafaranga ngo akubonere akazi', 'ab.no2': 'Amasezerano y’umunwa gusa — nta yanditse', 'ab.no3': 'Bakubwira kugenda na viza y’ubukerarugendo “ukazashaka akazi uri yo”', 'ab.no4': 'Umushahara uri hejuru cyane, no kukwihutisha kugenda', 'ab.no5': 'Umuntu ushaka kugumana pasiporo yawe', 'ab.readyp2': 'Kanda kuri buri kimwe iyo cyiteguye. Ibyo wakanzeho biguma kuri iyi telefoni.', 'ab.askh': 'Tubwire aho wifuza gukorera', 'ab.emph': 'Urashaka abakozi bo mu Rwanda?', 'ab.empp': 'Abakoresha n’ibigo byo mu mahanga: tubwire akazi, igihugu n’umubare w’abantu mukeneye. Tubashakira, tukabagenzura kandi tukabakoresha ikiganiro i Kigali.', 'ab.empm': 'Twandikire', 
+     'ab.rw': 'Mu Rwanda', 'ab.nav': 'Mu mahanga', 'ab.navs': 'Akazi ko hanze y’u Rwanda', 'ab.nav2': 'Akazi mu mahanga', 'ab.h': 'Kora mu mahanga.', 'ab.p': 'Akazi ko hanze y’u Rwanda, gashyirwaho n’ikipe yacu i Kigali. Saba mu buryo bumwe bworoshye — umuntu wo mu ikipe yacu araguhamagara.', 'ab.now': 'Akazi ko mu mahanga gafunguye', 'ab.none': 'Nta kazi ko mu mahanga gafunguye ubu.', 'ab.nonep': 'Akazi gashya ko mu mahanga kagaragara hano mbere. Tubwire aho wifuza gukorera, tuzakumenyesha akazi kaho nigafunguka.', 'ab.where': 'Wifuza gukorera he?', 'ab.what': 'Akazi ukora', 'ab.send': 'Ohereza ku ikipe yacu', 'ab.name': 'Izina n’irindi zina', 'ab.phone': 'Nimero ya telefoni', 'ab.ready': 'Mbere yo kugenda', 'ab.readyp': 'Ibyo umuntu wese ugiye gukora mu mahanga akwiye kuba afite.',
+-    'gx.p': 'Komeza umanure — iyi myanya yose irafunguye ubu.', 'gx.all': 'Reba imyanya yose ifunguye', 'nav.careers': 'Imyuga', 'nav.guides': 'Inama', 'cx.h': 'Menya imyuga yo mu Rwanda.', 'cx.p': 'Imirimo yose dushyiramo abantu: uko imeze, ibyo abakoresha basaba, n’uko watangira. Bona uwawe, hanyuma udusigire nimero yawe.', 'gd.h': 'Inama ku bashaka akazi', 'gd.p': 'Ibisomwa bigufi kandi bifatika: CV, ikiganiro cy’akazi, icyumweru cya mbere no kwirinda uburiganya.', skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Ibyo wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.see': 'Reba yose', 'u.share': 'Sangiza', 'cn.h': 'Umwuga mwiza wose utangirira ku kiganiro kimwe cy’ukuri.', 'cn.p': 'Elite Jobs Rwanda ibereyeho icyo kiganiro. Tubwire uwo uri we n’ibyo ushoboye — tuzakubwira aho ukwiye. I Kigali, kuva ku wa Mbere kugeza ku wa Gatandatu.', 'cn.d1': 'Ndashaka akazi', 'cn.d1p': 'Saba mu bice bine bigufi. Umuntu nyawe wo mu ikipe yacu araguhamagara — si imashini.', 'cn.d2': 'Ndashaka abakozi', 'cn.d2p': 'Tubwire imyanya n’umubare w’abantu. Turabashaka, tukabagenzura, tukabaha urutonde rw’abakwiye.', 'cn.d3': 'Mfite ikibazo', 'cn.d3p': 'Ubufatanye, itangazamakuru, CV yo kohereza, cyangwa ikindi. Twandikire — buri email isomwa n’umuntu.', 'cn.hire': 'Saba abakozi', 'cn.l': 'Imirongo itaziguye', 'cn.lp': 'Kuva ku wa Mbere kugeza ku wa Gatandatu, mu masaha y’akazi. Nituticyakira, turaguhamagara.', 'cn.wa': 'WhatsApp — ku bakoresha n’abafatanyabikorwa', 'cn.b': 'Ibyo twemera', 'cn.b1': 'Impano ziri hose. Amahirwe si ko ari hose.', 'cn.b1p': 'Abantu benshi basigaje gusa kumenyekanishwa ku kazi bagenewe. Ni twe tubamenyekanisha.', 'cn.b2': 'CV ni incamake. Umuntu ni inkuru.', 'cn.b2p': 'Niyo mpamvu tuguhamagara aho kugukuramo.', 'cn.b3': 'Akazi gakwiye ntikaguhemba gusa. Gahindura uwo uba we.', 'cn.b3p': 'Ntituzuza imyanya gusa. Dushyira abantu aho bakurira.', 'cn.q': 'Ikibazo si ukumenya niba witeguye akazi. Ni ukumenya niba akazi kakwiteguye.', 'cn.explore': 'Menya imyuga', 'cn.promise': 'Nimero yawe ikoreshwa gusa kukuvugisha ku kazi — ntigurishwa, ntisangizwa utabyemeye.', 'sh.h': 'Sangiza abandi aka kazi', 'sh.copy': 'Koporora umurongo', 'sh.save': 'Bika ifoto y’akazi', 'sh.saveP': 'Ifoto yo gushyira kuri status cyangwa story', 'sh.more': 'Izindi porogaramu', 'sh.moreP': 'Instagram, Snapchat n’izindi', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.full': 'Cyuzuye', 'u.fullp': 'Aka kazi kabonye abagasaba bose gakeneye. Reba akandi kazi.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto n’impapuro', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Ibyo wabitse', 'saved.p': 'Akazi, ibyiciro n’imirimo wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta kintu urabika. Kanda ku mutima ku kazi, ku cyiciro cyangwa ku murimo kugira ngo ubibike hano.', 'saved.f': 'Ibyiciro', 'saved.k': 'Imirimo', 'saved.j': 'Akazi', 'kf.save': 'Bika iki cyiciro', 'kf.saved': 'Byabitswe', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga', 'nav.terms': 'Amategeko', 'c.p2': 'Umuntu nyawe arakwakira — twandikire, uduhamagare, utwoherereze email cyangwa udusure.', 'tk.chat': 'Tuganire', 'tk.tap': 'Kanda uhamagare', 'c.email2': 'Email', 'tk.visit': 'Dusure', 'tk.cb': 'Tusigire nimero — turaguhamagara', 'tk.ch': 'Kurikira channel yacu ya WhatsApp',
++    'gx.p': 'Komeza umanure — iyi myanya yose irafunguye ubu.', 'gx.all': 'Reba imyanya yose ifunguye', 'nav.careers': 'Imyuga', 'nav.guides': 'Inama', 'cx.h': 'Menya imyuga yo mu Rwanda.', 'cx.p': 'Imirimo yose dushyiramo abantu: uko imeze, ibyo abakoresha basaba, n’uko watangira. Bona uwawe, hanyuma udusigire nimero yawe.', 'gd.h': 'Inama ku bashaka akazi', 'gd.p': 'Ibisomwa bigufi kandi bifatika: CV, ikiganiro cy’akazi, icyumweru cya mbere no kwirinda uburiganya.', skip: 'Jya ku bikubiyemo', theme: 'Urumuri cyangwa umwijima', 'nav.saved': 'Ibyo wabitse', 'nav.urgent': 'Byihutirwa', 'u.tag': 'Abakozi bakenewe uyu munsi', 'u.h': 'Akazi kihutirwa', 'u.p': 'Abakoresha bakeneye abantu ubu. Kanda ku kazi usabe mu ntambwe 3 ngufi.', 'u.apply': 'Saba ubu', 'u.all': 'Akazi kose kihutirwa', 'u.view': 'Reba akazi kose kihutirwa', 'u.pick': 'Kanda ku kazi ushaka', 'u.close': 'Funga', 'u.see': 'Reba yose', 'u.share': 'Sangiza', 'cn.h': 'Umwuga mwiza wose utangirira ku kiganiro kimwe cy’ukuri.', 'cn.p': 'Elite Jobs Rwanda ibereyeho icyo kiganiro. Tubwire uwo uri we n’ibyo ushoboye — tuzakubwira aho ukwiye. I Kigali, kuva ku wa Mbere kugeza ku wa Gatandatu.', 'cn.d1': 'Ndashaka akazi', 'cn.d1p': 'Saba mu bice bine bigufi. Umuntu nyawe wo mu ikipe yacu araguhamagara — si imashini.', 'cn.d2': 'Ndashaka abakozi', 'cn.d2p': 'Tubwire imyanya n’umubare w’abantu. Turabashaka, tukabagenzura, tukabaha urutonde rw’abakwiye.', 'cn.d3': 'Mfite ikibazo', 'cn.d3p': 'Ubufatanye, itangazamakuru, CV yo kohereza, cyangwa ikindi. Twandikire — buri email isomwa n’umuntu.', 'cn.hire': 'Saba abakozi', 'cn.l': 'Imirongo itaziguye', 'cn.lp': 'Kuva ku wa Mbere kugeza ku wa Gatandatu, mu masaha y’akazi. Nituticyakira, turaguhamagara.', 'cn.wa': 'WhatsApp — ku bakoresha n’abafatanyabikorwa', 'cn.b': 'Ibyo twemera', 'cn.b1': 'Impano ziri hose. Amahirwe si ko ari hose.', 'cn.b1p': 'Abantu benshi basigaje gusa kumenyekanishwa ku kazi bagenewe. Ni twe tubamenyekanisha.', 'cn.b2': 'CV ni incamake. Umuntu ni inkuru.', 'cn.b2p': 'Niyo mpamvu tuguhamagara aho kugukuramo.', 'cn.b3': 'Akazi gakwiye ntikaguhemba gusa. Gahindura uwo uba we.', 'cn.b3p': 'Ntituzuza imyanya gusa. Dushyira abantu aho bakurira.', 'cn.q': 'Ikibazo si ukumenya niba witeguye akazi. Ni ukumenya niba akazi kakwiteguye.', 'cn.explore': 'Menya imyuga', 'cn.promise': 'Nimero yawe ikoreshwa gusa kukuvugisha ku kazi — ntigurishwa, ntisangizwa utabyemeye.', 'sh.h': 'Sangiza abandi aka kazi', 'sh.copy': 'Koporora umurongo', 'sh.save': 'Bika ifoto y’akazi', 'sh.saveP': 'Ifoto yo gushyira kuri status cyangwa story', 'sh.more': 'Izindi porogaramu', 'sh.moreP': 'Instagram, Snapchat n’izindi', 'u.ends': 'Birangira mu', 'u.note': 'Akazi kihutirwa gafunga iyo umukoresha abonye abo akeneye.', 'u.full': 'Cyuzuye', 'u.fullp': 'Aka kazi kabonye abagasaba bose gakeneye. Reba akandi kazi.', 'u.s1': 'Wowe', 'u.s2': 'Uburambe', 'u.s3': 'Amafoto', 'u.c1': 'Ibikwerekeye', 'u.c2': 'Uburambe bwawe', 'u.c3': 'Amafoto n’impapuro', 'u.c3p': 'Amafoto asobanutse yafashwe na telefoni arahagije.', 'u.back': 'Subira inyuma', 'u.next': 'Komeza', 'u.submit': 'Ohereza', 'u.ok': 'Ubusabe bwoherejwe', 'u.okp': 'Itsinda ryacu rizaguhamagara vuba. Gumana telefoni yawe hafi.', 'path.h': 'Aho akazi gashobora kukugeza', 'path.p': 'Uko abantu bakunze kuzamuka bava ku mwanya umwe bajya ku wundi. Kanda ku mwanya urebe inzira yawo.', 'path.c0': 'Tangirira hano', 'path.c1': 'Ongera ubumenyi', 'path.c2': 'Yobora itsinda', 'path.c3': 'Yobora ikigo', 'job.day': 'Umunsi usanzwe', 'job.bring': 'Mbere yo gusaba', 'job.bringp': 'Tegura ibi. Bigenzure uko ubibonye; uru rutonde ruguma muri telefoni yawe.', 'job.next': 'Aho bishobora kukugeza', 'job.save': 'Bika', 'job.share': 'Sangiza', 'saved.h': 'Ibyo wabitse', 'saved.p': 'Akazi, ibyiciro n’imirimo wabitse kuri iki gikoresho. Saba igihe witeguye.', 'saved.none': 'Nta kintu urabika. Kanda ku mutima ku kazi, ku cyiciro cyangwa ku murimo kugira ngo ubibike hano.', 'saved.v': 'Imyanya', 'saved.f': 'Ibyiciro', 'saved.k': 'Imirimo', 'saved.j': 'Akazi', 'kf.save': 'Bika iki cyiciro', 'kf.saved': 'Byabitswe', 'emp.build': 'Tegura ubusabe bw\u2019abakozi', 'b.h': 'Tegura ubusabe bw\u2019abakozi', 'b.p': 'Hitamo imyanya n\u2019umubare w\u2019abantu mukeneye. Ubutumwa bwiyandika ubwabwo; bwohereze kuri WhatsApp cyangwa kuri email.', 'b.biz': 'Izina ry\u2019ikigo', 'b.where': 'Aho ari', 'b.when': 'Itariki yo gutangira', 'b.notes': 'Ibindi', 'b.wa': 'Ohereza kuri WhatsApp', 'b.mail': 'Ohereza kuri email', 'b.hint': 'Ongeraho nibura umuntu umwe kugira ngo wohereze ubusabe.', 'nav.home': 'Ahabanza', 'nav.jobs': 'Akazi', 'nav.employers': 'Ku bakoresha', 'nav.contact': 'Twandikire', 'nav.privacy': 'Ibanga', 'nav.terms': 'Amategeko', 'c.p2': 'Umuntu nyawe arakwakira — twandikire, uduhamagare, utwoherereze email cyangwa udusure.', 'tk.chat': 'Tuganire', 'tk.tap': 'Kanda uhamagare', 'c.email2': 'Email', 'tk.visit': 'Dusure', 'tk.cb': 'Tusigire nimero — turaguhamagara', 'tk.ch': 'Kurikira channel yacu ya WhatsApp',
+     'cta.wa': 'Tuvugane kuri WhatsApp', 'cta.msg': 'Twandikire', 'cta.msgapply': 'Saba ubu', 'cta.waapply': 'Saba kuri WhatsApp', apply: 'Saba', all: 'Byose', close: 'Funga', install: 'Shyira porogaramu muri telefoni',
+-    'kc.p': 'Hitamo urwego. Buri karita ifite imirimo yarwo —', 'kc.f': 'inzego', 'kc.all': 'Reba inzego zose', 'kc.k': 'ubwoko bw’imirimo', 'kf.open': 'Birafunguye ubu', 'kf.openp': 'Saba mu bice bine bigufi. Turaguhamagara.', 'kf.allp': 'Kanda umwe usabe. Tubika ubusabe bwawe tukaguhamagara iyo umwanya ubonetse.', 'kf.ask': 'Ibyo abakoresha basaba', 'kf.prev': 'Urwego rubanza', 'kf.next': 'Urwego rukurikira', 'f.end': 'Saba mu bice bine bigufi.', 'f.go': 'Shakisha', 'f.again': 'Ongera urebe',
++    'jb.eye': 'Imirimo mu Rwanda', 'jb.h': 'Imyanya y’akazi ifunguye mu Rwanda', 'jb.p': 'Imyanya ishyirwaho n’ikipe yacu i Kigali, buri umwe werekana igihe gisigaye. Ntiwabonye uwawe? Tubwire icyo ukora, tuzaguhamagara nufunguka.', 'jb.see': 'Reba imyanya yose', 'jb.tell': 'Mbwira nufunguka', 'jb.abroad': 'Imirimo hanze', 'jb.safe': 'Iri tangazo ni ukuri?', 'jb.vh': 'Imyanya ifunguye', 'jb.roles': 'Imirimo dushakira abantu', 'jb.rp': 'Ubu ni ubwoko bw’imirimo dushakira abantu, si imyanya ifunguye. Tubwire icyo ukora, tuzaguhamagara umwe nufunguka.', 'kc.p': 'Hitamo urwego. Buri karita ifite imirimo yarwo —', 'kc.f': 'inzego', 'kc.all': 'Reba inzego zose', 'kc.k': 'ubwoko bw’imirimo', 'kf.open': 'Birafunguye ubu', 'kf.openp': 'Saba mu bice bine bigufi. Turaguhamagara.', 'kf.allp': 'Kanda umwe usabe. Tubika ubusabe bwawe tukaguhamagara iyo umwanya ubonetse.', 'kf.ask': 'Ibyo abakoresha basaba', 'kf.prev': 'Urwego rubanza', 'kf.next': 'Urwego rukurikira', 'f.end': 'Saba mu bice bine bigufi.', 'f.go': 'Shakisha', 'f.again': 'Ongera urebe',
+     'ft.days': 'Ku wa Mbere – ku wa Gatandatu', 'job.posted': 'Yashyizweho', 'job.until': 'irafunguye kugeza', 'ft.reach': 'Twandikire', 'ft.general': 'Ibibazo n’abakoresha', 'ft.hr': 'CV n’abashaka akazi', 'ft.site': 'Ahandi', 'ft.follow': 'Dukurikire', 'ft.channel': 'Umuyoboro wa WhatsApp', 'ft.map': 'Fungura ku ikarita', 'ft.open': 'Amasaha dukoreraho',
+     'hero.h': 'Bona akazi kawe gakurikira i Kigali.', 'hero.p': 'Dushakira abantu akazi mu mahoteli, za resitora, ibiro n’ibigo by’ubwikorezi i Kigali. Hitamo umwanya, udusigire izina na nimero yawe, ibindi tubikurikirane.',
+     'hero.jobs': 'Reba imyanya ihari', 'hero.seek': 'Abashaka akazi', 'st.jobs': 'Imirimo yatangajwe', 'st.cos': 'Ibigo bishaka abakozi', 'st.seekers': 'Abashaka akazi', 'st.hired': 'Abahawe akazi', 'ctl.prev': 'Ibibanjirije', 'ctl.next': 'Ibikurikira', 'ctl.pause': 'Hagarika', 'ctl.play': 'Tangira', 'facts.roles': 'imyanya ifunguye', 'facts.areas': 'ibice by’akazi', 'facts.where': 'n’ahandi mu Rwanda',
+@@ -52,9 +52,9 @@ const T = {
+     'nav.training': 'Formations', 'tr.eye': 'Formations et cours', 'tr.h': 'Apprenez le métier. Trouvez l’emploi.', 'tr.p': 'Des cours courts et pratiques pour les métiers que les employeurs nous demandent. Inscrivez-vous en une minute — une personne de notre équipe vous appelle pour confirmer votre place.', 'tr.c1': 'Voir les cours', 'tr.now': 'Inscriptions ouvertes', 'tr.load': 'Chargement des cours…', 'tr.soon': 'De nouveaux cours se préparent', 'tr.soonp': 'Dites-nous ce que vous voulez apprendre. Nous vous appellerons dès qu’un cours ouvre.', 'tr.what': 'Que voulez-vous apprendre ?', 'tr.ok': 'Notre équipe peut m’appeler au sujet des cours.', 'tr.tell': 'Prévenez-moi quand un cours ouvre', 'tr.s1': 'Choisissez un cours', 'tr.s1p': 'Voyez ce que vous apprendrez, quand et où.', 'tr.s2': 'Inscrivez-vous', 'tr.s2p': 'Depuis votre compte, en moins d’une minute.', 'tr.s3': 'Nous vous appelons', 'tr.s3p': 'Notre équipe confirme votre place et répond à vos questions.', 'tr.s4': 'Apprenez et soyez embauché', 'tr.s4p': 'Terminez le cours ; nous vous proposons aux emplois qui le demandent.',
+     'ab.c1': 'Voir les offres à l’étranger', 'ab.c2': 'Dites-nous où vous voulez travailler', 'ab.nowp': 'Chaque offre est un billet : où, combien, et quand elle ferme. Touchez-en une pour tout lire avant de postuler.', 'ab.nonep2': 'Les nouvelles offres à l’étranger apparaissent ici en premier. Dites-nous plus bas où vous aimeriez travailler : nous vous appelons quand une offre s’y ouvre.', 'ab.where2': 'Où vous pourriez travailler', 'ab.where2p': 'L’heure là-bas maintenant, la monnaie du salaire et la langue au travail. Touchez un pays pour voir ses offres.', 'ab.how': 'Comment ça marche', 'ab.howp': 'Les mêmes étapes qu’un emploi à Kigali — avec plus à préparer avant de partir.', 'ab.s1': 'Postulez ici', 'ab.s1p': 'Choisissez une offre à l’étranger et envoyez le court formulaire, avec vos photos.', 'ab.s2': 'Nous vous appelons', 'ab.s2p': 'Une personne de notre équipe vous appelle pour parler du poste et du pays.', 'ab.s3': 'Entretien', 'ab.s3p': 'Venez pour l’entretien à notre bureau, BK Arena, Kigali.', 'ab.s4': 'Préparez vos papiers', 'ab.s4p': 'Passeport, casier judiciaire, visite médicale — la liste est plus bas.', 'ab.s5': 'Lisez le contrat, puis partez', 'ab.s5p': 'Salaire, horaires, logement et billet écrits dans une langue que vous comprenez.', 'ab.real': 'Vraie offre ou arnaque ?', 'ab.realp': 'La plupart des offres à l’étranger sont vraies. Voici les signes qui les distinguent.', 'ab.okh': 'Une vraie offre', 'ab.ok1': 'Un contrat écrit avant de partir, dans une langue que vous comprenez', 'ab.ok2': 'Le nom complet et l’adresse de l’employeur, que vous pouvez vérifier', 'ab.ok3': 'Salaire, horaires, logement et billet par écrit', 'ab.ok4': 'Un visa de travail — pas un visa touriste — pour un emploi', 'ab.ok5': 'Vous gardez votre passeport', 'ab.noh': 'Signaux d’alarme', 'ab.no1': 'On vous demande de l’argent pour obtenir le poste', 'ab.no2': 'Seulement des promesses — pas de contrat', 'ab.no3': 'On vous dit de partir avec un visa touriste et de « régler le travail sur place »', 'ab.no4': 'Un salaire trop beau, et la pression pour partir vite', 'ab.no5': 'Quelqu’un veut garder votre passeport', 'ab.readyp2': 'Cochez chaque élément quand il est prêt. Vos coches restent sur ce téléphone.', 'ab.askh': 'Dites-nous où vous voulez travailler', 'ab.emph': 'Vous recrutez au Rwanda ?', 'ab.empp': 'Employeurs et agences à l’étranger : dites-nous les postes, le pays et le nombre de personnes. Nous trouvons, vérifions et faisons passer l’entretien aux candidats à Kigali.', 'ab.empm': 'Écrivez-nous', 
+     'ab.rw': 'Au Rwanda', 'ab.nav': 'À l’étranger', 'ab.navs': 'Emplois hors du Rwanda', 'ab.nav2': 'Emplois à l’étranger', 'ab.h': 'Travailler à l’étranger.', 'ab.p': 'Des emplois hors du Rwanda, publiés par notre équipe à Kigali. Postulez de la même façon simple — une personne de notre équipe vous rappelle.', 'ab.now': 'On recrute à l’étranger', 'ab.none': 'Aucune offre à l’étranger pour le moment.', 'ab.nonep': 'Les nouvelles offres à l’étranger apparaissent ici en premier. Dites-nous où vous aimeriez travailler : nous vous contacterons quand une offre s’y ouvre.', 'ab.where': 'Où aimeriez-vous travailler ?', 'ab.what': 'Votre métier', 'ab.send': 'Envoyer à notre équipe', 'ab.name': 'Prénom et nom', 'ab.phone': 'Numéro de téléphone', 'ab.ready': 'Avant de partir', 'ab.readyp': 'Ce que toute personne qui part travailler à l’étranger devrait avoir prêt.',
+-    'gx.p': 'Continuez à défiler — tous ces postes sont ouverts maintenant.', 'gx.all': 'Voir toutes les offres, avec filtres', 'nav.careers': 'Métiers', 'nav.guides': 'Guides', 'cx.h': 'Découvrez les métiers au Rwanda.', 'cx.p': 'Tous les métiers pour lesquels nous plaçons des personnes : en quoi consiste le travail, ce que demandent les employeurs et comment commencer. Trouvez le vôtre, puis écrivez-nous par message.', 'gd.h': 'Guides pour chercheurs d’emploi', 'gd.p': 'Des lectures courtes et pratiques : CV, entretiens, première semaine et sécurité.', skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Enregistrés', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.see': 'Tout voir', 'u.share': 'Partager', 'cn.h': 'Toute grande carrière commence par une conversation honnête.', 'cn.p': 'Elite Jobs Rwanda existe pour cette conversation. Dites-nous qui vous êtes et ce que vous savez faire — nous vous dirons où est votre place. Kigali, du lundi au samedi.', 'cn.d1': 'Je cherche du travail', 'cn.d1p': 'Postulez en quatre courtes étapes. Une vraie personne de notre équipe vous rappelle — pas un robot.', 'cn.d2': 'Je recrute', 'cn.d2p': 'Dites-nous les postes et le nombre de personnes. Nous les trouvons, les vérifions et vous présentons une sélection utile.', 'cn.d3': 'J’ai une question', 'cn.d3p': 'Partenariats, presse, un CV à envoyer, ou autre chose. Écrivez-nous — chaque e-mail est lu par une personne.', 'cn.hire': 'Demander du personnel', 'cn.l': 'Lignes directes', 'cn.lp': 'Du lundi au samedi, aux heures de bureau. Si nous manquons votre appel, nous rappelons.', 'cn.wa': 'WhatsApp — pour les employeurs et partenaires', 'cn.b': 'Ce que nous croyons', 'cn.b1': 'Le talent est partout. L’accès, non.', 'cn.b1p': 'La plupart des gens sont à une présentation du travail fait pour eux. Cette présentation, c’est nous.', 'cn.b2': 'Un CV est un résumé. Une personne est une histoire.', 'cn.b2p': 'C’est pourquoi nous décrochons le téléphone au lieu de vous filtrer.', 'cn.b3': 'Le bon emploi ne fait pas que payer. Il change qui vous devenez.', 'cn.b3p': 'Nous ne remplissons pas des postes. Nous plaçons des personnes là où elles grandissent.', 'cn.q': 'La question n’est pas de savoir si vous êtes prêt pour le travail. C’est de savoir si le travail est prêt pour vous.', 'cn.explore': 'Explorer les métiers', 'cn.promise': 'Votre numéro sert à vous parler de travail — jamais vendu, jamais partagé sans votre accord.', 'sh.h': 'Partager cette offre', 'sh.copy': 'Copier le lien', 'sh.save': 'Enregistrer la carte', 'sh.saveP': 'Une image pour votre statut ou story', 'sh.more': 'Autres applications', 'sh.moreP': 'Instagram, Snapchat et les autres', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.full': 'Complet', 'u.fullp': 'Cette offre a reçu toutes les candidatures nécessaires. Voyez les autres offres.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Photos et documents', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Enregistrés', 'saved.p': 'Les offres, domaines et métiers enregistrés sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre, d\u2019un domaine ou d\u2019un métier pour le garder ici.', 'saved.f': 'Domaines', 'saved.k': 'Métiers', 'saved.j': 'Offres', 'kf.save': 'Enregistrer ce domaine', 'kf.saved': 'Enregistré', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité', 'nav.terms': 'Conditions', 'c.p2': 'Une vraie personne vous répond — message, appel, e-mail ou visite.', 'tk.chat': 'Discuter avec nous', 'tk.tap': 'Touchez pour appeler', 'c.email2': 'E-mail', 'tk.visit': 'Nous rendre visite', 'tk.cb': 'Laissez votre numéro — on vous appelle', 'tk.ch': 'Suivez notre chaîne WhatsApp',
++    'gx.p': 'Continuez à défiler — tous ces postes sont ouverts maintenant.', 'gx.all': 'Voir toutes les offres, avec filtres', 'nav.careers': 'Métiers', 'nav.guides': 'Guides', 'cx.h': 'Découvrez les métiers au Rwanda.', 'cx.p': 'Tous les métiers pour lesquels nous plaçons des personnes : en quoi consiste le travail, ce que demandent les employeurs et comment commencer. Trouvez le vôtre, puis écrivez-nous par message.', 'gd.h': 'Guides pour chercheurs d’emploi', 'gd.p': 'Des lectures courtes et pratiques : CV, entretiens, première semaine et sécurité.', skip: 'Aller au contenu', theme: 'Clair ou sombre', 'nav.saved': 'Enregistrés', 'nav.urgent': 'Urgent', 'u.tag': 'On recrute aujourd\u2019hui', 'u.h': 'Recrutement urgent', 'u.p': 'Des employeurs cherchent du monde maintenant. Touchez une offre et postulez en 3 étapes.', 'u.apply': 'Postuler', 'u.all': 'Toutes les offres urgentes', 'u.view': 'Voir toutes les offres urgentes', 'u.pick': 'Touchez l\u2019offre que vous voulez', 'u.close': 'Fermer', 'u.see': 'Tout voir', 'u.share': 'Partager', 'cn.h': 'Toute grande carrière commence par une conversation honnête.', 'cn.p': 'Elite Jobs Rwanda existe pour cette conversation. Dites-nous qui vous êtes et ce que vous savez faire — nous vous dirons où est votre place. Kigali, du lundi au samedi.', 'cn.d1': 'Je cherche du travail', 'cn.d1p': 'Postulez en quatre courtes étapes. Une vraie personne de notre équipe vous rappelle — pas un robot.', 'cn.d2': 'Je recrute', 'cn.d2p': 'Dites-nous les postes et le nombre de personnes. Nous les trouvons, les vérifions et vous présentons une sélection utile.', 'cn.d3': 'J’ai une question', 'cn.d3p': 'Partenariats, presse, un CV à envoyer, ou autre chose. Écrivez-nous — chaque e-mail est lu par une personne.', 'cn.hire': 'Demander du personnel', 'cn.l': 'Lignes directes', 'cn.lp': 'Du lundi au samedi, aux heures de bureau. Si nous manquons votre appel, nous rappelons.', 'cn.wa': 'WhatsApp — pour les employeurs et partenaires', 'cn.b': 'Ce que nous croyons', 'cn.b1': 'Le talent est partout. L’accès, non.', 'cn.b1p': 'La plupart des gens sont à une présentation du travail fait pour eux. Cette présentation, c’est nous.', 'cn.b2': 'Un CV est un résumé. Une personne est une histoire.', 'cn.b2p': 'C’est pourquoi nous décrochons le téléphone au lieu de vous filtrer.', 'cn.b3': 'Le bon emploi ne fait pas que payer. Il change qui vous devenez.', 'cn.b3p': 'Nous ne remplissons pas des postes. Nous plaçons des personnes là où elles grandissent.', 'cn.q': 'La question n’est pas de savoir si vous êtes prêt pour le travail. C’est de savoir si le travail est prêt pour vous.', 'cn.explore': 'Explorer les métiers', 'cn.promise': 'Votre numéro sert à vous parler de travail — jamais vendu, jamais partagé sans votre accord.', 'sh.h': 'Partager cette offre', 'sh.copy': 'Copier le lien', 'sh.save': 'Enregistrer la carte', 'sh.saveP': 'Une image pour votre statut ou story', 'sh.more': 'Autres applications', 'sh.moreP': 'Instagram, Snapchat et les autres', 'u.ends': 'Se termine dans', 'u.note': 'Les offres urgentes ferment dès que l\u2019employeur a assez de personnes.', 'u.full': 'Complet', 'u.fullp': 'Cette offre a reçu toutes les candidatures nécessaires. Voyez les autres offres.', 'u.s1': 'Vous', 'u.s2': 'Expérience', 'u.s3': 'Photos', 'u.c1': 'À propos de vous', 'u.c2': 'Votre expérience', 'u.c3': 'Photos et documents', 'u.c3p': 'Des photos nettes prises au téléphone suffisent.', 'u.back': 'Retour', 'u.next': 'Suivant', 'u.submit': 'Envoyer', 'u.ok': 'Candidature envoyée', 'u.okp': 'Notre équipe vous appellera bientôt. Gardez votre téléphone près de vous.', 'path.h': 'Où un emploi peut mener', 'path.p': 'Les évolutions courantes d\u2019un poste à l\u2019autre. Touchez un poste pour voir son parcours.', 'path.c0': 'Commencer ici', 'path.c1': 'Monter en compétences', 'path.c2': 'Diriger une équipe', 'path.c3': 'Diriger l\u2019entreprise', 'job.day': 'Une journée type', 'job.bring': 'Avant de postuler', 'job.bringp': 'Préparez ces documents. Cochez-les au fur et à mesure ; la liste reste sur votre téléphone.', 'job.next': 'Où cela peut mener', 'job.save': 'Enregistrer', 'job.share': 'Partager', 'saved.h': 'Enregistrés', 'saved.p': 'Les offres, domaines et métiers enregistrés sur cet appareil. Postulez quand vous êtes prêt.', 'saved.none': 'Rien d\u2019enregistré pour l\u2019instant. Touchez le cœur d\u2019une offre, d\u2019un domaine ou d\u2019un métier pour le garder ici.', 'saved.v': 'Offres', 'saved.f': 'Domaines', 'saved.k': 'Métiers', 'saved.j': 'Offres', 'kf.save': 'Enregistrer ce domaine', 'kf.saved': 'Enregistré', 'emp.build': 'Préparer une demande', 'b.h': 'Préparez votre demande de personnel', 'b.p': 'Choisissez les postes et le nombre de personnes. Le message s\u2019écrit tout seul ; envoyez-le sur WhatsApp ou par e-mail.', 'b.biz': 'Nom de l\u2019entreprise', 'b.where': 'Lieu', 'b.when': 'Date de début', 'b.notes': 'Autres précisions', 'b.wa': 'Envoyer sur WhatsApp', 'b.mail': 'Envoyer par e-mail', 'b.hint': 'Ajoutez au moins une personne pour envoyer votre demande.', 'nav.home': 'Accueil', 'nav.jobs': 'Emplois', 'nav.employers': 'Employeurs', 'nav.contact': 'Contact', 'nav.privacy': 'Confidentialité', 'nav.terms': 'Conditions', 'c.p2': 'Une vraie personne vous répond — message, appel, e-mail ou visite.', 'tk.chat': 'Discuter avec nous', 'tk.tap': 'Touchez pour appeler', 'c.email2': 'E-mail', 'tk.visit': 'Nous rendre visite', 'tk.cb': 'Laissez votre numéro — on vous appelle', 'tk.ch': 'Suivez notre chaîne WhatsApp',
+     'cta.wa': 'Discuter sur WhatsApp', 'cta.msg': 'Écrivez-nous', 'cta.msgapply': 'Postuler maintenant', 'cta.waapply': 'Postuler sur WhatsApp', apply: 'Postuler', all: 'Tout', close: 'Fermer', install: 'Installer l’application',
+-    'kc.p': 'Choisissez un domaine. Chaque carte contient ses métiers —', 'kc.f': 'domaines', 'kc.all': 'Voir tous les domaines', 'kc.k': 'types de métiers', 'kf.open': 'Ouvert maintenant', 'kf.openp': 'Postulez en quatre courtes étapes. Nous vous rappelons.', 'kf.allp': 'Touchez-en un pour postuler. Nous gardons votre candidature et vous appelons dès qu’un poste s’ouvre.', 'kf.ask': 'Ce que demandent les employeurs', 'kf.prev': 'Domaine précédent', 'kf.next': 'Domaine suivant', 'f.end': 'Postulez en quatre courtes étapes.', 'f.go': 'Rechercher', 'f.again': 'Revoir',
++    'jb.eye': 'Emplois au Rwanda', 'jb.h': 'Offres d’emploi ouvertes au Rwanda', 'jb.p': 'Offres publiées par notre équipe de Kigali, chacune avec le temps restant. Pas la vôtre ? Dites-nous ce que vous faites et nous vous appellerons.', 'jb.see': 'Voir toutes les offres', 'jb.tell': 'Prévenez-moi', 'jb.abroad': 'Emplois à l’étranger', 'jb.safe': 'Cette offre est-elle réelle ?', 'jb.vh': 'Offres ouvertes', 'jb.roles': 'Métiers que nous recrutons', 'jb.rp': 'Ce sont les types de travail que nous recrutons, pas des offres ouvertes. Dites-nous ce que vous faites et nous vous appellerons.', 'kc.p': 'Choisissez un domaine. Chaque carte contient ses métiers —', 'kc.f': 'domaines', 'kc.all': 'Voir tous les domaines', 'kc.k': 'types de métiers', 'kf.open': 'Ouvert maintenant', 'kf.openp': 'Postulez en quatre courtes étapes. Nous vous rappelons.', 'kf.allp': 'Touchez-en un pour postuler. Nous gardons votre candidature et vous appelons dès qu’un poste s’ouvre.', 'kf.ask': 'Ce que demandent les employeurs', 'kf.prev': 'Domaine précédent', 'kf.next': 'Domaine suivant', 'f.end': 'Postulez en quatre courtes étapes.', 'f.go': 'Rechercher', 'f.again': 'Revoir',
+     'ft.days': 'Lundi – samedi', 'job.posted': 'Publiée le', 'job.until': 'ouverte jusqu’au', 'ft.reach': 'Nous joindre', 'ft.general': 'Questions et employeurs', 'ft.hr': 'CV et candidats', 'ft.site': 'Explorer', 'ft.follow': 'Suivez-nous', 'ft.channel': 'Chaîne WhatsApp', 'ft.map': 'Ouvrir dans Plans', 'ft.open': 'Heures d’ouverture',
+     'hero.h': 'Trouvez votre prochain emploi à Kigali.', 'hero.p': 'Nous plaçons des personnes dans des hôtels, restaurants, bureaux et entreprises de transport à Kigali. Choisissez un poste, laissez votre nom et votre numéro, et nous nous occupons du reste.',
+     'hero.jobs': 'Voir les offres', 'hero.seek': 'Chercheurs d’emploi', 'st.jobs': 'Offres publiées', 'st.cos': 'Entreprises qui recrutent', 'st.seekers': 'Chercheurs d’emploi', 'st.hired': 'Personnes embauchées', 'ctl.prev': 'Précédent', 'ctl.next': 'Suivant', 'ctl.pause': 'Pause', 'ctl.play': 'Lecture', 'facts.roles': 'postes ouverts', 'facts.areas': 'domaines', 'facts.where': 'et partout au Rwanda',
+@@ -172,7 +172,7 @@ function syncSaved(root = document) {
+   const saved = getSaved();
+   $$('[data-save]').forEach(b => { const on = saved.includes(b.dataset.save); b.setAttribute('aria-pressed', String(on)) });
+   $$('[data-saved-count]').forEach(c => c.textContent = saved.length || '');
+-  const g = $('[data-saved-grid]'); if (!g) return;
++  const g = $('[data-saved-grid]'); if (!g) return; jbSavedList(saved);
+   // the Saved page: fields, kinds of work and jobs, newest first inside each group
+   let nj = 0; $$('.job', g).forEach(c => { const id = $('h3 a', c).getAttribute('href').split('/')[2]; c.hidden = !saved.includes(id); if (!c.hidden) nj++ });
+   let nf = 0; $$('[data-sv-f]').forEach(a => { a.hidden = !saved.includes('f:' + a.dataset.svF); if (!a.hidden) nf++ });
+@@ -181,7 +181,7 @@ function syncSaved(root = document) {
+   const list = $('[data-sv-poslist]');
+   list.innerHTML = pos.map(p => `<div class="kf-cell"><button type="button" class="kf-pos" data-inq="${esc(p.t)}" data-inq-kind="position"><span class="kf-pic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${F[p.slug][1]}</svg></span><b>${esc(p.t)}</b><span class="kf-go"><span>${esc(F[p.slug][0])}</span></span></button><button type="button" class="kf-heart" data-save="${esc(p.x)}" aria-pressed="true" aria-label="Remove ${esc(p.t)}">${HEART}</button></div>`).join('');
+   $('[data-sv-fields]').hidden = !nf; $('[data-sv-pos]').hidden = !pos.length; $('[data-sv-jobs]').hidden = !nj;
+-  $('[data-saved-empty]').hidden = nf + nj + pos.length > 0;
++  $('[data-saved-empty]').hidden = (nf + nj + pos.length > 0) || saved.some(x => x.startsWith('v:'));
+ }
+ const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7C1.3 8.2 3.1 4.8 6.6 4.5c2-.2 3.6 1 5.4 3 1.8-2 3.4-3.2 5.4-3 3.5.3 5.3 3.7 3.8 6.8C19 15.6 12 20 12 20Z"/></svg>';
+ const SV_MSG = { saved: { en: ' saved', rw: ' byabitswe', fr: ' enregistré' }, gone: { en: 'Removed from Saved', rw: 'Byakuwe mu byabitswe', fr: 'Retiré des favoris' } };
+@@ -274,7 +274,7 @@ function statsAsk(force) {
+ document.addEventListener('click', e => { if (e.target.closest('[data-stats-change]')) { e.preventDefault(); store.del ? store.del('ej-stats') : store.set('ej-stats', ''); statsAsk(true) } });
+ function initMotion(root) {
+   if (reduce) return;
+-  moWeather(root); moCards(root); moPins(root); moThrow(root); moFooter();
++  moWeather(root); moCards(root); moPins(root); moThrow(root);
+ }
+ // type that moves like weather: the home headline settles letter by letter, like snow
+ function moWeather(root) {
+@@ -326,11 +326,6 @@ function moThrow(root) {
+     a.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false } }, true);
+   });
+ }
+-// the footer climbs: a big wordmark rises as the page ends
+-function moFooter() {
+-  const f = $('footer.ft'); if (!f || f.querySelector('.ft-word')) return;
+-  f.insertAdjacentHTML('beforeend', '<div class="ft-word" aria-hidden="true"><span>EliteJobs</span></div>');
+-}
+ 
+ // ---------------- spotlight search ----------------
+ const PAGES = [{ t: 'Home', u: '/', s: 'Start page' }, { t: 'All open jobs', u: '/jobs/', s: 'Browse and filter' }, { t: 'For employers', u: '/employers/', s: 'Request staff' }, { t: 'Contact', u: '/contact/', s: 'WhatsApp, call, email' }, { t: 'Explore careers', u: '/careers/', s: 'Every field and position' }, { t: 'Guides', u: '/guides/', s: 'CV, interviews, first week' }, { t: 'Saved', u: '/saved/', s: 'Jobs, fields and kinds of work' }, { t: 'Privacy', u: '/privacy/', s: 'How we use your information' }];
+@@ -1478,7 +1473,7 @@ const AC_T = {
+ const AC = { v: '', me: null, phone: '', err: '', ok: '', busy: false, why: 'signup' };
+ const acT = (k, o) => { let s = (AC_T[lang] || AC_T.en)[k] || AC_T.en[k] || k; for (const [a, b] of Object.entries(o || {})) s = s.replace('{' + a + '}', esc(b)); return s };
+ const acDay = t => new Date(t).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+-const acCache = d => { try { if (d) localStorage.setItem('ej-acct', JSON.stringify(d)); else localStorage.removeItem('ej-acct') } catch (e) {} };
++const acCache = d => { try { if (d) localStorage.setItem('ej-acct', JSON.stringify(d)); else localStorage.removeItem('ej-acct') } catch (e) {} if (d) setTimeout(() => jbSavedSync(), 300) };
+ async function acApi(path, body, method) {
+   const r = await fetch('/api/account/' + path, { method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin', headers: body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}, body: body ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined });
+   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Try again in a minute.'), { status: r.status }); return j;
+@@ -1511,8 +1506,8 @@ function acAuth() {
+   const v = AC.v;
+   const tabs = v === 'login' || v === 'signup' ? `<div class="ac-seg" role="tablist" data-v="${v}"><button role="tab" aria-selected="${v === 'login'}" data-ac="login">${acT('in')}</button><button role="tab" aria-selected="${v === 'signup'}" data-ac="signup">${acT('up')}</button></div>` : '';
+   const gq = new URLSearchParams(location.search).get('g');
+-  const gOn = !!(AC.cfg && AC.cfg.google);   // the button is always there; until Google is switched on it says so
+-  const gb = true ? `${gOn ? `<a class="btn ac-google" href="/api/account/google${AC.remember === false ? '?r=0' : ''}" data-ac-g>` : '<button type="button" class="btn ac-google" data-ac-g data-soon>'}<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span>${gOn ? '</a>' : `</button><p class="ac-gsoon" data-ac-gsoon hidden>${({ en: 'Google sign-in is coming soon. Use your phone number for now.', rw: 'Kwinjira na Google biraje vuba. Ubu koresha nimero yawe ya telefoni.', fr: 'La connexion Google arrive bientôt. Utilisez votre numéro pour l’instant.' })[lang] || ''}</p>`}<p class="ac-or"><span>${onT('or')}</span></p>` : '';
++  const gOn = !!(AC.cfg && AC.cfg.google);   // shown only when Google sign-in is configured
++  const gb = gOn ? `${gOn ? `<a class="btn ac-google" href="/api/account/google${AC.remember === false ? '?r=0' : ''}" data-ac-g>` : '<button type="button" class="btn ac-google" data-ac-g data-soon>'}<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span>${gOn ? '</a>' : `</button><p class="ac-gsoon" data-ac-gsoon hidden>${({ en: 'Google sign-in is coming soon. Use your phone number for now.', rw: 'Kwinjira na Google biraje vuba. Ubu koresha nimero yawe ya telefoni.', fr: 'La connexion Google arrive bientôt. Utilisez votre numéro pour l’instant.' })[lang] || ''}</p>`}<p class="ac-or"><span>${onT('or')}</span></p>` : '';
+   if (gq === 'fail' && !AC.err) AC.err = onT('gfail');
+   let f = '';
+   if (v === 'login') f = `<h1>${acT('h_in')}</h1><p class="muted">${acT('p_in')}</p>${gb}${acFormIn(1)}<button class="ac-link" data-ac="forgot">${acT('forgot')}</button>`;
+@@ -2560,7 +2555,144 @@ async function initBoost(root) {
+     $$('.applybar [data-direct], .apply-card [data-direct]').forEach(b => { b.removeAttribute('data-inq'); b.removeAttribute('data-direct'); b.dataset.urgentApply = p.id }) }
+ }
+ document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-urgent-apply]'); if (!b) return; e.preventDefault(); e.stopPropagation(); buzz(10); EJ.openUrgent(b.dataset.urgentApply) }, true);
+-function initPage(root = document) { initBoost(root).catch(() => {}); ejFpFill(root); initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); initTraining(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
++// ---------------- the jobs board (/jobs/): real vacancies from the Hub — searchable, filterable, shareable ----------------
++// Closed vacancies are drawn muted with Apply disabled; the public feed will include them once the 90-day archive is built.
++const JB_T = {
++  en: { ph: 'Search by job or place', all: 'All places', rw: 'In Rwanda', ab: 'Abroad', s_new: 'Newest first', s_soon: 'Closing soon', paid: 'Pay listed', sv: 'Saved only', reset: 'Reset', n: n => n + (n === 1 ? ' open job' : ' open jobs'), more: 'Show more', none: 'No open job matches these filters. Reset them, or tell us what you are looking for.', zero: 'No vacancies are open right now. Tell us what you do and we will call when one opens.', err: 'The jobs could not load. Check your connection.', retry: 'Try again', today: 'Hiring today', soon: 'Closing soon', left: n => n + (n === 1 ? ' day left' : ' days left'), closed: 'Closed', ended: 'This opportunity has ended.', apply: 'Apply', full: 'Full', view: 'Details', save: 'Save job', share: 'Share', wa: 'Share on WhatsApp', by: 'Posted by Elite Jobs Rwanda', nopay: 'Pay not listed', per: { month: 'per month', day: 'per day', week: 'per week', hour: 'per hour' } },
++  rw: { ph: 'Shakisha umurimo cyangwa aho uherereye', all: 'Hose', rw: 'Mu Rwanda', ab: 'Hanze', s_new: 'Ibishya mbere', s_soon: 'Bigiye gufunga', paid: 'Hari umushahara', sv: 'Ibyabitswe gusa', reset: 'Siba byose', n: n => n + ' imyanya ifunguye', more: 'Erekana indi', none: 'Nta mwanya ufunguye uhuye n’ibi. Subiramo, cyangwa utubwire icyo ushaka.', zero: 'Nta mwanya ufunguye ubu. Tubwire icyo ukora, tuzaguhamagara umwe nufunguka.', err: 'Imyanya ntiyabonetse. Reba murandasi.', retry: 'Ongera ugerageze', today: 'Bakoresha uyu munsi', soon: 'Bigiye gufunga', left: n => 'Hasigaye iminsi ' + n, closed: 'Byafunzwe', ended: 'Uyu mwanya wararangiye.', apply: 'Saba', full: 'Wuzuye', view: 'Reba', save: 'Bika umwanya', share: 'Sangiza', wa: 'Sangiza kuri WhatsApp', by: 'Washyizweho na Elite Jobs Rwanda', nopay: 'Umushahara ntugaragaye', per: { month: 'ku kwezi', day: 'ku munsi', week: 'ku cyumweru', hour: 'ku isaha' } },
++  fr: { ph: 'Rechercher par poste ou lieu', all: 'Tous les lieux', rw: 'Au Rwanda', ab: 'À l’étranger', s_new: 'Plus récentes', s_soon: 'Bientôt closes', paid: 'Salaire indiqué', sv: 'Favoris seulement', reset: 'Réinitialiser', n: n => n + (n === 1 ? ' offre ouverte' : ' offres ouvertes'), more: 'Voir plus', none: 'Aucune offre ouverte ne correspond. Réinitialisez, ou dites-nous ce que vous cherchez.', zero: 'Aucune offre n’est ouverte pour le moment. Dites-nous ce que vous faites et nous vous appellerons.', err: 'Les offres n’ont pas pu charger. Vérifiez votre connexion.', retry: 'Réessayer', today: 'Recrutement aujourd’hui', soon: 'Bientôt clos', left: n => n + (n === 1 ? ' jour restant' : ' jours restants'), closed: 'Clos', ended: 'Cette opportunité est terminée.', apply: 'Postuler', full: 'Complet', view: 'Détails', save: 'Enregistrer', share: 'Partager', wa: 'Partager sur WhatsApp', by: 'Publié par Elite Jobs Rwanda', nopay: 'Salaire non indiqué', per: { month: 'par mois', day: 'par jour', week: 'par semaine', hour: 'par heure' } }
++};
++const JB_SVG = { share: '<circle cx="6" cy="12" r="2.4"/><circle cx="17.5" cy="6" r="2.4"/><circle cx="17.5" cy="18" r="2.4"/><path d="M8.2 11l7-4M8.2 13l7 4"/>', wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5"/>' };
++const jbIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JB_SVG[k]}</svg>`;
++function jbStatus(p) { const T = jbT(), ms = p.expires - Date.now(), d = ulDays(p); return ms <= 0 ? { k: 'closed', t: T.closed } : ms < 864e5 ? { k: 'today', t: T.today } : d <= 3 ? { k: 'soon', t: T.soon } : { k: 'open', t: T.left(d) } }
++// the one job card, used wherever vacancies are listed
++function jbCard(p) {
++  const T = jbT(), st = jbStatus(p), m = p.meta || {}, closed = st.k === 'closed', pic = ulPic(p), u = '/urgent/' + encodeURIComponent(p.id) + '/';
++  const pay = m.salMin || m.salMax ? ulPay(p).b + ' ' + (T.per[m.per] || T.per.month) : '', txt = String(m.desc || p.text || '').replace(/\s+/g, ' ').slice(0, 120);
++  const fx = [m.type, m.exp, m.openings > 1 && T.opn(m.openings)].filter(Boolean);
++  const wa = 'https://wa.me/?text=' + encodeURIComponent(p.title + ' — Elite Jobs Rwanda\n' + shUrl(p));
++  return `<article class="jb-card${closed ? ' jb-closed' : ''}" data-jb-id="${esc(p.id)}"><a class="jb-img" href="${u}" tabindex="-1" aria-hidden="true">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : jbFb(p)}</a><span class="jb-chip jb-s-${st.k}">${esc(st.t)}</span><span class="jb-chip jb-loc">${esc(ulPlace(p))}</span>
++<div class="jb-bd"><h3><a href="${u}">${esc(p.title)}</a></h3>${txt ? `<p class="jb-txt">${esc(txt)}</p>` : ''}${fx.length ? `<p class="jb-facts">${fx.map(esc).join(' · ')}</p>` : ''}<p class="jb-pay${pay ? '' : ' jb-np'}">${esc(pay || T.nopay)}</p>${closed ? `<p class="jb-end">${T.ended}</p>` : ''}
++<div class="jb-act">${closed || p.full ? `<button class="btn btn-p btn-s" type="button" disabled>${closed ? T.closed : T.full}</button>` : `<button class="btn btn-p btn-s" type="button" data-jb-apply>${T.apply}</button>`}<a class="btn btn-g btn-s" href="${u}">${T.view}</a><button type="button" class="jb-ic" data-save="v:${esc(p.id)}" aria-pressed="false" aria-label="${T.save}">${HEART}</button><button type="button" class="jb-ic" data-jb-share aria-label="${T.share}">${jbIc('share')}</button><a class="jb-ic" href="${wa}" target="_blank" rel="noopener" aria-label="${T.wa}">${jbIc('wa')}</a></div><p class="jb-by">${T.by}</p></div></article>`;
++}
++const JB_X = {
++  en: { mf: 'More filters', cat: 'All categories', typ: 'Any type', exp: 'Any experience', e0: 'No experience', e1: 'Up to 1 year', e2: 'Up to 2 years', e3: 'Up to 3 years', e5: 'Up to 5 years', skill: 'Skill or requirement', pmin: 'Pay from', pmax: 'to', pnote: 'Monthly pay in RWF only', cl: 'Show closed (last 90 days)', nosv: 'You have not saved any vacancy yet. Tap the heart on a job to keep it here.', opn: n => n + ' openings' },
++  rw: { mf: 'Andi mabwiriza', cat: 'Ibyiciro byose', typ: 'Ubwoko bwose', exp: 'Uburambe ubwo ari bwo bwose', e0: 'Nta buramba', e1: 'Kugeza ku mwaka 1', e2: 'Kugeza ku myaka 2', e3: 'Kugeza ku myaka 3', e5: 'Kugeza ku myaka 5', skill: 'Ubumenyi cyangwa ibisabwa', pmin: 'Umushahara uhera', pmax: 'kugeza', pnote: 'Umushahara w’ukwezi muri RWF gusa', cl: 'Erekana ibyafunzwe (iminsi 90)', nosv: 'Nta mwanya urabika. Kanda ku mutima ku mwanya kugira ngo uwubike hano.', opn: n => 'Imyanya ' + n },
++  fr: { mf: 'Plus de filtres', cat: 'Toutes les catégories', typ: 'Tout type', exp: 'Toute expérience', e0: 'Sans expérience', e1: 'Jusqu’à 1 an', e2: 'Jusqu’à 2 ans', e3: 'Jusqu’à 3 ans', e5: 'Jusqu’à 5 ans', skill: 'Compétence ou exigence', pmin: 'Salaire de', pmax: 'à', pnote: 'Salaire mensuel en RWF uniquement', cl: 'Voir les clos (90 derniers jours)', nosv: 'Vous n’avez encore enregistré aucune offre. Touchez le cœur sur une offre pour la garder ici.', opn: n => n + ' postes' }
++};
++const JB_Y = {
++  en: { exp: 'My experience', e0: 'No experience', e1: '1 year', e2: '2 years', e3: '3 years', e5: '5+ years', nc: n => n + (n === 1 ? ' closed vacancy' : ' closed vacancies') + ' (last 90 days)', cap: (a, b) => 'showing the newest ' + a + ' of ' + b, unc: n => n + (n === 1 ? ' more job' : ' more jobs') + ' could not be checked against the experience or pay filter.', uncy: n => 'Including ' + n + (n === 1 ? ' job' : ' jobs') + ' that could not be checked.', show: 'Show them', hide: 'Hide them', gone: 'No longer listed', rm: 'Remove' },
++  rw: { exp: 'Uburambe mfite', e0: 'Nta buramba', e1: 'Umwaka 1', e2: 'Imyaka 2', e3: 'Imyaka 3', e5: 'Imyaka 5+', nc: n => n + ' imyanya yafunzwe (iminsi 90 ishize)', cap: (a, b) => 'herekanwa ' + a + ' kuri ' + b, unc: n => n + ' indi myanya ntishoboye gusuzumwa n’akayunguruzo k’uburambe cyangwa umushahara.', uncy: n => 'Harimo ' + n + ' itasuzumwe.', show: 'Zerekane', hide: 'Zihishe', gone: 'Ntikigaragara', rm: 'Kuvanaho' },
++  fr: { exp: 'Mon expérience', e0: 'Sans expérience', e1: '1 an', e2: '2 ans', e3: '3 ans', e5: '5 ans et +', nc: n => n + (n === 1 ? ' offre close' : ' offres closes') + ' (90 derniers jours)', cap: (a, b) => 'les ' + a + ' plus récentes sur ' + b, unc: n => n + (n === 1 ? ' autre offre n’a' : ' autres offres n’ont') + ' pas pu être vérifiée' + (n === 1 ? '' : 's') + ' avec le filtre expérience ou salaire.', uncy: n => 'Y compris ' + n + ' non vérifiée' + (n === 1 ? '' : 's') + '.', show: 'Les afficher', hide: 'Les masquer', gone: 'Plus listée', rm: 'Retirer' }
++};
++const jbT = () => Object.assign({}, JB_T.en, JB_T[lang] || {}, JB_X.en, JB_X[lang] || {}, JB_Y.en, JB_Y[lang] || {});
++// What experience does a vacancy ask for? Reads the free text staff typed and returns {min, max} in years, or null when it cannot be read with confidence.
++function jbExp(txt) {
++  const t = String(txt || '').toLowerCase().replace(/,/g, '.').trim(); if (!t) return null;
++  const U = '(years?|yrs?|ans?|an|imyaka|months?|mois|amezi)', N = '(\\d+(?:\\.\\d+)?)', yr = (v, u) => /^(months?|mois|amezi)/.test(u || '') ? v / 12 : v, nums = (t.match(/\d+(?:\.\d+)?/g) || []).length;
++  if (!nums) return /\b(no|none|without|not required|nil|zero|fresh|entry|aucune?|sans|nta)\b/.test(t) ? { min: 0, max: 0 } : null;
++  let m = t.match(new RegExp(N + '\\s*' + U + '?\\s*(?:-|–|—|to|à|kugeza)\\s*' + N + '\\s*' + U + '?'));
++  if (m) { if (m[2] && m[4] && /^(months?|mois|amezi)/.test(m[2]) !== /^(months?|mois|amezi)/.test(m[4])) return null; const u = m[4] || m[2], a = yr(+m[1], u), b = yr(+m[3], u); return nums === 2 ? { min: Math.min(a, b), max: Math.max(a, b) } : null }
++  if (nums > 1) return null;
++  if ((m = t.match(new RegExp('(?:up to|max(?:imum)?|less than|under|at most|moins de)\\s*' + N + '\\s*' + U + '?')))) return { min: 0, max: yr(+m[1], m[2]) };
++  if ((m = t.match(new RegExp(N + '\\s*\\+\\s*' + U + '?')) || t.match(new RegExp('(?:at least|minimum|min\\.?|more than|over|plus de|au moins|from)\\s*' + N + '\\s*' + U + '?')))) return { min: yr(+m[1], m[2]), max: Infinity };
++  if ((m = t.match(new RegExp('^\\D{0,14}' + N + '\\s*' + U + '\\b')))) return { min: yr(+m[1], m[2]), max: Infinity };   // "2 years" asks for at least 2
++  return null;
++}
++window.EJ_JB = { exp: jbExp };
++const JB_OK = x => /^(v:)?[a-z0-9][a-z0-9-]{0,79}$/i.test(x);
++let jbSyncing = false, jbSvTok = 0, JB_SV = [];
++// Saved jobs follow the account: a three-way merge of this device, the account and what this device last saw of the account, so guest saves are kept and removals travel between devices.
++async function jbSavedSync() {
++  if (!window.__jbSv) { window.__jbSv = 1; document.addEventListener('click', e => { if (e.target.closest('[data-save]')) setTimeout(jbSavedSync, 700) }) }
++  if (jbSyncing || !(store.get('ej-acct') || /(?:^|; )ejin=1/.test(document.cookie))) return; jbSyncing = true;
++  try {
++    const r = await fetch('/api/account/saved', { cache: 'no-store' }); if (r.status === 401) { acCache(null); document.cookie = 'ejin=; Max-Age=0; path=/'; return } if (!r.ok) return;
++    const S = (await r.json()).saved.map(x => x.ref), L = getSaved(); let K = []; try { K = JSON.parse(store.get('ej-saved-srv') || '[]') } catch (e) {}
++    const add = L.filter(x => JB_OK(x) && !K.includes(x) && !S.includes(x)), rem = K.filter(x => !L.includes(x) && S.includes(x));
++    if (add.length || rem.length) { const w = await fetch('/api/account/saved', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add, remove: rem }) }); if (!w.ok) return }
++    const next = [...new Set(S.concat(add).filter(x => !rem.includes(x)))], merged = [...new Set([...L.filter(x => !JB_OK(x)), ...next])];
++    store.set('ej-saved-srv', JSON.stringify(next)); if (JSON.stringify(merged) !== JSON.stringify(L)) setSaved(merged);
++  } catch (e) {} finally { jbSyncing = false }
++}
++// the Saved page: the vacancies you saved, open or closed, as the same job card
++async function jbSavedList(saved) {
++  const box = $('[data-sv-vac]'), list = $('[data-sv-vaclist]'); if (!box) return;
++  const refs = saved.filter(x => x.startsWith('v:')).map(x => x.slice(2)); box.hidden = !refs.length; if (!refs.length) { list.innerHTML = ''; return }
++  const tk = ++jbSvTok, T = jbT();
++  try {
++    const [a, b] = await Promise.all(['/api/urgent', '/api/urgent?closed=1'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.json()))); if (tk !== jbSvTok) return;
++    JB_SV = [...(a.posts || []), ...(b.posts || [])]; JB_SV.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) });
++    list.innerHTML = refs.map(id => { const p = JB_SV.find(x => x.id === id); return p ? jbCard(p) : `<article class="jb-card jb-closed"><div class="jb-bd"><h3>${T.gone}</h3><p class="jb-end">${T.ended}</p><button type="button" class="btn btn-g btn-s" data-save="v:${esc(id)}" aria-pressed="true">${T.rm}</button></div></article>` }).join('');
++    $$('[data-save]', list).forEach(x => x.setAttribute('aria-pressed', 'true'));
++    if (!list.dataset.on) { list.dataset.on = '1'; list.addEventListener('click', e => { const c = e.target.closest('[data-jb-id]'), p = c && JB_SV.find(x => x.id === c.dataset.jbId); if (!p) return; if (e.target.closest('[data-jb-apply]')) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (e.target.closest('[data-jb-share]')) urgShare(p) }) }
++  } catch (e) { list.innerHTML = '' }
++}
++
++const JB_YR = p => { const e = String((p.meta && p.meta.exp) || '').toLowerCase(); if (!e) return null; if (/\b(no|none|without|zero)\b/.test(e)) return 0; const m = e.match(/\d+/); return m ? +m[0] : null };
++const JB_MON = p => { const m = p.meta || {}; return (m.salMin || m.salMax) && m.per === 'month' && (m.cur || 'RWF') === 'RWF' ? [m.salMin || m.salMax, m.salMax || m.salMin] : null };
++const JB_F = ['cat', 'type', 'exp', 'skill', 'min', 'max'];
++const jbFb = p => `<span class="jb-fb"><img src="/img/logo-mark.svg" alt="" width="34" height="34" loading="lazy"><span class="jb-fg">${EJ_TPL[p.tpl] ? ejIco(EJ_TPL[p.tpl].g) : ''}</span></span>`;
++async function jbInit(root = document) {
++  const box = $('[data-jb]', root); if (!box || box.dataset.on) return; box.dataset.on = '1'; await new Promise(r => setTimeout(r, 0));   // the category table is defined further down this file
++  const Q = new URLSearchParams(location.search), S = { q: Q.get('q') || '', place: Q.get('place') || '', where: Q.get('where') === 'ab' ? 'ab' : 'rw', sort: Q.get('sort') === 'soon' ? 'soon' : 'new', pay: Q.get('pay') === '1', sv: Q.get('saved') === '1', cl: Q.get('closed') === '1', inc: Q.get('inc') === '1', show: Math.min(20, Math.max(1, +Q.get('show') || 1)) };
++  JB_F.forEach(k => S[k] = Q.get(k) || ''); if (!EJ_TPL[S.cat]) S.cat = ''; if (!/^\d{1,2}$/.test(S.exp)) S.exp = ''; ['min', 'max'].forEach(k => { if (!/^\d{1,9}$/.test(S[k])) S[k] = '' });
++  let ALL = [], TOTAL = 0, UNC = 0, T = jbT(); const sk = `<div class="jb-grid" aria-hidden="true">${'<div class="jb-card jb-sk"></div>'.repeat(6)}</div>`;
++  const inWhere = p => (S.where === 'ab') === (p.country !== 'RW'), cs = () => $('[data-jb-out]', box), pool = () => ALL.filter(inWhere);
++  const items = () => { const q = S.q.trim().toLowerCase(), kw = S.skill.trim().toLowerCase(), sv = getSaved(), mn = +S.min || 0, mx = +S.max || 0, N = S.exp === '' ? null : +S.exp; UNC = 0;
++    return ALL.filter(p => { const m = p.meta || {};
++      if (!(inWhere(p) && (!q || (p.title + ' ' + ulPlace(p) + ' ' + (p.text || '') + ' ' + (m.desc || '')).toLowerCase().includes(q)) && (!S.place || ulPlace(p) === S.place) && (!S.pay || m.salMin || m.salMax) && (!S.sv || sv.includes('v:' + p.id)) && (!S.cat || p.tpl === S.cat) && (!S.type || String(m.type || '').toLowerCase() === S.type.toLowerCase()) && (!kw || (m.req || []).some(r => r.toLowerCase().includes(kw))))) return false;
++      const e = N === null ? true : (r => r ? r.min <= N : null)(jbExp(m.exp)), mon = JB_MON(p), py = !mn && !mx ? true : mon ? (!mn || mon[1] >= mn) && (!mx || mon[0] <= mx) : (m.salMin || m.salMax) ? null : false;   // null = cannot be judged (unclear experience text, pay by another period or currency)
++      if (e === false || py === false) return false; if (e === null || py === null) { UNC++; return S.inc } return true;
++    }).sort(S.sort === 'soon' ? (a, b) => a.expires - b.expires : (a, b) => b.created - a.created) };
++  const sync = () => { const u = new URLSearchParams(); if (S.q) u.set('q', S.q); if (S.place) u.set('place', S.place); if (S.where === 'ab') u.set('where', 'ab'); if (S.sort !== 'new') u.set('sort', S.sort); if (S.pay) u.set('pay', '1'); if (S.sv) u.set('saved', '1'); if (S.cl) u.set('closed', '1'); if (S.inc) u.set('inc', '1'); JB_F.forEach(k => S[k] && u.set(k, S[k])); if (S.show > 1) u.set('show', S.show); const s = u.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash) };
++  const shell = () => { T = jbT(); const f = k => esc(S[k]); box.innerHTML = `<div class="jb-tools"><label class="cx-search jb-search"><span class="sr">${T.ph}</span><input type="search" data-jb-q value="${esc(S.q)}" placeholder="${esc(T.ph)}" autocomplete="off"></label><div class="jb-seg" role="group"><button type="button" data-jb-where="rw">${T.rw}</button><button type="button" data-jb-where="ab">${T.ab}</button></div><select data-jb-place aria-label="${esc(T.all)}"></select><select data-jb-sort aria-label="${esc(T.s_new)}"><option value="new">${T.s_new}</option><option value="soon">${T.s_soon}</option></select><label class="jb-chk"><input type="checkbox" data-jb-pay> ${T.paid}</label><label class="jb-chk"><input type="checkbox" data-jb-sv> ${T.sv}</label><label class="jb-chk"><input type="checkbox" data-jb-cl${S.cl ? ' checked' : ''}> ${T.cl}</label><button type="button" class="ac-link" data-jb-reset>${T.reset}</button></div>
++<details class="jb-adv"${JB_F.some(k => S[k]) ? ' open' : ''}><summary>${T.mf}</summary><div class="jb-advg"><select data-jb-f="cat" data-jb-fw="cat" aria-label="${esc(T.cat)}"></select><select data-jb-f="type" data-jb-fw="type" aria-label="${esc(T.typ)}"></select><select data-jb-f="exp" data-jb-fw="exp" aria-label="${esc(T.exp)}"></select><input data-jb-f="skill" data-jb-fw="skill" list="jb-sk" placeholder="${esc(T.skill)}" aria-label="${esc(T.skill)}" value="${f('skill')}"><datalist id="jb-sk"></datalist><span class="jb-pr" data-jb-fw="pay"><input type="number" min="0" step="10000" data-jb-f="min" placeholder="${esc(T.pmin)}" aria-label="${esc(T.pmin)}" value="${f('min')}"><input type="number" min="0" step="10000" data-jb-f="max" placeholder="${esc(T.pmax)}" aria-label="${esc(T.pmax)}" value="${f('max')}"><small>${T.pnote}</small></span></div></details><p class="jb-count" data-jb-n role="status" aria-live="polite"></p><p class="jb-note2" data-jb-note></p><div data-jb-out></div>` };
++  const opts = (sel, head, vals, cur) => { sel.innerHTML = `<option value="">${esc(head)}</option>` + vals.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('') };
++  const paint = () => {
++    const l = items(), P = pool(), places = [...new Set(P.map(ulPlace))].sort(), sel = $('[data-jb-place]', box), vis = (k, on) => $$('[data-jb-fw="' + k + '"]', box).forEach(e => e.hidden = !on);
++    sel.innerHTML = `<option value="">${esc(T.all)}</option>` + places.map(x => `<option${x === S.place ? ' selected' : ''}>${esc(x)}</option>`).join('');
++    const cats = [...new Set(P.map(p => p.tpl).filter(c => EJ_TPL[c]))], types = [...new Map(P.filter(p => p.meta && p.meta.type).map(p => [p.meta.type.toLowerCase(), p.meta.type])).values()], reqs = [...new Set(P.flatMap(p => (p.meta && p.meta.req) || []).map(r => r.toLowerCase()))].slice(0, 40);
++    opts($('[data-jb-f="cat"]', box), T.cat, cats.map(c => [c, EJ_TPL[c].n]), S.cat); opts($('[data-jb-f="type"]', box), T.typ, types.map(x => [x, x]), types.find(x => x.toLowerCase() === S.type.toLowerCase()) || '');
++    opts($('[data-jb-f="exp"]', box), T.exp, [['0', T.e0], ['1', T.e1], ['2', T.e2], ['3', T.e3], ['5', T.e5]], S.exp); $('#jb-sk', box).innerHTML = reqs.map(r => `<option value="${esc(r)}">`).join('');
++    vis('cat', cats.length > 1); vis('type', types.length > 0); vis('exp', P.some(p => JB_YR(p) !== null)); vis('skill', reqs.length > 0); vis('pay', S.where === 'rw' && P.some(JB_MON));
++    $$('[data-jb-where]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jbWhere === S.where)));
++    $('[data-jb-sort]', box).value = S.sort; $('[data-jb-pay]', box).checked = S.pay; $('[data-jb-sv]', box).checked = S.sv;
++    $('[data-jb-n]', box).textContent = (S.cl ? T.nc(l.length) : T.n(l.length)) + (TOTAL > ALL.length ? ' — ' + T.cap(ALL.length, TOTAL) : ''); $('[data-jb-note]', box).innerHTML = UNC ? esc(S.inc ? T.uncy(UNC) : T.unc(UNC)) + ` <button type="button" class="ac-link" data-jb-inc>${S.inc ? T.hide : T.show}</button>` : ''; const n = S.show * 12, none = S.sv && !getSaved().some(x => x.startsWith('v:')) ? T.nosv : P.length ? T.none : T.zero;
++    cs().innerHTML = l.length ? `<div class="jb-grid">${l.slice(0, n).map(jbCard).join('')}</div>${l.length > n ? `<p class="jb-more"><button class="btn btn-g" type="button" data-jb-more>${T.more}</button></p>` : ''}` : `<div class="empty">${none} <button class="btn btn-p btn-s" type="button" data-inq style="margin-left:8px">${esc(T.reset === 'Reset' ? 'Message us' : 'WhatsApp')}</button></div>`;
++    syncSaved(); sync();
++  };
++  const load = async () => {
++    T = jbT(); box.innerHTML = sk;
++    try { const r = await fetch('/api/urgent' + (S.cl ? '?closed=1' : ''), { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); ALL = j.posts || []; TOTAL = j.total || ALL.length; ALL.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) }) }
++    catch (e) { box.innerHTML = `<div class="empty" role="alert">${T.err} <button class="btn btn-p btn-s" type="button" data-jb-retry>${T.retry}</button></div>`; return }
++    shell(); paint();
++  };
++  let tm; box.addEventListener('input', e => { const t = e.target, f = t.dataset.jbF; if (!f && !t.matches('[data-jb-q]')) return; if (f) S[f] = t.value; else S.q = t.value; S.show = 1; clearTimeout(tm); tm = setTimeout(paint, 140) });
++  box.addEventListener('change', e => { const t = e.target; if (t.matches('[data-jb-place]')) S.place = t.value; else if (t.matches('[data-jb-sort]')) S.sort = t.value; else if (t.matches('[data-jb-pay]')) S.pay = t.checked; else if (t.matches('[data-jb-sv]')) S.sv = t.checked; else if (t.matches('[data-jb-cl]')) { S.cl = t.checked; S.show = 1; load(); return } else return; S.show = 1; paint() });
++  box.addEventListener('click', e => {
++    const t = e.target, by = k => t.closest('[' + k + ']'), card = t.closest('[data-jb-id]'), p = card && ALL.find(x => x.id === card.dataset.jbId);
++    if (by('data-jb-retry')) load(); else if (by('data-jb-reset')) { const was = S.cl; Object.assign(S, { q: '', place: '', where: 'rw', pay: false, sv: false, cl: false, inc: false, sort: 'new', show: 1 }); JB_F.forEach(k => S[k] = ''); if (was) load(); else { shell(); paint() } }
++    else if (by('data-jb-inc')) { S.inc = !S.inc; S.show = 1; paint() }
++    else if (by('data-jb-where')) { S.where = by('data-jb-where').dataset.jbWhere; S.place = ''; S.show = 1; paint() } else if (by('data-jb-more')) { S.show++; paint() }
++    else if (by('data-jb-apply') && p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (by('data-jb-share') && p) urgShare(p);
++    else if (by('data-save') && S.sv) setTimeout(paint, 0);
++  });
++  load();
++}
++// ---------------- seasonal branding (Christmas) ----------------
++// The hat, snow and holly sit on top of the standard logo mark; the live "Elite Jobs" wordmark is never replaced. Switch off: "on": false in data/site.json, or it ends itself on the "to" date.
++const XM_DECO = '<i class="xm xm-hat"></i><svg class="xm xm-snow" viewBox="0 0 100 100" aria-hidden="true"><path d="M55,2 A49,49 0 0 1 92,21" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M57,6.5 A45,45 0 0 1 89,24" fill="none" stroke="#bcd3ea" stroke-width="1.4"/><path d="M63,4 q0,7 3,8 q3,-1 3,-8z M75,8 q0,8 3,9 q3,-1 3,-8z M86,15 q0,6 2.5,7 q2.5,-1 2.5,-7z" fill="#fff"/></svg><i class="xm xm-holly"></i>';
++const XM_LOGOS = '.ac-logo, .ac-bk img, .me-side-brand img, .me-brand img, .us-app img, .ejn-top img, .ft-brand img';
++function xmIcons(on) { $$('link[rel="icon"]').forEach(l => { if (!l.dataset.std) l.dataset.std = l.getAttribute('href') + '|' + (l.getAttribute('type') || ''); const [h, t] = l.dataset.std.split('|'); if (on) { l.setAttribute('href', '/icons/favicon-xmas-' + (/ico|32/.test(h) ? '32' : '96') + '.png'); l.setAttribute('type', 'image/png') } else { l.setAttribute('href', h); t ? l.setAttribute('type', t) : l.removeAttribute('type') } }) }
++function xmWrap(root = document) { if (!document.documentElement.dataset.season) return; $$(XM_LOGOS, root).forEach(img => { if (img.closest('.xm-wrap') || img.tagName !== 'IMG') return; const w = document.createElement('i'); w.className = 'xm-wrap xm-for-' + (img.className.split(' ')[0] || 'x'); img.replaceWith(w); w.append(img); w.insertAdjacentHTML('beforeend', XM_DECO) }) }
++let xmObs = null;
++function xmSeason() {
++  const h = document.documentElement, n = h.dataset.seasonName; if (!n) return; const f = h.dataset.seasonFrom, t = h.dataset.seasonTo, d = new Date().toISOString().slice(0, 10), on = (!f || d >= f) && (!t || d <= t);
++  if (on) h.dataset.season = n; else delete h.dataset.season; xmIcons(on);
++  if (on && !xmObs && window.MutationObserver) { let q; xmObs = new MutationObserver(() => { clearTimeout(q); q = setTimeout(() => xmWrap(), 60) }); xmObs.observe(document.body, { childList: true, subtree: true }) }
++}
++function initPage(root = document) { xmSeason(); xmWrap(root); jbInit(root).catch(e => console.error('jobs board:', e)); jbSavedSync(); initBoost(root).catch(() => {}); ejFpFill(root); initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); initTraining(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+ // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
+ (() => {
+   let D = null;
+diff --git a/public/icons/favicon-xmas-32.png b/public/icons/favicon-xmas-32.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..66fd575dbd397b1b7fe5c2d31599fcb612a924ed
+GIT binary patch
+literal 2273
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/icons/favicon-xmas-96.png b/public/icons/favicon-xmas-96.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a711794ff0d13a23bdbf1b888933d8f4ba8add2f
+GIT binary patch
+literal 12161
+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
+DD?apc
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/img/xmas/hat-128.webp b/public/img/xmas/hat-128.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..862f072c85de5d0b5f27870fe576befe2cb0eb1b
+GIT binary patch
+literal 5302
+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
+I000000Oa^$Z2$lO
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/img/xmas/hat-64.webp b/public/img/xmas/hat-64.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..38e366de32d3959b7610d0de50ea58ddd5a28a66
+GIT binary patch
+literal 2328
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/img/xmas/holly-48.webp b/public/img/xmas/holly-48.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9638374722cc9d7fe75e5fdbe8e72aab9769a65
+GIT binary patch
+literal 2718
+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
+YX2IhiC9p7ztG`?P^qcSwP*TtU08wIKw*UYD
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/img/xmas/holly-96.webp b/public/img/xmas/holly-96.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..2dae68037ae99091c88aee176d53f5a0dcb5929d
+GIT binary patch
+literal 7410
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/me.js b/public/me.js
+index 18d7d43..a7b7ab4 100644
+--- a/public/me.js
++++ b/public/me.js
+@@ -308,10 +308,11 @@ ME.draw.today = D => {
+ };
+ // ---------------- For me ----------------
+ ME.draw['for-me'] = D => {
+-  const all = ME.ready ? meJobs(D) : [], w = ME.where;
++  const all0 = ME.ready ? meJobs(D) : [], w = ME.where, all = all0 === null && w === 'saved' ? [] : all0;
++  const saved = new Set(EJ.getSaved()), U = EJ.urgent || { rw: [], abroad: [] };   // saved vacancies are listed whether or not they fit the profile
++  const savedV = [['urgent', U.rw], ['abroad', U.abroad]].flatMap(([kind, l]) => (l || []).filter(p => saved.has('v:' + p.id)).map(p => ({ kind, id: p.id, title: p.title, place: kind === 'abroad' ? [(p.meta && p.meta.loc) || p.place, EJ.ctryName(p.country)].filter(Boolean).join(', ') : (p.meta && p.meta.loc) || p.place || 'Kigali', created: p.created || 0, why: [], check: [] })));
+   if (all === null) return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1>${w === 'abroad' ? meAsk() : ''}${meEmptyWork()}`;
+-  const saved = new Set(EJ.getSaved());
+-  const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.has(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [] })) : all;
++  const list = w === 'abroad' ? all.filter(x => x.kind === 'abroad') : w === 'rw' ? all.filter(x => x.kind !== 'abroad') : w === 'saved' ? (window.JOBS || []).filter(j => saved.has(j.id)).map(j => ({ kind: 'open', id: j.id, title: j.t, place: j.l || 'Kigali', why: [j.c], check: [] })).concat(savedV) : all;
+   list.sort((a, b) => (b.created || 0) - (a.created || 0));
+   const chip = (k, l) => `<button type="button" class="me-filter" data-me-where="${k}" aria-pressed="${w === k}">${esc(meT(l))}</button>`;
+   return `<h1 class="me-h1">${esc(meT('fm_h'))}</h1><p class="me-muted me-lead">${esc(meT('fm_p'))}</p>
+diff --git a/public/site.css b/public/site.css
+index e67dc2f..b053b76 100644
+--- a/public/site.css
++++ b/public/site.css
+@@ -2404,18 +2404,8 @@ a.tg-r:active{transform:scale(.985)}
+ @media (hover:hover) and (pointer:fine){.orbit .chip a{cursor:grab;touch-action:none}.orbit .chip a.mo-drag{cursor:grabbing;box-shadow:0 18px 40px -16px rgba(0,0,0,.35),var(--shadow)}}
+ .chips.mo-hold,.chips.mo-hold .chip a{animation-play-state:paused}
+ .ft{position:relative;overflow:hidden}
+-.ft-word{pointer-events:none;user-select:none;text-align:center;line-height:.78;margin:28px 0 -0.12em;font-weight:820;letter-spacing:-.065em;font-size:clamp(72px,17vw,260px);
+-  opacity:.17}
+-.ft-word span{display:inline-block;padding:0 .04em;color:transparent;
+-  /* Kigali in the letters, like a shadow: hills, Mount Kigali, the towers and the dome */
+-  background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
+-:root[data-theme="dark"] .ft-word span{background:url(/img/kigali-sky-dark.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
+-@supports (animation-timeline:view()){.ft-word span{display:inline-block;animation:moClimb linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
+-@keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
+-@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}
++@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}}
+ /* light mode: a little more contrast so Kigali reads inside the letters */
+-:root:not([data-theme="dark"]) .ft-word{opacity:.22}
+-:root:not([data-theme="dark"]) .ft-word span{background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 34%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
+ /* ==========================================================================
+    Job view — Apple-style sheet: large title that collapses into a frosted bar,
+    App Store info strip, grouped inset lists, Settings-style icon tiles, switches and a ring.
+@@ -5538,18 +5528,8 @@ a.tg-r:active{transform:scale(.985)}
+ @media (hover:hover) and (pointer:fine){.orbit .chip a{cursor:grab;touch-action:none}.orbit .chip a.mo-drag{cursor:grabbing;box-shadow:0 18px 40px -16px rgba(0,0,0,.35),var(--shadow)}}
+ .chips.mo-hold,.chips.mo-hold .chip a{animation-play-state:paused}
+ .ft{position:relative;overflow:hidden}
+-.ft-word{pointer-events:none;user-select:none;text-align:center;line-height:.78;margin:28px 0 -0.12em;font-weight:820;letter-spacing:-.065em;font-size:clamp(72px,17vw,260px);
+-  opacity:.17}
+-.ft-word span{display:inline-block;padding:0 .04em;color:transparent;
+-  /* Kigali in the letters, like a shadow: hills, Mount Kigali, the towers and the dome */
+-  background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
+-:root[data-theme="dark"] .ft-word span{background:url(/img/kigali-sky-dark.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
+-@supports (animation-timeline:view()){.ft-word span{display:inline-block;animation:moClimb linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
+-@keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
+-@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}
++@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}}
+ /* light mode: a little more contrast so Kigali reads inside the letters */
+-:root:not([data-theme="dark"]) .ft-word{opacity:.22}
+-:root:not([data-theme="dark"]) .ft-word span{background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 34%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
+ /* ==========================================================================
+    Job view — Apple-style sheet: large title that collapses into a frosted bar,
+    App Store info strip, grouped inset lists, Settings-style icon tiles, switches and a ring.
+@@ -7394,3 +7374,52 @@ div:has(>.tg-t [data-i18n="ft.open"])>:not(.tg-t) svg{color:#D97706}
+ @media (max-width:900px){.ej-bgimg img,.ej-hero[data-eh-i="1"] .ej-bgimg img{transform:scale(1.1)}}
+ @media (prefers-reduced-motion:reduce){.ej-bgimg img{transition:none}}
+ @media (max-width:900px){.ej-hero.has-bgimg::before,.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(180deg,rgba(5,10,46,.72) 0,rgba(5,10,46,.82) 45%,rgba(5,10,46,.94) 100%)}}
++
++/* Abroad switch: the unselected side stays readable and the globe is in brand colours */
++.ab-sw[data-on=rw] [data-sw=ab],.ab-sw[data-on=ab] [data-sw=rw]{color:#fff;opacity:1}
++.ab-sw .ab-globe svg circle{fill:#1d5fd1;stroke:#8cc4ff}
++.ab-sw .ab-globe svg :is(path,ellipse){stroke:#F9A23B}
++/* the account button keeps its round shape on narrow phones */
++.acct-btn{flex:none}
++@media (max-width:400px){.nav-in .acct-btn{width:38px;height:38px;min-height:0;align-self:center}}
++@media (max-width:380px){.nav-in .brand.ej{zoom:.85}}
++@media (max-width:340px){.nav-in .brand.ej{zoom:.7}}
++
++/* ---- jobs board (/jobs/) ---- */
++.jb-hero{padding:104px 0 28px;background:linear-gradient(160deg,#050A2E,#0f2a6b);color:#fff}.jb-hero .wrap{max-width:860px}.jb-eye{margin:0 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F9A23B;font-size:.82rem}
++.jb-hero h1{margin:0 0 10px;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}.jb-lead{margin:0 0 18px;max-width:60ch;opacity:.9}.jb-cta{display:flex;flex-wrap:wrap;gap:10px}.jb-links{margin:14px 0 0}.jb-links a{color:#9bd0ff}
++.jb-board{padding-top:24px}.jb-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.jb-search{flex:1 1 280px}
++.jb-tools select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:var(--paper,#fff);color:inherit;font:inherit}
++.jb-seg{display:inline-flex;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;overflow:hidden}.jb-seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.jb-seg button[aria-pressed=true]{background:#3C82F6;color:#fff}
++.jb-chk{display:inline-flex;gap:6px;align-items:center;min-height:44px}.jb-count{margin:6px 0 14px;font-weight:600}
++.jb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
++.jb-card{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--paper,#fff);border:1px solid color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 6px 20px rgba(5,10,46,.08)}
++.jb-img{display:block;aspect-ratio:16/10;background:linear-gradient(135deg,#050A2E,#1d3a8a);overflow:hidden}.jb-img img{width:100%;height:100%;object-fit:cover;display:block}
++.jb-chip{position:absolute;top:10px;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:rgba(5,10,46,.78);color:#fff}.jb-loc{right:10px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.jb-chip.jb-s-today{left:10px;background:#c0262d}.jb-chip.jb-s-soon{left:10px;background:#b45f06}.jb-chip.jb-s-open{left:10px}.jb-chip.jb-s-closed{left:10px;background:#555}
++.jb-bd{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.jb-bd h3{margin:0;font-size:1.08rem}.jb-bd h3 a{color:inherit;text-decoration:none}.jb-txt{margin:0;opacity:.8;font-size:.92rem}.jb-pay{margin:0;font-weight:700}.jb-np{font-weight:500;opacity:.65}.jb-end{margin:0;font-weight:600}
++.jb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.jb-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;cursor:pointer}.jb-ic svg{width:20px;height:20px}.jb-ic[aria-pressed=true]{color:#c0262d}
++.jb-by{margin:0;font-size:.78rem;opacity:.65}.jb-closed .jb-img{filter:grayscale(1);opacity:.6}.jb-closed .jb-bd{opacity:.7}.jb-more{text-align:center;margin:18px 0 0}.jb-sk{min-height:300px;animation:jbp 1.2s ease-in-out infinite alternate}@keyframes jbp{to{opacity:.5}}
++.jb-note{margin:6px 0 0}@media (prefers-reduced-motion:reduce){.jb-sk{animation:none}}
++.jb-hero .btn-p{background:#3C82F6!important;color:#fff!important;border-color:transparent!important}.jb-hero .btn-g{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
++.jb-adv{margin:0 0 6px}.jb-adv summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.jb-advg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 10px}
++.jb-advg select,.jb-advg input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:var(--paper,#fff);color:inherit;font:inherit}.jb-pr{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.jb-pr input{width:130px}.jb-pr small{opacity:.7}
++.jb-facts{margin:0;font-size:.86rem;opacity:.8}.jb-fb{display:grid;place-items:center;position:relative;width:100%;height:100%;background:radial-gradient(circle at 30% 20%,#1d3a8a,#050A2E 70%);color:#9bd0ff}.jb-fb img{position:absolute;top:10px;left:50%;transform:translateX(-50%);opacity:.9;width:34px;height:34px}.jb-fg svg{width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.6;margin-top:22px}
++.jb-note2{margin:0 0 12px;font-size:.92rem}
++
++/* ---- seasonal branding (Christmas): a layer over the standard logo mark, off unless <html data-season> is set ---- */
++.xm-wrap{font-style:normal;position:relative;display:inline-block;line-height:0;flex:none}.xm-wrap>img{display:block}.xm-wrap .xm{display:none;position:absolute;pointer-events:none}
++html[data-season] .xm-wrap .xm{display:block}.xm-for-ac-logo{justify-self:center}
++.xm-hat{left:-8.1%;top:-19.7%;width:60.8%;aspect-ratio:309/230;background:center/contain no-repeat url(/img/xmas/hat-128.webp);background-image:image-set(url(/img/xmas/hat-64.webp) 1x,url(/img/xmas/hat-128.webp) 2x);filter:drop-shadow(0 1px 1px rgba(5,10,46,.45))}
++.xm-holly{left:-1.4%;top:69.3%;width:39.2%;aspect-ratio:199/186;background:center/contain no-repeat url(/img/xmas/holly-96.webp);background-image:image-set(url(/img/xmas/holly-48.webp) 1x,url(/img/xmas/holly-96.webp) 2x);filter:drop-shadow(0 1px 1px rgba(5,10,46,.4))}
++.xm-snow{inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .5px .6px rgba(5,10,46,.35))}
++.brand.ej,.nav-in{overflow:visible}
++
++/* ---- BK Arena hero refinement: photo cards sit lower, the arena is brighter and clearer, text stays readable ---- */
++.ej-slide .ej-media{margin-top:clamp(18px,6vh,52px);aspect-ratio:16/11}   /* lower and a little shorter: the arena shows above it and the arrows below stay clear */
++.ej-bgimg img{filter:brightness(1.16) contrast(1.1) saturate(1.04)}
++.ej-hero.has-bgimg::before{background:linear-gradient(90deg,rgba(5,10,46,.82) 0%,rgba(5,10,46,.5) 40%,rgba(5,10,46,.06) 100%),linear-gradient(180deg,rgba(5,10,46,.42) 0,transparent 22%,transparent 56%,rgba(5,10,46,.8) 100%)}
++.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(270deg,rgba(5,10,46,.82) 0%,rgba(5,10,46,.5) 40%,rgba(5,10,46,.06) 100%),linear-gradient(180deg,rgba(5,10,46,.42) 0,transparent 22%,transparent 56%,rgba(5,10,46,.8) 100%)}
++.ej-hero.has-bgimg :is(.display,.lead,.ej-list){text-shadow:0 1px 14px rgba(5,10,46,.55)}
++.ej-stat{background:rgba(5,10,46,.55)}
++@media (max-width:900px){.ej-slide .ej-media{margin-top:8px;aspect-ratio:16/9}.ej-bgimg img,.ej-hero[data-eh-i="1"] .ej-bgimg img{transform:scale(1.12);object-position:50% 30%}.ej-hero.has-bgimg::before,.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(180deg,rgba(5,10,46,.38) 0,rgba(5,10,46,.5) 30%,rgba(5,10,46,.84) 58%,rgba(5,10,46,.95) 100%)}}
+diff --git a/schema.sql b/schema.sql
+index 4c48230..985523e 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -21,3 +21,4 @@ CREATE TABLE IF NOT EXISTS cvpay (id TEXT PRIMARY KEY, uid TEXT, phone TEXT, pla
+ CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER);
+ CREATE TABLE IF NOT EXISTS coursereg (id TEXT PRIMARY KEY, created INTEGER, data TEXT);
+ CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER);
++CREATE TABLE IF NOT EXISTS saved_jobs (uid TEXT NOT NULL, ref TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, ref));
+diff --git a/tests/e2e/apply-gate.test.mjs b/tests/e2e/apply-gate.test.mjs
+index 24b7c7b..9e4169c 100644
+--- a/tests/e2e/apply-gate.test.mjs
++++ b/tests/e2e/apply-gate.test.mjs
+@@ -33,14 +33,10 @@ test('what was typed survives signing in again', async () => {
+   await close();
+ });
+ 
+-test('Continue with Google is always there; until it is switched on it says it is coming soon', async () => {
+-  const { page, close } = await newPage({ width: 390 });
+-  await page.goto('/account/'); await page.waitForSelector('[data-ac-g]');
+-  await page.locator('[data-ac-g]:visible').first().click();
+-  await page.waitForSelector('[data-ac-gsoon]:visible');
+-  assert.match(await page.locator('[data-ac-gsoon]:visible').first().textContent(), /coming soon/i);
+-  assert.ok(new URL(page.url()).pathname === '/account/', 'stays on the page');
+-  await close();
++test('Google sign-in stays hidden until it is configured', async () => {
++  const { page, close } = await newPage(); await page.goto('/account/');
++  await page.waitForSelector('[data-acct] input[name="phone"]'); await page.waitForTimeout(800);
++  assert.equal(await page.locator('[data-ac-g]').count(), 0); await close();
+ });
+ 
+ test('the Abroad request asks to sign in first, then opens inside My Elite', async () => {
+diff --git a/tests/e2e/harness.mjs b/tests/e2e/harness.mjs
+index 0e857dc..eb07bb1 100644
+--- a/tests/e2e/harness.mjs
++++ b/tests/e2e/harness.mjs
+@@ -29,7 +29,7 @@ export async function startServer({ port = 8788, vars = {} } = {}) {
+   }
+   browser = browser || await chromium.launch();
+   return {
+-    url: base, log: () => log,
++    url: base, dir, log: () => log,
+     async stop() { await browser?.close(); browser = null; try { process.kill(-child.pid, 'SIGTERM') } catch (e) {} await new Promise(r => setTimeout(r, 500)); try { process.kill(-child.pid, 'SIGKILL') } catch (e) {} try { rmSync(dir, { recursive: true, force: true }) } catch (e) {} }
+   };
+ }
+diff --git a/tests/e2e/jobs-board.test.mjs b/tests/e2e/jobs-board.test.mjs
+new file mode 100644
+index 0000000..8a20ad0
+--- /dev/null
++++ b/tests/e2e/jobs-board.test.mjs
+@@ -0,0 +1,59 @@
++// The jobs board (/jobs/): real vacancies from the Hub API, with search, filters, sorting, saving, sharing and applying.
++import { test, before, after } from 'node:test';
++import assert from 'node:assert/strict';
++import { startServer, newPage, api } from './harness.mjs';
++
++const HUB = { Authorization: 'Bearer test-hub-token' };
++let srv;
++before(async () => {
++  srv = await startServer({ port: 8797 });
++  const mk = (title, loc, hrs, sal) => api('/api/hub/posts', { method: 'POST', headers: HUB, body: { title, kind: 'card', meta: { loc, desc: title + ' — test vacancy', ...(sal ? { salMin: sal, salMax: sal + 50000, per: 'month' } : {}) }, expires: Date.now() + hrs * 36e5 } });
++  await mk('Test Receptionist', 'Kigali', 72, 150000); await mk('Test Driver', 'Musanze', 20); await mk('Test Waiter', 'Kigali', 24 * 9, 90000);
++});
++after(() => srv.stop());
++const card = (page, t) => page.locator('.jb-card', { has: page.locator('h3', { hasText: t }) });
++
++test('cards show the real status, pay and attribution', async () => {
++  const { page, errors, close } = await newPage({ width: 1280 }); await page.goto('/jobs/');
++  await page.waitForSelector('.jb-card[data-jb-id]'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 3);
++  assert.match(await card(page, 'Driver').innerText(), /Hiring today[\s\S]*Pay not listed[\s\S]*Posted by Elite Jobs Rwanda/);
++  assert.match(await card(page, 'Receptionist').innerText(), /Closing soon[\s\S]*150,000/);
++  assert.match(await card(page, 'Waiter').innerText(), /9 days left/);
++  assert.equal(await page.locator('[data-jb-n]').innerText(), '3 open jobs'); assert.deepEqual(errors, []); await close();
++});
++
++test('search, filters and sorting work, live in the address and resettable', async () => {
++  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/?q=musanze');
++  await page.waitForSelector('.jb-card[data-jb-id]'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 1);   // a shared link restores the search
++  await page.fill('[data-jb-q]', ''); await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length === 3);
++  await page.selectOption('[data-jb-place]', 'Kigali'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 2); assert.match(page.url(), /place=Kigali/);
++  await page.check('[data-jb-pay]'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 2);
++  await page.uncheck('[data-jb-pay]'); await page.selectOption('[data-jb-place]', ''); await page.selectOption('[data-jb-sort]', 'soon');
++  assert.match(await page.locator('.jb-card h3').first().innerText(), /Driver/); assert.match(page.url(), /sort=soon/);
++  await page.fill('[data-jb-q]', 'zzzz'); await page.waitForSelector('[data-jb-out] .empty'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 0);
++  await page.click('[data-jb-reset]'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 3); assert.ok(!/q=|sort=/.test(page.url())); await close();
++});
++
++test('save persists, saved-only filters, share opens, apply opens the existing flow', async () => {
++  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]');
++  await card(page, 'Driver').locator('[data-save]').click(); assert.equal(await card(page, 'Driver').locator('[data-save]').getAttribute('aria-pressed'), 'true');
++  await page.reload(); await page.waitForSelector('.jb-card[data-jb-id]'); assert.equal(await card(page, 'Driver').locator('[data-save]').getAttribute('aria-pressed'), 'true');
++  await page.check('[data-jb-sv]'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 1); assert.match(page.url(), /saved=1/);
++  assert.match(await card(page, 'Driver').locator('a[href^="https://wa.me/"]').getAttribute('href'), /wa\.me\/\?text=.*Test%20Driver/);
++  await card(page, 'Driver').locator('[data-jb-share]').click(); await page.waitForSelector('[data-sh-job]', { state: 'visible' });
++  await page.keyboard.press('Escape'); await page.uncheck('[data-jb-sv]');
++  await card(page, 'Waiter').locator('[data-jb-apply]').click(); const dlg = page.locator('[role="dialog"]:not([aria-label="Menu"]):visible'); await dlg.first().waitFor({ timeout: 6000 }); assert.match(await dlg.first().innerText(), /Waiter/); await close();
++});
++
++test('a closed vacancy is muted and cannot be applied to', async () => {
++  const { page, close } = await newPage({ width: 1280 });
++  await page.route('**/api/urgent', r => r.fulfill({ json: { posts: [{ id: 'old1', title: 'Ended Cashier', place: 'Kigali', created: Date.now() - 9e8, expires: Date.now() - 864e5, kind: 'card', meta: {}, positions: [], country: 'RW' }] } }));
++  await page.goto('/jobs/'); await page.waitForSelector('.jb-card.jb-closed');
++  const c = page.locator('.jb-card.jb-closed'); assert.match(await c.innerText(), /Closed[\s\S]*This opportunity has ended/);
++  assert.equal(await c.locator('[data-jb-apply]').count(), 0); assert.ok(await c.locator('button[disabled]').isVisible()); await close();
++});
++
++test('the page says plainly that the 12 standard roles are not vacancies', async () => {
++  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/'); const t = await page.locator('main').innerText();
++  assert.match(t, /Roles we recruit for/); assert.match(t, /not open vacancies/); assert.ok(!/open roles/i.test(t)); await close();
++});
+diff --git a/tests/e2e/jobs-correction.test.mjs b/tests/e2e/jobs-correction.test.mjs
+new file mode 100644
+index 0000000..0a0d7c2
+--- /dev/null
++++ b/tests/e2e/jobs-correction.test.mjs
+@@ -0,0 +1,86 @@
++// Phase A corrections. Labels: [REAL] = built site + real Functions code + real local D1 in a temporary folder; [SIMULATED] = the feed is mocked; [UNIT] = a pure function, no server.
++import { test, before, after } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs'; import path from 'node:path'; import { DatabaseSync } from 'node:sqlite';
++import { startServer, newPage, api, apiAccount } from './harness.mjs';
++
++const HUB = { Authorization: 'Bearer test-hub-token' }, DAY = 864e5; let srv, d1;
++const openDb = dir => { for (const f of fs.readdirSync(dir, { recursive: true }).map(String).filter(x => x.endsWith('.sqlite'))) { const d = new DatabaseSync(path.join(dir, f)); d.exec('PRAGMA busy_timeout=5000'); if (d.prepare("SELECT 1 FROM sqlite_master WHERE name='posts'").get()) return d; d.close(); } throw new Error('no D1'); };
++const mk = (title, meta = {}, extra = {}) => api('/api/hub/posts', { method: 'POST', headers: HUB, body: { title, kind: 'card', meta: { loc: 'Kigali', ...meta }, expires: Date.now() + 5 * DAY, ...extra } });
++const titlesOn = async (page, qs) => { await page.goto('/jobs/' + qs); await page.waitForSelector('[data-jb-n]'); await page.waitForTimeout(150); return (await page.locator('.jb-card h3').allInnerTexts()).sort(); };
++const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise(r => setTimeout(r, 150)); } throw new Error('timed out'); };
++
++before(async () => {
++  srv = await startServer({ port: 8811 });
++  await mk('Hotel Waiter', { cat: 'hosp', exp: '2 years', salMin: 100000, salMax: 150000, per: 'month' });
++  await mk('Night Guard', { cat: 'secur', exp: 'No experience', salMin: 80000, per: 'month' });
++  await mk('Truck Driver', { cat: 'drive', exp: '5+ years', salMin: 200000, salMax: 300000, per: 'month' });
++  await mk('Day Cleaner', { cat: 'clean', salMin: 5000, salMax: 5000, per: 'day' });                                  // no experience text, pay by the day
++  await mk('Mixed Role', { exp: '3 years in sales, 2 in management', salMin: 120000, per: 'month' });                 // experience text that cannot be read
++  await mk('Dubai Chef', { cat: 'hosp', loc: 'Dubai', salMin: 3000, per: 'month', cur: 'AED' }, { country: 'AE' });
++  await mk('Closed Cashier'); d1 = openDb(srv.dir); d1.prepare('UPDATE posts SET expires=? WHERE title=?').run(Date.now() - 4 * DAY, 'Closed Cashier');
++});
++after(() => srv.stop());
++
++test('[UNIT] the experience parser reads ranges and minimums, and says "unclear" instead of guessing', async () => {
++  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/'); await page.waitForFunction(() => window.EJ_JB);
++  const cases = [['No experience', 0, 0], ['2 years', 2, Infinity], ['2-3 years', 2, 3], ['1 to 3 years', 1, 3], ['5+ years', 5, Infinity], ['at least 1 year', 1, Infinity], ['Minimum 2 years', 2, Infinity], ['up to 1 year', 0, 1], ['6 months', 0.5, Infinity], ['sans expérience', 0, 0], ['2 ans', 2, Infinity], ['1.5 years', 1.5, Infinity],
++    ['3 years in sales, 2 in management', null], ['experience preferred', null], ['', null], ['3 months to 1 year', null], ['imyaka 2', null]];
++  for (const [t, min, max] of cases) { const r = await page.evaluate(x => { const v = window.EJ_JB.exp(x); return v && { min: v.min, max: v.max === Infinity ? 'inf' : v.max }; }, t); if (min === null) assert.equal(r, null, JSON.stringify(t)); else assert.deepEqual(r, { min, max: max === Infinity ? 'inf' : max }, JSON.stringify(t)); }
++  await close();
++});
++
++test('[REAL] experience and pay filters keep unclear jobs visible on request, never silently', async () => {
++  const { page, close } = await newPage({ width: 1280 });
++  assert.deepEqual(await titlesOn(page, '?exp=2'), ['Hotel Waiter', 'Night Guard']);                                  // minimum asked <= 2 years
++  assert.match(await page.locator('[data-jb-note]').innerText(), /2 more jobs could not be checked/);              // Day Cleaner (no text) and Mixed Role (unreadable), plus Dubai is abroad
++  await page.click('[data-jb-inc]'); assert.match(page.url(), /inc=1/); assert.ok((await page.locator('.jb-card h3').allInnerTexts()).includes('Mixed Role'));
++  assert.deepEqual(await titlesOn(page, '?min=90000'), ['Hotel Waiter', 'Mixed Role', 'Truck Driver']);               // Night Guard 80,000 is below; Day Cleaner is paid by the day
++  assert.match(await page.locator('[data-jb-note]').innerText(), /1 more job could not be checked/); await close();
++});
++
++test('[REAL] Reset clears everything: country, archive mode, every filter', async () => {
++  const { page, close } = await newPage({ width: 1280 }); assert.deepEqual(await titlesOn(page, '?where=ab&closed=1&cat=hosp&exp=2&inc=1&q=zz&pay=1&sort=soon'), []);
++  await page.click('[data-jb-reset]'); await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length > 0);
++  assert.equal(new URL(page.url()).search, ''); assert.equal(await page.locator('[data-jb-where="rw"]').getAttribute('aria-pressed'), 'true'); assert.equal(await page.locator('[data-jb-cl]').isChecked(), false);
++  assert.equal(await page.locator('.jb-card h3', { hasText: 'Closed Cashier' }).count(), 0); assert.equal(await page.locator('[data-jb-n]').innerText(), '5 open jobs'); await close();
++});
++
++test('[REAL] the count is accurate for archived vacancies; country classification and the page limit hold', async () => {
++  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/?closed=1'); await page.waitForSelector('.jb-card.jb-closed');
++  assert.equal(await page.locator('[data-jb-n]').innerText(), '1 closed vacancy (last 90 days)');
++  assert.deepEqual(await titlesOn(page, '?where=ab'), ['Dubai Chef']); assert.ok(!(await titlesOn(page, '')).includes('Dubai Chef'));   // country AE is Abroad, not Rwanda
++  await page.goto('/jobs/?show=999'); await page.waitForSelector('.jb-card'); assert.equal(await page.locator('.jb-card[data-jb-id]').count(), 5);   // clamped, no crash
++  const f = (await api('/api/urgent')).json; assert.equal(f.total, f.posts.length); await close();
++});
++
++test('[SIMULATED] when the feed is cut at its limit the page says so', async () => {
++  const { page, close } = await newPage({ width: 1280 }); const posts = Array.from({ length: 200 }, (_, i) => ({ id: 'p' + i, title: 'Job ' + i, place: 'Kigali', created: Date.now() - i, expires: Date.now() + DAY * 5, kind: 'card', meta: {}, positions: [], country: 'RW' }));
++  await page.route('**/api/urgent', r => r.fulfill({ json: { total: 340, posts } })); await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]');
++  assert.equal(await page.locator('[data-jb-n]').innerText(), '200 open jobs — showing the newest 200 of 340'); await close();
++});
++
++test('[REAL] vacancy metadata is validated: nothing is silently misread', async () => {
++  const bad = async (meta, extra = {}) => (await mk('Bad ' + Math.random(), meta, extra)).status;
++  assert.equal(await bad({ per: 'yearly' }), 400); assert.equal(await bad({ salMin: 200000, salMax: 100000, per: 'month' }), 400); assert.equal(await bad({ exp: 'x'.repeat(41) }), 400);
++  assert.equal(await bad({}, { country: 'ZZZ' }), 400); assert.equal(await bad({ cur: 'RWFX' }), 400); assert.equal(await bad({ salMin: 100000, salMax: 150000, per: 'month', exp: '2 years' }), 200);
++});
++
++test('[REAL] saved jobs follow the account across devices; guest saves are merged; guests make no account calls', async () => {
++  const P = (await api('/api/urgent')).json.posts.filter(p => /Waiter|Guard/.test(p.title)), [a, b] = P.map(p => p.id), [ta, tb] = P.map(p => p.title), acct = await apiAccount(); assert.ok(/[A-Z]/.test(a), 'real ids are upper-case');
++  const jar = acct.cookie.split('; ').map(c => { const [n, ...v] = c.split('='); return { name: n, value: v.join('='), url: srv.url }; });
++  const me = (await api('/api/account/me', { cookie: acct.cookie })).json, server = async () => (await api('/api/account/saved', { cookie: acct.cookie })).json.saved.map(x => x.ref).sort();
++  const device = async (seed = []) => { const x = await newPage({ width: 1280 }); await x.page.context().addCookies(jar); await x.page.addInitScript(([m, s]) => { localStorage.setItem('ej-acct', JSON.stringify(m)); if (s.length && !localStorage.getItem('ej-saved')) localStorage.setItem('ej-saved', JSON.stringify(s)); }, [me, seed]); return x; };
++  const mine = async x => { await x.page.goto('/me/?tab=for-me&saved=1'); await x.page.waitForTimeout(1200); return x.page.locator('.me-jobs').innerText().catch(() => ''); };
++  const d1_ = await device(['v:' + a]); await d1_.page.goto('/jobs/'); await until(async () => (await server()).includes('v:' + a));                       // 1. a save made as a guest is merged in after sign-in
++  const d2 = await device(); await until(async () => (await mine(d2)).includes(ta));                                                                         // 2. a second device lists it in its signed-in Saved view
++  // Signed-in people live in /me/ (no public pages, no heart on its cards), so the "other device" below acts through the API: [SIMULATED peer, REAL pull]
++  await api('/api/account/saved', { method: 'POST', cookie: acct.cookie, body: { add: ['v:' + b] } }); await until(async () => { const t = await mine(d1_); return t.includes(ta) && t.includes(tb); });          // 3. a save made elsewhere arrives on this device
++  await api('/api/account/saved', { method: 'POST', cookie: acct.cookie, body: { remove: ['v:' + a] } }); await until(async () => { const t = await mine(d2); return t.includes(tb) && !t.includes(ta); });     // 4. a removal made elsewhere is removed here too
++  assert.deepEqual(await server(), ['v:' + b]); assert.deepEqual(JSON.parse(await d2.page.evaluate(() => localStorage.getItem('ej-saved'))), ['v:' + b]); await d1_.close(); await d2.close();
++  const g = await newPage({ width: 1280 }), calls = []; g.page.on('request', r => /account\/saved/.test(r.url()) && calls.push(r.url())); await g.page.addInitScript(i => localStorage.setItem('ej-saved', JSON.stringify(['v:' + i])), a);
++  await g.page.goto('/saved/'); await g.page.waitForSelector(`.jb-card[data-jb-id="${a}"]`); await g.page.waitForTimeout(800);                                // 5. a guest gets the Saved list too, with no account calls
++  assert.equal(calls.length, 0, 'a guest makes no account calls'); assert.deepEqual(g.errors.filter(e => !/net::ERR/.test(String(e))), []); await g.close();
++  const s = await newPage({ width: 1280 }); await s.page.addInitScript(() => { localStorage.setItem('ej-acct', '{"user":{}}'); localStorage.setItem('ej-saved', '["v:keepme1"]'); }); await s.page.goto('/jobs/'); await s.page.waitForTimeout(1200);   // 6. a stale sign-in hint is cleared, saves are kept
++  assert.equal(await s.page.evaluate(() => localStorage.getItem('ej-acct')), null); assert.equal(await s.page.evaluate(() => localStorage.getItem('ej-saved')), '["v:keepme1"]'); await s.close();
++});
+diff --git a/tests/e2e/jobs-phase-a.test.mjs b/tests/e2e/jobs-phase-a.test.mjs
+new file mode 100644
+index 0000000..e3e1c9e
+--- /dev/null
++++ b/tests/e2e/jobs-phase-a.test.mjs
+@@ -0,0 +1,71 @@
++// Jobs board, phase A. Every test here is REAL INTEGRATION: the built site, the real Functions code and a real local D1 database
++// (isolated, in a temporary folder) — nothing is mocked. Test vacancies live only in that temporary database.
++import { test, before, after } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs'; import path from 'node:path'; import { DatabaseSync } from 'node:sqlite';
++import { startServer, newPage, api, apiAccount } from './harness.mjs';
++
++const HUB = { Authorization: 'Bearer test-hub-token' }, DAY = 864e5; let srv, d1;
++const openDb = dir => { for (const f of fs.readdirSync(dir, { recursive: true }).map(String).filter(x => x.endsWith('.sqlite'))) { const d = new DatabaseSync(path.join(dir, f)); d.exec('PRAGMA busy_timeout=5000'); if (d.prepare("SELECT 1 FROM sqlite_master WHERE name='posts'").get()) return d; d.close(); } throw new Error('no D1 file with posts'); };
++const mk = (title, meta = {}, days = 5) => api('/api/hub/posts', { method: 'POST', headers: HUB, body: { title, kind: 'card', tpl: meta.cat || 'gen', meta: { loc: 'Kigali', ...meta }, expires: Date.now() + days * DAY } });
++const setExp = (title, ms) => d1.prepare('UPDATE posts SET expires=? WHERE title=?').run(ms, title);
++const rows = title => d1.prepare('SELECT COUNT(*) n FROM posts WHERE title=?').get(title).n;
++const titles = async q => (await api('/api/urgent' + q)).json.posts.map(p => p.title).sort();
++
++before(async () => {
++  srv = await startServer({ port: 8802 });
++  await mk('Hotel Waiter', { cat: 'hosp', type: 'Full-time', exp: '2 years', salMin: 100000, salMax: 150000, per: 'month', req: ['English', 'Customer service'] });
++  await mk('Night Guard', { cat: 'secur', type: 'Part-time', exp: 'No experience', salMin: 80000, per: 'month', req: ['Fitness'], loc: 'Musanze' });
++  await mk('Truck Driver', { cat: 'drive', type: 'Full-time', exp: '5 years', salMin: 200000, salMax: 300000, per: 'month', req: ['Licence B', 'English'] });
++  await mk('Day Cleaner', { cat: 'clean', type: 'Contract', salMin: 5000, salMax: 5000, per: 'day' });
++  await mk('Line Cook', { cat: 'hosp', type: 'Full-time', exp: '1 year' });
++  d1 = openDb(srv.dir);
++});
++after(() => srv.stop());
++
++test('filters combine, match the API data and live in the address', async () => {
++  const w = (await api('/api/urgent')).json.posts.find(p => p.title === 'Hotel Waiter');   // the metadata really round-trips through the feed
++  assert.deepEqual([w.meta.type, w.meta.exp, w.meta.req], ['Full-time', '2 years', ['English', 'Customer service']]);
++  const cases = { 'cat=hosp': ['Hotel Waiter', 'Line Cook'], 'cat=hosp&type=Full-time&exp=2': ['Hotel Waiter', 'Line Cook'], 'skill=english': ['Hotel Waiter', 'Truck Driver'], 'min=90000&max=160000': ['Hotel Waiter'], 'skill=english&min=150000&type=Full-time&exp=2': ['Hotel Waiter'], 'type=contract': ['Day Cleaner'], 'exp=0': ['Night Guard'], 'cat=zzz&exp=abc&min=-5': ['Day Cleaner', 'Hotel Waiter', 'Line Cook', 'Night Guard', 'Truck Driver'] };
++  const { page, errors, close } = await newPage({ width: 1280 });
++  for (const [qs, want] of Object.entries(cases)) {
++    await page.goto('/jobs/?' + qs); await page.waitForSelector('[data-jb-n]'); await page.waitForTimeout(150);
++    assert.deepEqual((await page.locator('.jb-card h3').allInnerTexts()).sort(), want, qs);
++  }
++  await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]'); await page.click('.jb-adv summary');
++  await page.selectOption('[data-jb-f="cat"]', 'hosp'); await page.fill('[data-jb-f="skill"]', 'english');
++  await page.waitForFunction(() => /cat=hosp/.test(location.search) && /skill=english/.test(location.search));
++  assert.deepEqual(await page.locator('.jb-card h3').allInnerTexts(), ['Hotel Waiter']); assert.match(await page.locator('.jb-card').first().innerText(), /Full-time · 2 years/);
++  assert.deepEqual(errors, []); await close();
++});
++
++test('closed vacancies move to a 90-day archive, then are purged (date-manipulated)', async () => {
++  for (const t of ['Archive A', 'Archive B', 'Archive C']) await mk(t);
++  setExp('Archive A', Date.now() - 10 * DAY); setExp('Archive B', Date.now() - 91 * DAY);
++  const open = await titles(''); assert.ok(open.includes('Archive C') && !open.includes('Archive A') && !open.includes('Archive B'));
++  assert.deepEqual(await titles('?closed=1'), ['Archive A']); assert.equal(rows('Archive B'), 0); assert.equal(rows('Archive A'), 1);   // B purged, A kept
++  const staff = await api('/api/hub/posts?archive=1', { headers: HUB }); assert.ok(staff.json.posts.some(p => p.title === 'Archive A'));
++  assert.ok([401, 403].includes((await api('/api/hub/posts?archive=1')).status));                                                   // staff only
++  setExp('Archive A', Date.now() - 91 * DAY); assert.deepEqual(await titles('?closed=1'), []); assert.equal(rows('Archive A'), 0);
++  await mk('Archive D'); setExp('Archive D', Date.now() - 2 * DAY);
++  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/?closed=1'); await page.waitForSelector('.jb-card.jb-closed');
++  const c = page.locator('.jb-card.jb-closed'); assert.equal(await c.count(), 1); assert.match(await c.innerText(), /Archive D[\s\S]*ended/); assert.equal(await c.locator('[data-jb-apply]').count(), 0); await close();
++});
++
++test('saved-jobs API: sign-in required, validated, private to each account', async () => {
++  assert.equal((await api('/api/account/saved')).status, 401);
++  const a = await apiAccount(), b = await apiAccount(); assert.ok(a.cookie && b.cookie);
++  const post = (c, body) => api('/api/account/saved', { method: 'POST', cookie: c, body });
++  assert.equal((await post(a.cookie, { add: ['v:abc123', 'receptionist'] })).json.saved.length, 2);
++  assert.equal((await post(a.cookie, { add: ['v:abc123'] })).json.saved.length, 2);                       // no duplicates
++  assert.equal((await api('/api/account/saved', { cookie: b.cookie })).json.saved.length, 0);               // another account sees nothing
++  assert.equal((await post(a.cookie, { add: ['../etc'] })).status, 400); assert.equal((await post(a.cookie, { add: Array(101).fill('x1') })).status, 400);
++  assert.equal((await post(a.cookie, { remove: ['v:abc123'] })).json.saved.length, 1);
++});
++
++test('the live feed contract: fields, types and no private data', async () => {
++  const p = (await api('/api/urgent')).json.posts.find(x => x.title === 'Hotel Waiter');
++  for (const [k, t] of Object.entries({ id: 'string', title: 'string', created: 'number', expires: 'number', kind: 'string', tpl: 'string', country: 'string', full: 'boolean', meta: 'object', positions: 'object' })) assert.equal(typeof p[k], t, k);
++  for (const k of ['by', 'removed', 'cap', 'napps', 'pass', 'phone']) assert.ok(!(k in p), 'private field ' + k);
++  assert.ok(p.expires > Date.now()); assert.ok(Object.keys(p.meta).every(k => ['cat', 'type', 'salMin', 'salMax', 'per', 'neg', 'loc', 'openings', 'exp', 'edu', 'req', 'duties', 'ben', 'desc', 'photos', 'job', 'credit', 'country', 'cur'].includes(k)), 'unexpected meta key');
++});
+diff --git a/tests/e2e/season-hero.test.mjs b/tests/e2e/season-hero.test.mjs
+new file mode 100644
+index 0000000..d445207
+--- /dev/null
++++ b/tests/e2e/season-hero.test.mjs
+@@ -0,0 +1,50 @@
++// Christmas logo layer and the BK Arena hero refinement. All [REAL]: the built site in a real browser against the real Functions code and a real local D1 database.
++import { test, before, after } from 'node:test';
++import assert from 'node:assert/strict';
++import { startServer, newPage, api, apiAccount } from './harness.mjs';
++let srv; before(async () => { srv = await startServer({ port: 8860 }); }); after(() => srv.stop());
++const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, w: b.width, h: b.height }; }, sel);
++
++test('[REAL] hero: photos sit lower, clear the arrows and stats, both slides keep one height, transitions still work', async () => {
++  const base = { 390: 170, 768: 182, 1366: 182, 1920: 182 };   // where the photo card began before the refinement
++  for (const [w, h] of [[390, 844], [768, 1024], [1366, 768], [1920, 1080]]) {
++    const { page, errors, close } = await newPage({ width: w, height: h }); await page.goto('/'); await page.waitForTimeout(900); const heights = [];
++    for (const i of [0, 1]) {
++      if (i) { await page.locator('.ej-tab').nth(1).click(); await page.waitForFunction(() => document.querySelector('.ej-hero').dataset.ehI === '1'); await page.waitForTimeout(900); }
++      const m = await box(page, '.ej-slide.on .ej-media'), c = await box(page, '.ej-arr'), st = await box(page, '.ej-stat'), hero = await box(page, '.ej-hero'); heights.push(hero.h);
++      assert.ok(m.top >= base[w] + 6, `${w}px slide ${i}: card top ${m.top} should be lower than ${base[w]}`);
++      if (w > 900) assert.ok(c.top - m.bottom >= 8, `${w}px slide ${i}: card touches the arrows (${c.top - m.bottom}px gap)`);
++      if (st && w > 900) assert.ok(st.top - m.bottom >= 8, `${w}px slide ${i}: card touches the stats`);
++      assert.ok(await page.evaluate(() => { const i = document.querySelector('.ej-bgimg img'); return i && i.complete && i.naturalWidth > 0 && /bk-arena/.test(i.currentSrc); }), 'BK Arena photo is loaded');
++    }
++    assert.ok(Math.abs(heights[0] - heights[1]) <= 2, `${w}px: the two slides differ in height ${heights}`); assert.deepEqual(errors.filter(e => !/net::ERR/.test(String(e))), []); await close();
++  }
++});
++
++test('[REAL] Christmas logo: header, footer and account show it; the live wordmark and tagline are untouched', async () => {
++  for (const w of [390, 1366]) {
++    const { page, close } = await newPage({ width: w, height: 800 });
++    for (const url of ['/', '/jobs/', '/account/']) {
++      await page.goto(url); await page.waitForTimeout(900); assert.equal(await page.evaluate(() => document.documentElement.dataset.season), 'christmas');
++      const hat = await box(page, '.nav-in .xm-hat'); assert.ok(hat && hat.w >= 12 && hat.top >= 0, `${url} ${w}px: hat is visible and not cut off at the top`);
++      assert.equal(await page.locator('.nav-in .brand img').count(), 1, 'one mark image only: no raster wordmark');
++      assert.match(await page.locator('.nav-in .brand-text').innerText(), /Elite\s*Jobs/); assert.equal(await page.locator('.nav-in a.brand').getAttribute('href'), '/'); assert.match(await page.locator('.nav-in a.brand').getAttribute('aria-label'), /Elite Jobs Rwanda/);
++    }
++    await page.goto('/account/'); await page.waitForSelector('.ac-wrap .xm-hat >> visible=true'); const l = await box(page, '.ac-wrap .xm-wrap img'); assert.ok(l.w >= 20 && l.w <= 58, 'account logo keeps its size');
++    await page.goto('/'); await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForSelector('.ft-brand .xm-hat', { state: 'attached' }); assert.ok((await box(page, '.ft-brand .xm-hat')).w > 8, 'footer logo has the hat');
++    assert.ok(await page.evaluate(() => [...document.querySelectorAll('link[rel=icon]')].every(l => /favicon-xmas/.test(l.getAttribute('href')))), 'favicon is seasonal'); await close();
++  }
++});
++
++test('[REAL] the dashboard shows the Christmas logo too', async () => {
++  const acct = await apiAccount(), me = (await api('/api/account/me', { cookie: acct.cookie })).json, jar = acct.cookie.split('; ').map(c => { const [n, ...v] = c.split('='); return { name: n, value: v.join('='), url: srv.url }; });
++  for (const w of [1280, 390]) { const { page, close } = await newPage({ width: w, height: 800 }); await page.context().addCookies(jar); await page.addInitScript(m => localStorage.setItem('ej-acct', JSON.stringify(m)), me); await page.goto('/me/'); await page.waitForTimeout(1500);
++    const hat = await box(page, w > 900 ? '.me-side-brand .xm-hat' : '.me-brand .xm-hat'); assert.ok(hat && hat.w > 6 && hat.right > 0, `dashboard ${w}px has the hat`); await close(); }
++});
++
++test('[REAL] after the season ends the standard logo returns by itself, with no rebuild', async () => {
++  const { page, close } = await newPage({ width: 1366, height: 800 }); await page.clock.install({ time: new Date('2027-02-01T10:00:00Z') });
++  for (const url of ['/', '/account/']) { await page.goto(url); await page.waitForTimeout(900); assert.equal(await page.evaluate(() => document.documentElement.dataset.season), undefined);
++    assert.equal(await page.locator('.xm-hat:visible').count(), 0, 'no hat is drawn'); assert.ok(await page.evaluate(() => [...document.querySelectorAll('link[rel=icon]')].every(l => !/xmas/.test(l.getAttribute('href')))), 'standard favicon is back'); }
++  assert.ok((await box(page, '.nav-in .brand-mark')).w >= 40, 'the standard mark is still there'); await close();
++});

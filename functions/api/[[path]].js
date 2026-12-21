@@ -27,6 +27,7 @@ import JOBS from '../../data/jobs.json';
 import RW from '../../public/rw.json';
 import CTRY from '../../public/countries.js';
 import { mergeJourney } from '../../lib/journey.js';
+import { employerAccount, partnerAccount, hubApi } from './orgs.js';
 
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
 const bad = (msg, s = 400) => json({ error: msg }, s);
@@ -55,6 +56,7 @@ async function setup(db) {
     // job seeker accounts: phone + password (PBKDF2), a session cookie, and SMS codes the Hub sends from the office
     db.prepare(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, ok INTEGER DEFAULT 0, created INTEGER, profile TEXT, cv BLOB, cv_mime TEXT, cv_name TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS sessions (k TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS saved_jobs (uid TEXT NOT NULL, ref TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, ref))`),
     // every application sent from an account, merged on that account (My Elite → Journey): only what it was, never the answers, photos or ID
     db.prepare(`CREATE TABLE IF NOT EXISTS myapps (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, job TEXT, title TEXT, ref TEXT, t INTEGER)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS myapps_uid ON myapps (uid, t)`),
@@ -72,14 +74,19 @@ async function setup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, t INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS coursereg (id TEXT PRIMARY KEY, created INTEGER, data TEXT)`),
     // job photos chosen from Pixabay in the Hub: Pixabay doesn't allow showing its photos from its own address, so we keep our copy
-    db.prepare(`CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, mime TEXT, data BLOB, size INTEGER, src TEXT, page TEXT, by TEXT, tags TEXT, t INTEGER)`),
+    // Phase 2: Employer / Partner accounts and Hub decisions
+    db.prepare(`CREATE TABLE IF NOT EXISTS employer_accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, company TEXT, contact TEXT, phone TEXT, status TEXT DEFAULT 'pending', created INTEGER, approved INTEGER, approved_by TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS partner_accounts (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, org TEXT, contact TEXT, phone TEXT, status TEXT DEFAULT 'pending', created INTEGER, approved INTEGER, approved_by TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS audit_decisions (id TEXT PRIMARY KEY, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, nonce TEXT NOT NULL, action TEXT NOT NULL, by TEXT, note TEXT, created INTEGER, UNIQUE(entity_type, entity_id, nonce))`)
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const add = [['kind', `TEXT DEFAULT 'flyer'`], ['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
-  for (const [n, t] of add) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
-  // vf: the phone was proven (SMS code, or a code from our office). Accounts made before this column existed were all proven by SMS.
+  const postAdd = [['employer_id', 'TEXT'], ['kind', `TEXT DEFAULT 'flyer'`], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
+  for (const [n, t] of postAdd) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
+  // users table: add account_type, badges, and other columns
   const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
+  if (!ucols.includes('account_type')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN account_type TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('badges')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN badges TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('gsub')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN gsub TEXT`).run(); } catch (e) {} }
   if (!ucols.includes('vf')) { try { await db.prepare(`ALTER TABLE users ADD COLUMN vf INTEGER DEFAULT 0`).run(); await db.prepare(`UPDATE users SET vf=1 WHERE ok=1`).run(); } catch (e) {} }
@@ -106,6 +113,7 @@ async function courseList(db) { try { const r = await db.prepare(`SELECT v FROM 
 async function fieldPics(db) { try { const r = await db.prepare(`SELECT v FROM kv WHERE k='fieldpics'`).first(); return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
 const JOBW = ['data entry', 'waitress', 'waiter', 'bartender', 'barman', 'cashier', 'accountant', 'receptionist', 'supervisor', 'manager', 'driver', 'salesperson', 'sales', 'counter', 'nurse', 'chef', 'cook', 'cleaner', 'teacher', 'mason', 'electrician', 'plumber', 'mechanic', 'tailor', 'hairdresser', 'barber', 'farmer', 'housekeeper', 'nanny', 'guard', 'welder', 'carpenter', 'pharmacist', 'doctor', 'baker', 'storekeeper', 'dishwasher', 'gardener', 'secretary'];
 function defaultPics(FP, tpl, title) { const t = String(title || '').toLowerCase(), w = JOBW.find(x => t.includes(x)); const L = [...((w && FP['job:' + w.replace(/ /g, '-')]) || []), ...(FP['tpl:' + tpl] || []), ...(FP['tpl:gen'] || [])]; return [...new Set(L)].slice(0, 2); }
+const QP = (req, k) => new URL(req.url).searchParams.get(k) === '1';   // ?closed=1 / ?archive=1
 const TPLS = new Set(['hosp', 'clean', 'secur', 'drive', 'tech', 'fin', 'sales', 'health', 'build', 'edu', 'office', 'gen']);
 function cleanMeta(m) {
   m = m || {}; const n = v => { v = Math.round(Number(v)); return v > 0 && v < 1e9 ? v : 0 };
@@ -160,9 +168,9 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 200`).bind(now()).all();
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'} ORDER BY ${QP(req, 'closed') ? 'expires' : 'created'} DESC LIMIT 200`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()])).all();
         const FP = await fieldPics(db);
-        return json({ posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
+        const tot = (await db.prepare(`SELECT COUNT(*) n FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'}`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()])).first()).n; return json({ total: tot, posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
           if (m) { const own = (m.photos || []).filter(u => MEDIA.test(u)); if (own.length !== (m.photos || []).length) m.credit = []; m.photos = own; if (!own.length && kind === 'card') { m.photos = defaultPics(FP, p.tpl, p.title); m.credit = []; } }
           let ps = []; try { ps = positions ? JSON.parse(positions) : [] } catch (e) {}
@@ -360,12 +368,20 @@ export async function onRequest(ctx) {
       }
       if (parts[1] === 'posts' && parts.length === 2 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires>? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,removed,by,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND expires${QP(req, 'archive') ? '<=' : '>'}? ORDER BY created DESC LIMIT 1000`).bind(now()).all();   // every live job, so the Hub can edit or take down each one
         const counts = await db.prepare(`SELECT post_id, COUNT(*) n FROM apps GROUP BY post_id`).all();
         return json({ posts: r.results.map(p => { let mt = null, ps = []; try { mt = p.meta ? JSON.parse(p.meta) : null } catch (e) {} try { ps = p.positions ? JSON.parse(p.positions) : [] } catch (e) {} return { ...p, meta: mt, positions: ps, rules: readRules(p.rules) } }), waiting: Object.fromEntries(counts.results.map(c => [c.post_id, c.n])) });
       }
       if (parts[1] === 'posts' && parts.length === 2 && m === 'POST') {
         const b = await req.json();
+        {   // refuse data that would be silently misread: an unknown pay period, currency or country, pay that runs backwards, experience text that would be cut
+          const mm = b && typeof b.meta === 'object' && b.meta ? b.meta : {};
+          if (mm.per !== undefined && mm.per !== '' && !SAL.has(mm.per)) return bad('The pay period must be month, week, day, hour or job.', 400);
+          if (mm.cur && !/^[A-Za-z]{3}$/.test(String(mm.cur))) return bad('The currency must be a three-letter code.', 400);
+          for (const c of [b.country, mm.country]) if (c && !CTRY.code(c)) return bad('That country is not recognised.', 400);
+          if (+mm.salMin > 0 && +mm.salMax > 0 && +mm.salMin > +mm.salMax) return bad('The lowest pay is above the highest pay.', 400);
+          if (mm.exp && String(mm.exp).length > 40) return bad('The experience text is too long (40 characters at most).', 400);
+        }
         const title = clean(b.title, 80), img = b.image || {}, card = b.kind === 'card';
         if (title.length < 2) return bad('Give the job a title.');
         let bytes = null;
@@ -394,7 +410,7 @@ export async function onRequest(ctx) {
         let expires = p.expires;
         if (b.expires !== undefined) { expires = Math.min(Number(b.expires) || 0, now() + 90 * 864e5); if (expires <= now()) return bad('Choose an end time in the future.'); }
         let meta = p.meta, text = p.text, place = p.place;
-        if (card && b.meta) { let old = {}; try { old = JSON.parse(p.meta || '{}') } catch (e) {} const nm = cleanMeta({ ...old, ...b.meta }); if (!nm.loc) return bad('Add where the job is.'); meta = JSON.stringify(nm); text = nm.desc; place = nm.loc; }
+        if (card && b.meta) { let old = {}; try { old = JSON.parse(p.meta || '{}') } catch (e) {} const nm = cleanMeta({ ...old, ...b.meta }); if (!nm.loc) return bad('Add where the job is.'); meta = JSON.stringify(nm); text = nm.desc; place = nm.loc; } if (b.urgent === true) { let mm = {}; try { mm = JSON.parse(meta || '{}') } catch (e) {} mm.type = 'urgent'; meta = JSON.stringify(mm) }
         if (!card) { if (b.text !== undefined) text = clean(b.text, 600); if (b.place !== undefined) place = clean(b.place, 80); }
         const rules = b.rules ? JSON.stringify(cleanRules(b.rules)) : p.rules;
         let country = p.country || 'RW'; if (b.country !== undefined) country = CTRY.code(b.country) || 'RW'; else if (card && b.meta && b.meta.country) country = CTRY.code(b.meta.country) || country;
@@ -525,13 +541,24 @@ export async function onRequest(ctx) {
         await db.batch([db.prepare(`DELETE FROM photos WHERE app_id=?`).bind(parts[2]), db.prepare(`DELETE FROM apps WHERE id=?`).bind(parts[2])]);
         return json({ ok: true });
       }
+      }
+    // Employer and Partner API routing
+    const hToken = req.headers.get('X-Hub-Token') || '';
+    if (parts[0] === 'employer') {
+      return employerAccount(req, db, parts, env, hToken);
+    }
+    if (parts[0] === 'partner') {
+      return partnerAccount(req, db, parts, env, hToken);
+    }
+    // Hub orgs routes - delegate to hubApi with HMAC verification
+    if (parts[0] === 'hub' && (parts[1] === 'orgs' || parts[2] === 'orgs' || parts[1] === 'orgs/' || parts[2] === 'orgs/decision')) {
+      return hubApi(req, db, parts, env);
     }
     return bad('Not found', 404);
   } catch (e) {
     return bad('Something went wrong on our side. Please try again in a minute.', 500);
   }
 }
-
 
 // ================= job seeker accounts =================
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -704,6 +731,16 @@ async function account(req, db, parts, env) {
   }
   // ---- signed in ----
   const u = await me(req, db); if (!u || !u.ok) return signedOut(bad('Sign in first.', 401));
+  if (act === 'saved') {   // the account's copy of the saved-jobs list. Contract: GET -> {saved:[{ref,t}]}; POST {add:[ref],remove:[ref]} -> the same. The site does not call it yet.
+    const okRef = r => typeof r === 'string' && /^(v:)?[a-z0-9][a-z0-9-]{0,79}$/i.test(r);
+    if (m === 'POST') {
+      const b = body || {}, add = Array.isArray(b.add) ? b.add : [], rem = Array.isArray(b.remove) ? b.remove : [];
+      if (add.length > 100 || rem.length > 100 || ![...add, ...rem].every(okRef)) return bad('Those jobs could not be saved.', 400);
+      if ((await db.prepare(`SELECT COUNT(*) n FROM saved_jobs WHERE uid=?`).bind(u.id).first()).n + add.length > 500) return bad('Your saved list is full.', 400);
+      await db.batch([db.prepare(`SELECT 1`), ...add.map(r => db.prepare(`INSERT OR IGNORE INTO saved_jobs (uid,ref,t) VALUES (?,?,?)`).bind(u.id, r, now())), ...rem.map(r => db.prepare(`DELETE FROM saved_jobs WHERE uid=? AND ref=?`).bind(u.id, r))]);
+    } else if (m !== 'GET') return bad('Not allowed.', 405);
+    return json({ saved: (await db.prepare(`SELECT ref,t FROM saved_jobs WHERE uid=? ORDER BY t DESC`).bind(u.id).all()).results });
+  }
   if (act === 'me' && m === 'GET') {
     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}
     const proven = !!u.vf;                                                              // not proven: the office's records for this number stay hidden
@@ -852,7 +889,7 @@ async function account(req, db, parts, env) {
   if (act === 'delete' && m === 'POST') {
     const r = await db.prepare(`SELECT pass,salt FROM users WHERE id=?`).bind(u.id).first();
     if (r.salt ? r.pass !== await pbk(String(body.password || ''), r.salt) : String(body.password || '').trim().toUpperCase() !== 'DELETE') return bad(r.salt ? 'The password is not right.' : 'Type DELETE to confirm.', 401);
-    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM myapps WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
+    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM saved_jobs WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM myapps WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
     return signedOut(json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) }));
   }
   return bad('Not found', 404);
@@ -960,14 +997,14 @@ async function accountFor(req, db, phone) {
   return { id: u.id, proven: same && !!u.vf, cv: r && r.cv ? { mime: r.cv_mime, name: r.cv_name || 'CV', data: new Uint8Array(r.cv) } : null };
 }
 // ---------------- an application from the website ----------------
-// posts that ended or were taken down are deleted for good (their flyer image too) — nothing is kept
+// posts taken down by staff are deleted; expired posts stay 90 days as the closed archive, then are deleted
 async function purge(db) {
   const t = now();
-  await db.prepare(`DELETE FROM posts WHERE removed=1 OR expires<=?`).bind(t).run();
+  await db.prepare(`DELETE FROM posts WHERE removed=1 OR expires<=?`).bind(t - 90 * 864e5).run();
   // applications the Hub never collected are not kept forever: gone after 30 days, photos with them
   const old = t - 30 * 864e5;
   await db.batch([db.prepare(`DELETE FROM photos WHERE app_id IN (SELECT id FROM apps WHERE created<?)`).bind(old), db.prepare(`DELETE FROM apps WHERE created<?`).bind(old),
-    db.prepare(`DELETE FROM applied WHERE post_id NOT IN (SELECT id FROM posts)`)]);   // the job ended: its fingerprints go too
+    db.prepare(`DELETE FROM applied WHERE post_id NOT IN (SELECT id FROM posts WHERE expires>?)`).bind(t)]);   // the job ended: its fingerprints go too
 }
 // the same person can apply to a job only once: matched by phone number (last 9 digits) or national ID, per job and position
 async function prints(postId, position, d) {

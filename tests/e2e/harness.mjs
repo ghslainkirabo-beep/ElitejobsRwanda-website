@@ -18,19 +18,66 @@ export async function startServer({ port = 8788, vars = {} } = {}) {
   const env = { HUB_TOKEN: 'test-hub-token', RESEND_API_KEY: 'test-key', MAIL_API: 'http://127.0.0.1:9/mail', ...vars };
   const args = ['--yes', 'wrangler', 'pages', 'dev', 'dist', '--d1', 'DB', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', dir, '--compatibility-date', '2024-09-23', '--show-interactive-dev-session=false'];
   for (const [k, v] of Object.entries(env)) args.push('--binding', `${k}=${v}`);
-  const child = spawn('npx', args, { cwd: ROOT, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const safeEnv = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
+  // Windows: ensure PATH includes system32 for cmd.exe and taskkill
+  if (process.platform === 'win32' && !safeEnv.PATH.includes('System32')) {
+    safeEnv.PATH = safeEnv.PATH + ';C:\\Windows\\System32';
+  }
+  // Windows: spawn npx with shell: true to leverage PATH resolution
+  const cmd = 'npx';
+  const shellArgs = args;
+  const child = spawn(cmd, shellArgs, { cwd: ROOT, env: safeEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true, shell: process.platform === 'win32', windowsVerbatimArguments: true });
+  // On Windows with shell: true, Node.js may emit a spurious error event about cmd.exe
+  // even though the process runs fine (ENOENT for cmd.exe is harmless when shell: true).
+  // We suppress this error and rely on the server startup check.
+  child.on('error', (err) => {
+    // The cmd.exe ENOENT is a known Node.js quirk on Windows with shell: true
+    // If we get a PID, the process is actually running despite the error
+    if (child.pid) {
+      console.error('[HARNESS] Spawned process error (ignored, PID exists):', err.message, err.code);
+    }
+  });
+  child.on('exit', (code, signal) => console.error('[HARNESS] Child exited:', code, signal));
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   base = `http://127.0.0.1:${port}`;
   const t0 = Date.now();
   for (;;) {
     try { const r = await fetch(base + '/'); if (r.status === 200) break; } catch (e) {}
-    if (Date.now() - t0 > 90e3) { try { process.kill(-child.pid, 'SIGKILL') } catch (e) {} throw new Error('wrangler did not start:\n' + log.slice(-3000)); }
+    if (Date.now() - t0 > 90e3) {
+      try {
+        // On Windows, use taskkill /T to kill the entire process tree reliably
+        if (process.platform === 'win32') {
+          try { spawn('C:\\Windows\\System32\\taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', shell: false }); } catch (e) {}
+          await new Promise(r => setTimeout(r, 500));
+        } else {
+          try { child.kill('SIGTERM'); } catch (e) {}
+          await new Promise(r => setTimeout(r, 500));
+          try { child.kill('SIGKILL'); } catch (e) {}
+        }
+      } catch (e) {}
+      throw new Error('wrangler did not start:\n' + log.slice(-3000));
+    }
     await new Promise(r => setTimeout(r, 400));
   }
   browser = browser || await chromium.launch();
   return {
-    url: base, log: () => log,
-    async stop() { await browser?.close(); browser = null; try { process.kill(-child.pid, 'SIGTERM') } catch (e) {} await new Promise(r => setTimeout(r, 500)); try { process.kill(-child.pid, 'SIGKILL') } catch (e) {} try { rmSync(dir, { recursive: true, force: true }) } catch (e) {} }
+    url: base, dir, log: () => log,
+    async stop() {
+      await browser?.close(); browser = null;
+      try {
+        // On Windows, use taskkill /T to kill the entire process tree reliably
+        if (process.platform === 'win32') {
+          try { spawn('C:\\Windows\\System32\\taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', shell: false }); } catch (e) {}
+          await new Promise(r => setTimeout(r, 300));
+        } else {
+          try { child.kill('SIGTERM'); } catch (e) {}
+          await new Promise(r => setTimeout(r, 300));
+          try { child.kill('SIGKILL'); } catch (e) {}
+        }
+      } catch (e) {}
+      try { rmSync(dir, { recursive: true, force: true }) } catch (e) {}
+      await new Promise(r => setTimeout(r, 200));
+    }
   };
 }
 

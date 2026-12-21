@@ -2404,18 +2404,8 @@ a.tg-r:active{transform:scale(.985)}
 @media (hover:hover) and (pointer:fine){.orbit .chip a{cursor:grab;touch-action:none}.orbit .chip a.mo-drag{cursor:grabbing;box-shadow:0 18px 40px -16px rgba(0,0,0,.35),var(--shadow)}}
 .chips.mo-hold,.chips.mo-hold .chip a{animation-play-state:paused}
 .ft{position:relative;overflow:hidden}
-.ft-word{pointer-events:none;user-select:none;text-align:center;line-height:.78;margin:28px 0 -0.12em;font-weight:820;letter-spacing:-.065em;font-size:clamp(72px,17vw,260px);
-  opacity:.17}
-.ft-word span{display:inline-block;padding:0 .04em;color:transparent;
-  /* Kigali in the letters, like a shadow: hills, Mount Kigali, the towers and the dome */
-  background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
-:root[data-theme="dark"] .ft-word span{background:url(/img/kigali-sky-dark.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
-@supports (animation-timeline:view()){.ft-word span{display:inline-block;animation:moClimb linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
-@keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}
+@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}}
 /* light mode: a little more contrast so Kigali reads inside the letters */
-:root:not([data-theme="dark"]) .ft-word{opacity:.22}
-:root:not([data-theme="dark"]) .ft-word span{background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 34%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
 /* ==========================================================================
    Job view — Apple-style sheet: large title that collapses into a frosted bar,
    App Store info strip, grouped inset lists, Settings-style icon tiles, switches and a ring.
@@ -3646,7 +3636,7 @@ body.me-page main{padding:0!important;margin:0;min-height:100vh}
 .me-filter{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--paper);color:var(--ink-2);font:600 14px inherit;box-shadow:inset 0 0 0 .5px var(--line);cursor:pointer;transition:background .2s,color .2s}
 .me-filter[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .me-jobs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.me-job{min-width:0}
+.me-job{min-width:0;position:relative}
 .me-job-in{display:flex;flex-direction:column;gap:12px;width:100%;height:100%;padding:18px;border:0;border-radius:var(--me-r);background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 .5px var(--line);transition:transform .25s var(--spring),box-shadow .25s}
 .me-job-in:hover{box-shadow:inset 0 0 0 .5px var(--line),var(--shadow)}
 .me-job-in:active{transform:scale(.98)}
@@ -5538,18 +5528,8 @@ a.tg-r:active{transform:scale(.985)}
 @media (hover:hover) and (pointer:fine){.orbit .chip a{cursor:grab;touch-action:none}.orbit .chip a.mo-drag{cursor:grabbing;box-shadow:0 18px 40px -16px rgba(0,0,0,.35),var(--shadow)}}
 .chips.mo-hold,.chips.mo-hold .chip a{animation-play-state:paused}
 .ft{position:relative;overflow:hidden}
-.ft-word{pointer-events:none;user-select:none;text-align:center;line-height:.78;margin:28px 0 -0.12em;font-weight:820;letter-spacing:-.065em;font-size:clamp(72px,17vw,260px);
-  opacity:.17}
-.ft-word span{display:inline-block;padding:0 .04em;color:transparent;
-  /* Kigali in the letters, like a shadow: hills, Mount Kigali, the towers and the dome */
-  background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
-:root[data-theme="dark"] .ft-word span{background:url(/img/kigali-sky-dark.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 60%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
-@supports (animation-timeline:view()){.ft-word span{display:inline-block;animation:moClimb linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
-@keyframes moClimb{from{transform:translateY(70%) scale(.92);opacity:0;letter-spacing:.02em}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}.ft-word span{animation:none}}
+@media (prefers-reduced-motion:reduce){.mo-c,.mo-pin{opacity:1;filter:none;transform:none}.mo-pin svg :is(path,circle){stroke-dashoffset:0}}
 /* light mode: a little more contrast so Kigali reads inside the letters */
-:root:not([data-theme="dark"]) .ft-word{opacity:.22}
-:root:not([data-theme="dark"]) .ft-word span{background:url(/img/kigali-sky-light.svg) center top/100% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--ink) 34%,transparent) 0%,color-mix(in srgb,var(--ink) 0%,transparent) 100%);-webkit-background-clip:text;background-clip:text}
 /* ==========================================================================
    Job view — Apple-style sheet: large title that collapses into a frosted bar,
    App Store info strip, grouped inset lists, Settings-style icon tiles, switches and a ring.
@@ -6780,7 +6760,7 @@ body.me-page main{padding:0!important;margin:0;min-height:100vh}
 .me-filter{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--paper);color:var(--ink-2);font:600 14px inherit;box-shadow:inset 0 0 0 .5px var(--line);cursor:pointer;transition:background .2s,color .2s}
 .me-filter[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .me-jobs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.me-job{min-width:0}
+.me-job{min-width:0;position:relative}
 .me-job-in{display:flex;flex-direction:column;gap:12px;width:100%;height:100%;padding:18px;border:0;border-radius:var(--me-r);background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 .5px var(--line);transition:transform .25s var(--spring),box-shadow .25s}
 .me-job-in:hover{box-shadow:inset 0 0 0 .5px var(--line),var(--shadow)}
 .me-job-in:active{transform:scale(.98)}
@@ -7394,3 +7374,52 @@ div:has(>.tg-t [data-i18n="ft.open"])>:not(.tg-t) svg{color:#D97706}
 @media (max-width:900px){.ej-bgimg img,.ej-hero[data-eh-i="1"] .ej-bgimg img{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.ej-bgimg img{transition:none}}
 @media (max-width:900px){.ej-hero.has-bgimg::before,.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(180deg,rgba(5,10,46,.72) 0,rgba(5,10,46,.82) 45%,rgba(5,10,46,.94) 100%)}}
+
+/* Abroad switch: the unselected side stays readable and the globe is in brand colours */
+.ab-sw[data-on=rw] [data-sw=ab],.ab-sw[data-on=ab] [data-sw=rw]{color:#fff;opacity:1}
+.ab-sw .ab-globe svg circle{fill:#1d5fd1;stroke:#8cc4ff}
+.ab-sw .ab-globe svg :is(path,ellipse){stroke:#F9A23B}
+/* the account button keeps its round shape on narrow phones */
+.acct-btn{flex:none}
+@media (max-width:400px){.nav-in .acct-btn{width:38px;height:38px;min-height:0;align-self:center}}
+@media (max-width:380px){.nav-in .brand.ej{zoom:.85}}
+@media (max-width:340px){.nav-in .brand.ej{zoom:.7}}
+
+/* ---- jobs board (/jobs/) ---- */
+.jb-hero{padding:104px 0 28px;background:linear-gradient(160deg,#050A2E,#0f2a6b);color:#fff}.jb-hero .wrap{max-width:860px}.jb-eye{margin:0 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F9A23B;font-size:.82rem}
+.jb-hero h1{margin:0 0 10px;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}.jb-lead{margin:0 0 18px;max-width:60ch;opacity:.9}.jb-cta{display:flex;flex-wrap:wrap;gap:10px}.jb-links{margin:14px 0 0}.jb-links a{color:#9bd0ff}
+.jb-board{padding-top:24px}.jb-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.jb-search{flex:1 1 280px}
+.jb-tools select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:var(--paper,#fff);color:inherit;font:inherit}
+.jb-seg{display:inline-flex;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;overflow:hidden}.jb-seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.jb-seg button[aria-pressed=true]{background:#3C82F6;color:#fff}
+.jb-chk{display:inline-flex;gap:6px;align-items:center;min-height:44px}.jb-count{margin:6px 0 14px;font-weight:600}
+.jb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.jb-card{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--paper,#fff);border:1px solid color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 6px 20px rgba(5,10,46,.08)}
+.jb-img{display:block;aspect-ratio:16/10;background:linear-gradient(135deg,#050A2E,#1d3a8a);overflow:hidden}.jb-img img{width:100%;height:100%;object-fit:cover;display:block}
+.jb-chip{position:absolute;top:10px;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:rgba(5,10,46,.78);color:#fff}.jb-loc{right:10px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-chip.jb-s-today{left:10px;background:#c0262d}.jb-chip.jb-s-soon{left:10px;background:#b45f06}.jb-chip.jb-s-open{left:10px}.jb-chip.jb-s-closed{left:10px;background:#555}
+.jb-bd{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.jb-bd h3{margin:0;font-size:1.08rem}.jb-bd h3 a{color:inherit;text-decoration:none}.jb-txt{margin:0;opacity:.8;font-size:.92rem}.jb-pay{margin:0;font-weight:700}.jb-np{font-weight:500;opacity:.65}.jb-end{margin:0;font-weight:600}
+.jb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.jb-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;cursor:pointer}.jb-ic svg{width:20px;height:20px}.jb-ic[aria-pressed=true]{color:#c0262d}
+.jb-by{margin:0;font-size:.78rem;opacity:.65}.jb-closed .jb-img{filter:grayscale(1);opacity:.6}.jb-closed .jb-bd{opacity:.7}.jb-more{text-align:center;margin:18px 0 0}.jb-sk{min-height:300px;animation:jbp 1.2s ease-in-out infinite alternate}@keyframes jbp{to{opacity:.5}}
+.jb-note{margin:6px 0 0}@media (prefers-reduced-motion:reduce){.jb-sk{animation:none}}
+.jb-hero .btn-p{background:#3C82F6!important;color:#fff!important;border-color:transparent!important}.jb-hero .btn-g{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
+.jb-adv{margin:0 0 6px}.jb-adv summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.jb-advg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0 10px}
+.jb-advg select,.jb-advg input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:var(--paper,#fff);color:inherit;font:inherit}.jb-pr{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.jb-pr input{width:130px}.jb-pr small{opacity:.7}
+.jb-facts{margin:0;font-size:.86rem;opacity:.8}.jb-fb{display:grid;place-items:center;position:relative;width:100%;height:100%;background:radial-gradient(circle at 30% 20%,#1d3a8a,#050A2E 70%);color:#9bd0ff}.jb-fb img{position:absolute;top:10px;left:50%;transform:translateX(-50%);opacity:.9;width:34px;height:34px}.jb-fg svg{width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.6;margin-top:22px}
+.jb-note2{margin:0 0 12px;font-size:.92rem}
+
+/* ---- seasonal branding (Christmas): a layer over the standard logo mark, off unless <html data-season> is set ---- */
+.xm-wrap{font-style:normal;position:relative;display:inline-block;line-height:0;flex:none}.xm-wrap>img{display:block}.xm-wrap .xm{display:none;position:absolute;pointer-events:none}
+html[data-season] .xm-wrap .xm{display:block}.xm-for-ac-logo{justify-self:center}
+.xm-hat{left:-8.1%;top:-19.7%;width:60.8%;aspect-ratio:309/230;background:center/contain no-repeat url(/img/xmas/hat-128.webp);background-image:image-set(url(/img/xmas/hat-64.webp) 1x,url(/img/xmas/hat-128.webp) 2x);filter:drop-shadow(0 1px 1px rgba(5,10,46,.45))}
+.xm-holly{left:-1.4%;top:69.3%;width:39.2%;aspect-ratio:199/186;background:center/contain no-repeat url(/img/xmas/holly-96.webp);background-image:image-set(url(/img/xmas/holly-48.webp) 1x,url(/img/xmas/holly-96.webp) 2x);filter:drop-shadow(0 1px 1px rgba(5,10,46,.4))}
+.xm-snow{inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .5px .6px rgba(5,10,46,.35))}
+.brand.ej,.nav-in{overflow:visible}
+
+/* ---- BK Arena hero refinement: photo cards sit lower, the arena is brighter and clearer, text stays readable ---- */
+.ej-slide .ej-media{margin-top:clamp(18px,6vh,52px);aspect-ratio:16/11}   /* lower and a little shorter: the arena shows above it and the arrows below stay clear */
+.ej-bgimg img{filter:brightness(1.16) contrast(1.1) saturate(1.04)}
+.ej-hero.has-bgimg::before{background:linear-gradient(90deg,rgba(5,10,46,.82) 0%,rgba(5,10,46,.5) 40%,rgba(5,10,46,.06) 100%),linear-gradient(180deg,rgba(5,10,46,.42) 0,transparent 22%,transparent 56%,rgba(5,10,46,.8) 100%)}
+.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(270deg,rgba(5,10,46,.82) 0%,rgba(5,10,46,.5) 40%,rgba(5,10,46,.06) 100%),linear-gradient(180deg,rgba(5,10,46,.42) 0,transparent 22%,transparent 56%,rgba(5,10,46,.8) 100%)}
+.ej-hero.has-bgimg :is(.display,.lead,.ej-list){text-shadow:0 1px 14px rgba(5,10,46,.55)}
+.ej-stat{background:rgba(5,10,46,.55)}
+@media (max-width:900px){.ej-slide .ej-media{margin-top:8px;aspect-ratio:16/9}.ej-bgimg img,.ej-hero[data-eh-i="1"] .ej-bgimg img{transform:scale(1.12);object-position:50% 30%}.ej-hero.has-bgimg::before,.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(180deg,rgba(5,10,46,.38) 0,rgba(5,10,46,.5) 30%,rgba(5,10,46,.84) 58%,rgba(5,10,46,.95) 100%)}}
