@@ -465,7 +465,9 @@ async function loadUrgent(force) {
   if (!force && URG && Date.now() - urgT < 20000) return URG;
   try { const r = await fetch('/api/urgent', { cache: 'no-store' }); const all = r.ok ? (await r.json()).posts || [] : [];
     all.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) });
-    URG = all.filter(p => p.country === 'RW'); ABR = all.filter(p => p.country !== 'RW');   // jobs abroad live on the Abroad page only
+    // Filter to active Urgent Hiring jobs only: not full and has urgent flag or meta.type = 'urgent'
+    URG = all.filter(p => !p.full && (p.urgent || (p.meta && String(p.meta.type || '').toLowerCase() === 'urgent')));
+    ABR = all.filter(p => p.country !== 'RW');   // jobs abroad live on the Abroad page only
   } catch (e) { URG = URG || [] }
   urgT = Date.now(); $$('[data-urgent-link]').forEach(a => a.hidden = !URG.length); return URG;
 }
@@ -998,8 +1000,12 @@ document.addEventListener('click', e => {
 async function initUrgent(root, force) {
   const box = $('[data-urgent]', root); await loadUrgent(force); setTimeout(ntCheck, 2200); if (!box) return;
   clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
-  if (!URG.length) { box.hidden = true; return }
+  // Always keep #urgent visible: render jobs when >0, show empty-state in .urgent-note when 0 exist
+  if (!URG.length) { box.hidden = true; const note = $('[data-urgent-note]', box); if (note) note.innerHTML = t('urgent.none'); return }
   box.hidden = false;
+  // Populate [data-urgent-grid] with jbCard components
+  const grid = $('[data-urgent-grid]', box);
+  if (grid) grid.innerHTML = URG.map(jbCard).join('');
   urgDay = urgMotion(); urgStage(box, urgDay); box.__ulIdx = undefined; if (urgDay === 7) ulBuild(box);
   urgAllBtn(box); urgShareBtns(box); urgPinned = false; urgPinBar(box);
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
@@ -1513,7 +1519,18 @@ function acAuth() {
   if (v === 'login') f = `<h1>${acT('h_in')}</h1><p class="muted">${acT('p_in')}</p>${gb}${acFormIn(1)}<button class="ac-link" data-ac="forgot">${acT('forgot')}</button>`;
   if (v === 'signup') f = `<h1>${acT('h_up')}</h1><p class="muted">${acT('p_up')}</p>${gb}${acFormUp(1)}`;
   if (v === 'verify' || v === 'reset') f = `<h1>${acT(v === 'reset' ? 'h_fg' : AC.via === 'email' ? 'h_mail' : 'h_code')}</h1><p class="muted">${v === 'reset' && AC.office ? acT(AC.office.mail ? 'p_offm' : 'p_off') : AC.via === 'email' ? acT('p_mail', { to: AC.to || '' }) : acT('p_code', { p: AC.phone })}</p><form data-acf="${v}" novalidate>${acOtp()}${v === 'reset' ? acPw(acT('pw_s'), 1) : ''}${acErr()}${acGo(v, acT('go_code'))}</form>${v === 'reset' && AC.office ? `<p class="ac-sw"><a class="ac-link" href="tel:+250782091442">${acT('call')}</a>${AC.office.mail ? '' : ` · <button class="ac-link" data-ac="login">${acT('back')}</button>`}</p>` : ''}<p class="ac-sw" ${v === 'reset' && AC.office && !AC.office.mail ? 'hidden' : ''}><button class="ac-link" data-ac="resend" data-ac-wait ${AC.until > Date.now() ? 'disabled' : ''}>${AC.until > Date.now() ? acT('again', { s: Math.ceil((AC.until - Date.now()) / 1e3) }) : acT('resend')}</button> · <button class="ac-link" data-ac="login">${acT('back')}</button></p>`;
-  if (v === 'forgot') f = `<h1>${acT('h_fg')}</h1><p class="muted">${acT('p_fg')}</p><form data-acf="forgot" novalidate>${acTel(AC.phone)}${acErr()}${acGo('forgot', acT('go_fg'))}</form><button class="ac-link" data-ac="login">${acT('back')}</button>`;
+  if (v === 'forgot') {
+      const emailLabel = acT(AC.email ? 'email_r' : 'email_o');
+      const emailHint = acT(AC.email ? 'email_rh' : 'email_h');
+      f = `<h1>${acT('h_fg')}</h1><p class="muted">${acT('p_fg')}</p><form data-acf="forgot" novalidate>
+        <div class="ac-forgot-box">
+          ${acTel(AC.phone)}
+          ${acField('email', emailLabel, 'email', `autocomplete="email" inputmode="email" maxlength="120" value="${esc(AC.email || '')}"`)}
+          <small class="ac-hint">${emailHint}</small>
+        </div>
+        ${acErr()}${acGo('forgot', acT('go_fg'))}</form>
+        <button class="ac-link" data-ac="login">${acT('back')}</button>`;
+    }
   if ((v === 'login' || v === 'signup') && matchMedia('(min-width: 760px)').matches) {
     const fIn = `<h1>${acT('h_in')}</h1><p class="muted">${acT('p_in')}</p>${gb}${acFormIn(v === 'login')}<p class="ac-sw"><button class="ac-link" data-ac="forgot">${acT('forgot')}</button></p><p class="ac-sw">${acT('new')} <button class="ac-link" data-ac="signup">${acT('up')}</button></p>`;
     const fUp = `<h1>${acT('h_up')}</h1><p class="muted">${acT('p_up')}</p>${gb}${acFormUp(v === 'signup')}<p class="ac-sw">${acT('have')} <button class="ac-link" data-ac="login">${acT('in')}</button></p>`;
@@ -1556,6 +1573,9 @@ function acCheck(f) {
   if (tel && !acOkTel(tel.value)) return bad(tel, L[1]);
   const em = f.querySelector('[name=email]'); if (em && !em.value.trim() && acMailReq() && f.dataset.acf === 'signup') return bad(em, { en: 'Write your email address: we send your code there.', fr: 'Écrivez votre e-mail : nous y envoyons votre code.', rw: 'Andika email yawe: niho twohereza kode.' }[lang] || 'Write your email address: we send your code there.');
   if (em && em.value.trim() && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em.value.trim())) return bad(em, { en: 'Check your email address, or leave it empty.', fr: 'Vérifiez votre adresse e-mail, ou laissez vide.', rw: 'Genzura email yawe, cyangwa uyireke ubusa.' }[lang] || 'Check your email address, or leave it empty.');
+  if (k === 'forgot') {
+    if (!tel || !tel.value || !acOkTel(tel.value)) return bad(tel, L[1]);
+  }
   if (code && !/^\d{6}$/.test(code.value)) return bad(f.querySelector('[data-otp-i]'), L[4]);
   if (pw && !pw.value) return bad(pw, L[2]);
   if (pw && pw.minLength > 0 && pw.value.length < 6) return bad(pw, L[3]);
@@ -1716,7 +1736,7 @@ function initAccount(root = document) {
     try {
       if (k === 'login' || k === 'signup') { const r = await acApi(k, d); await done(); if (k === 'signup') KEEP.del('acf:signup'); try { if (d.remember !== false && d.phone) localStorage.setItem('ej-lastph', d.phone); else localStorage.removeItem('ej-lastph') } catch (x) {} if (r.verify) { AC.phone = r.phone; AC.via = r.via || 'sms'; AC.to = r.to || ''; AC.v = 'verify'; acWait(60) } else { AC.name = ''; AC.email = ''; AC.busy = false; return location.replace(meHome(k === 'signup' ? 'today' : '')) } }
       else if (k === 'verify') { await acApi('verify', { phone: AC.phone, code: d.code, remember: AC.remember !== false }); await done(); AC.name = ''; AC.busy = false; return location.replace(meHome()) }
-      else if (k === 'forgot') { const r = await acApi('forgot', d); await done(); AC.phone = r.phone; AC.v = 'reset'; AC.office = r.office ? { mail: !!r.mail } : null; if (!r.office || r.mail) acWait(60) }
+      else if (k === 'forgot') { AC.email = d.email || ''; const r = await acApi('forgot', { phone: AC.phone, email: AC.email }); await done(); AC.phone = r.phone; AC.via = r.via || 'sms'; AC.to = r.to || ''; AC.v = 'reset'; AC.office = r.office ? { mail: !!r.mail } : null; if (!r.office || r.mail) acWait(60) }
       else if (k === 'reset') { await acApi('verify', { phone: AC.phone, code: d.code, password: d.password }); await done(); AC.busy = false; return location.replace(meHome()) }
       else if (k === 'profile') { await acApi('profile', d); KEEP.del('acf:profile'); await acLoad(); AC.ok = acT('saved') }
       else if (k === 'addphone') { await acApi('phone', { phone: d.phone }); AC.busy = false; AC.me = await acApi('me'); ON.st = 0; AC.v = 'setup' }
