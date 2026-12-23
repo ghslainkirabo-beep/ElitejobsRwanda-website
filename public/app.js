@@ -1001,11 +1001,26 @@ async function initUrgent(root, force) {
   const box = $('[data-urgent]', root); await loadUrgent(force); setTimeout(ntCheck, 2200); if (!box) return;
   clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
   // Always keep #urgent visible: render jobs when >0, show empty-state in .urgent-note when 0 exist
-  if (!URG.length) { box.hidden = true; const note = $('[data-urgent-note]', box); if (note) note.innerHTML = t('urgent.none'); return }
-  box.hidden = false;
+  if (!URG.length) { const note = $('[data-urgent-note]', box); if (note) note.innerHTML = t('urgent.none'); } else { box.hidden = false; }
   // Populate [data-urgent-grid] with jbCard components
   const grid = $('[data-urgent-grid]', box);
   if (grid) grid.innerHTML = URG.map(jbCard).join('');
+if (grid && !grid.__jbBound) {
+    grid.__jbBound = true;
+    grid.addEventListener('click', e => {
+        const card = e.target.closest('[data-jb-id]');
+        if (!card) return;
+        const job = URG.find(x => x.id === card.dataset.jbId);
+        if (!job) return;
+        if (e.target.closest('[data-jb-details]')) {
+            jvOpen({ kind: 'urgent', post: job }, () => openApply(job));
+        } else if (e.target.closest('[data-jb-apply]')) {
+            openApply(job);
+        } else if (e.target.closest('[data-jb-share]')) {
+            urgShare(job);
+        }
+    });
+}
   urgDay = urgMotion(); urgStage(box, urgDay); box.__ulIdx = undefined; if (urgDay === 7) ulBuild(box);
   urgAllBtn(box); urgShareBtns(box); urgPinned = false; urgPinBar(box);
   $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
@@ -2593,7 +2608,7 @@ function jbCard(p) {
   const wa = 'https://wa.me/?text=' + encodeURIComponent(p.title + ' — Elite Jobs Rwanda\n' + shUrl(p));
   return `<article class="jb-card${closed ? ' jb-closed' : ''}" data-jb-id="${esc(p.id)}"><a class="jb-img" href="${u}" tabindex="-1" aria-hidden="true">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : jbFb(p)}</a><span class="jb-chip jb-s-${st.k}">${esc(st.t)}</span><span class="jb-chip jb-loc">${esc(ulPlace(p))}</span>
 <div class="jb-bd"><h3><a href="${u}">${esc(p.title)}</a></h3>${txt ? `<p class="jb-txt">${esc(txt)}</p>` : ''}${fx.length ? `<p class="jb-facts">${fx.map(esc).join(' · ')}</p>` : ''}<p class="jb-pay${pay ? '' : ' jb-np'}">${esc(pay || T.nopay)}</p>${closed ? `<p class="jb-end">${T.ended}</p>` : ''}
-<div class="jb-act">${closed || p.full ? `<button class="btn btn-p btn-s" type="button" disabled>${closed ? T.closed : T.full}</button>` : `<button class="btn btn-p btn-s" type="button" data-jb-apply>${T.apply}</button>`}<a class="btn btn-g btn-s" href="${u}">${T.view}</a><button type="button" class="jb-ic" data-save="v:${esc(p.id)}" aria-pressed="false" aria-label="${T.save}">${HEART}</button><button type="button" class="jb-ic" data-jb-share aria-label="${T.share}">${jbIc('share')}</button><a class="jb-ic" href="${wa}" target="_blank" rel="noopener" aria-label="${T.wa}">${jbIc('wa')}</a></div><p class="jb-by">${T.by}</p></div></article>`;
+<div class="jb-act">${closed || p.full ? `<button class="btn btn-p btn-s" type="button" disabled>${closed ? T.closed : T.full}</button>` : `<button class="btn btn-p btn-s" type="button" data-jb-apply>${T.apply}</button>`}<button type="button" class="btn btn-g btn-s" data-jb-details>${T.view}</button><button type="button" class="jb-ic" data-save="v:${esc(p.id)}" aria-pressed="false" aria-label="${T.save}">${HEART}</button><button type="button" class="jb-ic" data-jb-share aria-label="${T.share}">${jbIc('share')}</button><a class="jb-ic" href="${wa}" target="_blank" rel="noopener" aria-label="${T.wa}">${jbIc('wa')}</a></div><p class="jb-by">${T.by}</p></div></article>`;
 }
 const JB_X = {
   en: { mf: 'More filters', cat: 'All categories', typ: 'Any type', exp: 'Any experience', e0: 'No experience', e1: 'Up to 1 year', e2: 'Up to 2 years', e3: 'Up to 3 years', e5: 'Up to 5 years', skill: 'Skill or requirement', pmin: 'Pay from', pmax: 'to', pnote: 'Monthly pay in RWF only', cl: 'Show closed (last 90 days)', nosv: 'You have not saved any vacancy yet. Tap the heart on a job to keep it here.', opn: n => n + ' openings' },
@@ -2661,25 +2676,18 @@ async function jbInit(root = document) {
   const inWhere = p => (S.where === 'ab') === (p.country !== 'RW'), cs = () => $('[data-jb-out]', box), pool = () => ALL.filter(inWhere);
   const items = () => { const q = S.q.trim().toLowerCase(), kw = S.skill.trim().toLowerCase(), sv = getSaved(), mn = +S.min || 0, mx = +S.max || 0, N = S.exp === '' ? null : +S.exp; UNC = 0;
     return ALL.filter(p => { const m = p.meta || {};
-      if (!(inWhere(p) && (!q || (p.title + ' ' + ulPlace(p) + ' ' + (p.text || '') + ' ' + (m.desc || '')).toLowerCase().includes(q)) && (!S.place || ulPlace(p) === S.place) && (!S.pay || m.salMin || m.salMax) && (!S.sv || sv.includes('v:' + p.id)) && (!S.cat || p.tpl === S.cat) && (!S.type || String(m.type || '').toLowerCase() === S.type.toLowerCase()) && (!kw || (m.req || []).some(r => r.toLowerCase().includes(kw))))) return false;
+      if (!(inWhere(p) && (!q || (p.title + ' ' + ulPlace(p) + ' ' + (p.text || '') + ' ' + (m.desc || '')).toLowerCase().includes(q)) && (!S.place || ulPlace(p) === S.place) && (!S.pay || m.salMin || m.salMax) && (!S.sv || sv.includes('v:' + p.id)) && (!S.cat || p.tpl === S.cat) && (!kw || (m.req || []).some(r => r.toLowerCase().includes(kw))))) return false;
       const e = N === null ? true : (r => r ? r.min <= N : null)(jbExp(m.exp)), mon = JB_MON(p), py = !mn && !mx ? true : mon ? (!mn || mon[1] >= mn) && (!mx || mon[0] <= mx) : (m.salMin || m.salMax) ? null : false;   // null = cannot be judged (unclear experience text, pay by another period or currency)
       if (e === false || py === false) return false; if (e === null || py === null) { UNC++; return S.inc } return true;
     }).sort(S.sort === 'soon' ? (a, b) => a.expires - b.expires : (a, b) => b.created - a.created) };
   const sync = () => { const u = new URLSearchParams(); if (S.q) u.set('q', S.q); if (S.place) u.set('place', S.place); if (S.where === 'ab') u.set('where', 'ab'); if (S.sort !== 'new') u.set('sort', S.sort); if (S.pay) u.set('pay', '1'); if (S.sv) u.set('saved', '1'); if (S.cl) u.set('closed', '1'); if (S.inc) u.set('inc', '1'); JB_F.forEach(k => S[k] && u.set(k, S[k])); if (S.show > 1) u.set('show', S.show); const s = u.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash) };
-  const shell = () => { T = jbT(); const f = k => esc(S[k]); box.innerHTML = `<div class="jb-tools"><label class="cx-search jb-search"><span class="sr">${T.ph}</span><input type="search" data-jb-q value="${esc(S.q)}" placeholder="${esc(T.ph)}" autocomplete="off"></label><div class="jb-seg" role="group"><button type="button" data-jb-where="rw">${T.rw}</button><button type="button" data-jb-where="ab">${T.ab}</button></div><select data-jb-place aria-label="${esc(T.all)}"></select><select data-jb-sort aria-label="${esc(T.s_new)}"><option value="new">${T.s_new}</option><option value="soon">${T.s_soon}</option></select><label class="jb-chk"><input type="checkbox" data-jb-pay> ${T.paid}</label><label class="jb-chk"><input type="checkbox" data-jb-sv> ${T.sv}</label><label class="jb-chk"><input type="checkbox" data-jb-cl${S.cl ? ' checked' : ''}> ${T.cl}</label><button type="button" class="ac-link" data-jb-reset>${T.reset}</button></div>
+  const shell = () => { T = jbT(); const f = k => esc(S[k]); box.innerHTML = `<div class="jb-tools"><label class="cx-search jb-search"><span class="sr">${T.ph}</span><input type="search" data-jb-q value="${esc(S.q)}" placeholder="${esc(T.ph)}" autocomplete="off"></label><div class="jb-seg" role="group"><button type="button" data-jb-where="rw">${T.rw}</button><button type="button" data-jb-where="ab">${T.ab}</button></div><label class="jb-chk"><input type="checkbox" data-jb-pay> ${T.paid}</label><label class="jb-chk"><input type="checkbox" data-jb-sv> ${T.sv}</label><label class="jb-chk"><input type="checkbox" data-jb-cl${S.cl ? ' checked' : ''}> ${T.cl}</label><button type="button" class="ac-link" data-jb-reset>${T.reset}</button></div>
 <details class="jb-adv"${JB_F.some(k => S[k]) ? ' open' : ''}><summary>${T.mf}</summary><div class="jb-advg"><select data-jb-f="cat" data-jb-fw="cat" aria-label="${esc(T.cat)}"></select><select data-jb-f="type" data-jb-fw="type" aria-label="${esc(T.typ)}"></select><select data-jb-f="exp" data-jb-fw="exp" aria-label="${esc(T.exp)}"></select><input data-jb-f="skill" data-jb-fw="skill" list="jb-sk" placeholder="${esc(T.skill)}" aria-label="${esc(T.skill)}" value="${f('skill')}"><datalist id="jb-sk"></datalist><span class="jb-pr" data-jb-fw="pay"><input type="number" min="0" step="10000" data-jb-f="min" placeholder="${esc(T.pmin)}" aria-label="${esc(T.pmin)}" value="${f('min')}"><input type="number" min="0" step="10000" data-jb-f="max" placeholder="${esc(T.pmax)}" aria-label="${esc(T.pmax)}" value="${f('max')}"><small>${T.pnote}</small></span></div></details><p class="jb-count" data-jb-n role="status" aria-live="polite"></p><p class="jb-note2" data-jb-note></p><div data-jb-out></div>` };
   const opts = (sel, head, vals, cur) => { sel.innerHTML = `<option value="">${esc(head)}</option>` + vals.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('') };
   const paint = () => {
-    const l = items(), P = pool(), places = [...new Set(P.map(ulPlace))].sort(), sel = $('[data-jb-place]', box), vis = (k, on) => $$('[data-jb-fw="' + k + '"]', box).forEach(e => e.hidden = !on);
-    sel.innerHTML = `<option value="">${esc(T.all)}</option>` + places.map(x => `<option${x === S.place ? ' selected' : ''}>${esc(x)}</option>`).join('');
-    const cats = [...new Set(P.map(p => p.tpl).filter(c => EJ_TPL[c]))], types = [...new Map(P.filter(p => p.meta && p.meta.type).map(p => [p.meta.type.toLowerCase(), p.meta.type])).values()], reqs = [...new Set(P.flatMap(p => (p.meta && p.meta.req) || []).map(r => r.toLowerCase()))].slice(0, 40);
-    opts($('[data-jb-f="cat"]', box), T.cat, cats.map(c => [c, EJ_TPL[c].n]), S.cat); opts($('[data-jb-f="type"]', box), T.typ, types.map(x => [x, x]), types.find(x => x.toLowerCase() === S.type.toLowerCase()) || '');
-    opts($('[data-jb-f="exp"]', box), T.exp, [['0', T.e0], ['1', T.e1], ['2', T.e2], ['3', T.e3], ['5', T.e5]], S.exp); $('#jb-sk', box).innerHTML = reqs.map(r => `<option value="${esc(r)}">`).join('');
-    vis('cat', cats.length > 1); vis('type', types.length > 0); vis('exp', P.some(p => JB_YR(p) !== null)); vis('skill', reqs.length > 0); vis('pay', S.where === 'rw' && P.some(JB_MON));
-    $$('[data-jb-where]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jbWhere === S.where)));
-    $('[data-jb-sort]', box).value = S.sort; $('[data-jb-pay]', box).checked = S.pay; $('[data-jb-sv]', box).checked = S.sv;
-    $('[data-jb-n]', box).textContent = (S.cl ? T.nc(l.length) : T.n(l.length)) + (TOTAL > ALL.length ? ' — ' + T.cap(ALL.length, TOTAL) : ''); $('[data-jb-note]', box).innerHTML = UNC ? esc(S.inc ? T.uncy(UNC) : T.unc(UNC)) + ` <button type="button" class="ac-link" data-jb-inc>${S.inc ? T.hide : T.show}</button>` : ''; const n = S.show * 12, none = S.sv && !getSaved().some(x => x.startsWith('v:')) ? T.nosv : P.length ? T.none : T.zero;
-    cs().innerHTML = l.length ? `<div class="jb-grid">${l.slice(0, n).map(jbCard).join('')}</div>${l.length > n ? `<p class="jb-more"><button class="btn btn-g" type="button" data-jb-more>${T.more}</button></p>` : ''}` : `<div class="empty">${none} <button class="btn btn-p btn-s" type="button" data-inq style="margin-left:8px">${esc(T.reset === 'Reset' ? 'Message us' : 'WhatsApp')}</button></div>`;
+    const l = items(), P = pool(), reqs = [...new Set(P.flatMap(p => (p.meta && p.meta.req) || []).map(r => r.toLowerCase()))].slice(0, 40), places = [...new Set(P.map(ulPlace))].sort();
+    const ulBox = $('[data-jb-out]', box);
+    ulBox.innerHTML = filtered.length ? `<div class="jb-grid">${filtered.slice(0, 12).map(jbCard).join('')}</div>${filtered.length > 12 ? `<p class="jb-more"><button class="btn btn-g" type="button" data-jb-more>${T.more}</button></p>` : ''}` : `<div class="empty">${T.none} <button class="btn btn-p btn-s" type="button" data-inq style="margin-left:8px">${esc(T.reset === 'Reset' ? 'Message us' : 'WhatsApp')}</button></div>`;
     syncSaved(); sync();
   };
   const load = async () => {
@@ -2695,7 +2703,7 @@ async function jbInit(root = document) {
     if (by('data-jb-retry')) load(); else if (by('data-jb-reset')) { const was = S.cl; Object.assign(S, { q: '', place: '', where: 'rw', pay: false, sv: false, cl: false, inc: false, sort: 'new', show: 1 }); JB_F.forEach(k => S[k] = ''); if (was) load(); else { shell(); paint() } }
     else if (by('data-jb-inc')) { S.inc = !S.inc; S.show = 1; paint() }
     else if (by('data-jb-where')) { S.where = by('data-jb-where').dataset.jbWhere; S.place = ''; S.show = 1; paint() } else if (by('data-jb-more')) { S.show++; paint() }
-    else if (by('data-jb-apply') && p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (by('data-jb-share') && p) urgShare(p);
+    else if (by('data-jb-details') && p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (by('data-jb-apply') && p) openApply(p); else if (by('data-jb-share') && p) urgShare(p); else if (by('data-jb-type') && p) { const type = t.dataset.jbType; if (type === 'urgent') S.type = 'urgent'; else if (type === 'open') S.type = 'open'; else if (type === 'all') S.type = ''; paint(); }
     else if (by('data-save') && S.sv) setTimeout(paint, 0);
   });
   load();
