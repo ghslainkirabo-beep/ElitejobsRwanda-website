@@ -528,12 +528,7 @@ function jobsPage() {
   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
   const body = `<section class="jb-hero" aria-labelledby="jb-h"><div class="wrap"><p class="jb-eye" data-i18n="jb.eye">Jobs in Rwanda</p><h1 id="jb-h" data-i18n="jb.h">Open jobs available in Rwanda</h1><p class="jb-lead" data-i18n="jb.p">Vacancies posted by our Kigali team, each with the time left. Not seeing yours? Tell us what you do and we will call when one fits.</p><div class="jb-cta"><a class="btn btn-p" href="#vacancies" data-i18n="jb.see">See every job</a><button class="btn btn-g" type="button" data-inq="" data-i18n="jb.tell">Tell me when one fits</button></div><p class="jb-links"><a href="/abroad/" data-i18n="jb.abroad">Jobs abroad</a> · <a href="/guides/" data-i18n="jb.safe">Is this offer real?</a></p></div></section>
   <section class="sec jb-board" id="vacancies" aria-labelledby="jb-vh"><div class="wrap">
-    <h2 id="jb-vh" class="sr" data-i18n="jb.vh">Open vacancies</h2>
-    <p class="jb-count" data-jb-n role="status" aria-live="polite"></p>
-    <div data-jb>
-      <!-- Job cards populated by JavaScript from /api/urgent or jobs.json -->
-    </div>
-    <div class="empty" data-kc-none hidden><span data-i18n="jobs.none">No job matches that search. Try another word, or message us and tell us what you're looking for.</span> <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px"><span data-i18n="cta.msg">Message us</span></button></div>
+    <div data-jb></div>
   </div></section>
   <section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
   <div class="sec-head kc-head"><h2 id="jh" class="h2" data-i18n="jb.roles">Roles we recruit for</h2><p class="muted jb-note" data-i18n="jb.rp">These are the kinds of work we recruit for, not open vacancies. Tell us what you do and we will call when one opens.</p><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>.</p></div>
