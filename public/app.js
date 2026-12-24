@@ -461,15 +461,44 @@ const CT = () => window.EJCTRY || { BY: {}, LIST: [], cur: () => 'RWF', name: ()
 const ctry = c => !!CT().BY[c], ctryCur = c => CT().cur(c), ctryName = c => CT().name(c, lang === 'rw' || lang === 'fr' ? lang : 'en');
 const curOf = m => (m && m.cur) || 'RWF';
 const leftTxt = ms => { if (ms <= 0) return 'Closed'; const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h >= 48 ? Math.floor(h / 24) + ' days' : h ? `${h} h ${m} min` : `${m} min` };
+async function vacancyFeed(closed = false) {
+  const posts = new Map();
+  let offset = 0, total;
+  do {
+    const query = new URLSearchParams();
+    if (closed) query.set('closed', '1');
+    if (offset) query.set('offset', offset);
+    const r = await fetch('/api/urgent' + (query.size ? '?' + query : ''), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Vacancies unavailable');
+    const page = await r.json();
+    if (!Array.isArray(page.posts)) throw new Error('Invalid vacancy data');
+    total = page.total ?? page.posts.length;
+    const before = posts.size;
+    for (const p of page.posts) {
+      if (!p.id) throw new Error('Missing post ID');
+      p.country = ctry(p.country) ? p.country : 'RW';
+      if (p.meta) p.meta.cur ||= ctryCur(p.country);
+      posts.set(p.id, p);
+    }
+    offset += page.posts.length;
+    if (posts.size === before && offset < total) throw new Error('Incomplete vacancy feed');
+  } while (offset < total);
+  return [...posts.values()].sort((a, b) => b.created - a.created);
+}
+let feedPending, feedError = false;
+const accepting = p => !p.full && !p.removed && p.expires > Date.now();
 async function loadUrgent(force) {
-  if (!force && URG && Date.now() - urgT < 20000) return URG;
-  try { const r = await fetch('/api/urgent', { cache: 'no-store' }); const all = r.ok ? (await r.json()).posts || [] : [];
-    all.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) });
-    // Filter to active Urgent Hiring jobs only: not full and has urgent flag or meta.type = 'urgent'
-    URG = all.filter(p => !p.full && (p.urgent || (p.meta && String(p.meta.type || '').toLowerCase() === 'urgent')));
-    ABR = all.filter(p => p.country !== 'RW');   // jobs abroad live on the Abroad page only
-  } catch (e) { URG = URG || [] }
-  urgT = Date.now(); $$('[data-urgent-link]').forEach(a => a.hidden = !URG.length); return URG;
+  if (!force && URG && !feedError && Date.now() - urgT < 20000) return URG;
+  if (!feedPending) feedPending = vacancyFeed().then(posts => {
+    const active = posts.filter(accepting);
+    URG = active.filter(p => p.country === 'RW');
+    ABR = active.filter(p => p.country !== 'RW');
+    feedError = false;
+    urgT = Date.now();
+  }).catch(() => { feedError = true; URG = []; ABR = [] })
+    .finally(() => { feedPending = null });
+  await feedPending;
+  return URG;
 }
 // 0 = Monday … 6 = Sunday. Each day has its own way of advertising; it changes by itself at 00:00 and loops every week.
 // ?stage=0…6 in the address previews another day.
@@ -998,60 +1027,52 @@ document.addEventListener('click', e => {
   setTimeout(() => { urgSheetClose(); urgPin(k) }, reduce ? 0 : 160);
 });
 async function initUrgent(root, force) {
-  const box = $('[data-urgent]', root); await loadUrgent(force); setTimeout(ntCheck, 2200); if (!box) return;
-  clearInterval(urgTimer); clearTimeout(urgRot); clearInterval(urgFr);
-  // Always keep #urgent visible: render jobs when >0, show empty-state in .urgent-note when 0 exist
+  const box = $('[data-urgent]', root);
+  if (!box) { await loadUrgent(force); setTimeout(ntCheck, 2200); return }
+  const grid = $('[data-urgent-grid]', box), note = $('[data-urgent-note]', box);
+  if (!grid || !note || box.__loading) return;
   box.hidden = false;
-  const note = $('[data-urgent-note]', box);
-  if (!URG.length) { if (note) note.hidden = false; } else { if (note) note.hidden = true; }
-  // Populate [data-urgent-grid] with jbCard components
-  const grid = $('[data-urgent-grid]', box);
-  if (grid) grid.innerHTML = URG.map(jbCard).join('');
-if (grid && !grid.__jbBound) {
+  box.__loading = true;
+  grid.setAttribute('aria-busy', 'true');
+  if (grid.__rendered === undefined) grid.innerHTML = '<div class="jb-card jb-sk" aria-hidden="true"></div>';
+  await loadUrgent(force);
+  box.__loading = false;
+  grid.removeAttribute('aria-busy');
+  if (!box.isConnected) return;
+  const T = jbT();
+  note.hidden = feedError || URG.length > 0;
+  const html = feedError
+    ? `<div role="alert" class="empty">${T.err} <button type="button" class="btn btn-g" data-feed-retry>${T.retry}</button></div>`
+    : URG.map(jbCard).join('');
+  if (grid.__rendered !== html) {
+    grid.innerHTML = html;
+    grid.__rendered = html;
+    syncSaved(grid);
+  }
+  if (!grid.__jbBound) {
     grid.__jbBound = true;
     grid.addEventListener('click', e => {
-        const card = e.target.closest('[data-jb-id]');
-        if (!card) return;
-        const job = URG.find(x => x.id === card.dataset.jbId);
-        if (!job) return;
-        if (e.target.closest('[data-jb-apply]')) {
-            openApply(job);
-        } else if (e.target.closest('[data-jb-details]')) {
-            jvOpen({ kind: 'urgent', post: job });
-        } else if (e.target.closest('[data-jb-share]')) {
-            urgShare(job);
-        }
+      if (e.target.closest('[data-feed-retry]')) return initUrgent(root, true);
+      const card = e.target.closest('[data-jb-id]');
+      const p = card && URG.find(x => x.id === card.dataset.jbId);
+      if (!p) return;
+      if (e.target.closest('[data-jb-apply]')) openApply(p);
+      else if (e.target.closest('[data-jb-details]')) jvOpen({ kind: 'urgent', post: p }, () => openApply(p));
+      else if (e.target.closest('[data-jb-share]')) urgShare(p);
     });
-}
-  urgDay = urgMotion(); urgStage(box, urgDay); box.__ulIdx = undefined; if (urgDay === 7) ulBuild(box);
-  urgAllBtn(box); urgShareBtns(box); urgPinned = false; urgPinBar(box);
-  $$('[data-u-dots]', box).forEach(d => d.innerHTML = URG.map((p, k) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-u-go="${k}"></button>`).join(''));
-  $$('[data-u-list]', box).forEach(l => l.innerHTML = URG.map((p, k) => `<li${p.full ? ' class="u-full"' : ''}><button type="button" data-u-go="${k}" aria-label="${esc(p.title)}${p.full ? ' — ' + esc(t('u.full')) : ''}">${p.full ? `<b class="u-fullchip">${esc(t('u.full'))}</b>` : ''}${p.kind === 'card' ? `<span class="u-th">${ejPhotoCard(p, true)}</span>` : `<img src="${esc(p.thumb || p.img)}" alt="" decoding="async">`}<span class="u-lt">${esc(p.title)}</span></button></li>`).join(''));
-  $$('[data-u-go]', box).forEach(b => b.addEventListener('click', () => { buzz(); if (+b.dataset.uGo !== urgIdx) showUrgent(root, +b.dataset.uGo, true) }));
-  $$('[data-u-open]', box).forEach(b => { b.addEventListener('click', () => { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) }); b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); { const p = URG[urgIdx]; jvOpen({ kind: 'urgent', post: p }, () => openApply(p)) } } }) });
-  ejLiquidInit();
-  if (!box.__urgBound) {
-    box.__urgBound = true;
-    // a mouse resting on the ad pauses it; moving away lets it carry on by itself. Keyboard focus pauses it too.
-    box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') urgPaused = true });
-    box.addEventListener('pointerleave', () => { urgPaused = false });
-    box.addEventListener('focusin', e => { try { if (e.target.matches(':focus-visible')) urgPaused = true } catch (x) {} });
-    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) urgPaused = false });
-    box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') urgPaused = false });
-    if (!reduce && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); mmIn(box) } }, { threshold: .35 }); io.observe(box) }
+    const timer = setInterval(() => {
+      if (!box.isConnected) return clearInterval(timer);
+      if (!document.hidden && !grid.contains(document.activeElement)) initUrgent(root, true);
+    }, 60000);
+    setTimeout(ntCheck, 2200);
   }
-  document.documentElement.dataset.uMotion = String(urgDay);
-  showUrgent(root, Math.min(urgIdx, URG.length - 1), false);
-  urgTimer = setInterval(() => {
-    if (!box.isConnected) return clearInterval(urgTimer);
-    tickUrgent(box);
-    if (urgMotion() !== urgDay) initUrgent(root, true); // 00:00 — the next day’s way of advertising starts by itself
-  }, 1000);
-  // a shared link (/j/ID → /?job=ID#urgent): the advertising phone shows only that job
   const want = new URLSearchParams(location.search).get('job');
-  if (want && !box.__jobDone) { box.__jobDone = box.__urgScrolled = true; const k = URG.findIndex(p => p.id === want);
-    if (k >= 0) setTimeout(() => urgPin(k), 350); else { box.scrollIntoView(); setTimeout(() => shSay('closed'), 400) }
-    try { history.replaceState(history.state, '', location.pathname + '#urgent') } catch (e) {} }
+  if (want && !feedError && !box.__jobDone) {
+    box.__jobDone = true;
+    const p = URG.concat(ABR).find(x => x.id === want);
+    if (p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p));
+    else shSay('closed');
+  }
   if (location.hash === '#urgent' && !box.__urgScrolled) { box.__urgScrolled = true; box.scrollIntoView() }
 }
 
@@ -1089,7 +1110,7 @@ const EJ_LIMIT = { fr: 'Vous n’avez plus de candidatures disponibles sur votre
   rw: 'Amahirwe yawe yo gusaba akazi yarangiye. Kugira ngo ukomeze gusaba, fata ifatabuguzi rya Elitejobs: sura ibiro byacu i Kigali cyangwa uhamagare +250 782 091 442.' };
 const UA_DUP = { en: 'You already applied for this job. We have your application — please wait for our call.', rw: 'Wamaze gusaba aka kazi. Ubusabe bwawe twarabubonye — tegereza ko tuguhamagara.', fr: 'Vous avez déjà postulé à cette offre. Nous avons votre candidature — attendez notre appel.' };
 function openApply(p) {
-  if (!p) return; if (p.full) { buzz([10, 40, 10]); toast(t('u.fullp'), 'info'); return }
+  if (!p) return; if (p.removed || p.expires <= Date.now()) return shSay('closed'); if (p.full) { buzz([10, 40, 10]); toast(t('u.fullp'), 'info'); return }
   if (!signedIn()) return needSignIn({ t: 'urgent', id: p.id }); UA.post = p; UA.ch = 0; UA.files = [null, null, null]; UA.docs = { cv: null, dip: null };
   const f = $('[data-ua-form]'); f.reset(); $$('.shot', f).forEach(s => { s.classList.remove('has'); $('.shot-img', s).style.backgroundImage = '' });
   { const cardKind = p.kind === 'card', im = $('[data-ua-img]'), mn = $('[data-ua-mini]'); im.hidden = cardKind; mn.hidden = !cardKind; if (cardKind) mn.innerHTML = ejPhotoCard(p, true); else im.src = p.thumb || p.img }
@@ -1531,9 +1552,9 @@ function acAuth() {
   const gq = new URLSearchParams(location.search).get('g');
   const gOn = !!(AC.cfg && AC.cfg.google);   // shown only when Google sign-in is configured
   const gSoonMsg = ({ en: 'Google sign-in is coming soon. Use your phone number for now.', rw: 'Kwinjira na Google biraje vuba. Ubu koresha nimero yawe ya telefoni.', fr: 'La connexion Google arrive bientôt. Utilisez votre numéro pour l’instant.' })[lang] || '';
-  const gb = gOn
+  let gb = gOn
     ? `<a class="btn ac-google" href="/api/account/google${AC.remember === false ? '?r=0' : ''}" data-ac-g><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span></a>`
-    : `<button type="button" class="btn ac-google" data-ac-g data-soon><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span></button><p class="ac-gsoon" data-ac-gsoon hidden>${gSoonMsg}</p>`;
+    : `<button type="button" class="btn ac-google" data-ac-g data-soon><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>${onT('g')}</span></button><p class="ac-gsoon" data-ac-gsoon role="status" hidden>${gSoonMsg}</p>`;
   gb += `<p class="ac-or"><span>${onT('or')}</span></p>`;
   if (gq === 'fail' && !AC.err) AC.err = onT('gfail');
   let f = '';
@@ -2344,7 +2365,7 @@ function ntShow(head, p, more, fit) {
   el.addEventListener('click', e => {
     if (e.target.closest('[data-ejn-x]')) { clearTimeout(t); return close() }
     if (e.target.closest('[data-ejn-go]')) { clearTimeout(t); close(); const k = URG.indexOf(p), box = $('[data-urgent]');
-      if (box && k >= 0) { box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); setTimeout(() => { if (k !== urgIdx) showUrgent(document, k, true) }, 450) } else location.href = '/j/' + encodeURIComponent(p.id) }
+      if (box && k >= 0) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else location.href = '/j/' + encodeURIComponent(p.id) }
   });
   el.addEventListener('pointerenter', () => clearTimeout(t));
   el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, { passive: true });
@@ -2607,12 +2628,13 @@ const JB_SVG = { share: '<circle cx="6" cy="12" r="2.4"/><circle cx="17.5" cy="6
 const jbIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JB_SVG[k]}</svg>`;
 function jbStatus(p) { const T = jbT(), ms = p.expires - Date.now(), d = ulDays(p); return ms <= 0 ? { k: 'closed', t: T.closed } : ms < 864e5 ? { k: 'today', t: T.today } : d <= 3 ? { k: 'soon', t: T.soon } : { k: 'open', t: T.left(d) } }
 // the one job card, used wherever vacancies are listed
+function jbFb() { return '<span class="jb-fb"><img src="/img/logo-mark.svg" alt="" width="80" height="80"></span>' }
 function jbCard(p) {
   const T = jbT(), st = jbStatus(p), m = p.meta || {}, closed = st.k === 'closed', pic = ulPic(p), u = '/urgent/' + encodeURIComponent(p.id) + '/';
   const pay = m.salMin || m.salMax ? ulPay(p).b + ' ' + (T.per[m.per] || T.per.month) : '', txt = String(m.desc || p.text || '').replace(/\s+/g, ' ').slice(0, 120);
   const fx = [m.type, m.exp, m.openings > 1 && T.opn(m.openings)].filter(Boolean);
   const wa = 'https://wa.me/?text=' + encodeURIComponent(p.title + ' — Elite Jobs Rwanda\n' + shUrl(p));
-  return `<article class="jb-card${closed ? ' jb-closed' : ''}" data-jb-id="${esc(p.id)}"><a class="jb-img" href="${u}" tabindex="-1" aria-hidden="true">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : jbFb(p)}</a><span class="jb-chip jb-s-${st.k}">${esc(st.t)}</span><span class="jb-chip jb-loc">${esc(ulPlace(p))}</span>
+  return `<article class="jb-card${closed ? ' jb-closed' : ''}" data-jb-id="${esc(p.id)}"><a class="jb-img" href="${u}" tabindex="-1" aria-hidden="true">${jbFb()}${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}</a><span class="jb-chip jb-s-${st.k}">${esc(st.t)}</span><span class="jb-chip jb-loc">${esc(ulPlace(p))}</span>
 <div class="jb-bd"><h3><a href="${u}">${esc(p.title)}</a></h3>${txt ? `<p class="jb-txt">${esc(txt)}</p>` : ''}${fx.length ? `<p class="jb-facts">${fx.map(esc).join(' · ')}</p>` : ''}<p class="jb-pay${pay ? '' : ' jb-np'}">${esc(pay || T.nopay)}</p>${closed ? `<p class="jb-end">${T.ended}</p>` : ''}
 <div class="jb-act">${closed || p.full ? `<button class="btn btn-p btn-s" type="button" disabled>${closed ? T.closed : T.full}</button>` : `<button type="button" class="btn btn-p btn-s" data-jb-details>${T.view}</button><button type="button" class="btn btn-g btn-s" data-jb-apply>${T.apply}</button>`}<button type="button" class="jb-ic" data-save="v:${esc(p.id)}" aria-pressed="false" aria-label="${T.save}">${HEART}</button><button type="button" class="jb-ic" data-jb-share aria-label="${T.share}">${jbIc('share')}</button><a class="jb-ic" href="${wa}" target="_blank" rel="noopener" aria-label="${T.wa}">${jbIc('wa')}</a></div><p class="jb-by">${T.by}</p></div></article>`;
 }
@@ -2662,11 +2684,11 @@ async function jbSavedList(saved) {
   const refs = saved.filter(x => x.startsWith('v:')).map(x => x.slice(2)); box.hidden = !refs.length; if (!refs.length) { list.innerHTML = ''; return }
   const tk = ++jbSvTok, T = jbT();
   try {
-    const [a, b] = await Promise.all(['/api/urgent', '/api/urgent?closed=1'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.json()))); if (tk !== jbSvTok) return;
-    JB_SV = [...(a.posts || []), ...(b.posts || [])]; JB_SV.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) });
+    const pages = await Promise.all([vacancyFeed(), vacancyFeed(true)]); if (tk !== jbSvTok) return;
+    JB_SV = pages.flat();
     list.innerHTML = refs.map(id => { const p = JB_SV.find(x => x.id === id); return p ? jbCard(p) : `<article class="jb-card jb-closed"><div class="jb-bd"><h3>${T.gone}</h3><p class="jb-end">${T.ended}</p><button type="button" class="btn btn-g btn-s" data-save="v:${esc(id)}" aria-pressed="true">${T.rm}</button></div></article>` }).join('');
     $$('[data-save]', list).forEach(x => x.setAttribute('aria-pressed', 'true'));
-    if (!list.dataset.on) { list.dataset.on = '1'; list.addEventListener('click', e => { const c = e.target.closest('[data-jb-id]'), p = c && JB_SV.find(x => x.id === c.dataset.jbId); if (!p) return; if (e.target.closest('[data-jb-apply]')) openApply(p); else if (e.target.closest('[data-jb-details]')) jvOpen({ kind: 'urgent', post: p }); else if (e.target.closest('[data-jb-share]')) urgShare(p) }) }
+    if (!list.dataset.on) { list.dataset.on = '1'; list.addEventListener('click', e => { const c = e.target.closest('[data-jb-id]'), p = c && JB_SV.find(x => x.id === c.dataset.jbId); if (!p) return; if (e.target.closest('[data-jb-apply]')) openApply(p); else if (e.target.closest('[data-jb-details]')) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (e.target.closest('[data-jb-share]')) urgShare(p) }) }
   } catch (e) { list.innerHTML = '' }
 }
 
@@ -2674,8 +2696,8 @@ const JB_YR = p => { const e = String((p.meta && p.meta.exp) || '').toLowerCase(
 const JB_MON = p => { const m = p.meta || {}; return (m.salMin || m.salMax) && m.per === 'month' && (m.cur || 'RWF') === 'RWF' ? [m.salMin || m.salMax, m.salMax || m.salMin] : null };
 async function jbInit(root = document) {
   const box = $('[data-jb]', root); if (!box || box.dataset.on) return; box.dataset.on = '1'; await new Promise(r => setTimeout(r, 0));
-  const Q = new URLSearchParams(location.search), S = { q: Q.get('q') || '', where: Q.get('where') === 'ab' ? 'ab' : 'rw', show: Math.min(20, Math.max(1, +Q.get('show') || 1)) };
-  let ALL = [], TOTAL = 0, T = jbT(); const sk = `<div class="jb-grid" aria-hidden="true">${'<div class="jb-card jb-sk"></div>'.repeat(6)}</div>`;
+  const Q = new URLSearchParams(location.search), S = { q: Q.get('q') || '', where: Q.get('where') === 'ab' ? 'ab' : 'rw', show: Math.max(1, parseInt(Q.get('show'), 10) || 1) };
+  let ALL = [], T = jbT(); const sk = `<div class="jb-grid" aria-hidden="true">${'<div class="jb-card jb-sk"></div>'.repeat(6)}</div>`;
   const inWhere = p => (S.where === 'ab') === (p.country !== 'RW');
   const items = () => { const q = S.q.trim().toLowerCase();
     return ALL.filter(p => { const m = p.meta || {};
@@ -2689,11 +2711,11 @@ async function jbInit(root = document) {
     if (nBox) nBox.textContent = T.n(l.length);
     ulBox.innerHTML = filtered.length ? `<div class="jb-grid">${filtered.map(jbCard).join('')}</div>${l.length > filtered.length ? `<p class="jb-more"><button class="btn btn-g" type="button" data-jb-more>${T.more}</button></p>` : ''}` : `<div class="empty">${T.none} <button class="btn btn-p btn-s" type="button" data-inq style="margin-left:8px">${esc(T.reset === 'Reset' ? 'Message us' : 'WhatsApp')}</button></div>`;
     $$('[data-jb-where]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jbWhere === S.where)));
-    sync();
+    syncSaved(box); sync();
   };
   const load = async () => {
     T = jbT(); box.innerHTML = sk;
-    try { const r = await fetch('/api/urgent', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); ALL = j.posts || []; TOTAL = j.total || ALL.length; ALL.forEach(p => { p.country = ctry(p.country) ? p.country : 'RW'; if (p.meta) p.meta.cur = p.meta.cur || ctryCur(p.country) }) }
+    try { ALL = (await vacancyFeed()).filter(accepting) }
     catch (e) { box.innerHTML = `<div class="empty" role="alert">${T.err} <button class="btn btn-p btn-s" type="button" data-jb-retry>${T.retry}</button></div>`; return }
     shell(); paint();
   };
@@ -2702,7 +2724,7 @@ async function jbInit(root = document) {
     const t = e.target, by = k => t.closest('[' + k + ']'), card = t.closest('[data-jb-id]'), p = card && ALL.find(x => x.id === card.dataset.jbId);
     if (by('data-jb-retry')) load();
     else if (by('data-jb-where')) { S.where = by('data-jb-where').dataset.jbWhere; S.show = 1; paint() } else if (by('data-jb-more')) { S.show++; paint() }
-    else if (by('data-jb-apply') && p) openApply(p); else if (by('data-jb-details') && p) jvOpen({ kind: 'urgent', post: p }); else if (by('data-jb-share') && p) urgShare(p);
+    else if (by('data-jb-apply') && p) openApply(p); else if (by('data-jb-details') && p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (by('data-jb-share') && p) urgShare(p);
   });
   load();
 }
@@ -2833,7 +2855,7 @@ async function fetchPage(url) {
 // ---------- the website feels native on every device ----------
 // html[data-os] = ios | android | mac | win | other (set in <head> before the first paint).
 const OS = document.documentElement.dataset.os || 'other';
-const TABS = { home: 'home', jobs: 'jobs', job: 'jobs', careers: 'careers', career: 'careers', guides: 'careers', guide: 'careers', saved: 'saved' };
+const TABS = { 'urgent-board': 'urgent', home: 'home', jobs: 'jobs', job: 'jobs', careers: 'careers', career: 'careers', guides: 'careers', guide: 'careers', saved: 'saved' };
 // phone tab bar: a glass droplet sits under the current tab and flows to the next one, with a bounce of the icon
 function tbDrop() {
   $$('.tabbar').forEach(bar => {

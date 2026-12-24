@@ -357,7 +357,7 @@ const ORG = {
   paint() {
     const box = this.root; if (!box) return;
     const viewFn = this['view_' + this.view];
-    box.innerHTML = viewFn ? viewFn() : this.view_login();
+    box.innerHTML = viewFn ? viewFn.call(this) : this.view_login();
   },
 
   // -------- Views --------
