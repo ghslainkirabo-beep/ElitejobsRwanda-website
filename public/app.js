@@ -2618,7 +2618,7 @@ async function initBoost(root) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-urgent-apply]'); if (!b) return; e.preventDefault(); e.stopPropagation(); buzz(10); EJ.openUrgent(b.dataset.urgentApply) }, true);
 // ---------------- the jobs board (/jobs/): real vacancies from the Hub — searchable, filterable, shareable ----------------
-// Closed vacancies are drawn muted with Apply disabled; the public feed will include them once the 90-day archive is built.
+// Closed vacancies are drawn muted with Apply disabled; the archive is separate from active jobs.
 const JB_T = {
   en: { ph: 'Search by job or place', rw: 'In Rwanda', ab: 'Abroad', urg: 'Urgent', open: 'Open', all: 'All', s_new: 'Newest first', s_soon: 'Closing soon', paid: 'Pay listed', sv: 'Saved only', reset: 'Reset', n: n => n + (n === 1 ? ' open job' : ' open jobs'), m: n => n + (n === 1 ? ' full job' : ' full jobs'), more: 'Show more', none: 'No open job matches these filters. Reset them, or tell us what you are looking for.', zero: 'No vacancies are open right now. Tell us what you do and we will call when one opens.', err: 'The jobs could not load. Check your connection.', retry: 'Try again', today: 'Hiring today', soon: 'Closing soon', left: n => n + (n === 1 ? ' day left' : ' days left'), closed: 'Closed', ended: 'This opportunity has ended.', apply: 'Apply', view: 'Details', save: 'Save job', share: 'Share', wa: 'Share on WhatsApp', by: 'Posted by Elite Jobs Rwanda', nopay: 'Pay not listed', per: { month: 'per month', day: 'per day', week: 'per week', hour: 'per hour' } },
   rw: { ph: 'Shakisha umurimo cyangwa aho uherereye', rw: 'Mu Rwanda', ab: 'Hanze', urg: 'Byihutirwa', open: 'Birafunguye', all: 'Hose', s_new: 'Ibishya mbere', s_soon: 'Bigiye gufunga', paid: 'Hari umushahara', sv: 'Ibyabitswe gusa', reset: 'Siba byose', n: n => n + ' imyanya ifunguye', m: n => n + ' imyanya', more: 'Erekana indi', none: 'Nta mwanya ufunguye uhuye n\'ibi. Subiramo, cyangwa utubwire icyo ushaka.', zero: 'Nta mwanya ufunguye ubu. Tubwire icyo ukora, tuzaguhamagara umwe nufunguka.', err: 'Imyanya ntiyabonetse. Reba murandasi.', retry: 'Ongera ugerageze', today: 'Bakoresha uyu munsi', soon: 'Bigiye gufunga', left: n => 'Hasigaye iminsi ' + n, closed: 'Byafunzwe', ended: 'Uyu mwanya wararangiye.', apply: 'Saba', view: 'Reba', save: 'Bika umwanya', share: 'Sangiza', wa: 'Sangiza kuri WhatsApp', by: 'Washyizweho na Elite Jobs Rwanda', nopay: 'Umushahara ntugaragaye', per: { month: 'ku kwezi', day: 'ku munsi', week: 'ku cyumweru', hour: 'ku isaha' } },
@@ -2634,9 +2634,9 @@ function jbCard(p) {
   const pay = m.salMin || m.salMax ? ulPay(p).b + ' ' + (T.per[m.per] || T.per.month) : '', txt = String(m.desc || p.text || '').replace(/\s+/g, ' ').slice(0, 120);
   const fx = [m.type, m.exp, m.openings > 1 && T.opn(m.openings)].filter(Boolean);
   const wa = 'https://wa.me/?text=' + encodeURIComponent(p.title + ' — Elite Jobs Rwanda\n' + shUrl(p));
-  return `<article class="jb-card${closed ? ' jb-closed' : ''}" data-jb-id="${esc(p.id)}"><a class="jb-img" href="${u}" tabindex="-1" aria-hidden="true">${jbFb()}${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}</a><span class="jb-chip jb-s-${st.k}">${esc(st.t)}</span><span class="jb-chip jb-loc">${esc(ulPlace(p))}</span>
-<div class="jb-bd"><h3><a href="${u}">${esc(p.title)}</a></h3>${txt ? `<p class="jb-txt">${esc(txt)}</p>` : ''}${fx.length ? `<p class="jb-facts">${fx.map(esc).join(' · ')}</p>` : ''}<p class="jb-pay${pay ? '' : ' jb-np'}">${esc(pay || T.nopay)}</p>${closed ? `<p class="jb-end">${T.ended}</p>` : ''}
-<div class="jb-act">${closed || p.full ? `<button class="btn btn-p btn-s" type="button" disabled>${closed ? T.closed : T.full}</button>` : `<button type="button" class="btn btn-p btn-s" data-jb-details>${T.view}</button><button type="button" class="btn btn-g btn-s" data-jb-apply>${T.apply}</button>`}<button type="button" class="jb-ic" data-save="v:${esc(p.id)}" aria-pressed="false" aria-label="${T.save}">${HEART}</button><button type="button" class="jb-ic" data-jb-share aria-label="${T.share}">${jbIc('share')}</button><a class="jb-ic" href="${wa}" target="_blank" rel="noopener" aria-label="${T.wa}">${jbIc('wa')}</a></div><p class="jb-by">${T.by}</p></div></article>`;
+  return `<article class="jb-card${closed ? ' jb-closed' : ''}" data-jb-id="${esc(p.id)}"><a class="jb-img" ${closed ? '' : `href="${u}"`} tabindex="-1" aria-hidden="true">${jbFb()}${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}</a><span class="jb-chip jb-s-${st.k}">${esc(st.t)}</span><span class="jb-chip jb-loc">${esc(ulPlace(p))}</span>
+<div class="jb-bd"><h3>${closed ? esc(p.title) : `<a href="${u}">${esc(p.title)}</a>`}</h3>${txt ? `<p class="jb-txt">${esc(txt)}</p>` : ''}${fx.length ? `<p class="jb-facts">${fx.map(esc).join(' · ')}</p>` : ''}<p class="jb-pay${pay ? '' : ' jb-np'}">${esc(pay || T.nopay)}</p>${closed ? `<p class="jb-end">${T.ended}</p>` : ''}
+<div class="jb-act">${closed || p.full ? `<button class="btn btn-p btn-s" type="button" disabled>${closed ? T.closed : T.full}</button>` : `<button type="button" class="btn btn-p btn-s" data-jb-details>${T.view}</button><button type="button" class="btn btn-g btn-s" data-jb-apply>${T.apply}</button>`}${closed ? '' : `<button type="button" class="jb-ic" data-save="v:${esc(p.id)}" aria-pressed="false" aria-label="${T.save}">${HEART}</button><button type="button" class="jb-ic" data-jb-share aria-label="${T.share}">${jbIc('share')}</button><a class="jb-ic" href="${wa}" target="_blank" rel="noopener" aria-label="${T.wa}">${jbIc('wa')}</a>`}</div><p class="jb-by">${T.by}</p></div></article>`;
 }
 const JB_X = {
   en: { mf: 'More filters', cat: 'All categories', typ: 'Any type', exp: 'Any experience', e0: 'No experience', e1: 'Up to 1 year', e2: 'Up to 2 years', e3: 'Up to 3 years', e5: 'Up to 5 years', skill: 'Skill or requirement', pmin: 'Pay from', pmax: 'to', pnote: 'Monthly pay in RWF only', cl: 'Show closed (last 90 days)', nosv: 'You have not saved any vacancy yet. Tap the heart on a job to keep it here.', opn: n => n + ' openings' },
@@ -2697,31 +2697,46 @@ const JB_MON = p => { const m = p.meta || {}; return (m.salMin || m.salMax) && m
 async function jbInit(root = document) {
   const box = $('[data-jb]', root); if (!box || box.dataset.on) return; box.dataset.on = '1'; await new Promise(r => setTimeout(r, 0));
   const Q = new URLSearchParams(location.search), S = { q: Q.get('q') || '', where: Q.get('where') === 'ab' ? 'ab' : 'rw', show: Math.max(1, parseInt(Q.get('show'), 10) || 1) };
+  const archive = Q.get('closed') === '1';
+  const labels = () => ({
+    en: ['Closed vacancies · Last 90 days', 'View open jobs', 'No closed vacancies match your search.'],
+    rw: ['Imyanya yafunzwe mu minsi 90 ishize', 'Reba imyanya ifunguye', 'Nta mwanya wafunzwe uhuye n’ibyo washakishije.'],
+    fr: ['Offres closes · 90 derniers jours', 'Voir les offres ouvertes', 'Aucune offre close ne correspond à votre recherche.']
+  }[lang] || ['Closed vacancies · Last 90 days', 'View open jobs', 'No closed vacancies match your search.']);
   let ALL = [], T = jbT(); const sk = `<div class="jb-grid" aria-hidden="true">${'<div class="jb-card jb-sk"></div>'.repeat(6)}</div>`;
   const inWhere = p => (S.where === 'ab') === (p.country !== 'RW');
   const items = () => { const q = S.q.trim().toLowerCase();
     return ALL.filter(p => { const m = p.meta || {};
       return inWhere(p) && (!q || (p.title + ' ' + ulPlace(p) + ' ' + (p.text || '') + ' ' + (m.desc || '')).toLowerCase().includes(q));
     }).sort((a, b) => b.created - a.created) };
-  const sync = () => { const u = new URLSearchParams(); if (S.q) u.set('q', S.q); if (S.where === 'ab') u.set('where', 'ab'); if (S.show > 1) u.set('show', S.show); const s = u.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash) };
-  const shell = () => { T = jbT(); box.innerHTML = `<div class="jb-tools"><label class="cx-search jb-search"><span class="sr">${T.ph}</span><input type="search" data-jb-q value="${esc(S.q)}" placeholder="${esc(T.ph)}" autocomplete="off"></label><div class="jb-seg" role="group"><button type="button" data-jb-where="rw">${T.rw}</button><button type="button" data-jb-where="ab">${T.ab}</button></div></div><p class="jb-count" data-jb-n role="status" aria-live="polite"></p><div data-jb-out></div>` };
+  const sync = () => { const u = new URLSearchParams(); if (archive) u.set("closed", "1"); if (S.q) u.set('q', S.q); if (S.where === 'ab') u.set('where', 'ab'); if (S.show > 1) u.set('show', S.show); const s = u.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash) };
+  const shell = () => { T = jbT(); box.innerHTML = `<p class="jb-more"><a class="btn btn-g btn-s" data-jb-history href="#vacancies"></a></p><div class="jb-tools"><label class="cx-search jb-search"><span class="sr">${T.ph}</span><input type="search" data-jb-q value="${esc(S.q)}" placeholder="${esc(T.ph)}" autocomplete="off"></label><div class="jb-seg" role="group"><button type="button" data-jb-where="rw">${T.rw}</button><button type="button" data-jb-where="ab">${T.ab}</button></div></div><p class="jb-count" data-jb-n role="status" aria-live="polite"></p><div data-jb-out></div>` };
   const paint = () => {
     const l = items(), filtered = l.slice(0, S.show * 12);
     const nBox = $('[data-jb-n]', box), ulBox = $('[data-jb-out]', box);
-    if (nBox) nBox.textContent = T.n(l.length);
-    ulBox.innerHTML = filtered.length ? `<div class="jb-grid">${filtered.map(jbCard).join('')}</div>${l.length > filtered.length ? `<p class="jb-more"><button class="btn btn-g" type="button" data-jb-more>${T.more}</button></p>` : ''}` : `<div class="empty">${T.none} <button class="btn btn-p btn-s" type="button" data-inq style="margin-left:8px">${esc(T.reset === 'Reset' ? 'Message us' : 'WhatsApp')}</button></div>`;
+    const [historyLabel, openLabel, noHistory] = labels();
+    const link = $('[data-jb-history]', box);
+    const params = new URLSearchParams();
+    if (!archive) params.set('closed', '1');
+    if (S.where === 'ab') params.set('where', 'ab');
+    if (S.q) params.set('q', S.q);
+    link.href = location.pathname + (params.size ? '?' + params : '') + '#vacancies';
+    link.textContent = archive ? openLabel : historyLabel;
+    nBox.textContent = archive ? historyLabel + ' (' + l.length + ')' : T.n(l.length);
+    ulBox.innerHTML = filtered.length ? `<div class="jb-grid">${filtered.map(jbCard).join('')}</div>${l.length > filtered.length ? `<p class="jb-more"><button class="btn btn-g" type="button" data-jb-more>${T.more}</button></p>` : ''}` : archive ? `<div class="empty">${noHistory}</div>` : `<div class="empty">${T.none} <button class="btn btn-p btn-s" type="button" data-inq style="margin-left:8px">${esc(T.reset === 'Reset' ? 'Message us' : 'WhatsApp')}</button></div>`;
     $$('[data-jb-where]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jbWhere === S.where)));
     syncSaved(box); sync();
   };
   const load = async () => {
     T = jbT(); box.innerHTML = sk;
-    try { ALL = (await vacancyFeed()).filter(accepting) }
+    try { ALL = (await vacancyFeed(archive)).filter(archive ? p => p.expires <= Date.now() : accepting) }
     catch (e) { box.innerHTML = `<div class="empty" role="alert">${T.err} <button class="btn btn-p btn-s" type="button" data-jb-retry>${T.retry}</button></div>`; return }
     shell(); paint();
   };
   let tm; box.addEventListener('input', e => { const t = e.target; if (!t.matches('[data-jb-q]')) return; S.q = t.value; S.show = 1; clearTimeout(tm); tm = setTimeout(paint, 140) });
   box.addEventListener('click', e => {
     const t = e.target, by = k => t.closest('[' + k + ']'), card = t.closest('[data-jb-id]'), p = card && ALL.find(x => x.id === card.dataset.jbId);
+    if (by('data-jb-history')) { e.preventDefault(); e.stopPropagation(); location.assign(by('data-jb-history').href); return }
     if (by('data-jb-retry')) load();
     else if (by('data-jb-where')) { S.where = by('data-jb-where').dataset.jbWhere; S.show = 1; paint() } else if (by('data-jb-more')) { S.show++; paint() }
     else if (by('data-jb-apply') && p) openApply(p); else if (by('data-jb-details') && p) jvOpen({ kind: 'urgent', post: p }, () => openApply(p)); else if (by('data-jb-share') && p) urgShare(p);

@@ -35,9 +35,10 @@ test('[UNIT] the experience parser reads ranges and minimums, and says "unclear"
 
 test('[REAL] search and location toggle work correctly', async () => {
   const { page, close } = await newPage({ width: 1280 });
+  await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]');
   // Search for "waiter" should show Hotel Waiter
   await page.fill('[data-jb-q]', 'waiter');
-  await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length >= 1);
+  await page.waitForFunction(title => document.querySelectorAll('.jb-card').length === 1 && document.querySelector('.jb-card h3')?.innerText === title, 'Hotel Waiter');
   assert.ok((await page.locator('.jb-card h3').allInnerTexts()).some(t => t.includes('Waiter')));
 
   // Reset search and toggle to Abroad - should show Dubai Chef
@@ -70,7 +71,7 @@ test('[REAL] Reset clears search, location toggle to Rwanda, and page resets to 
   // Reset by clearing search and switching back to Rwanda
   await page.fill('[data-jb-q]', '');
   await page.click('[data-jb-where="rw"]');
-  await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length > 5);
+  await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length === 5);
 
   // URL should no longer have filters
   const newUrl = new URL(page.url());
@@ -84,13 +85,16 @@ test('[REAL] closed vacancies move to a 90-day archive, then are purged (date-ma
   for (const t of ['Archive A', 'Archive B', 'Archive C']) await mk(t, {}, { country: 'RW' });
   setExp('Archive A', Date.now() - 10 * DAY); setExp('Archive B', Date.now() - 91 * DAY);
   const open = await titles(''); assert.ok(open.includes('Archive C') && !open.includes('Archive A') && !open.includes('Archive B'));
-  assert.deepEqual(await titles('?where=ab&closed=1'), ['Dubai Chef']); // archive is Rwanda-only, Dubai is abroad
+  assert.deepEqual(await titles('?closed=1'), ['Archive A', 'Closed Cashier']);
   assert.equal(rows('Archive B'), 0); assert.equal(rows('Archive A'), 1);   // B purged, A kept
 
   // Test closed vacancy display
-  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/?closed=1'); await page.waitForSelector('.jb-card.jb-closed');
-  const c = page.locator('.jb-card.jb-closed'); assert.equal(await c.count(), 1);
-  assert.match(await c.innerText(), /Archive D|ended/); await close();
+  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/'); await page.click('[data-jb-history]'); await page.waitForSelector('.jb-card.jb-closed');
+  const c = page.locator('.jb-card.jb-closed');
+  assert.equal(await c.count(), 2);
+  assert.match(await c.allTextContents().then(a => a.join(' ')), /Archive A/);
+  assert.equal(await c.locator('[data-jb-apply]').count(), 0);
+  await close();
 });
 
 test('[REAL] saved jobs follow the account across devices; guest saves are merged; guests make no account calls', async () => {

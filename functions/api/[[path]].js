@@ -441,7 +441,11 @@ export async function onRequest(ctx) {
       }
       if (parts[1] === 'sms-out' && parts[2] === 'ack' && m === 'POST') {
         const b = await req.json().catch(() => ({}));
-        const ops = (Array.isArray(b.phones) ? b.phones : []).map(x => nine(x)).filter(Boolean).slice(0, 50).map(ph => db.prepare(`UPDATE smscodes SET plain=NULL WHERE phone=?`).bind(ph));
+        // Older Hubs only supply phones. A delayed receipt must never clear a newer code.
+        const ops = Array.isArray(b.receipts)
+          ? b.receipts.slice(0, 50).filter(x => x && nine(x.phone) && Number.isSafeInteger(x.t))
+            .map(x => db.prepare('UPDATE smscodes SET plain=NULL WHERE phone=? AND t=?').bind(nine(x.phone), x.t))
+          : (Array.isArray(b.phones) ? b.phones : []).map(x => nine(x)).filter(Boolean).slice(0, 50).map(ph => db.prepare(`UPDATE smscodes SET plain=NULL WHERE phone=?`).bind(ph));
         if (ops.length) await db.batch(ops); return json({ ok: true });
       }
       // a CV made by our staff in the Hub's CV studio: it appears in the person's account, if they have one with this phone
@@ -585,11 +589,12 @@ async function newCode(db, phone, why) {
   return true;
 }
 async function checkCode(db, phone, code) {
-  const r = await db.prepare(`SELECT code,t,tries FROM smscodes WHERE phone=?`).bind(phone).first();
+  const r = await db.prepare(`SELECT code,t,tries,why FROM smscodes WHERE phone=?`).bind(phone).first();
   if (!r || now() - r.t > 30 * 6e4) return 'The code has expired. Ask for a new one.';
   if (r.tries >= 5) return 'Too many wrong codes. Ask for a new one.';
-  if (r.code !== await sha('c:' + phone + String(code || '').replace(/\D/g, ''))) { await db.prepare(`UPDATE smscodes SET tries=tries+1 WHERE phone=?`).bind(phone).run(); return 'That code is not right. Check the SMS and try again.'; }
-  await db.prepare(`DELETE FROM smscodes WHERE phone=?`).bind(phone).run(); return '';
+  if (r.code !== await sha('c:' + phone + String(code || '').replace(/\D/g, ''))) { await db.prepare(`UPDATE smscodes SET tries=tries+1 WHERE phone=? AND t=? AND code=?`).bind(phone, r.t, r.code).run(); return 'That code is not right. Check the SMS and try again.'; }
+  const used = await db.prepare('DELETE FROM smscodes WHERE phone=? AND code=? AND t=? AND tries<5 RETURNING why').bind(phone, r.code, r.t).first();
+  return used || 'The code expired or was already used. Ask for a new one.';
 }
 // "Keep me signed in": 60 days. Without it the cookie ends when the browser closes, and the server forgets it after 12 hours anyway.
 const keepCookie = (t, keep) => keep === false ? `ejs=${t}; Path=/; HttpOnly; Secure; SameSite=Lax` : cookie(t, 60 * 86400);
@@ -650,8 +655,13 @@ async function account(req, db, parts, env) {
     if (!ck || !sameSecret(st, ck) || !url.searchParams.get('code')) return go('/account/?g=fail', clear);
     const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: back, grant_type: 'authorization_code' }) }).catch(() => null);
     const tj = tr && tr.ok ? await tr.json().catch(() => ({})) : {};
-    let g = {}; try { g = JSON.parse(atob(String(tj.id_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) } catch (e) {}
-    if (!g.sub || g.aud !== env.GOOGLE_CLIENT_ID || !g.email || g.email_verified === false) return go('/account/?g=fail', clear);
+    // Resolve the identity with Google using the token from this server's code exchange.
+    if (!tj?.access_token) return go('/account/?g=fail', clear);
+    const info = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: 'Bearer ' + tj.access_token }, redirect: 'error', signal: AbortSignal.timeout(10000)
+    }).catch(() => null);
+    const g = info?.ok ? await info.json().catch(() => null) : null;
+    if (!g?.sub || !g.email || g.email_verified !== true) return go('/account/?g=fail', clear);
     const email = String(g.email).toLowerCase().slice(0, 120), gname = clean(g.name || email.split('@')[0], 60);
     const cur = await me(req, db).catch(() => null);
     let u = await db.prepare(`SELECT id FROM users WHERE gsub=?`).bind(g.sub).first(), next = '/account/';
@@ -685,9 +695,12 @@ async function account(req, db, parts, env) {
     const phone = nine(body.phone); if (!phone) return bad('Write your phone number.');
     if (!await limit(db, 'vf:' + phone, 12)) return bad('Too many tries. Try again in an hour.', 429);
     const u = await db.prepare(`SELECT id FROM users WHERE phone=?`).bind(phone).first(); if (!u) return bad('Create your account first.', 404);
-    const why = ((await db.prepare(`SELECT why FROM smscodes WHERE phone=?`).bind(phone).first()) || {}).why;
-    const e = await checkCode(db, phone, body.code); if (e) return bad(e);
-    if (body.password) { const pass = String(body.password); if (pass.length < 6) return bad('Choose a password of at least 6 characters.'); const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    const pass = String(body.password || '');
+    if (pass && pass.length < 6) return bad('Choose a password of at least 6 characters.');
+    const result = await checkCode(db, phone, body.code);
+    if (typeof result === 'string') return bad(result);
+    const { why } = result;
+    if (pass) { const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
       await db.batch([db.prepare(`UPDATE users SET pass=?,salt=? WHERE id=?`).bind(await pbk(pass, salt), salt, u.id), db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id)]); }
     await db.prepare(why === 'email' || why === 'msignup' ? `UPDATE users SET ok=1 WHERE id=?` : `UPDATE users SET ok=1,vf=1 WHERE id=?`).bind(u.id).run();   // SMS or a code from our office proves the phone; an email code does not
     return startSession(db, u.id, {}, body.remember !== false);

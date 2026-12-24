@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { startServer, api, apiAccount } from './harness.mjs';
+import { startServer, api, apiAccount, jar } from './harness.mjs';
 
 let srv; const HUB = { Authorization: 'Bearer test-hub-token' };
 before(async () => { srv = await startServer(); });
@@ -27,9 +27,17 @@ test('journey needs a session', async () => {
   assert.equal(r.status, 401);
 });
 
-test('/me carries no office records and no lock (Journey has them)', async () => {
+test('/me shows office records only after phone verification', async () => {
   const a = await apiAccount();
   await api('/api/hub/status', { method: 'POST', headers: HUB, body: { set: { [acctKey(a.phone)]: [{ p: 'Night guard', t: Date.now(), s: 3, c: 'result' }] } } });
-  const me = await api('/api/account/me', { cookie: a.cookie });
-  assert.deepEqual(me.json.apps, []); assert.equal(me.json.proven, true);
+  const beforeProof = await api('/api/account/me', { cookie: a.cookie });
+  assert.equal(beforeProof.json.proven, false);
+  assert.deepEqual(beforeProof.json.apps, []);
+  const office = await api('/api/hub/reset-code', { method: 'POST', headers: HUB, body: { phone: a.phone } });
+  assert.equal(office.status, 200);
+  const verified = await api('/api/account/verify', { method: 'POST', body: { phone: a.phone, code: office.json.code } });
+  assert.equal(verified.status, 200);
+  const me = await api('/api/account/me', { cookie: jar(verified.setCookie) });
+  assert.equal(me.json.proven, true);
+  assert.deepEqual(me.json.apps.map(item => item.p), ['Night guard']);
 });

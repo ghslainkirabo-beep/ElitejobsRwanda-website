@@ -33,10 +33,12 @@ test('what was typed survives signing in again', async () => {
   await close();
 });
 
-test('Google sign-in stays hidden until it is configured', async () => {
+test('Google explains pending activation without offering an inactive OAuth link', async () => {
   const { page, close } = await newPage(); await page.goto('/account/');
   await page.waitForSelector('[data-acct] input[name="phone"]'); await page.waitForTimeout(800);
-  assert.equal(await page.locator('[data-ac-g]').count(), 0); await close();
+  assert.equal(await page.locator('a[data-ac-g]').count(), 0);
+  await page.click('button[data-ac-g][data-soon]');
+  await page.waitForSelector('[data-ac-gsoon]'); await close();
 });
 
 test('the Abroad request asks to sign in first, then opens inside My Elite', async () => {

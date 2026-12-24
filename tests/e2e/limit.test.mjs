@@ -29,17 +29,15 @@ test('two people racing for the last place: only one gets it', async () => {
   assert.deepEqual(rs.map(r => r.status).sort(), [200, 410]);
 });
 
-test('a job with no limit stays open; a full job shows Full on the page and Apply only explains', async () => {
+test('a job with no limit stays open; full jobs cannot be selected in the active grid', async () => {
   const open = await publish('Waiter', 0), a = await apiAccount();
   assert.equal((await api('/api/urgent/apply', { method: 'POST', cookie: a.cookie, form: form(open) })).status, 200);
   assert.equal((await api('/api/urgent')).json.posts.find(p => p.id === open).full, false);
   const { page, errors, close } = await newPage();
-  await page.goto('/'); await page.waitForSelector('[data-u-all]', { state: 'attached', timeout: 15000 });
-  const full = await page.evaluate(async () => (await (await fetch('/api/urgent')).json()).posts.filter(p => p.full).length);
-  assert.ok(full >= 1);
-  await page.locator('[data-u-all]').first().evaluate(b => b.click());
-  await page.waitForSelector('[data-us-list] .u-full .u-fullchip', { timeout: 10000 });
-  await page.locator('[data-us-list] .u-full button').first().click();   // picking it pins it: blurred, marked Full, Apply off
-  await page.waitForSelector('[data-urgent].u-isfull', { state: 'attached', timeout: 10000 });
+  await page.goto('/');
+  await page.waitForSelector('[data-urgent-grid] [data-jb-id="' + open + '"]');
+  const full = (await api('/api/urgent')).json.posts.filter(p => p.full);
+  assert.ok(full.length >= 1);
+  for (const p of full) assert.equal(await page.locator('[data-urgent-grid] [data-jb-id="' + p.id + '"]').count(), 0);
   assert.deepEqual(errors, []); await close();
 });

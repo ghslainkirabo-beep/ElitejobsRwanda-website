@@ -61,13 +61,16 @@ test('save persists, share opens, apply opens the existing flow', async () => {
   assert.match(await card(page, 'Driver').locator('a[href^="https://wa.me/"]').getAttribute('href'), /wa\.me\/\?text=.*Test%20Driver/);
   await card(page, 'Driver').locator('[data-jb-share]').click(); await page.waitForSelector('[data-sh-job]', { state: 'visible' });
   await page.keyboard.press('Escape');
-  await card(page, 'Waiter').locator('[data-jb-apply]').click(); const dlg = page.locator('[role="dialog"]:not([aria-label="Menu"]):visible'); await dlg.first().waitFor({ timeout: 6000 }); assert.match(await dlg.first().innerText(), /Waiter/); await close();
+  await card(page, 'Waiter').locator('[data-jb-apply]').click(); await page.waitForURL(/account.*apply=1/);
+  await page.waitForSelector('[data-ac-apply-note]');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ej-resume')).t), 'urgent');
+  await close();
 });
 
 test('a closed vacancy is muted and cannot be applied to', async () => {
   const { page, close } = await newPage({ width: 1280 });
-  await page.route('**/api/urgent', r => r.fulfill({ json: { posts: [{ id: 'old1', title: 'Ended Cashier', place: 'Kigali', created: Date.now() - 9e8, expires: Date.now() - 864e5, kind: 'card', meta: {}, positions: [], country: 'RW' }] } }));
-  await page.goto('/jobs/'); await page.waitForSelector('.jb-card.jb-closed');
+  await page.route('**/api/urgent?closed=1', r => r.fulfill({ json: { posts: [{ id: 'old1', title: 'Ended Cashier', place: 'Kigali', created: Date.now() - 9e8, expires: Date.now() - 864e5, kind: 'card', meta: {}, positions: [], country: 'RW' }] } }));
+  await page.goto('/jobs/?closed=1'); await page.waitForSelector('.jb-card.jb-closed');
   const c = page.locator('.jb-card.jb-closed'); assert.match(await c.innerText(), /Closed[\s\S]*This opportunity has ended/);
   assert.equal(await c.locator('[data-jb-apply]').count(), 0); assert.ok(await c.locator('button[disabled]').isVisible()); await close();
 });

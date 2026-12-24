@@ -510,8 +510,8 @@ function contactBlock(hid) {
 // three photo places per field, filled on the page with the field's default Pixabay photos
 function fieldPhotos(c) { return [0, 1, 2].map(i => `fp:field:${c.slug}:${i}`); }
 function fieldExamples(c) { const open = careerJobs(c).map(j => j.title); return [...new Set([...open, ...posOf(c)])].slice(0, 12); }
-function fieldCard(c, i, h = 3) {
-  const ex = fieldExamples(c), ph = fieldPhotos(c), open = careerJobs(c).length, n = posOf(c).length;
+function fieldCard(c, i, h = 3, directory = false) {
+  const ex = fieldExamples(c), ph = fieldPhotos(c), open = directory ? 0 : careerJobs(c).length, n = posOf(c).length;
   const data = esc(JSON.stringify({ ex, ph }));
   return `<a class="kc" href="/jobs/field/${c.slug}/" style="${tileStyle(c)};--d:${(i % 6) * 0.35}s" data-kc="${data}" data-kc-q="${esc((c.name + ' ' + posOf(c).join(' ')).toLowerCase())}">
   <div class="kc-bento" aria-hidden="true">
@@ -532,13 +532,7 @@ function jobsPage() {
   </div></section>
   <section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
   <div class="sec-head kc-head"><h2 id="jh" class="h2" data-i18n="jb.roles">Roles we recruit for</h2><p class="muted jb-note" data-i18n="jb.rp">These are the kinds of work we recruit for, not open vacancies. Tell us what you do and we will call when one opens.</p><p class="muted"><span data-i18n="kc.p">Pick a field. Every card holds the work inside it —</span> ${careers.length} <span data-i18n="kc.f">fields</span>, ${total} <span data-i18n="kc.k">kinds of work</span>.</p></div>
-  <div class="tools">
-    <div class="seg" role="group" aria-label="Filter by area">
-      <button type="button" aria-pressed="true" data-filter="all" data-i18n="all">All</button>
-      ${Object.entries(site.categories).filter(([k]) => jobs.some(j => j.category === k)).map(([k, v]) => `<button type="button" aria-pressed="false" data-filter="${k}">${esc(v)}</button>`).join('')}
-    </div>
-    <label class="search">${I.search}<span class="sr">Search jobs</span><input type="search" data-search placeholder="Search, for example driver" autocomplete="off"></label>
-  </div>
+  <div class="kc-grid">${careers.map((c, i) => fieldCard(c, i, 3, true)).join('')}</div>
 </div></section>`;
   return page({ pageId: 'jobs', canonical: '/jobs/', title: `Open jobs in Kigali and Rwanda — ${careers.length} fields — ${site.name}`, desc: `${careers.length} fields and ${total} kinds of work: ${careers.slice(0, 6).map(c => c.name).join(', ')} and more. ${jobs.length} open now. Apply in four short chapters.`, body,
     ld: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: careers.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${site.url}/jobs/field/${c.slug}/`, name: c.name })) } });

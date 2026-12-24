@@ -13,6 +13,8 @@ const setExp = (title, ms) => d1.prepare('UPDATE posts SET expires=? WHERE title
 const rows = title => d1.prepare('SELECT COUNT(*) n FROM posts WHERE title=?').get(title).n;
 const titles = async q => (await api('/api/urgent' + q)).json.posts.map(p => p.title).sort();
 
+const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise(r => setTimeout(r, 150)); } throw new Error('timed out'); };
+
 before(async () => {
   srv = await startServer({ port: 8803 });
   await mk('Hotel Waiter', { cat: 'hosp', type: 'Full-time', exp: '2 years', salMin: 100000, salMax: 150000, per: 'month', req: ['English', 'Customer service'] });
@@ -26,17 +28,18 @@ after(() => srv.stop());
 
 test('search works correctly and matches the API data', async () => {
   const { page, close } = await newPage({ width: 1280 });
+  await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]');
   // Search for "truck" should show only Truck Driver
   await page.fill('[data-jb-q]', 'truck');
-  await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length >= 1);
+  await page.waitForFunction(title => document.querySelectorAll('.jb-card').length === 1 && document.querySelector('.jb-card h3')?.innerText === title, 'Truck Driver');
   assert.deepEqual(await page.locator('.jb-card h3').allInnerTexts(), ['Truck Driver'], 'truck search');
 
   // Search for "waiter" should show Hotel Waiter
   await page.fill('[data-jb-q]', 'waiter');
-  await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length >= 1);
+  await page.waitForFunction(title => document.querySelectorAll('.jb-card').length === 1 && document.querySelector('.jb-card h3')?.innerText === title, 'Hotel Waiter');
   assert.deepEqual(await page.locator('.jb-card h3').allInnerTexts(), ['Hotel Waiter'], 'waiter search');
 
-  await page.close(); await close();
+  await close();
 });
 
 test('location toggle shows correct jobs for Rwanda vs Abroad', async () => {
@@ -63,6 +66,7 @@ test('location toggle shows correct jobs for Rwanda vs Abroad', async () => {
 
 test('combination of search and location toggle', async () => {
   const { page, close } = await newPage({ width: 1280 });
+  await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]');
   // Search for "guard" and switch to abroad - should show 0
   await page.fill('[data-jb-q]', 'guard');
   await page.click('[data-jb-where="ab"]');
@@ -74,25 +78,29 @@ test('combination of search and location toggle', async () => {
   await page.waitForFunction(() => document.querySelectorAll('.jb-card[data-jb-id]').length === 1);
   assert.deepEqual(await page.locator('.jb-card h3').allInnerTexts(), ['Night Guard']);
 
-  await page.close(); await close();
+  await close();
 });
 
 test('closed vacancies move to a 90-day archive, then are purged (date-manipulated)', async () => {
-  for (const t of ['Archive A', 'Archive B', 'Archive C']) await mk(t, {}, { country: 'RW' });
+  for (const t of ['Archive A', 'Archive B', 'Archive C']) assert.equal((await mk(t)).status, 200);
   setExp('Archive A', Date.now() - 10 * DAY); setExp('Archive B', Date.now() - 91 * DAY);
   const open = await titles(''); assert.ok(open.includes('Archive C') && !open.includes('Archive A') && !open.includes('Archive B'));
-  assert.deepEqual(await titles('?where=ab&closed=1'), ['Dubai Chef']); // archive is Rwanda-only, Dubai is abroad
+  assert.deepEqual(await titles('?closed=1'), ['Archive A']);
   assert.equal(rows('Archive B'), 0); assert.equal(rows('Archive A'), 1);   // B purged, A kept
 
   // Test closed vacancy display
-  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/?closed=1'); await page.waitForSelector('.jb-card.jb-closed');
-  const c = page.locator('.jb-card.jb-closed'); assert.equal(await c.count(), 1);
-  assert.match(await c.innerText(), /Archive D|ended/); await close();
+  const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/'); await page.click('[data-jb-history]'); await page.waitForSelector('.jb-card.jb-closed');
+  const c = page.locator('.jb-card.jb-closed');
+  assert.equal(await c.count(), 1);
+  assert.match(await c.allTextContents().then(a => a.join(' ')), /Archive A/);
+  assert.equal(await c.locator('[data-jb-apply]').count(), 0);
+  await close();
 });
 
 test('the count is accurate', async () => {
+  const count = (await api('/api/urgent')).json.posts.filter(p => !p.full && p.country === 'RW').length;
   const { page, close } = await newPage({ width: 1280 }); await page.goto('/jobs/'); await page.waitForSelector('.jb-card[data-jb-id]');
-  assert.equal(await page.locator('[data-jb-n]').innerText(), '5 open jobs');
+  assert.equal(await page.locator('[data-jb-n]').innerText(), count + ' open jobs');
   await close();
 });
 
