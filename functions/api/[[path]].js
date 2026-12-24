@@ -82,7 +82,7 @@ async function setup(db) {
   ]);
   // posts made before “Endover” cards existed get the new columns added in place
   const cols = (await db.prepare(`PRAGMA table_info(posts)`).all()).results.map(c => c.name);
-  const postAdd = [['employer_id', 'TEXT'], ['kind', `TEXT DEFAULT 'flyer'`], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
+  const postAdd = [['tpl', 'TEXT'], ['meta', 'TEXT'], ['positions', 'TEXT'], ['rules', 'TEXT'], ['employer_id', 'TEXT'], ['kind', `TEXT DEFAULT 'flyer'`], ['tmime', 'TEXT'], ['thumb', 'BLOB'], ['country', `TEXT DEFAULT 'RW'`], ['cap', 'INTEGER DEFAULT 0'], ['napps', 'INTEGER DEFAULT 0']].filter(c => !cols.includes(c[0]));
   for (const [n, t] of postAdd) { try { await db.prepare(`ALTER TABLE posts ADD COLUMN ${n} ${t}`).run(); } catch (e) { /* another request added it first */ } }
   // users table: add account_type, badges, and other columns
   const ucols = (await db.prepare(`PRAGMA table_info(users)`).all()).results.map(c => c.name);
@@ -168,7 +168,9 @@ export async function onRequest(ctx) {
     if (parts[0] === 'urgent') {
       if (parts.length === 1 && m === 'GET') {
         await purge(db);
-        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'} ORDER BY ${QP(req, 'closed') ? 'expires' : 'created'} DESC LIMIT 200`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()])).all();
+        const offset = Number(new URL(req.url).searchParams.get('offset') || 0);
+        if (!Number.isSafeInteger(offset) || offset < 0) return bad('Invalid offset');
+        const r = await db.prepare(`SELECT id,title,role,text,place,created,expires,w,h,kind,tpl,meta,positions,rules,country,cap,napps,(img IS NOT NULL) AS hasimg,(thumb IS NOT NULL) AS hasthumb FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'} ORDER BY ${QP(req, 'closed') ? 'expires' : 'created'} DESC, id DESC LIMIT 200 OFFSET ?`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()]), offset).all();
         const FP = await fieldPics(db);
         const tot = (await db.prepare(`SELECT COUNT(*) n FROM posts WHERE removed=0 AND ${QP(req, 'closed') ? 'expires<=? AND expires>?' : 'expires>?'}`).bind(...(QP(req, 'closed') ? [now(), now() - 90 * 864e5] : [now()])).first()).n; return json({ total: tot, posts: r.results.map(({ hasimg, hasthumb, meta, kind, positions, rules, cap, napps, ...p }) => {
           let m = null; try { m = meta ? JSON.parse(meta) : null } catch (e) {}
@@ -751,7 +753,7 @@ async function account(req, db, parts, env) {
     const cvplan = await cvState(db, u, pr); cvplan.pay = !!payWith(env); cvplan.prices = await cvPrices(db);
     const q = await quotaLeft(db, u.phone);
     const mine = (await db.prepare(`SELECT kind,job,title,ref,t FROM myapps WHERE uid=? ORDER BY t DESC LIMIT 200`).bind(u.id).all()).results || [];
-    return json({ ok: true, proven: true, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw, badges: (() => { try { return JSON.parse(u.badges || '[]') } catch (e) { return [] } })() }, profile: pr, apps: [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
+    return json({ ok: true, proven, mine, user: { name: u.name, phone: nicePhone(u.phone), since: u.created, cv: u.cv_name || '', google: !!u.gsub, pw: !!u.haspw, badges: (() => { try { return JSON.parse(u.badges || '[]') } catch (e) { return [] } })() }, profile: pr, apps: Array.isArray(apps) ? apps : [], updated: st ? st.t : 0, quota: q.on ? { left: Math.max(0, q.left), free: q.free, plan: proven ? q.plan || null : null, unlimited: q.left > 9000 } : null, cvplan });
   }
   if (act === 'export' && m === 'GET') {                                              // "Download my data" (Law 058/2021): what this account holds, nothing secret
     let pr = {}; try { pr = JSON.parse(u.profile || '{}') } catch (e) {}

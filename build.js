@@ -99,14 +99,14 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav"><div class="nav-in">
   <a class="brand ej" href="/" aria-label="Elite Jobs Rwanda Home">
-  <i class="xm-wrap xm-for-brand-mark"><img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">${XM_DECO}</i>
+  <i class="xm-wrap xm-for-brand-mark"><img src="/img/logo-mark.svg" alt="Elite Jobs" class="brand-mark">${XM_DECO}</i>
   <div class="brand-text">
     <b><i>Elite</i> <em>Jobs</em></b>
     <small class="ej-r">Rwanda</small>
   </div>
 </a><span class="nav-title" aria-hidden="true"></span>
   <nav class="nav-links" aria-label="Main">
-    <a href="/#urgent" class="urgent-link" data-urgent-link hidden><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent</span></a>
+    <a href="/urgent/" class="urgent-link" data-urgent-link><i class="live" aria-hidden="true"></i><span data-i18n="nav.urgent">Urgent Hiring</span></a>
     <a href="/jobs/" data-i18n="nav.jobs">Jobs</a>
     <a href="/careers/" data-i18n="nav.careers">Careers</a>
     <a href="/guides/" data-i18n="nav.guides">Guides</a>
@@ -120,9 +120,9 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
   <button class="icon-btn" type="button" data-theme-btn aria-label="Switch light or dark">${I.moon}</button>
   <div class="ab-sw" data-ab-sw data-on="${pageId === 'abroad' ? 'ab' : 'rw'}" role="group" aria-label="Jobs in Rwanda or abroad"><i class="ab-th" aria-hidden="true"></i><a class="ab-o" href="/" data-sw="rw" draggable="false" aria-label="Jobs in Rwanda" title="In Rwanda"><span class="ab-rw" aria-hidden="true"><img src="/flags/rw.svg" alt="" width="22" height="22"></span><span class="ab-t" data-i18n="ab.rw">In Rwanda</span></a><a class="ab-o" href="/abroad/" data-sw="ab" draggable="false" aria-label="Jobs abroad" title="Abroad"><span class="ab-globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><ellipse class="m" cx="12" cy="12" rx="4.2" ry="9"/><ellipse class="m m2" cx="12" cy="12" rx="4.2" ry="9"/></svg></span><span class="ab-t" data-i18n="ab.nav">Abroad</span></a></div>
   <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu" aria-expanded="false">${I.menu}</button>
-</div></header>
+</div><a class="urgent-mobile" href="/urgent/" data-i18n="u.h">Urgent Hiring</a></header>
 <div class="drawer" id="drawer"><div class="drawer-bg" data-close></div><div class="drawer-in" role="dialog" aria-label="Menu">
-  <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/#urgent" data-urgent-link hidden><span data-i18n="nav.urgent">Urgent</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/training/" data-i18n="nav.training">Training</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/abroad/" class="menu-abroad"><img src="/img/globe.svg" alt="" width="22" height="22"><span data-i18n="ab.nav">Abroad</span></a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
+  <a href="/" data-i18n="nav.home">Home</a><a href="/account/" data-i18n="nav.acct">My account</a><a href="/urgent/" data-urgent-link><span data-i18n="nav.urgent">Urgent Hiring</span>&nbsp;<i class="live" aria-hidden="true"></i></a><a href="/jobs/" data-i18n="nav.jobs">Jobs</a><a href="/careers/" data-i18n="nav.careers">Careers</a><a href="/guides/" data-i18n="nav.guides">Guides</a><a href="/training/" data-i18n="nav.training">Training</a><a href="/employers/" data-i18n="nav.employers">For employers</a><a href="/contact/" data-i18n="nav.contact">Contact</a><a href="/abroad/" class="menu-abroad"><img src="/img/globe.svg" alt="" width="22" height="22"><span data-i18n="ab.nav">Abroad</span></a><a href="/saved/"><span data-i18n="nav.saved">Saved</span><span class="count" data-saved-count></span></a>
   <button type="button" class="btn btn-p install drawer-install" data-install><span data-i18n="install">Install the app</span></button><div class="row2"><button class="btn btn-g" type="button" data-theme-btn>${I.moon}<span data-i18n="theme">Light or dark</span></button><button class="btn btn-g" type="button" data-lang-btn aria-label="Change language">EN</button></div><div class="hx-row" data-hx-row hidden><span data-hx-l>Vibration</span><button type="button" class="hx-tg" role="switch" aria-checked="true" data-hx-tg aria-label="Vibration"></button></div>
 </div></div>
 <main id="main" data-page="${pageId}">
@@ -131,14 +131,14 @@ ${body}
 <nav class="tabbar" aria-label="Sections">
   <a href="/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav.home">Home</span></a>
   <a href="/jobs/" data-tab="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/></svg><span data-i18n="nav.jobs">Jobs</span></a>
-  <a href="/#urgent" data-tab="urgent" class="tb-urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5 13.2h6l-1 8 8.5-10.4h-6z"/></svg><span data-i18n="nav.urgent">Urgent</span><i class="live" data-urgent-link hidden aria-hidden="true"></i></a>
+  <a href="/urgent/" data-tab="urgent" class="tb-urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8 5 13.2h6l-1 8 8.5-10.4h-6z"/></svg><span data-i18n="nav.urgent">Urgent Hiring</span><i class="live" data-urgent-link aria-hidden="true"></i></a>
   <a href="/careers/" data-tab="careers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span data-i18n="nav.careers">Careers</span></a>
   <a href="/saved/" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.3C19.5 15.4 12 20 12 20z"/></svg><span data-i18n="nav.saved">Saved</span></a>
 </nav>
 <footer class="ft"><div class="wrap ft-in">
   <div class="ft-brand">
     <a class="brand ej" href="/" aria-label="Elite Jobs Rwanda Home">
-  <img src="/img/logo-mark.png" alt="Elite Jobs" class="brand-mark">
+  <img src="/img/logo-mark.svg" alt="Elite Jobs" class="brand-mark">
   <div class="brand-text">
     <b><i>Elite</i> <em>Jobs</em></b>
     <small class="ej-r">Rwanda</small>
@@ -441,10 +441,10 @@ ${pathsBlock()}
 // Urgent hiring: filled live from the website back-end (published from the Hub).
 // Shows a modern responsive card grid populated dynamically from /api/urgent
 function urgentBlock() {
-  return `<section class="sec urgent" id="urgent" aria-labelledby="u-h" data-urgent hidden><div class="wrap">
+  return `<section class="sec urgent" id="urgent" aria-labelledby="u-h" data-urgent><div class="wrap">
   <div class="sec-head"><div><p class="live-tag"><i class="live" aria-hidden="true"></i><span data-i18n="u.tag">Hiring today</span></p><h2 id="u-h" data-i18n="u.h">Urgent hiring</h2></div><p class="muted" data-i18n="u.p">Employers need people now. These vacancies are actively hiring — apply in 4 short chapters.</p></div>
-  <div class="grid" data-urgent-grid role="list" aria-label="Urgent job vacancies"></div>
-  <p class="urgent-note" hidden data-i18n="u.none">No urgent vacancies right now. <a href="/jobs/" data-i18n="u.alljobs">View all open jobs</a> or <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px"><span data-i18n="cta.msg">Message us</span></button> what you're looking for.</p>
+  <div class="jb-grid" data-urgent-grid aria-live="polite" aria-label="Urgent job vacancies"></div>
+  <p class="urgent-note" hidden data-urgent-note><span data-i18n="u.none">No urgent vacancies right now.</span> <a href="/jobs/" data-i18n="u.alljobs">View all open jobs</a> or <button class="btn btn-p btn-s" type="button" data-inq="" style="margin-left:8px"><span data-i18n="cta.msg">Message us</span></button> what you're looking for.</p>
 </div></section>`;
 }
 
@@ -527,7 +527,7 @@ function fieldCard(c, i, h = 3) {
 function jobsPage() {
   const total = careers.reduce((a, c) => a + posOf(c).length, 0);
   const body = `<section class="jb-hero" aria-labelledby="jb-h"><div class="wrap"><p class="jb-eye" data-i18n="jb.eye">Jobs in Rwanda</p><h1 id="jb-h" data-i18n="jb.h">Open jobs available in Rwanda</h1><p class="jb-lead" data-i18n="jb.p">Vacancies posted by our Kigali team, each with the time left. Not seeing yours? Tell us what you do and we will call when one fits.</p><div class="jb-cta"><a class="btn btn-p" href="#vacancies" data-i18n="jb.see">See every job</a><button class="btn btn-g" type="button" data-inq="" data-i18n="jb.tell">Tell me when one fits</button></div><p class="jb-links"><a href="/abroad/" data-i18n="jb.abroad">Jobs abroad</a> · <a href="/guides/" data-i18n="jb.safe">Is this offer real?</a></p></div></section>
-  <section class="sec jb-board" id="vacancies" aria-labelledby="jb-vh"><div class="wrap">
+  <section class="sec jb-board" id="vacancies" aria-labelledby="jb-h"><div class="wrap">
     <div data-jb></div>
   </div></section>
   <section class="sec kc-sec" aria-labelledby="jh"><div class="wrap">
@@ -975,7 +975,7 @@ function careerPage(c, i) {
 <section class="cf-hero" style="${tileStyle(c)}"><div class="wrap cf-hero-in">
   <div class="cf-ic" aria-hidden="true" style="view-transition-name:ct-${c.slug}">${icon(c.ic)}</div>
   <div><h1 class="cf-title">${esc(c.name)}</h1><p class="cf-intro">${esc(c.intro)}</p>
-  <p class="cf-stats"><span><b>${pos.length}</b> positions</span>${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><a href="/#urgent">Urgent jobs →</a></span></p></div>
+  <p class="cf-stats"><span><b>${pos.length}</b> positions</span>${open.length ? `<span><b>${open.length}</b> open now</span>` : ''}<span><a href="/urgent/">Urgent jobs →</a></span></p></div>
 </div></section>
 <div class="wrap cf-body">
   <div class="cf-main">
@@ -1048,7 +1048,8 @@ copyDir(path.join(ROOT, 'public'), OUT);
 { const cssPath = path.join(OUT, 'site.css'); const css = fs.readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/ {2,}/g, ' ').trim(); fs.writeFileSync(cssPath, css); }
 const VERSION = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/site.css')) + fs.readFileSync(path.join(ROOT, 'public/app.js')) + fs.readFileSync(path.join(ROOT, 'public/me.js')) + fs.readFileSync(path.join(ROOT, 'public/org.js')) + JSON.stringify(jobs) + JSON.stringify(site) + JSON.stringify(careers) + JSON.stringify(guides)).digest('hex').slice(0, 10);
 const pages = {
-  'index.html': home(), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(), 'training/index.html': trainingPage(),
+  'index.html': home(),
+  'urgent/index.html': page({ pageId: 'urgent-board', canonical: '/urgent/', title: 'Urgent Hiring in Rwanda', desc: 'Browse current vacancies in Rwanda and review the requirements before applying.', body: urgentBlock().replace('<h2 id="u-h"', '<h1 id="u-h"').replace('</h2>', '</h1>') }), 'film/index.html': filmPage(), 'jobs/index.html': jobsPage(), 'employers/index.html': employersPage(), 'contact/index.html': contactPage(), 'training/index.html': trainingPage(),
   's/index.html': shortlistPage(), 'employers/toolkit/index.html': toolkitPage(), 'privacy/index.html': privacyPage(), 'terms/index.html': termsPage(), 'status/index.html': statusPage(), 'account/index.html': accountPage(), 'me/index.html': mePage(), 'saved/index.html': savedPage(), 'abroad/index.html': abroadPage(), 'offline.html': offlinePage(), '404.html': notFound(), 'urgent-tpl.html': urgentTemplate(),
   'join/index.html': joinPage()
 };

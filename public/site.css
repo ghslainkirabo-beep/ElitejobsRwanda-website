@@ -7425,3 +7425,30 @@ html[data-season] .xm-wrap .xm{display:block}.xm-for-ac-logo{justify-self:center
 .ej-hero.has-bgimg :is(.display,.lead,.ej-list){text-shadow:0 1px 14px rgba(5,10,46,.55)}
 .ej-stat{background:rgba(5,10,46,.55)}
 @media (max-width:900px){.ej-slide .ej-media{margin-top:8px;aspect-ratio:16/9}.ej-bgimg img,.ej-hero[data-eh-i="1"] .ej-bgimg img{transform:scale(1.12);object-position:50% 30%}.ej-hero.has-bgimg::before,.ej-hero[data-eh-i="1"].has-bgimg::before{background:linear-gradient(180deg,rgba(5,10,46,.38) 0,rgba(5,10,46,.5) 30%,rgba(5,10,46,.84) 58%,rgba(5,10,46,.95) 100%)}}
+
+/* Keep every part of a recruitment flyer visible. */
+.jb-card .jb-img{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;background:var(--mist)}
+.jb-card .jb-img img{width:100%;height:100%;object-fit:contain;display:block}
+.jb-card .jb-act .btn{min-height:44px}
+.jb-card .jb-act .jb-ic{min-width:44px;min-height:44px}
+[data-urgent] .urgent-note,.ac-gsoon{background:var(--paper);color:var(--ink);padding:1rem;border:1px solid var(--line);border-radius:16px}
+[data-urgent] .jb-grid:empty{display:none}
+[data-urgent] .empty{grid-column:1/-1}
+.ac-google:focus-visible,.jb-act :focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.jb-card .jb-img .jb-fb img{position:static;transform:none;width:32%;height:52%;opacity:1}
+.jb-card .jb-img .jb-fb:has(+img){display:none}
+main[data-page="urgent-board"] .urgent{padding-top:clamp(108px,9vw,136px)}
+main[data-page="urgent-board"] h1{font-size:clamp(32px,4vw,52px);line-height:1.1;letter-spacing:-.035em}
+.jb-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,318px),1fr));gap:20px}
+.jb-card .jb-bd{padding:18px;gap:12px}
+.jb-card .jb-bd h3{font-size:1.22rem;line-height:1.25;overflow-wrap:anywhere}
+.jb-card .jb-act{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
+.jb-card .jb-act .btn{width:100%;grid-column:span 3}
+@media(min-width:360px){.jb-card .jb-act{grid-template-columns:repeat(6,1fr)}.jb-card .jb-act .jb-ic{grid-column:span 2}}
+.nav .urgent-mobile{display:none}
+@media(max-width:860px){
+  .nav .urgent-mobile{display:flex;pointer-events:auto;align-items:center;justify-content:center;gap:8px;min-height:36px;color:white;background:#123c86;text-decoration:none;font-size:14px;font-weight:650}
+  .nav .urgent-mobile:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffbf47}
+  body:has(.urgent-mobile) main{margin-top:36px}
+  html:has(.urgent-mobile){scroll-padding-top:110px}
+}
