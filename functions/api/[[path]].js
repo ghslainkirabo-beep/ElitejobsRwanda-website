@@ -54,6 +54,9 @@ async function setup(db) {
     // the application limit (job seeker plans): the Hub sends how many applications each person has left, by a one-way code of the phone
     // "Where is my application?": the step each application has reached, under a one-way code of phone + ID digits or birth year
     // job seeker accounts: phone + password (PBKDF2), a session cookie, and SMS codes the Hub sends from the office
+    db.prepare('CREATE TABLE IF NOT EXISTS email_identity (email TEXT PRIMARY KEY, uid TEXT UNIQUE NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS email_challenge (address TEXT PRIMARY KEY,purpose TEXT,uid TEXT,digest TEXT,issued INTEGER,tries INTEGER)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS email_issued ON email_challenge(issued)'),
     db.prepare(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT UNIQUE, name TEXT, pass TEXT, salt TEXT, ok INTEGER DEFAULT 0, created INTEGER, profile TEXT, cv BLOB, cv_mime TEXT, cv_name TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS sessions (k TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS saved_jobs (uid TEXT NOT NULL, ref TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, ref))`),
@@ -636,9 +639,77 @@ async function mailCode(db, env, phone, email, why) {
   if (!ok) await db.prepare(`DELETE FROM smscodes WHERE phone=?`).bind(phone).run();
   return { sent: ok, wait: 60 };
 }
+// An editable profile contact is never sufficient proof of sign-in identity.
+async function emailAccount(db, env, ip, action, body) {
+  const email = clean(body.email, 121).trim().toLowerCase();
+  if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return bad('Enter a valid email address.');
+  const key = await sha('email:' + email);
+  const keep = body.remember !== false;
+  const pass = String(body.password || '');
+  const purpose = body.purpose === 'signup' ? 'signup' : 'reset';
+  if (pass.length > 256) return bad('Password too long.');
+  if (!await limit(db, 'email-ip:' + ip, 40) || !await limit(db, 'email-' + action + ':' + key, action === 'request' ? 6 : 12))
+    return bad('Too many attempts. Please try again later.', 429);
+  const user = await db.prepare('SELECT u.id,u.salt,u.pass FROM email_identity e JOIN users u ON e.uid=u.id WHERE e.email=?').bind(email).first();
+  if (action === 'login') {
+    const hash = await pbk(pass, user?.salt || 'unknown-email');
+    if (!user || !user.salt || !sameSecret(user.pass, hash)) return bad('Check your email and password.', 401);
+    return startSession(db, user.id, {}, keep);
+  }
+  if (action === 'request') {
+    if (!mailOn(env)) return bad('Email delivery is unavailable. Use your phone or contact our team.', 503);
+    const response = () => json({ ok: true, wait: 60 });
+    if ((purpose === 'reset') !== !!user) return response();
+    const code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+    const digest = await sha(key + ':' + purpose + ':' + code);
+    const t = now();
+    await db.prepare('DELETE FROM email_challenge WHERE issued<?').bind(t - 600000).run();
+    const claimed = await db.prepare(`INSERT INTO email_challenge (address,purpose,uid,digest,issued,tries) VALUES (?,?,?,?,?,0)
+      ON CONFLICT(address) DO UPDATE SET purpose=excluded.purpose,uid=excluded.uid,digest=excluded.digest,issued=excluded.issued,tries=0
+      WHERE email_challenge.issued <= excluded.issued-60000 RETURNING issued`).bind(key,purpose,user?.id || '',digest,t).first();
+    if (!claimed) return response();
+    const task = purpose === 'signup' ? 'create your account' : 'reset your password';
+    if (!await sendMail(env,email,'Your Elite Jobs Rwanda verification code',
+      'Use ' + code + ' to ' + task + '. It expires in 10 minutes. Never share this code. If you did not request it, ignore this message.')) {
+      await db.prepare('DELETE FROM email_challenge WHERE address=? AND digest=? AND issued=?').bind(key,digest,t).run();
+      // Preserve the same public response for unknown accounts and delivery errors.
+      console.error('Account email delivery failed');
+    }
+    return response();
+  }
+  if (action !== 'verify') return bad('Unknown action.',404);
+  const name = clean(body.name,60).trim();
+  if (purpose === 'signup' && !/\S\s+\S/.test(name)) return bad('Enter your first and last names.');
+  if (pass.length < 8) return bad('Use at least 8 characters.');
+  const invalid = () => bad('Invalid or expired code. Request a new code and try again.');
+  if (!/^\d{6}$/.test(String(body.code))) return invalid();
+  const digest = await sha(key + ':' + purpose + ':' + body.code);
+  const row = await db.prepare(`UPDATE email_challenge SET tries=tries+1 WHERE address=? AND purpose=? AND issued>? AND tries<5
+    RETURNING digest,issued,uid`).bind(key,purpose,now()-600000).first();
+  if (!row || !sameSecret(row.digest,digest)) return invalid();
+  const used = await db.prepare('DELETE FROM email_challenge WHERE address=? AND digest=? AND issued=? RETURNING uid').bind(key,digest,row.issued).first();
+  if (!used) return invalid();
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const hash = await pbk(pass,salt);
+  if (purpose === 'signup') {
+    if (user || used.uid) return invalid();
+    const id = rid('JS');
+    await db.batch([
+      db.prepare('INSERT INTO users(id,phone,name,pass,salt,ok,vf,created,profile) VALUES (?,NULL,?,?,?,1,0,?,?)').bind(id,name,hash,salt,now(),JSON.stringify({email})),
+      db.prepare('INSERT INTO email_identity(email,uid) VALUES (?,?)').bind(email,id)
+    ]);
+    return startSession(db,id,{},keep);
+  }
+  if (!user || used.uid !== user.id) return invalid();
+  await db.batch([db.prepare('UPDATE users SET pass=?,salt=? WHERE id=?').bind(hash,salt,user.id),
+    db.prepare('DELETE FROM sessions WHERE uid=?').bind(user.id)]);
+  return startSession(db,user.id,{},keep);
+}
+
 async function account(req, db, parts, env) {
   const m = req.method, act = parts[1] || '', ip = req.headers.get('CF-Connecting-IP') || 'local';
   const body = m === 'POST' && act !== 'cv' ? await req.json().catch(() => ({})) : {};
+  if (act === 'email' && m === 'POST') return emailAccount(db, env, ip, parts[2], body || {});
   if (act === 'cfg' && m === 'GET') return json({ google: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), sms: smsOn(env), mail: mailOn(env), pay: !!payWith(env) });
   // Sign in with Google: works once GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in Cloudflare. We only read the name and the email Google confirmed.
   if (act === 'google') {
@@ -904,7 +975,7 @@ async function account(req, db, parts, env) {
   if (act === 'delete' && m === 'POST') {
     const r = await db.prepare(`SELECT pass,salt FROM users WHERE id=?`).bind(u.id).first();
     if (r.salt ? r.pass !== await pbk(String(body.password || ''), r.salt) : String(body.password || '').trim().toUpperCase() !== 'DELETE') return bad(r.salt ? 'The password is not right.' : 'Type DELETE to confirm.', 401);
-    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM saved_jobs WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM myapps WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
+    await db.batch([db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM saved_jobs WHERE uid=?`).bind(u.id), db.prepare(`DELETE FROM myapps WHERE uid=?`).bind(u.id), db.prepare('DELETE FROM email_identity WHERE uid=?').bind(u.id), db.prepare('DELETE FROM email_challenge WHERE uid=?').bind(u.id), db.prepare(`DELETE FROM users WHERE id=?`).bind(u.id)]);
     return signedOut(json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) }));
   }
   return bad('Not found', 404);
