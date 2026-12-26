@@ -328,17 +328,16 @@ function moThrow(root) {
 }
 
 // ---------------- spotlight search ----------------
-const PAGES = [{ t: 'Home', u: '/', s: 'Start page' }, { t: 'All open jobs', u: '/jobs/', s: 'Browse and filter' }, { t: 'For employers', u: '/employers/', s: 'Request staff' }, { t: 'Contact', u: '/contact/', s: 'WhatsApp, call, email' }, { t: 'Explore careers', u: '/careers/', s: 'Every field and position' }, { t: 'Guides', u: '/guides/', s: 'CV, interviews, first week' }, { t: 'Saved', u: '/saved/', s: 'Jobs, fields and kinds of work' }, { t: 'Privacy', u: '/privacy/', s: 'How we use your information' }];
+const PAGES = [{ t: 'Home', u: '/', s: 'Start page' }, { t: 'All open jobs', u: '/jobs/', s: 'Browse and filter' }, { t: 'For employers', u: '/employers/', s: 'Request staff' }, { t: 'Contact', u: '/contact/', s: 'WhatsApp, call, email' }, { t: 'Training', u: '/training/', s: 'Courses' }, { t: 'Saved', u: '/saved/', s: 'Jobs, fields and kinds of work' }, { t: 'Privacy', u: '/privacy/', s: 'How we use your information' }];
 let spotSel = 0, spotItems = [];
 const hl = (text, q) => { const s = esc(text); if (!q) return s; const i = text.toLowerCase().indexOf(q); return i < 0 ? s : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length)) };
 function spotRender() {
   const q = $('#spot-q').value.trim().toLowerCase();
   const jobs = (window.JOBS || []).map(j => ({ t: j.t, s: j.c + ' \u2014 ' + j.s, u: `/jobs/${j.id}/`, score: !q ? 1 : j.t.toLowerCase().startsWith(q) ? 3 : j.t.toLowerCase().includes(q) ? 2 : (j.c + ' ' + j.s).toLowerCase().includes(q) ? 1 : 0 }));
   const pages = PAGES.map(p => ({ ...p, score: !q ? 0 : p.t.toLowerCase().includes(q) ? 2 : p.s.toLowerCase().includes(q) ? 1 : 0 }));
-  const fields = (window.CAREERS || []).map(c => ({ t: c.n, s: 'Career field', u: `/careers/${c.u}/`, score: !q ? 0 : c.n.toLowerCase().includes(q) ? 2 : 0 }));
-  const gds = (window.GUIDES || []).map(g => ({ t: g.t, s: 'Guide — ' + g.s, u: `/guides/${g.u}/`, score: !q ? 0 : g.t.toLowerCase().includes(q) ? 2 : g.s.toLowerCase().includes(q) ? 1 : 0 }));
-  const poss = q.length < 2 ? [] : Object.entries(EJ_POS).flatMap(([field, l]) => { const c = (window.CAREERS || []).find(x => x.n === field); return l.split('|').filter(p => p.toLowerCase().includes(q)).map(p => ({ t: p, s: 'Position in ' + field, u: `/careers/${c ? c.u : 'other'}/`, score: p.toLowerCase().startsWith(q) ? 1.5 : .5 })) });
-  spotItems = jobs.concat(pages, fields, gds, poss).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
+  const fields = (window.CAREERS || []).map(c => ({ t: c.n, s: 'Career field', u: `/jobs/field/${c.u}/`, score: !q ? 0 : c.n.toLowerCase().includes(q) ? 2 : 0 }));
+  const poss = q.length < 2 ? [] : Object.entries(EJ_POS).flatMap(([field, l]) => { const c = (window.CAREERS || []).find(x => x.n === field); return l.split('|').filter(p => p.toLowerCase().includes(q)).map(p => ({ t: p, s: 'Position in ' + field, u: `/jobs/field/${c ? c.u : 'other'}/`, score: p.toLowerCase().startsWith(q) ? 1.5 : .5 })) });
+  spotItems = jobs.concat(pages, fields, poss).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
   spotSel = 0;
   $('#spot-list').innerHTML = spotItems.length ? spotItems.map((x, i) => `<li role="option" id="so-${i}" aria-selected="${i === spotSel}"><a href="${x.u}"><b>${hl(x.t, q)}</b><span>${hl(x.s, q)}</span></a></li>`).join('')
     : `<li class="none">Nothing called \u201c${esc(q)}\u201d yet. Message us on WhatsApp and tell us what you\u2019re looking for.</li>`;
@@ -416,32 +415,48 @@ async function share(title) {
 // ---------------- employer request builder ----------------
 function initBuilder(root) {
   const box = $('[data-builder]', root); if (!box) return;
-  const counts = {};
-  const val = n => ($(`[name="${n}"]`, box).value || '').trim();
+  const search = $('[data-role-search]', box);
+  const copy = $('[data-copy-brief]', box);
+  if (copy) copy.onclick = async () => {
+    const status = $('[data-copy-status]', box);
+    try { await navigator.clipboard.writeText(msg()); status.textContent = 'Request copied.' }
+    catch { status.textContent = 'Select the preview text to copy it manually.' }
+  };
+  search?.addEventListener('input', () => {
+    const rows = Array.from(box.querySelectorAll('.role-row'));
+    rows.forEach(row => row.hidden = !row.querySelector('span').textContent.toLowerCase().includes(search.value.trim().toLowerCase()));
+    $('[data-role-none]', box).hidden = rows.some(row => !row.hidden);
+  });
+  const counts = Object.create(null);
+  const val = n => ($(`[name="${n}"]`, box)?.value || '').trim();
   const msg = () => {
     const roles = Object.entries(counts).filter(([, n]) => n > 0);
     if (!roles.length) return '';
     const when = val('when') ? new Date(val('when') + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     return ['Hello Elite Jobs Rwanda,', '', `${val('biz') || 'Our business'} needs staff:`, ...roles.map(([r, n]) => `\u2022 ${n} \u00d7 ${r}`), '',
-      val('where') ? `Location: ${val('where')}` : '', when ? `Start date: ${when}` : '', val('notes') ? `Notes: ${val('notes')}` : '', '', 'Please send us suitable candidates. Thank you.'].filter((l, i, a) => l || (a[i - 1] && a[i - 1] !== '')).join('\n').trim();
+      val('where') ? `Location: ${val('where')}` : '', when ? `Start date: ${when}` : '', val('contract') ? 'Contract: ' + val('contract') : '', val('pay') ? 'Pay: ' + val('pay') : '', val('notes') ? `Notes: ${val('notes')}` : '', '', 'Please send us suitable candidates. Thank you.'].filter((l, i, a) => l || (a[i - 1] && a[i - 1] !== '')).join('\n').trim();
   };
   const render = () => {
     const m = msg(), pv = $('[data-preview]', box), wa = $('[data-send="wa"]', box), ml = $('[data-send="mail"]', box);
+    if (copy) { copy.disabled = !m; $('[data-copy-status]', box).textContent = '' }
+    const total = Object.values(counts).reduce((n, v) => n + v, 0);
+    const count = $('[data-headcount]', box);
+    if (count) count.textContent = total ? ' · ' + total : '';
     pv.textContent = m || 'Your message will appear here as you choose roles.';
     pv.style.opacity = m ? 1 : .6; wa.disabled = !m; ml.setAttribute('aria-disabled', String(!m));
     ml.href = m ? `mailto:${S.email}?subject=${encodeURIComponent('Staff request' + (val('biz') ? ' \u2014 ' + val('biz') : ''))}&body=${encodeURIComponent(m)}` : '#';
     $('[data-b-hint]', box).hidden = !!m;
-    keepSoon('emp', () => KEEP.set('emp', { counts, biz: val('biz'), where: val('where'), when: val('when'), notes: val('notes') }));   // the employer's request is kept on this phone until sent
+    keepSoon('emp', () => KEEP.set('emp', { counts, biz: val('biz'), where: val('where'), when: val('when'), contract: val('contract'), pay: val('pay'), notes: val('notes') }));   // the employer's request is kept on this phone until sent
   };
-  { const kd = KEEP.get('emp'); if (kd) { Object.assign(counts, kd.counts || {}); for (const n of ['biz', 'where', 'when', 'notes']) { const el = $(`[name="${n}"]`, box); if (el && kd[n]) el.value = kd[n] }
+  { const kd = KEEP.get('emp'); if (kd) { Object.assign(counts, kd.counts || {}); for (const n of ['biz', 'where', 'when', 'contract', 'pay', 'notes']) { const el = $(`[name="${n}"]`, box); if (el && kd[n]) el.value = kd[n] }
       for (const [r, n] of Object.entries(counts)) { const c = $(`[data-count="${CSS.escape(r)}"]`, box); if (c) { c.textContent = n; c.closest('.role-row') && c.closest('.role-row').classList.toggle('on', n > 0) } } } }
   $$('[data-step-role]', box).forEach(b => b.addEventListener('click', () => {
     const r = b.dataset.stepRole; counts[r] = Math.max(0, Math.min(50, (counts[r] || 0) + (+b.dataset.d)));
     $(`[data-count="${CSS.escape(r)}"]`, box).textContent = counts[r]; b.closest('.role-row').classList.toggle('on', counts[r] > 0); buzz(6); render();
   }));
-  $$('input,textarea', box).forEach(i => i.addEventListener('input', render));
-  $('[data-send="wa"]', box).addEventListener('click', () => { const m = msg(); if (m) { buzz(10); whatsapp(m); setTimeout(() => KEEP.del('emp'), 1500) } });
-  $('[data-send="mail"]', box).addEventListener('click', () => { if (msg()) setTimeout(() => KEEP.del('emp'), 1500) });
+  box.querySelectorAll('input:not([data-role-search]),textarea,select').forEach(i => i.addEventListener('input', render));
+  $('[data-send="wa"]', box).addEventListener('click', () => { const m = msg(); if (m) { buzz(10); whatsapp(m) } });
+  $('[data-send="mail"]', box).addEventListener('click', e => { if (!msg()) e.preventDefault() });
   const d = $('[name="when"]', box); d.min = new Date().toISOString().slice(0, 10);
   render();
 }
@@ -1233,7 +1248,7 @@ function initCareers(root) {
       const v = ejNorm(q.value); if (v.length < 2) { out.hidden = true; out.innerHTML = ''; return }
       const hit = all.filter(x => ejNorm(x.p).includes(v)).sort((a, b) => ejNorm(a.p).indexOf(v) - ejNorm(b.p).indexOf(v)).slice(0, 24);
       out.hidden = false;
-      out.innerHTML = hit.length ? hit.map((x, i) => `<a class="cx-r" style="animation-delay:${i * 18}ms" href="/careers/${x.u}/">${esc(x.p)} <small>${esc(x.field)}</small></a>`).join('')
+      out.innerHTML = hit.length ? hit.map((x, i) => `<a class="cx-r" style="animation-delay:${i * 18}ms" href="/jobs/field/${x.u}/">${esc(x.p)} <small>${esc(x.field)}</small></a>`).join('')
         : `<p class="muted">Nothing called “${esc(q.value)}” yet. <button class="btn btn-p btn-s" type="button" data-inq="${esc(q.value)}" data-inq-kind="position" data-direct>Message us</button></p>`;
     });
   }
@@ -1356,6 +1371,7 @@ function initFields(root) {
   if (find) { const none = $('[data-kc-none]', root); setTimeout(() => { const q0 = new URLSearchParams(location.search).get('q'); if (q0 && find.isConnected) { find.value = q0.slice(0, 60); find.dispatchEvent(new Event('input')) } }); find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = !q || c.dataset.kcQ.includes(q); c.hidden = !ok; if (ok) n++ }); rows.forEach(r => { const ok = !q || r.dataset.fxQ.includes(q); r.parentNode.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
   const kf = $('[data-kf-q]', root);
   if (kf) { const none = $('[data-kf-none]', root); kf.addEventListener('input', () => { const q = kf.value.trim().toLowerCase(); let n = 0; $$('.kf-pos', root).forEach(b => { const ok = !q || b.dataset.kfP.includes(q); b.parentNode.hidden = !ok; if (ok) n++ }); if (none) none.hidden = n > 0 }) }
+  if (kf) { const role = new URLSearchParams(location.search).get("role"); if (role) { kf.value = role; kf.dispatchEvent(new Event("input")); } }
   // photos further down wait until the person scrolls near them, so the first ones arrive first on a slow connection
   const later = $$('img[data-src]', root), wake = im => { im.src = im.dataset.src; im.removeAttribute('data-src') };
   if (later.length) { if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); wake(e.target) } }), { rootMargin: '300px 0px' }); later.forEach(im => io.observe(im)) } else later.forEach(wake) }
@@ -1401,7 +1417,7 @@ function initFields(root) {
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
   const land = fast => {
     if (landed) return; landed = true;
-    const hub = document.querySelector('.orbit .hub'), c = coin.getBoundingClientRect();
+    const hub = document.querySelector('.nav .brand-mark'), c = coin.getBoundingClientRect();
     const h = hub && hub.getBoundingClientRect(), seen = h && h.width && h.bottom > 0 && h.top < innerHeight;
     if (seen) {   // fly to the exact place and size of the logo in the hero
       const s = h.width / c.width, dx = h.left + h.width / 2 - (c.left + c.width / 2), dy = h.top + h.height / 2 - (c.top + c.height / 2);
@@ -2587,12 +2603,16 @@ function trCard(c) {
 }
 function trPaint(box) {
   const T = trT(), grid = $('[data-tr-grid]', box), chips = $('[data-tr-chips]', box), none = $('[data-tr-none]', box);
+  const search = $('[data-course-search]', box);
+  if (search) search.hidden = !TRC?.length;
   const L = TRC || [], fields = [...new Set(L.map(c => c.field))];
   if (!L.length) { grid.innerHTML = ''; grid.hidden = true; chips.innerHTML = ''; none.hidden = false; $('.tr-h2', box).hidden = true; return }
   none.hidden = true; grid.hidden = false; $('.tr-h2', box).hidden = false;
   if (!fields.includes(trPick)) trPick = 'all';
   chips.innerHTML = fields.length > 1 ? ['all', ...fields].map(k => `<button type="button" class="tr-chip" aria-pressed="${k === trPick}" data-tr-f="${esc(k)}">${esc(k === 'all' ? T.all : trF(k))}</button>`).join('') : '';
-  const S = L.filter(c => trPick === 'all' || c.field === trPick);
+  const q = search?.value.trim().toLowerCase() || '';
+  const S = L.filter(c => (trPick === 'all' || c.field === trPick) &&
+    [c.title,c.place,c.summary,trF(c.field)].join(' ').toLowerCase().includes(q));
   grid.innerHTML = S.length ? S.map(trCard).join('') : `<p class="muted">${esc(T.none)}</p>`;
   ejFpFill(grid);
 }
@@ -2620,9 +2640,15 @@ function trSheet(id) {
 function trClose() { const sh = $('[data-tr-sheet]'); if (!sh || sh.hidden) return; sh.hidden = true; document.documentElement.classList.remove('tr-lock'); try { history.replaceState(history.state, '', '/training/' + location.hash) } catch (e) {} }
 function initTraining(root) {
   const box = $('[data-training]', root); if (!box || box.__tr) return; box.__tr = 1;
-  fetch('/api/courses').then(r => r.json()).then(j => { TRC = Array.isArray(j.courses) ? j.courses : []; trPaint(box);
+  $('[data-course-search]', box)?.addEventListener('input', () => trPaint(box));
+  const load = () => fetch('/api/courses').then(r => { if(!r.ok) throw Error(); return r.json() }).then(j => { if(!Array.isArray(j.courses)) throw Error(); TRC = Array.isArray(j.courses) ? j.courses : []; trPaint(box);
     const want = new URLSearchParams(location.search).get('c'); if (want) trSheet(want) })
-    .catch(() => { TRC = []; trPaint(box) });
+    .catch(() => {
+      const grid = $('[data-tr-grid]', box);
+      grid.innerHTML = '<p role="alert">Courses could not load. <button class="btn btn-g" type="button">Retry</button></p>';
+      grid.querySelector('button').onclick = e => { e.target.disabled = true; load() };
+    });
+  load();
 }
 function trSend(body, done, fail) {
   fetch('/api/courses/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, lang }) })
@@ -2804,7 +2830,57 @@ function xmSeason() {
   if (on) h.dataset.season = n; else delete h.dataset.season; xmIcons(on);
   if (on && !xmObs && window.MutationObserver) { let q; xmObs = new MutationObserver(() => { clearTimeout(q); q = setTimeout(() => xmWrap(), 60) }); xmObs.observe(document.body, { childList: true, subtree: true }) }
 }
-function initPage(root = document) { xmSeason(); xmWrap(root); jbInit(root).catch(e => console.error('jobs board:', e)); jbSavedSync(); initBoost(root).catch(() => {}); ejFpFill(root); initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); initTraining(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
+function initWorkRail(root) {
+  const box = root.querySelector('[data-work]');
+  if (!box || box.dataset.bound) return;
+  box.dataset.bound = '1';
+  const row = box.querySelector('.work-row'), fields = Array.from(row.children);
+  const input = box.querySelector('[data-work-query]'), mode = box.querySelector('[data-roles]');
+  const play = box.querySelector('[data-motion]'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let roles = false, paused = reduced.matches;
+  const toggle = value => { paused = value; play.textContent = paused ? 'Play' : 'Pause' };
+  toggle(paused);
+  function paint() {
+    const q = input.value.toLowerCase().trim(), cards = [];
+    for (const field of fields) {
+      const name = field.dataset.field, all = name.toLowerCase().includes(q);
+      if (!roles && (!q || all)) { cards.push(field); continue }
+      for (const title of (EJ_POS[name] || '').split('|').filter(Boolean)) {
+        if (!all && !title.toLowerCase().includes(q)) continue;
+        const card = field.cloneNode(true);
+        card.querySelector('h3').textContent = title;
+        card.querySelector('p').textContent = name;
+        card.querySelector('.work-foot').textContent = 'View role in field →';
+        card.href += '?role=' + encodeURIComponent(title) + '#role-list';
+        cards.push(card);
+      }
+    }
+    row.replaceChildren(...cards);
+    row.scrollLeft = 0;
+    box.querySelector('[data-no-work]').hidden = !!cards.length;
+    box.querySelector('.work-nav').hidden = cards.length < 2;
+  }
+  mode.onclick = () => { roles = !roles; mode.setAttribute('aria-pressed',String(roles)); mode.textContent = roles ? 'Show fields' : 'All roles'; paint() };
+  input.oninput = paint;
+  function move(dir) {
+    if (!row.firstElementChild) return;
+    const end = row.scrollWidth - row.clientWidth;
+    const step = row.firstElementChild.offsetWidth + 16;
+    const left = dir > 0 && row.scrollLeft >= end-2 ? 0 : dir < 0 && row.scrollLeft < 2 ? end : row.scrollLeft + dir*step;
+    row.scrollTo({left, behavior: reduced.matches ? 'instant' : 'smooth'});
+  }
+  play.onclick = () => toggle(!paused);
+  box.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {toggle(true); move(+b.dataset.move)});
+  row.addEventListener('pointerdown', () => toggle(true));
+  row.addEventListener('focusin', () => toggle(true));
+  const timer = setInterval(() => {
+    if (!box.isConnected) return clearInterval(timer);
+    if (!paused && !document.hidden && !input.value && !box.matches(':hover') && !row.matches(':focus-within') &&
+        row.getBoundingClientRect().top < innerHeight && row.getBoundingClientRect().bottom > 0) move(1);
+  }, 4800);
+}
+
+function initPage(root = document) { initWorkRail(root); xmSeason(); xmWrap(root); jbInit(root).catch(e => console.error('jobs board:', e)); jbSavedSync(); initBoost(root).catch(() => {}); ejFpFill(root); initReveal(root); hxRow(); jvDeep(); ntRemember(); initScenes(root); initContact(root); initCareers(root); initFields(root); initFilm(root); initJobs(root); initMatch(root); initSteps(root); initPaths(root); initChecklist(root); initBuilder(root); initUrgent(root); initAbroad(root); initTraining(root); if (window.ME && $('[data-me-root]', root)) ME.init(root); slInit(root); syncSaved(root); applyLang(root); markNav(); initShimmer(root); initStatement(root); initOpenNow(root); initEms(root); initStatus(root); stPaint(); initAccount(root); acPaint(); try { initMotion(root) } catch (e) {} }
 // ---- the Rwanda | Abroad switch feels like a real switch: it gives when pressed, the thumb follows your finger, and it springs to the side you let go on ----
 (() => {
   let D = null;
